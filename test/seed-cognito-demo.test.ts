@@ -36,6 +36,15 @@ describe("seed-cognito-demo (Q10)", () => {
     expect(users.some((u: { phone: string }) => u.phone === "+201000000001")).toBe(false);
     expect(attributesFor(users[0])).toMatchObject({ phone_number_verified: "true" });
   });
+  it("Control Center seats carry work email + roles into Cognito attributes", () => {
+    const shall = loadDemoUsers().find((u: { phone: string }) => u.phone === "+201000009100");
+    expect(shall).toBeTruthy();
+    expect(attributesFor(shall)).toMatchObject({
+      email: "shall@kiorly.com",
+      email_verified: "true",
+      "custom:kx_roles": "platform_owner,super_admin",
+    });
+  });
   it("creates then updates idempotently, returns the sub map, never touches a prod pool", async () => {
     const a = fakeAdapter({ name: "kiorex-account-staging", tags: { Env: "staging" } });
     const users = loadDemoUsers().slice(0, 3);
