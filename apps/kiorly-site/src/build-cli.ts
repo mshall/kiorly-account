@@ -1,6 +1,6 @@
 /**
- * `npm run build -w @kiorex/kiorly-site` with the KIORLY_* variables of src/config.ts, or
- * `npm run build -w @kiorex/kiorly-site -- --env test [--registry <file>]` to derive KIORLY_SITE_ORIGIN and KIORLY_HOME_URL from the registry
+ * `npm run build -w @kiorly/kiorly-site` with the KIORLY_* variables of src/config.ts, or
+ * `npm run build -w @kiorly/kiorly-site -- --env test [--registry <file>]` to derive KIORLY_SITE_ORIGIN and KIORLY_HOME_URL from the registry
  * (variables already set in the environment win, so a first stand-up on a default CDN host can override them).
  */
 import path from 'node:path';

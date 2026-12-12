@@ -66,7 +66,7 @@ test.describe('layout parity with the Kiorly mobile sign-in', () => {
     await expect(page.getByTestId('lang-menu')).toBeVisible(); await expect(page.getByTestId('lang-menu')).toHaveAttribute('aria-label', 'Language: EN · English'); await expect(page.getByTestId('lang-ar')).toHaveCount(0); // ONE control, options only in the menu
     await expect(page.getByTestId('brand-tagline')).toHaveText('One sign-in for every Kiorly workplace'); // shown on phone and tablet
     await expect(page.getByTestId('brand-pane').getByRole('heading', { level: 2 })).toHaveText('One sign-in for your whole workplace'); // desktop split panel (1280 default viewport)
-    await expect(page.getByTestId('brand-pane')).toContainText('Secure sign-in with Kiorex Passport');
+    await expect(page.getByTestId('brand-pane')).toContainText('Secure sign-in with Kiorly Passport');
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Sign in');
     await expect(page.getByText('Select the product your team works in')).toBeVisible();
     await expect(page.locator('[data-tile] .tname')).toHaveText(['Clinic', 'Nurse', 'Pharmacy', 'Lab', 'Radiology', 'Dental']);
@@ -74,7 +74,7 @@ test.describe('layout parity with the Kiorly mobile sign-in', () => {
     await expect(tile(page, 'clinic')).toHaveAttribute('aria-checked', 'true');
     await expect(page.getByTestId('signin-method-passport')).toHaveAttribute('aria-selected', 'true');
     await expect(page.getByTestId('signin-method-password')).toHaveText('Password');
-    await expect(page.getByTestId('signin-passport')).toHaveText('Sign in with Kiorex Passport');
+    await expect(page.getByTestId('signin-passport')).toHaveText('Sign in with Kiorly Passport');
     await expect(page.getByTestId('signin-passport')).toHaveCSS('background-color', 'rgb(55, 48, 163)');
     // no phone / e-mail field and no product information before verification: nothing asked of the IdP or the workspace API
     await expect(page.locator('input')).toHaveCount(0);
@@ -188,7 +188,7 @@ test.describe('password method = secure handoff (the product API answers with a 
     await tile(page, 'pharmacy').click(); await page.getByTestId('signin-submit').click();
     await expect(page.getByTestId('signin-error')).toContainText('Cannot reach the server');
     await tile(page, 'lab').click(); await page.getByTestId('signin-org').fill('demo-lab'); await page.getByTestId('signin-submit').click();
-    await expect(page.getByTestId('signin-error')).toContainText('Kiorex Passport only');
+    await expect(page.getByTestId('signin-error')).toContainText('Kiorly Passport only');
     await expect(page.getByTestId('signin-passport')).toBeVisible(); // switched to the Passport method
   });
 

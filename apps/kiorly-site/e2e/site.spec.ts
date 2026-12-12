@@ -49,7 +49,7 @@ test.describe('language, layout and navigation', () => {
     await expect(page.locator('html')).toHaveAttribute('dir', 'ltr');
     await page.getByRole('link', { name: 'العربية' }).click();
     await expect(page).toHaveURL(/\/ar\/$/); await expect(page.locator('html')).toHaveAttribute('dir', 'rtl'); await expect(page.locator('html')).toHaveAttribute('lang', 'ar');
-    await expect(page.getByRole('heading', { level: 1 })).toContainText('أعمالك الصحية');
+    await expect(page.getByRole('heading', { level: 1 })).toContainText('منشأتك الطبية');
     expect(await page.evaluate(() => getComputedStyle(document.body).direction)).toBe('rtl');
     // the logo sits at the right edge and the CTA at the left in RTL
     const [logo, cta] = await Promise.all([page.locator('.logo').boundingBox(), page.locator('#site-nav .btn.small').last().boundingBox()]);
@@ -62,7 +62,7 @@ test.describe('language, layout and navigation', () => {
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
       if (width < 1120) {
         const btn = page.locator('[data-menu-toggle]'); await expect(btn).toBeVisible(); await btn.click(); await expect(btn).toHaveAttribute('aria-expanded', 'true');
-        await expect(page.locator('#site-nav').getByRole('link', { name: lang === 'ar' ? 'الباقات' : 'Plans' })).toBeVisible();
+        await expect(page.locator('#site-nav').getByRole('link', { name: lang === 'ar' ? 'الأسعار' : 'Pricing' })).toBeVisible();
         await page.keyboard.press('Escape'); await expect(btn).toHaveAttribute('aria-expanded', 'false');
       }
     });
@@ -80,8 +80,8 @@ test.describe('language, layout and navigation', () => {
   });
   test('in-page navigation reaches the sections and marks the one being read', async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 900 }); await page.goto('/en/');
-    await page.locator('#site-nav').getByRole('link', { name: 'Security' }).click(); await expect(page.locator('#security-h')).toBeInViewport();
-    await expect(page.locator('#site-nav a[aria-current=true]')).toHaveText('Security');
+    await page.locator('#site-nav').getByRole('link', { name: 'Solutions' }).click(); await expect(page.locator('#solutions-h')).toBeInViewport();
+    await expect(page.locator('#site-nav a[aria-current=true]')).toHaveText('Solutions');
   });
   test('unknown paths show the 404 page, whose links go to the home page sections', async ({ page }) => {
     const r = await page.goto('/en/nothing-here/'); expect(r?.status()).toBe(404);

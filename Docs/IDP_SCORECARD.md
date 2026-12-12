@@ -1,4 +1,4 @@
-# IdP scorecard for Kiorex Passport (repo: kiorex-account) (KX-04 §6, open question Q3)
+# IdP scorecard for Kiorly Passport (repo: kiorex-account) (KX-04 §6, open question Q3)
 
 > **STATUS: NEEDS_HUMAN.** The vendor decision (KX-01 Q3, owner: CEO / acting CTO, due month 2) is the founder's.
 > This document is an engineering recommendation. Scores are desk estimates from public product knowledge and have **not**
@@ -42,7 +42,7 @@ Auth0 tie in the ops-heavy view; Auth0 is eliminated by cost (per-MAU cliff, ent
   (*verify against the current price page; model it in KX-13*). SMS/WhatsApp message cost dominates anyway and is independent of the IdP.
 - **Gaps we must close ourselves (this repo):**
   1. **No native OIDC back-channel logout** emitted by the user pool. Mitigation: a revoke service (Lambda behind API Gateway, or part of the
-     Kiorex API) calls `AdminUserGlobalSignOut` / `RevokeToken` and fans out logout tokens built with `@kiorex/backchannel`, signed by a KMS key
+     Kiorly API) calls `AdminUserGlobalSignOut` / `RevokeToken` and fans out logout tokens built with `@kiorly/backchannel`, signed by a KMS key
      (RS256 asymmetric; no key material in code). Session list is likewise a thin service over our own session table. *Highest-risk item for the spike.*
   2. Access-token `aud`: standard Cognito access tokens carry `client_id`, not `aud`; the pre-token-generation v2 trigger can set it (*verify*) -
      otherwise products validate `client_id`/scope and the resource-server scope. The dev IdP emits `aud=kiorex-api`; contract tests must pin the same.
@@ -77,7 +77,7 @@ Auth0 tie in the ops-heavy view; Auth0 is eliminated by cost (per-MAU cliff, ent
    - `subject.deleted` fan-out on account deletion; full user export;
    - p95 sign-up <= 60 s, OTP delivery >= 98% (KX-04 Phase 1 exit criteria).
 3. If back-channel logout or rotation cannot be met on Cognito within the spike, **switch to Keycloak on ECS** (or Zitadel Cloud); `config/idp.json`,
-   `@kiorex/otp-sender` (trigger-shaped, channel-pluggable) and `@kiorex/backchannel` are IdP-agnostic and carry over.
+   `@kiorly/otp-sender` (trigger-shaped, channel-pluggable) and `@kiorly/backchannel` are IdP-agnostic and carry over.
 4. Record the decision as an amendment to ADR-012 and close Q3.
 
 ## 5. Config-as-code mapping

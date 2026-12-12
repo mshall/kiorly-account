@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Build Kiorly Home for a hosted environment (test | pilot | prod) with every origin taken from the URL registry
 # (_docs/registry/service-url-registry.yaml), never typed. Uses the KX_ENV=dev tier (dev-tier.ts): https only, no localhost, no dev panel.
-#   scripts/build-for-env.sh test [outDir]        then: npm run check:bundle -w @kiorex/kiorly-home
+#   scripts/build-for-env.sh test [outDir]        then: npm run check:bundle -w @kiorly/kiorly-home
 # The product APIs are the products' own web hosts (each serves same-origin /api/*; the Clinic host routes /api/* to its API at the CDN).
 # Passport token and workspaces calls use the same-origin /idp/* path (CDN behaviour idp_proxy in infra/tofu).
 set -euo pipefail

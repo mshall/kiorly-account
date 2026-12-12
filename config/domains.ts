@@ -11,7 +11,7 @@ export interface DomainEnv {
   aliases: Partial<Record<'home' | ProductKey, string[]>>;
   cookieDomain: string | null; secureCookies: boolean; sameSite: 'Lax' | 'Strict' | 'None';
 }
-/** GRW-P1-H: Universal Links / App Links description of the Kiorex patient app (host key refers to the `patient` host). */
+/** GRW-P1-H: Universal Links / App Links description of the Kiorly patient app (host key refers to the `patient` host). */
 export interface PatientAppLinks { host: 'patient'; iosBundleId: string; androidPackage: string; locales: string[]; paths: string[]; iosPaths: string[]; androidPathPatterns: string[] }
 export const DOMAINS = raw as unknown as { environments: Record<Tier, DomainEnv>; appLinks: { host: string; iosBundleId: string; androidPackage: string; paths: string[]; patient: PatientAppLinks } };
 export const TIERS: Tier[] = ['local', 'staging', 'production'];

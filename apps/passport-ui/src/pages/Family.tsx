@@ -116,7 +116,7 @@ function ActAsDialog({ dep, onClose }: { dep: Dependant; onClose: () => void }) 
           <Alert kind="success">{t('fam.actAs.ready', { name: dep.name, minutes: Math.max(1, Math.round(res.expires_in / 60)) })}</Alert>
           <p className="hint">{t('fam.actAs.expires', { date: fmtDate(Date.now() + res.expires_in * 1000, lang, true) })}</p>
           <ul>{res.scope.split(' ').map((s) => <li key={s}>{t(`scope.${s}` as TKey)}</li>)}</ul>
-          {cfg.kiorexWebUrl ? <a className="btn btn-primary" href={cfg.kiorexWebUrl}>{t('fam.actAs.openKiorex', { name: dep.name })}</a> : null}
+          {cfg.kiorlyWebUrl ? <a className="btn btn-primary" href={cfg.kiorlyWebUrl}>{t('fam.actAs.openKiorly', { name: dep.name })}</a> : null}
           <details className="dev-token"><summary>{t('fam.actAs.token')}</summary>
             <textarea readOnly aria-label={t('fam.actAs.token')} dir="ltr" rows={4} value={res.access_token} />
             <Button variant="secondary" onClick={() => { void navigator.clipboard?.writeText(res.access_token); setCopied(true); }}>{copied ? t('app.copied') : t('app.copy')}</Button>

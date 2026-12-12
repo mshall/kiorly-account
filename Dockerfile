@@ -1,5 +1,5 @@
 # syntax=docker/dockerfile:1
-# Kiorex Passport DEV IdP / account service (apps/dev-idp, serves /account and the OIDC endpoints).
+# Kiorly Passport DEV IdP / account service (apps/dev-idp, serves /account and the OIDC endpoints).
 # DEVELOPMENT TIERS ONLY: the app refuses NODE_ENV/KX_ENV/APP_ENV=production. Production identity is the managed IdP.
 # Multi-arch: builds natively for linux/arm64 and linux/amd64 (no platform-specific steps; esbuild picks its binary at npm ci).
 #   docker build -t kiorex-passport-dev .
@@ -17,7 +17,7 @@ COPY apps/kiorly-home/package.json apps/kiorly-home/
 COPY packages/backchannel/package.json packages/backchannel/
 COPY packages/otp-sender/package.json packages/otp-sender/
 COPY packages/workspace-context/package.json packages/workspace-context/
-# vendored tarballs referenced by file: dependencies (apps/dev-idp: @kiorex/engines) must be present before npm ci
+# vendored tarballs referenced by file: dependencies (apps/dev-idp: @kiorly/engines) must be present before npm ci
 COPY vendor ./vendor
 # Dev dependencies are needed at run time on purpose: tsx runs the TypeScript sources and esbuild + react bundle the Passport UI at start-up.
 RUN npm ci

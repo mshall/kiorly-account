@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Validate JSON-LD in HTML files or URLs against the schema.org vocabulary (types exist, properties exist and belong to the type or an ancestor)
-// and against the Kiorex "no fabricated claims" rules (no review, rating, offer, price, contact data unless --allow says so).
+// and against the Kiorly "no fabricated claims" rules (no review, rating, offer, price, contact data unless --allow says so).
 //   node scripts/seo/validate-jsonld.mjs [--vocab path.jsonld] [--allow aggregateRating,...] <file-or-url>...
 // The vocabulary is downloaded once from https://schema.org/version/latest/schemaorg-current-https.jsonld (cached in the OS temp dir); --vocab uses a local copy (offline).
 import { readFileSync, existsSync, writeFileSync } from "node:fs";

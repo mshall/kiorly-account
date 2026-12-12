@@ -1,7 +1,7 @@
 import { describe, it, expect, beforeAll, afterAll, beforeEach, vi } from 'vitest';
 import http from 'node:http';
 import type { AddressInfo } from 'node:net';
-import { genericStatusBody, signedWebhookHeaders } from '@kiorex/otp-sender';
+import { genericStatusBody, signedWebhookHeaders } from '@kiorly/otp-sender';
 import { startHarness, startAuth, randomPhone, Browser, type Harness } from './helpers.js';
 
 /** Real-mode OTP wiring: SMS/WhatsApp over the generic HTTP provider against a local fake vendor. */

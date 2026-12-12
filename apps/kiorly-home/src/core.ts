@@ -13,7 +13,7 @@ export interface ApiWorkspace {
 export interface Card { key: CardKey; url: string; orgs: Array<{ id: string; name: string; role: string }> }
 
 /** Per product static facts: accent token, lockup file, sign-up path of the product's existing sign-up. */
-/** `passportOnly`: the product has no password sign-in (Radiology, Dental sign staff in through Kiorex Passport only). */
+/** `passportOnly`: the product has no password sign-in (Radiology, Dental sign staff in through Kiorly Passport only). */
 export const PRODUCTS: Record<CardKey, { product: Product; edition: 'NURSE' | null; signupPath: string; lockup: string; accent: string; passportOnly?: boolean }> = {
   clinic: { product: 'clinic', edition: null, signupPath: '/signup', lockup: 'clinic-lockup', accent: '#0D9488' },
   nurse: { product: 'clinic', edition: 'NURSE', signupPath: '/signup?edition=nurse', lockup: 'nurse-lockup', accent: '#E11D48' },

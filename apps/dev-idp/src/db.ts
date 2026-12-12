@@ -1,4 +1,4 @@
-import { commsClient } from '@kiorex/engines';
+import { commsClient } from '@kiorly/engines';
 import pg from 'pg';
 
 export type Pool = pg.Pool;
@@ -201,7 +201,7 @@ export async function migrate(pool: Pool, schema: string): Promise<void> {
       seq bigserial PRIMARY KEY, at timestamptz NOT NULL DEFAULT now(), type text NOT NULL, sub text, data jsonb NOT NULL DEFAULT '{}',
       prev_hash text NOT NULL, hash text NOT NULL
     );
-    -- E48 (4 Dec 2026): new rows are sealed by the @kiorex/engines auditChain into audit_checkpoints; the per-row hash columns stay for the rows written before
+    -- E48 (4 Dec 2026): new rows are sealed by the @kiorly/engines auditChain into audit_checkpoints; the per-row hash columns stay for the rows written before
     ALTER TABLE audit_events ALTER COLUMN prev_hash DROP NOT NULL, ALTER COLUMN hash DROP NOT NULL;
     CREATE INDEX IF NOT EXISTS audit_events_at_seq ON audit_events (at, seq);
     CREATE TABLE IF NOT EXISTS audit_checkpoints (
@@ -209,7 +209,7 @@ export async function migrate(pool: Pool, schema: string): Promise<void> {
       chain_hash text NOT NULL, prev_chain_hash text NOT NULL, sealed_at timestamptz NOT NULL DEFAULT now(), PRIMARY KEY (org_id, seq)
     );
   `);
-  // ADR-101 F4b: durable outbox for messages sent through the Kiorex communication hub (the @kiorex/engines commsClient reference DDL)
+  // ADR-101 F4b: durable outbox for messages sent through the Kiorly communication hub (the @kiorly/engines commsClient reference DDL)
   await pool.query(commsClient.COMMS_OUTBOX_DDL);
 }
 

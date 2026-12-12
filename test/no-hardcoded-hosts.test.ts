@@ -4,7 +4,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 /**
- * ADR-059 / ENVIRONMENT_CONFIGURATION_STANDARD rule 1: no Kiorex or Kiorly domain in runtime code. Hosts come from configuration
+ * ADR-059 / ENVIRONMENT_CONFIGURATION_STANDARD rule 1: no Kiorly or Kiorly domain in runtime code. Hosts come from configuration
  * (the service URL registry in the workspace, config/domains.json, environment variables). This test fails when a new literal appears in
  * runtime source. Tests, fixtures, config JSON, docs and generated files are not scanned (they are data, not runtime code).
  */

@@ -9,7 +9,7 @@ import { HttpError, type Ctx } from './services.js';
  *
  * Rules (code, not settings):
  *  - Only a `super_admin` (with a fresh MFA step-up) grants or revokes them; every grant and revoke is written to the hash-chained audit log with the reason.
- *  - SEPARATE ACCOUNTS: the same sign-in never holds both Kiorex roles and Kiorly roles. A grant is refused when the account holds any role other than `patient`
+ *  - SEPARATE ACCOUNTS: the same sign-in never holds both Kiorly roles and Kiorly roles. A grant is refused when the account holds any role other than `patient`
  *    (the plain account every sign-in starts as); the grant REPLACES `patient` with the Kiorly role, and a revoke puts `patient` back. Nobody grants themselves.
  *  - One Kiorly role per account (a grant of the other level switches it).
  *  - MFA is mandatory like ops_admin: both roles are in config/idp.json `mfaPolicy.requiredForRoles` (the baseline, not editable in the console).

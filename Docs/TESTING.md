@@ -6,12 +6,12 @@ How to run, seed and test. Synthetic data index: TEST_DATA.md.
 
 ## Contents
 
-1. Kiorex Passport test guide (DEV ONLY)
+1. Kiorly Passport test guide (DEV ONLY)
 2. Upgrade notes (kiorex-account)
 
 ---
 
-## Kiorex Passport test guide (DEV ONLY)
+## Kiorly Passport test guide (DEV ONLY)
 
 _Former file: `Docs/TESTING.md`_
 
@@ -21,7 +21,7 @@ _Former file: `Docs/TESTING.md`_
 ### Run the stack and seed it
 
 ```bash
-# from the workspace root (kiorex-v2/): Postgres :5433 + the five APIs (Passport :4400, Kiorly :3010, Kiorex :4000, Pharmacy :3100, Lab :3200)
+# from the workspace root (kiorex-v2/): Postgres :5433 + the five APIs (Passport :4400, Kiorly :3010, Kiorly :4000, Pharmacy :3100, Lab :3200)
 e2e/scripts/up.sh --build --seed      # first time; later just e2e/scripts/up.sh (stop: e2e/scripts/down.sh)
 scripts/seed-all.sh                   # idempotent demo data in dependency order (--reset re-creates demo rows only)
 ```
@@ -58,7 +58,7 @@ Dev-only secrets: Passport OTP for every seeded phone **`000000`**; staff passwo
 | `+201000001010` | Heba Salah | cancelled and refunded (`mk12`); pending Nile Care nurse invitation |
 | `+201000001011` / `…1012` / `…1013` | Youssef Ramadan / Rana Khaled / Nabila Hamdy | dentistry + lab cancelled / refunded, agency client / home-care plan `kx_cp_demo_1` (10 visits, 4 done) |
 | `+201000000001` / `…0002` | Amira (ar) / Hassan (en) | plain patients |
-| `+201000002001` .. `…2010` | Ahmed Fawzy (Nile Care owner), Sara, Dr Amr Salem, Mostafa Reda (pharmacist), Dina Wagdy (lab tech), Dr Nadia Fouad, Demo Pharmacy Owner, Omar Cashier, Dr Salma (lab signatory), Demo Lab Owner | provider-side people with a Passport identity (organisations, invitations, Sign in with Kiorex Passport on Kiorly) |
+| `+201000002001` .. `…2010` | Ahmed Fawzy (Nile Care owner), Sara, Dr Amr Salem, Mostafa Reda (pharmacist), Dina Wagdy (lab tech), Dr Nadia Fouad, Demo Pharmacy Owner, Omar Cashier, Dr Salma (lab signatory), Demo Lab Owner | provider-side people with a Passport identity (organisations, invitations, Sign in with Kiorly Passport on Kiorly) |
 | `+201000003001` .. `…3011` | Mona (solo nurse), Agency Owner, Dina Dispatcher, Heba / Salma / Aya / Nadine / Rawan / Yara, Dr Mai Hassan (physio), Noha (pending invite) | Nurse edition personas; `…3004` Heba is the verified agency nurse |
 
 #### 3.2 Ops console (Passport phone + `000000` + authenticator code)

@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Kiorex Passport on AWS = Amazon Cognito. Seeds the synthetic demo personas (config/seed-users.json) into a NON-PRODUCTION user pool so the same
+ * Kiorly Passport on AWS = Amazon Cognito. Seeds the synthetic demo personas (config/seed-users.json) into a NON-PRODUCTION user pool so the same
  * logins work on staging as locally (phone + OTP 000000 for the numbers in the stack's test_phone_numbers; see TEST_DATA.md "Seeding staging on AWS").
  * DEV/STAGING ONLY. Never run against production: the script refuses unless DEMO_SEED_ALLOWED=true, KIORLY_ENV/ENV_TAG is non-production and the pool
  * (name + tags) does not look like production. It creates users with AdminCreateUser (no message sent), a random permanent password that is never
@@ -9,7 +9,7 @@
  *   DEMO_SEED_ALLOWED=true KIORLY_ENV=staging node scripts/seed-cognito-demo.mjs --user-pool-id eu-central-1_XXXX [--region eu-central-1] [--profile aws-kiorex-profile]
  *        [--dry-run] [--reset] [--out .seed/cognito-sub-map.json]
  *
- * Output: a { "+20100000xxxx": "<cognito sub>" } map (--out). Cognito subs are generated, so the Kiorly/Kiorex demo seeds take it as DEMO_SUB_MAP_JSON
+ * Output: a { "+20100000xxxx": "<cognito sub>" } map (--out). Cognito subs are generated, so the Kiorly/Kiorly demo seeds take it as DEMO_SUB_MAP_JSON
  * (seed-staging.sh does this) to point their demo records at the real Cognito subs.
  * Not applicable to Cognito (the AWS Passport stack has no account DB yet): dependants, guardian links, organisations, invitations, link requests and
  * TOTP secrets of seed-demo.json (reported as `skipped`). Ops users must enrol TOTP in the Passport UI on first sign-in.
@@ -46,13 +46,19 @@ export function loadDemoUsers(file = join(root, "config", "seed-users.json")) {
 }
 
 export function attributesFor(u) {
-  return {
+  const attrs = {
     phone_number: u.phone,
     phone_number_verified: "true",
     name: u.name,
     locale: u.locale ?? "en",
     "custom:kx_roles": (u.roles ?? ["patient"]).join(","),
   };
+  // Control Center seats carry work emails (shall@ / admin.*@kiorly.com).
+  if (u.email) {
+    attrs.email = String(u.email).toLowerCase();
+    attrs.email_verified = u.emailVerified === true ? "true" : "false";
+  }
+  return attrs;
 }
 
 const randomPassword = () => `Aa1!${randomBytes(18).toString("base64url")}`; // never printed or stored; sign-in is phone OTP

@@ -134,11 +134,11 @@ resource "aws_lambda_permission" "cognito" {
 
 resource "aws_cognito_resource_server" "api" {
   identifier   = var.resource_server_identifier
-  name         = "Kiorex Passport (privileged)"
+  name         = "Kiorly Passport (privileged)"
   user_pool_id = aws_cognito_user_pool.this.id
   scope {
     scope_name        = "access"
-    scope_description = "Access the Kiorex API as the signed-in staff member"
+    scope_description = "Access the Kiorly API as the signed-in staff member"
   }
 }
 

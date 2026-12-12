@@ -1,5 +1,5 @@
 /**
- * Marketing-editable SEO settings for the Kiorly site (surface `kiorly-site`, contract kiorex.seo-settings.v1), read ONCE at build time from the Kiorex API
+ * Marketing-editable SEO settings for the Kiorly site (surface `kiorly-site`, contract kiorex.seo-settings.v1), read ONCE at build time from the Kiorly API
  * `GET /api/v1/public/seo-settings/kiorly-site` and checked against its HMAC signature. The site keeps no copy of its own and never fetches at run time.
  *
  * Safe defaults: no URL, an unreachable API, a bad signature or a malformed answer all leave the built-in values (with a build log line). With

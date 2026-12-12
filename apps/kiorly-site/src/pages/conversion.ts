@@ -10,6 +10,7 @@ export const CONVERSION: { slug: string; name: L10n; title: L10n; lead: L10n }[]
   { slug: 'join', name: t('سجّل نشاطك', 'Register a business'), title: t('سجّل نشاطك في كيورلي', 'Register your business with Kiorly'), lead: t('أخبرنا عن نشاطك. إن كان لك حساب كيورلي نربط النشاط الجديد به بعد التحقق.', 'Tell us about your business. If you already have a Kiorly account, the new business is linked to it after verification.') },
   { slug: 'request-demo', name: t('اطلب عرضا', 'Request a demo'), title: t('اطلب عرضا توضيحيا', 'Request a demonstration'), lead: t('اترك بياناتك ويتواصل معك فريقنا.', 'Leave your details and our team will contact you.') },
   { slug: 'contact', name: t('تواصل معنا', 'Contact'), title: t('تواصل مع فريق كيورلي', 'Contact the Kiorly team'), lead: t('للمبيعات والمؤسسات وشركاء المستشفيات والسياحة العلاجية.', 'For sales, enterprise, hospital partners and medical travel companies.') },
+  { slug: 'try', name: t('جرّب في دقيقة', 'Try in a minute'), title: t('جرّب يوما واحدا في دقيقة', 'Try one working day in a minute'), lead: t('معاينة محاكاة لعيادة وأسنان وتمريض على بيانات وهمية. لا يُرسل شيء.', 'A simulated preview of clinic, dental and nursing work on fictitious data. Nothing is sent.') },
   { slug: 'demos', name: t('العروض التجريبية', 'Product demos'), title: t('جرّب لوحات العمل', 'Try the dashboards'), lead: t('لوحات ببيانات تجريبية لكل منتج. لا تنشئ أي سجل.', 'Dashboards with demo data for each product. Nothing you do creates a record.') },
 ];
 

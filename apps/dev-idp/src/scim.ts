@@ -1,7 +1,7 @@
 import { createHash, randomBytes, timingSafeEqual } from 'node:crypto';
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import { ulid } from 'ulid';
-import { E164 } from '@kiorex/otp-sender';
+import { E164 } from '@kiorly/otp-sender';
 import type { Account } from './accounts.js';
 import { HttpError, type Ctx } from './services.js';
 import { readBody } from './http.js';

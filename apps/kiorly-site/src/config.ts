@@ -12,7 +12,7 @@
  *   KIORLY_INDEXABLE         optional override: "true" | "false". Default: indexable only when KIORLY_SITE_ENV is prod.
  *   KIORLY_CONTACT_EMAIL     optional public contact address shown in the footer
  *
- * `npm run env:emit -w @kiorex/kiorly-site -- --env test` prints the two registry-derived values for an environment.
+ * `npm run env:emit -w @kiorly/kiorly-site -- --env test` prints the two registry-derived values for an environment.
  */
 
 export const ENVS = ['local', 'dev', 'test', 'staging', 'pilot', 'prod'] as const;
@@ -38,7 +38,7 @@ export interface SiteConfig {
 }
 
 function httpsOrigin(name: string, v: string | undefined, env: SiteEnv): string {
-  if (!v) throw new Error(`${name} is required (generate it from the registry: npm run env:emit -w @kiorex/kiorly-site -- --env <env>)`);
+  if (!v) throw new Error(`${name} is required (generate it from the registry: npm run env:emit -w @kiorly/kiorly-site -- --env <env>)`);
   let u: URL;
   try { u = new URL(v); } catch { throw new Error(`${name} must be an absolute URL, got "${v}"`); }
   // plain http only for the local preview/e2e tier; every real environment is https

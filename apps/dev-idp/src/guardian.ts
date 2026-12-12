@@ -2,7 +2,7 @@ import { ulid } from 'ulid';
 import type { Account } from './accounts.js';
 import { HttpError, type Ctx } from './services.js';
 import { signAccessToken } from './tokens.js';
-import { E164 } from '@kiorex/otp-sender';
+import { E164 } from '@kiorly/otp-sender';
 
 export const RELATIONSHIPS = ['parent', 'legal_guardian', 'grandparent', 'other_relative'] as const;
 const NATIONAL_ID_LIKE = /^\d{14}$/; // Egyptian national ID shape: never stored in identity (ADR-013)

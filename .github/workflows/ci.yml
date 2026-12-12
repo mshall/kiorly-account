@@ -81,7 +81,7 @@ jobs:
           node-version-file: .nvmrc
           cache: npm
       - run: npm ci
-      - run: npm run check:bundle -w @kiorex/kiorly-home
+      - run: npm run check:bundle -w @kiorly/kiorly-home
 
   # Security and edge-case suites of the IdP on their own: rate limits, replay, step-up, session revocation, back-channel logout, CSP, guards (they also run inside `test`).
   security-edge:
@@ -130,9 +130,9 @@ jobs:
           cache: npm
       - run: npm ci
       - name: Passport web UI (sign-in security)
-        run: npm run test:e2e -w @kiorex/passport-ui
+        run: npm run test:e2e -w @kiorly/passport-ui
       - name: Kiorly Home (hermetic)
-        run: npm run test:e2e -w @kiorex/kiorly-home
+        run: npm run test:e2e -w @kiorly/kiorly-home
       - uses: actions/upload-artifact@v5
         if: failure()
         with: { name: playwright-results, path: "apps/*/e2e/.results", retention-days: 7 }
