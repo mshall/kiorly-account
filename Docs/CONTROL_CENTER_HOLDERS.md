@@ -1,0 +1,57 @@
+# Control Center Passport holders (founder-approved 12 Dec 2026)
+
+**Evidence:** founder named emails in chat; applied to Passport `config/seed-users.json` + `config/idp.json` allow-list + staging `test_phone_numbers`.  
+**Sign-in:** phone OTP + TOTP (emails are directory identity; tokens still use phone).  
+**Environments:** local seed + Cognito demo seed (staging / kx-test with `DEMO_SEED_ALLOWED`). **Not** auto-applied to pilot/prod Cognito.
+
+## Top roles
+
+| Email | Roles | Seed phone (demo) | Notes |
+|---|---|---|---|
+| `shall@kiorly.com` | `platform_owner`, `super_admin` (compat) | `+201000009100` | Break-glass + overview of everything |
+| `admin.marketplace@kiorly.com` | `marketplace_super_admin` | `+201000009101` | Marketplace top |
+| `admin.business@kiorly.com` | `business_super_admin` | `+201000009102` | Kiorly for Business top |
+| `admin.ops@kiorly.com` | `ops_admin` | `+201000009103` | Operations |
+
+## Marketplace department (same `admin.<role>@kiorly.com` convention)
+
+| Email | Role | Phone |
+|---|---|---|
+| `admin.finance@kiorly.com` | `finance` | `+201000009104` |
+| `admin.support@kiorly.com` | `support` | `+201000009105` |
+| `admin.growth@kiorly.com` | `growth_admin` | `+201000009106` |
+| `admin.marketing@kiorly.com` | `marketing` | `+201000009107` |
+| `admin.sales@kiorly.com` | `sales` | `+201000009108` |
+| `admin.legal@kiorly.com` | `legal` | `+201000009109` |
+| `admin.hr@kiorly.com` | `hr` | `+201000009110` |
+| `admin.pricing@kiorly.com` | `pricing_publisher` | `+201000009111` |
+
+## Business department (`admin.business.<role>@kiorly.com`)
+
+| Email | Role(s) | Phone |
+|---|---|---|
+| `admin.business.ops@kiorly.com` | `kiorly_ops` | `+201000009120` |
+| `admin.business.admin@kiorly.com` | `kiorly_admin` | `+201000009127` |
+| `admin.business.marketing@kiorly.com` | `kiorly_marketing` | `+201000009121` |
+| `admin.business.sales@kiorly.com` | `kiorly_sales` | `+201000009122` |
+| `admin.business.finance@kiorly.com` | `kiorly_finance` | `+201000009123` |
+| `admin.business.legal@kiorly.com` | `kiorly_legal` | `+201000009124` |
+| `admin.business.hr@kiorly.com` | `kiorly_hr` | `+201000009125` |
+| `admin.business.support@kiorly.com` | `kiorly_support` | `+201000009126` |
+
+## Apply
+
+```bash
+# Local Passport DB
+cd kiorly-account && npm run db:seed:demo
+# restart local IdP so OTP allow-list includes +2010000091xx
+
+# Staging Cognito (human / CI with DEMO_SEED_ALLOWED + non-prod pool only)
+DEMO_SEED_ALLOWED=true KIORLY_ENV=staging node scripts/seed-cognito-demo.mjs --user-pool-id <pool>
+```
+
+Legacy demo `Ops Super Admin` (`+201000000099`, `ops_admin`+`super_admin`) remains for e2e fixtures; day-to-day operators use the emails above.
+
+## Production / pilot
+
+Founder (or ops with MFA) must set the same `custom:kx_roles` on the **real** Cognito users for these emails/phones. Demo seed **refuses** production pools.
