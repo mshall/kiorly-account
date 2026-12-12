@@ -27,9 +27,17 @@ npx tsx scripts/seed-demo.ts --reset       # removes only demo records (subs 01H
 | +201000002001 | Ahmed Fawzy | owner of org *Nile Care Medical Center (DEMO)* |
 | +201000002002 / 2003 | Sara Lotfy / Dr Amr Salem | receptionist / doctor members |
 | +201000002004 / 2005 | Mostafa Reda / Dina Wagdy | pharmacist (Delta Pharmacy) / lab technician (Cairo Diagnostics) |
-| +201000000099 | Ops super admin | TOTP `<local seed +201000000099>` |
-| +201000009001 / 9002 / 9003 | Ops admin / finance / support | TOTP `<local seed +201000009001>` / `<local seed +201000009002>` / none |
+| +201000000099 | Ops super admin (legacy e2e) | TOTP `<local seed +201000000099>` |
+| +201000009001 / 9002 / 9003 | Ops admin / finance / support (legacy demos) | TOTP `<local seed +201000009001>` / `<local seed +201000009002>` / none |
+| +201000009100 | `shall@kiorly.com` — `platform_owner` (+ `super_admin` compat) | Control Center; TOTP local seed |
+| +201000009101 | `admin.marketplace@kiorly.com` — `marketplace_super_admin` | Control Center |
+| +201000009102 | `admin.business@kiorly.com` — `business_super_admin` | Control Center |
+| +201000009103 | `admin.ops@kiorly.com` — `ops_admin` | Ops |
+| +201000009104…9111 | `admin.<dept>@kiorly.com` — finance/support/growth/marketing/sales/legal/hr/pricing | Marketplace department |
+| +201000009120…9127 | `admin.business.<dept>@kiorly.com` — Kiorly business roles | One Kiorly role per account (ADR-062) |
 | +201000000001 / 0002 | Amira / Hassan | e2e fixtures, unchanged |
+
+Full holder table: [CONTROL_CENTER_HOLDERS.md](CONTROL_CENTER_HOLDERS.md) (founder 13 Dec 2026).
 Pages: `/account/family` (guardian links, act-as), `/account/orgs` (memberships; pending invite for `+201000001010`, token `demo-invite-nile-nurse`), `/account/security` (demo sessions for 1001, 1005), `/account/ops/links` (ops reviewer queue). OTP codes are also visible at `/dev/inbox`. Dependant accounts have no phone/login by design.
 
 ## Rev 2.3 additions (Kiorly Nurse personas)

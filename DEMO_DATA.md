@@ -64,10 +64,11 @@ The seed marks `+201000000099`, `+201000009001` and `+201000009002` with `"totp"
 | `+201000003010` | Dr Mai Hassan | physiotherapist member of Nile Care | |
 | `+201000003011` | Noha Nurse (pending invite) | none yet | **pending invitation** to the agency as nurse (token `demo-invite-agency-nurse`) |
 | `+201000000001` / `0002` | Amira / Hassan | patients | **e2e fixtures, do not edit** (the e2e suite signs in as them) |
-| `+201000000099` | Ops Super Admin | roles `ops_admin`, `super_admin` | OTP + **TOTP** `<local seed +201000000099>` (DEV ONLY) |
+| `+201000000099` | Ops Super Admin | roles `ops_admin`, `super_admin` | OTP + **TOTP** `<local seed +201000000099>` (DEV ONLY; legacy e2e) |
 | `+201000009001` | Ops Admin Demo | `ops_admin` | OTP + TOTP `<local seed +201000009001>` |
 | `+201000009002` | Ops Finance Demo | `ops_admin`, `finance` | OTP + TOTP `<local seed +201000009002>` |
 | `+201000009003` | Ops Support Demo | `ops_admin`, `support` | OTP + TOTP **enrolment on first sign-in** (an unconfirmed credential exists, no seeded secret) |
+| `+201000009100`…`9127` | Control Center holders | founder emails (`shall@`, `admin.*@kiorly.com`) | See [Docs/CONTROL_CENTER_HOLDERS.md](Docs/CONTROL_CENTER_HOLDERS.md); OTP + TOTP local seed |
 
 Dependants (no login): Yassin Samir Ali `…4001`, Laila Samir Ali `…4002`, Salma Karim Mostafa `…4003`, Adam Mahmoud El-Sayed `…4004`, Zeina Tarek Zaki `…4005`, Kareem Omar Hegazy `…4006`, Mariam Dalia Ibrahim `…4007` (subs `01HZKXD00000000000000040xx`).
 TOTP: add the secret to any authenticator app (Base32, SHA-1, 30 s, 6 digits). A code is accepted once per 30 s step.
