@@ -1,9 +1,9 @@
 {
   "openapi": "3.0.3",
   "info": {
-    "title": "Kiorex Passport account management API",
+    "title": "Kiorly Passport account management API",
     "version": "1.0.0",
-    "description": "Self-service account routes of Kiorex Passport (repo kiorex-account, dev IdP in apps/dev-idp; the managed IdP in AWS exposes the same contract). Bearer access token issued by Passport for a Passport client; the caller is always the subject of the token. Operator routes (/api/ops/*) and the OIDC, OTP and SCIM endpoints are not part of this document. Status: As-built for the dev IdP; the drift test (apps/dev-idp/test/openapi-drift.test.ts) fails when a route is added or removed without this file."
+    "description": "Self-service account routes of Kiorly Passport (repo kiorex-account, dev IdP in apps/dev-idp; the managed IdP in AWS exposes the same contract). Bearer access token issued by Passport for a Passport client; the caller is always the subject of the token. Operator routes (/api/ops/*) and the OIDC, OTP and SCIM endpoints are not part of this document. Status: As-built for the dev IdP; the drift test (apps/dev-idp/test/openapi-drift.test.ts) fails when a route is added or removed without this file."
   },
   "servers": [
     {

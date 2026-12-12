@@ -1,6 +1,6 @@
 /**
  * OIDC Back-Channel Logout helpers (OpenID Connect Back-Channel Logout 1.0 §2.4-2.6)
- * used by Kiorex Passport (issuer side) and by products (receiver side). KA-05.
+ * used by Kiorly Passport (issuer side) and by products (receiver side). KA-05.
  *
  * No custom crypto: signing/verification is delegated to `jose`.
  */
@@ -17,7 +17,7 @@ import {
 import { randomUUID } from 'node:crypto';
 
 export const BACKCHANNEL_LOGOUT_EVENT = 'http://schemas.openid.net/event/backchannel-logout';
-/** Kiorex-specific event discriminators, carried as additional members of the `events` claim. */
+/** Kiorly-specific event discriminators, carried as additional members of the `events` claim. */
 export const KX_EVENT_SESSION_REVOKED = 'https://schemas.kiorex.com/event/session.revoked';
 export const KX_EVENT_SUBJECT_DELETED = 'https://schemas.kiorex.com/event/subject.deleted';
 
@@ -76,7 +76,7 @@ export interface VerifiedLogout {
   jti: string;
   sub?: string;
   sid?: string;
-  /** `session.revoked` when the Kiorex event is present or when only the standard event is (RP-initiated logout). */
+  /** `session.revoked` when the Kiorly event is present or when only the standard event is (RP-initiated logout). */
   event: KxLogoutEvent;
   payload: JWTPayload;
 }

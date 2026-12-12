@@ -1,14 +1,14 @@
 import http from 'node:http';
 import { createHash, createHmac } from 'node:crypto';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
-import { LogChannel } from '@kiorex/otp-sender';
+import { LogChannel } from '@kiorly/otp-sender';
 import { createPool, dropSchema, migrate, type Pool } from '../src/db.js';
 import { loadIdpConfig } from '../src/config.js';
 import { OtpService } from '../src/otp.js';
 import { HubOtpChannel, hubOtpConfigFromEnv } from '../src/comms-otp.js';
 
 /**
- * ADR-101 F4b: Passport sign-in codes through the Kiorex hub (contracts 1.44.0, product kiorex-account, account.otp), from the durable comms_outbox,
+ * ADR-101 F4b: Passport sign-in codes through the Kiorly hub (contracts 1.44.0, product kiorex-account, account.otp), from the durable comms_outbox,
  * by signed request only. A fake hub checks the product-key HMAC exactly as the hub does.
  */
 const SECRET = 'comms_dev_secret_change_me_0123';
@@ -78,11 +78,12 @@ describe('Passport OTP through the Kiorly hub', () => {
   });
 
   it('configuration: secret by reference only (env:NAME, 16+ characters), base URL required, https in production; otherwise null and the legacy channel stays', () => {
-    const base = { KIOREX_COMMS_URL: 'https://kx.example', KIOREX_COMMS_PRODUCT_KEY: 'ff_kiorex-account_dev', KIOREX_COMMS_SECRET_REF: 'env:KX_SECRET_COMMS_ACCOUNT', KX_SECRET_COMMS_ACCOUNT: SECRET };
+    const base = { KIORLY_COMMS_URL: 'https://kx.example', KIORLY_COMMS_PRODUCT_KEY: 'ff_kiorex-account_dev', KIORLY_COMMS_SECRET_REF: 'env:KX_SECRET_COMMS_ACCOUNT', KX_SECRET_COMMS_ACCOUNT: SECRET };
     expect(hubOtpConfigFromEnv(base)).toMatchObject({ baseUrl: 'https://kx.example', orgId: 'passport' });
     expect(hubOtpConfigFromEnv({ ...base, KX_SECRET_COMMS_ACCOUNT: 'short' })).toBeNull();
-    expect(hubOtpConfigFromEnv({ ...base, KIOREX_COMMS_SECRET_REF: undefined })).toBeNull();
-    expect(hubOtpConfigFromEnv({ ...base, KIOREX_COMMS_URL: '' })).toBeNull();
-    expect(hubOtpConfigFromEnv({ ...base, KIOREX_COMMS_URL: 'http://kx.example', NODE_ENV: 'production' })).toBeNull();
+    expect(hubOtpConfigFromEnv({ KIOREX_COMMS_URL: 'https://kx.example', KIOREX_COMMS_PRODUCT_KEY: 'k', KIOREX_COMMS_SECRET_REF: 'env:KX_SECRET_COMMS_ACCOUNT', KX_SECRET_COMMS_ACCOUNT: SECRET })).toMatchObject({ baseUrl: 'https://kx.example' }); // legacy keys still read
+    expect(hubOtpConfigFromEnv({ ...base, KIORLY_COMMS_SECRET_REF: undefined })).toBeNull();
+    expect(hubOtpConfigFromEnv({ ...base, KIORLY_COMMS_URL: '' })).toBeNull();
+    expect(hubOtpConfigFromEnv({ ...base, KIORLY_COMMS_URL: 'http://kx.example', NODE_ENV: 'production' })).toBeNull();
   });
 });

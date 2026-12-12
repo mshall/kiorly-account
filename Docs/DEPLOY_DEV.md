@@ -73,7 +73,7 @@ Verified 27 Nov 2026 against the registry hosts: the image built from the Docker
 
 ## Kiorly Home on a DEV tier
 
-`KX_ENV=dev npm run build -w @kiorex/kiorly-home` reads every origin from the environment at build time (`apps/kiorly-home/dev-tier.ts`), so the bundle contains no localhost URL and `config/domains.json` is not used:
+`KX_ENV=dev npm run build -w @kiorly/kiorly-home` reads every origin from the environment at build time (`apps/kiorly-home/dev-tier.ts`), so the bundle contains no localhost URL and `config/domains.json` is not used:
 
 `VITE_PASSPORT_ISSUER`, `KX_HOME_ORIGIN`, `KX_PRODUCT_URL_CLINIC`, `KX_PRODUCT_URL_PHARMACY`, `KX_PRODUCT_URL_LAB` (optional `KX_PRODUCT_URL_NURSE`, defaults to the clinic web), `KX_API_CLINIC`, `KX_API_PHARMACY`, `KX_API_LAB` (optional `KX_PATIENT_URL`, the patient site Home links to). Every value must be an https non-localhost URL or the build fails. Register Home's `redirectUris` (`https://<home>/signin/callback`) and `postLogoutRedirectUris` (`https://<home>/signin`) through `KX_CLIENT_OVERRIDES_JSON` for the `kiorly-home` client. Token calls go through the same-origin path `/idp/*`, so the host that serves the static bundle must proxy `/idp/*` to the Passport origin (CloudFront behaviour or reverse proxy).
 

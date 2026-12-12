@@ -1,5 +1,5 @@
 /**
- * Licensed visuals from the private @kiorex/premium package. Nothing of it is in this repository: the deploy copies the compiled build under
+ * Licensed visuals from the private @kiorly/premium package. Nothing of it is in this repository: the deploy copies the compiled build under
  * /premium/. Without it (CI, local) the manifest is empty, every section stays hidden and the page keeps its own visuals.
  */
 import { loadPremium } from './premium-loader.mjs';

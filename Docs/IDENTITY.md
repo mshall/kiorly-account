@@ -7,11 +7,11 @@ How sign-in, MFA and provisioning behave.
 ## Contents
 
 1. Dev IdP and identity API reference
-2. Two-step verification (MFA) policy in Kiorex Passport
-3. Kiorex Passport: SCIM 2.0 provider-directory sync (KA-11, second half)
+2. Two-step verification (MFA) policy in Kiorly Passport
+3. Kiorly Passport: SCIM 2.0 provider-directory sync (KA-11, second half)
 4. Sign-in limits (one-time-code numbers as an audited setting)
 5. Passport sign-in page: Create account, duplicates, Go back (28 Nov 2026)
-6. KA requirement trace for Kiorex Passport (KX-04 §05)
+6. KA requirement trace for Kiorly Passport (KX-04 §05)
 
 ---
 
@@ -30,9 +30,9 @@ Moved out of the README to keep the landing page short. Dev-only values; product
 - `kiorly-team` (LEGACY, kept additive so older dev builds keep working): scheme `kiorlyteam`, redirects `kiorlyteam://auth/callback`, `exp+kiorly-team://auth/callback`, `http://localhost:8082/auth/callback`. The earlier `kiorly-work`/`kiorlywork` and `kiorly-app` names are retired.
 - Access token: RS256 JWT, `aud=kiorex-api`, <= 15 min, claims `sub phone_number phone_number_verified name locale kx_roles` (+ `sid`). Refresh 30 d, rotating with reuse detection. No clinical data.
 - Seed users: `+201000000001` Amira, `+201000000002` Hassan (patients), `+201000000099` ops (`ops_admin`, `super_admin`). OTP `000000` is accepted only for these numbers when `NODE_ENV!=production`; other codes are printed to the console.
-- Back-channel logout to `http://localhost:4000/api/v1/auth/backchannel-logout` and `http://localhost:3010/api/v1/auth/kiorex/backchannel-logout`; events `session.revoked`, `subject.deleted` (logout token `events` carries the standard URI plus `https://schemas.kiorex.com/event/<event>`). Verify in products with `@kiorex/backchannel`.
+- Back-channel logout to `http://localhost:4000/api/v1/auth/backchannel-logout` and `http://localhost:3010/api/v1/auth/kiorex/backchannel-logout`; events `session.revoked`, `subject.deleted` (logout token `events` carries the standard URI plus `https://schemas.kiorex.com/event/<event>`). Verify in products with `@kiorly/backchannel`.
 - Session API (Bearer access token): `GET /api/sessions`, `DELETE /api/sessions/:id`, `DELETE /api/sessions` (all others), `GET /api/account/export`, `DELETE /api/account`, passkeys `/api/passkeys/register/{options,verify}` (flag `account.passkeys`). RP-initiated logout at `/session/end`.
-- Pages are AR/EN with RTL, Kiorex brand tokens (`../_brand`, committed fallback in `apps/dev-idp/assets/brand`).
+- Pages are AR/EN with RTL, Kiorly brand tokens (`../_brand`, committed fallback in `apps/dev-idp/assets/brand`).
 - OTP limits: 5 sends/phone/h, 20/IP/h, 5 attempts/challenge then 15 min lockout (HTTP 429).
 
 ### Identity APIs added for KA-06/08/09/10/11 (all Bearer access token unless noted)
@@ -64,11 +64,11 @@ Back to the [README](../README.md) · [Docs index](INDEX.md)
 
 ---
 
-## Two-step verification (MFA) policy in Kiorex Passport
+## Two-step verification (MFA) policy in Kiorly Passport
 
 _Former file: `Docs/IDENTITY.md`_
 
-Founder decision, 27 Nov 2026: two-step verification stays **optional by default**. A Kiorex Passport admin or ops user can make it **mandatory** from the Passport web (Ops, MFA policy) for the roles, organisation types and organisations they choose, and can switch it off again. Nothing in this policy weakens an existing rule: it can only add requirements.
+Founder decision, 27 Nov 2026: two-step verification stays **optional by default**. A Kiorly Passport admin or ops user can make it **mandatory** from the Passport web (Ops, MFA policy) for the roles, organisation types and organisations they choose, and can switch it off again. Nothing in this policy weakens an existing rule: it can only add requirements.
 
 ### What a real owner experiences
 
@@ -123,13 +123,13 @@ Unit (`apps/dev-idp/test/mfa-policy.test.ts`: matching, public coverage and the 
 `kiorly_ops` (read, review, onboarding actions in the Kiorly admin) and `kiorly_admin` (changes within the Kiorly scope) are Passport roles for people who work only on the Kiorly side. Two-step verification is **mandatory for both, exactly like `ops_admin`** (they are in the baseline `requiredForRoles`, not editable in the console, and a person without an authenticator is walked through setting one up at the first sign-in; there is no skip).
 
 - **Who grants:** only a `super_admin` (with a fresh MFA step-up) at Passport, **Ops, Kiorly roles** (`/account/ops/kiorly-roles`): the person's phone number, the role, and a reason of 3 to 300 characters. API: `GET /api/ops/kiorly-roles`, `POST /api/ops/kiorly-roles` (`{ phone | sub, role, note }`), `POST /api/ops/kiorly-roles/:sub/revoke` (`{ note }`). Every grant and revoke is written to the hash-chained audit log (`kiorly.role.granted`, `kiorly.role.revoked`, with target, role, previous roles and the reason) and every session of the person ends at once.
-- **Separate accounts:** the same sign-in never holds Kiorex roles and Kiorly roles. A grant is refused (`409 mixed_roles`) when the account holds any role other than `patient`; the grant replaces `patient` with the Kiorly role and a revoke puts `patient` back. Nobody grants themselves (`409 cannot_grant_self`). One Kiorly role per account (granting the other level switches it). The person must have signed in to Passport once (`404 account_not_found`).
+- **Separate accounts:** the same sign-in never holds Kiorly roles and Kiorly roles. A grant is refused (`409 mixed_roles`) when the account holds any role other than `patient`; the grant replaces `patient` with the Kiorly role and a revoke puts `patient` back. Nobody grants themselves (`409 cannot_grant_self`). One Kiorly role per account (granting the other level switches it). The person must have signed in to Passport once (`404 account_not_found`).
 - **Tokens:** `kx_roles` carries only the Kiorly role. The platform API refuses a token that mixes a Kiorly role with any other role (`403 FORBIDDEN_MIXED_ROLES`) and is deny-by-default for these roles (explicit allow-list, see the platform `Docs/KIORLY_ADMIN.md`).
 - Tests: `apps/dev-idp/test/kiorly-roles.test.ts` (pure rules, super admin only, audit and reason, sessions ended, mandatory enrolment and claim, mixed roles refused, level switch, list and revoke).
 
 ---
 
-## Kiorex Passport: SCIM 2.0 provider-directory sync (KA-11, second half)
+## Kiorly Passport: SCIM 2.0 provider-directory sync (KA-11, second half)
 
 _Former file: `Docs/IDENTITY.md`_
 
@@ -248,7 +248,7 @@ No development note on a public deployment (`DEV_IDP_PUBLIC` or a non-loopback i
 
 ---
 
-## KA requirement trace for Kiorex Passport (KX-04 §05)
+## KA requirement trace for Kiorly Passport (KX-04 §05)
 
 _Former file: `Docs/IDENTITY.md`_
 
@@ -263,7 +263,7 @@ Status: **Done** (implemented + tested in this repo), **Config** (expressed as c
 | KA-03 | M | Passkeys optional; TOTP for privileged roles | Passkey registration AND login (WebAuthn assertion: signature/origin/RP ID/counter, single-use challenge, UV => `acr=mfa`) behind flag `account.passkeys` (`src/passkeys.ts`, `src/interactions.ts`); TOTP via otplib enforced at login for `mfaPolicy.requiredForRoles` (`src/totp.ts`: enrolment, replay + 5-attempt lock) | `flow.test.ts`, `ka03-passkey-login.test.ts`, `ka10-stepup.test.ts` | IdP-native passkeys + MFA; `mfaPolicy` in config | Done (dev) / Config (prod) |
 | KA-04 | M | Access <= 15 min; refresh 30 d with rotation + reuse detection; audience-specific | `tokenLifetimes` (config schema rejects > 900 s), `rotateRefreshToken`, JWT `aud=kiorex-api` | `flow.test.ts` (claims, lifetime, rotation + reuse) | pre-token-generation + app client validity | Done (dev) / Config (prod) |
 | KA-05 | M | Session list + remote revoke; back-channel logout to all clients | `src/api.ts` (`/api/sessions`), `src/logout.ts`, `packages/backchannel`; RP-initiated logout routed through the same dispatcher | `sessions-logout.test.ts`, `backchannel.test.ts` | Revoke service + KMS-signed tokens (see scorecard gap 1) | Done (dev) / Config (prod) |
-| KA-06 | M | Guardian <-> dependant links | Dependants = credential-less patient subjects (`accounts.kind='dependant'`), evidence-validated links (no national IDs), expiry at age of majority (`config guardianship`), co-guardian accept, `POST /api/guardian/act-as` scoped token (`act` claim, <= 10 min, sid-bound), events `guardian.link.changed` (`src/guardian.ts`) | `ka06-guardian.test.ts`, `events-contract.test.ts` | Kiorex API / account service with the same contract | Done (dev); age + evidence types NEEDS_HUMAN |
+| KA-06 | M | Guardian <-> dependant links | Dependants = credential-less patient subjects (`accounts.kind='dependant'`), evidence-validated links (no national IDs), expiry at age of majority (`config guardianship`), co-guardian accept, `POST /api/guardian/act-as` scoped token (`act` claim, <= 10 min, sid-bound), events `guardian.link.changed` (`src/guardian.ts`) | `ka06-guardian.test.ts`, `events-contract.test.ts` | Kiorly API / account service with the same contract | Done (dev); age + evidence types NEEDS_HUMAN |
 | KA-07 | M | Account deletion + export; `subject.deleted` propagation | `DELETE /api/account`, `GET /api/account/export`, tombstone, fan-out | `sessions-logout.test.ts` | Same API contract on prod revoke service | Done |
 | KA-08 | P2 | Account linking, dual verification | Primary session + OTP to the other number, conflict detection, ops review (role + MFA step-up), approve/reject/reverse with snapshot; never auto-merge; `account.merged` event (`src/links.ts`) | `ka08-linking.test.ts`, `events-contract.test.ts` | Same API on the production account service | Done (dev) |
 | KA-09 | P2 | Org / membership API | Orgs, memberships (role HINTS), single-use 7-day invitations bound to the invitee phone (mock WhatsApp), `kx_orgs` claim only with scope `kx_org`, `membership.changed`, `GET /api/orgs/:id/invitations` lists the invitations the org sent (status, masked phone, never the token; managers only) (`src/orgs.ts`) | `ka09-orgs.test.ts`, `events-contract.test.ts` | Same API on the production account service | Done (dev) |
@@ -278,7 +278,7 @@ Status: **Done** (implemented + tested in this repo), **Config** (expressed as c
 ### Cross-cutting rules
 - **Passport web UI** (KA-UI): `/account` is served by the dev IdP; the SPA only calls the documented `/api` with its own access token. `sid` is only issued for clients with a back-channel logout URI, so the dev IdP gives `kiorex-passport-web` a self-hosted ignoring endpoint (`/account/backchannel-logout`); a revoked session shows up as a 401 on the next call. New small APIs for the UI are listed in `INTEGRATION.md` and covered by `ka13-self-service.test.ts`.
 - **ADR-013 / BR40** (no clinical data in identity): token claim allowlist `accessTokenClaims`; `forbiddenClaims` list; test asserts no unexpected claim in access/ID tokens (`flow.test.ts`).
-- **KX-10 identity row** (refresh rotation, revoke, OTP rate limits - Kiorex Passport parity): covered by KA-02/04/05 above.
+- **KX-10 identity row** (refresh rotation, revoke, OTP rate limits - Kiorly Passport parity): covered by KA-02/04/05 above.
 - **No custom crypto in production**: dev IdP = `oidc-provider` (certified), `jose`, `@simplewebauthn/server`; `crypto` only for CSPRNG codes, salted HMAC of OTPs, constant-time compare and the audit hash chain. Production uses a managed IdP; `apps/dev-idp` refuses to start when `NODE_ENV=production`.
 - **New token claims (additive, none clinical)**: `acr`, `amr`, `auth_time` (KA-10); `kx_orgs` only with scope `kx_org` (KA-09); `act` on guardian tokens (KA-06). All are in `accessTokenClaims`; `ka06`/`ka09`/`ka10` tests assert the allow-list and `forbiddenClaims` for every token type.
 - **Messaging is mocked** (CLAUDE.md founder decision): OTP/invitation/notification messages go to the log and the DB dev inbox `GET /dev/inbox` (`src/notify.ts`, `dev-inbox.test.ts`). Real WhatsApp/SMS wiring = NEEDS_HUMAN provider go-live.

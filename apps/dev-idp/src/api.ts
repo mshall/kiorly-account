@@ -9,7 +9,7 @@ import { identityClaims } from './accounts.js';
 import type { LogoutDelivery, LogoutDispatcher } from './logout.js';
 import type { Passkeys } from './passkeys.js';
 import type { Audit } from './audit.js';
-import type { requestStats } from '@kiorex/engines';
+import type { requestStats } from '@kiorly/engines';
 import type { SigningKey } from './keys.js';
 import { readBody, send } from './http.js';
 import type { IdpConfig } from './config.js';

@@ -1,9 +1,9 @@
 {
-  "name": "@kiorex/passport-ui",
+  "name": "@kiorly/passport-ui",
   "private": true,
   "version": "0.1.0",
   "type": "module",
-  "description": "Kiorex Passport self-service web UI (React). Bundled in memory by apps/dev-idp (esbuild) and served at /account; production hosts the same bundle as a static site at account.kiorex.com.",
+  "description": "Kiorly Passport self-service web UI (React). Bundled in memory by apps/dev-idp (esbuild) and served at /account; production hosts the same bundle as a static site at account.kiorex.com.",
   "scripts": {
     "test:e2e": "playwright test -c e2e/playwright.config.ts"
   },

@@ -5,9 +5,9 @@ import { buildClients, resolveSecretRef } from '../src/provider.js';
 import { loadIdpConfig } from '../src/config.js';
 
 /**
- * G-XP-01 2b-A: Passport issues Kiorex a client-credentials service identity for Kiorly Radiology. The secret is a REFERENCE (no committed value):
+ * G-XP-01 2b-A: Passport issues Kiorly a client-credentials service identity for Kiorly Radiology. The secret is a REFERENCE (no committed value):
  * the client exists only when the reference resolves. Its tokens carry audience kiorly-radiology and only the radiology scopes; it can never get a
- * token for the Kiorex API, and no person's client can use the grant.
+ * token for the Kiorly API, and no person's client can use the grant.
  */
 const SECRET = 'svc-test-secret-not-real-0123456789';
 let h: Harness;

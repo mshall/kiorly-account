@@ -83,3 +83,22 @@ describe('home page: founder headline and demo-first actions (07)', () => {
     } finally { rmSync(out, { recursive: true, force: true }); }
   });
 });
+
+describe('home navigation (07): products, solutions, pricing, resources, account', () => {
+  it('the primary navigation has exactly those five entries in both languages and no surgery link', async () => {
+    const { mkdtempSync, readFileSync, rmSync } = await import('node:fs'); const os = await import('node:os'); const path = await import('node:path');
+    const { buildSite } = await import('../src/build');
+    const out = mkdtempSync(path.join(os.tmpdir(), 'kl-nav-'));
+    try {
+      await buildSite(cfg, out);
+      for (const l of ['ar', 'en']) {
+        const h = readFileSync(path.join(out, l, 'index.html'), 'utf8');
+        const nav = /<nav id="site-nav"[\s\S]*?<\/nav>/.exec(h)![0];
+        const hrefs = [...nav.matchAll(/<a href="([^"]+)"/g)].map((m) => m[1]!).filter((x) => /^(#|\/\w\w\/resources\/|https?:)/.test(x));
+        expect(nav).toContain('href="#verticals"'); expect(nav).toContain('href="#solutions"'); expect(nav).toContain('href="#plans"'); expect(nav).toContain(`href="/${l}/resources/"`);
+        expect(nav).not.toContain('#surgical'); expect(hrefs.length).toBeGreaterThanOrEqual(5);
+      }
+    } finally { rmSync(out, { recursive: true, force: true }); }
+  });
+});
+

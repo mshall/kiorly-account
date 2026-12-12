@@ -1,6 +1,6 @@
 import {
   FallbackChannel, HttpMessagingTransport, maskPhone, SmsChannel, WhatsAppAuthTemplateChannel, type OtpChannel, type OtpMessage,
-} from '@kiorex/otp-sender';
+} from '@kiorly/otp-sender';
 import { randomUUID } from 'node:crypto';
 import type { Pool } from './db.js';
 

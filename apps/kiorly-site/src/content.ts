@@ -9,7 +9,7 @@ const t = <T,>(ar: T, en: T): L10n<T> => ({ ar, en });
 export const BRAND = t('كيورلي', 'Kiorly');
 
 export const NAV = {
-  products: t('المنتجات', 'Products'), connected: t('مع سوق كيورلي', 'With the marketplace'), workflows: t('كيف تعمل', 'Workflows'), security: t('الأمان', 'Security'), plans: t('الباقات', 'Plans'), faq: t('أسئلة شائعة', 'FAQ'),
+  products: t('المنتجات', 'Products'), connected: t('مع سوق كيورلي', 'With the marketplace'), workflows: t('كيف تعمل', 'Workflows'), security: t('الأمان', 'Security'), plans: t('الباقات', 'Plans'), pricing: t('الأسعار', 'Pricing'), resources: t('المراجع', 'Resources'), account: t('حسابي', 'Account'), faq: t('أسئلة شائعة', 'FAQ'),
   join: t('انضم إلينا', 'Join us'), signIn: t('تسجيل الدخول', 'Sign in'), menu: t('القائمة', 'Menu'), skip: t('انتقل إلى المحتوى', 'Skip to content'), language: t('English', 'العربية'), primary: t('التنقل الرئيسي', 'Main navigation'),
 };
 

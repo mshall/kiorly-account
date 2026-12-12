@@ -8,7 +8,8 @@ import { HttpError } from './services.js';
 import { readBody, send, clientIp } from './http.js';
 import { signAccessToken } from './tokens.js';
 import { KiorlyRoles, KIORLY_ROLES } from './kiorly-roles.js';
-import { requestStats, slo } from '@kiorex/engines';
+import { ControlCenterSeats, SEAT_CATALOG } from './control-center-seats.js';
+import { requestStats, slo } from '@kiorly/engines';
 
 /** E50: Passport availability objective (sign-in is on every product's critical path). Measured per process; fleet availability needs the load balancer. */
 export const PASSPORT_SLO = { name: 'passport-availability', target: 0.999 };
@@ -27,7 +28,7 @@ async function json(req: IncomingMessage): Promise<Record<string, unknown>> {
 /** Clock difference tolerated for an `auth_time` slightly ahead of now. */
 export const STEP_UP_CLOCK_SKEW_S = 60;
 
-/** Same rule as the Kiorex API guard: MFA acr, `mfa` in amr, and `auth_time` in epoch seconds neither older than the window nor in the future. */
+/** Same rule as the Kiorly API guard: MFA acr, `mfa` in amr, and `auth_time` in epoch seconds neither older than the window nor in the future. */
 export function isFreshStepUp(c: { acr?: string; amr?: string[]; authTime?: number }, su: { freshnessSeconds: number; acr: { mfa: string } }, now: number): boolean {
   if (c.acr !== su.acr.mfa || !c.amr?.includes('mfa') || typeof c.authTime !== 'number' || !Number.isFinite(c.authTime) || c.authTime <= 0) return false;
   const age = now - c.authTime;
@@ -250,6 +251,16 @@ export async function handleExtended(d: ApiDeps, caller: Caller, req: IncomingMe
     if (s.length === 3 && m === 'GET') return ok(200, { ...(await kr.list()), roles: KIORLY_ROLES, me: { sub: actor.sub } });
     if (s.length === 3 && m === 'POST') return ok(201, await kr.grant(actor, await json(req)));
     if (s.length === 5 && s[4] === 'revoke' && m === 'POST') return ok(200, await kr.revoke(actor, s[3]!, await json(req)));
+    throw new HttpError(404, 'not_found');
+  }
+
+  // ---------------- Control Center seats: transferable admin.* work e-mails; platform_owner / super_admin only ----------------
+  if (s[0] === 'api' && s[1] === 'ops' && s[2] === 'control-center-seats') {
+    const actor = await opsReviewer(d, caller);
+    if (!(actor.roles.includes('platform_owner') || actor.roles.includes('super_admin'))) throw new HttpError(403, 'platform_owner_required');
+    const seats = new ControlCenterSeats(d.ctx);
+    if (s.length === 3 && m === 'GET') return ok(200, { ...(await seats.list()), catalog: SEAT_CATALOG, me: { sub: actor.sub } });
+    if (s.length === 4 && s[3] === 'reassign' && m === 'POST') return ok(200, await seats.reassign(actor, await json(req)));
     throw new HttpError(404, 'not_found');
   }
 

@@ -1,6 +1,6 @@
 # Outbound providers (Passport): SMS and WhatsApp for OTP and notifications
 
-Same variable names and neutral payloads as the Kiorex platform (`kiorex-platform/Docs/PROVIDERS.md`). Going live = setting env values; no code change when the vendor speaks the neutral format, otherwise adapt the single mapping file for that kind.
+Same variable names and neutral payloads as the Kiorly platform (`kiorex-platform/Docs/PROVIDERS.md`). Going live = setting env values; no code change when the vendor speaks the neutral format, otherwise adapt the single mapping file for that kind.
 
 ## 1. Inventory
 
@@ -52,15 +52,15 @@ Mappings to adapt: `packages/otp-sender/src/providers/sms.mapping.ts`, `whatsapp
 
 `packages/otp-sender/test/providers.test.ts` (fake HTTP server: env/fail-fast, retry/backoff/idempotency, timeout, no-leak errors, fallback, HMAC) and `apps/dev-idp/test/providers-real.test.ts` / `providers-mock.test.ts` (end-to-end real-mode OTP, rate limit, disabled dev routes, webhook persistence, simulator).
 
-## Sign-in codes through the Kiorex communication hub (ADR-101 F4b, contracts 1.44.0)
+## Sign-in codes through the Kiorly communication hub (ADR-101 F4b, contracts 1.44.0)
 
-Behind the launch-locked flag `account.otp_via_hub` (off; `KX_FLAG_ACCOUNT_OTP_VIA_HUB=true` overrides `config/idp.json`). When on and configured, Passport sends each code as one signed request to the hub (product `kiorex-account`, purpose OTP, template `account.otp`; the hub picks WhatsApp then SMS) from the durable `comms_outbox` table (`apps/dev-idp/src/comms-otp.ts`, `@kiorex/engines` commsClient).
+Behind the launch-locked flag `account.otp_via_hub` (off; `KX_FLAG_ACCOUNT_OTP_VIA_HUB=true` overrides `config/idp.json`). When on and configured, Passport sends each code as one signed request to the hub (product `kiorex-account`, purpose OTP, template `account.otp`; the hub picks WhatsApp then SMS) from the durable `comms_outbox` table (`apps/dev-idp/src/comms-otp.ts`, `@kiorly/engines` commsClient).
 
 | Variable | Meaning |
 |---|---|
-| `KIOREX_COMMS_URL` | Hub base URL (https in production) |
-| `KIOREX_COMMS_PRODUCT_KEY` | Passport's product key at the hub |
-| `KIOREX_COMMS_SECRET_REF` | Secret REFERENCE (`env:NAME`, `aws-sm:...`, `huawei-csms:...`), never the value |
-| `KIOREX_COMMS_ORG_ID` | Organisation id registered for Passport at the hub (default `passport`) |
+| `KIORLY_COMMS_URL` | Hub base URL (https in production) |
+| `KIORLY_COMMS_PRODUCT_KEY` | Passport's product key at the hub |
+| `KIORLY_COMMS_SECRET_REF` | Secret REFERENCE (`env:NAME`, `aws-sm:...`, `huawei-csms:...`), never the value |
+| `KIORLY_COMMS_ORG_ID` | Organisation id registered for Passport at the hub (default `passport`) |
 
 The code never travels in an event and is never logged; a final outbox row keeps only the opaque recipient ref. If the hub does not accept a code at once (down, refused), the row is closed so the code can never arrive late, and the existing OTP channel sends it instead; without one, the sign-in screen offers a retry. Incomplete configuration keeps the existing channel and logs a warning.

@@ -78,13 +78,13 @@ variable "enable_email" {
 }
 
 variable "enable_opensearch" {
-  description = "OpenSearch domain (Kiorex search, from M9). Disabled by default."
+  description = "OpenSearch domain (Kiorly search, from M9). Disabled by default."
   type        = bool
   default     = false
 }
 
 variable "enable_redis" {
-  description = "ElastiCache Redis (Kiorex slot cache). Disabled by default."
+  description = "ElastiCache Redis (Kiorly slot cache). Disabled by default."
   type        = bool
   default     = false
 }

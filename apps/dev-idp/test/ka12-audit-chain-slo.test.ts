@@ -2,7 +2,7 @@ import { createHash } from 'node:crypto';
 import { describe, it, expect, beforeAll, afterAll } from 'vitest';
 import { startHarness, call, opsLogin, login, randomPhone, type Harness } from './helpers.js';
 
-/** E48: the auth event log is sealed by @kiorex/engines auditChain (verify-then-seal); E50: per-route request statistics and the availability SLO (requestStats + slo). */
+/** E48: the auth event log is sealed by @kiorly/engines auditChain (verify-then-seal); E50: per-route request statistics and the availability SLO (requestStats + slo). */
 describe('E48 audit chain and E50 SLO', () => {
   let h: Harness;
   beforeAll(async () => { h = await startHarness(); });

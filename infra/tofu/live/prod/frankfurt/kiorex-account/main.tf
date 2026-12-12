@@ -1,4 +1,4 @@
-# live/prod/frankfurt/kiorex-account: Kiorex Passport identity (Cognito) + optional account service.
+# live/prod/frankfurt/kiorex-account: Kiorly Passport identity (Cognito) + optional account service.
 
 locals {
   cells  = jsondecode(file("${path.root}/../../../../../../platform/data-cells.json")).cells

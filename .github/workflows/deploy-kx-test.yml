@@ -1,4 +1,4 @@
-# Auto-deploy Kiorex Passport (+ Kiorly Home static) to kx-test after CI succeeds on main.
+# Auto-deploy Kiorly Passport (+ Kiorly Home static) to kx-test after CI succeeds on main.
 
 name: Deploy to kx-test
 
@@ -117,7 +117,7 @@ jobs:
           aws s3 sync apps/kiorly-home/dist-test/assets "s3://$HOME_BUCKET/assets" --cache-control "public,max-age=31536000,immutable"
           aws s3 sync apps/kiorly-home/dist-test "s3://$HOME_BUCKET" --delete --exclude "assets/*" --cache-control "no-cache"
           aws cloudfront create-invalidation --distribution-id "$HOME_DISTRIBUTION_ID" --paths '/index.html' '/' '/signin' '/signin/*'
-          npm run build -w @kiorex/kiorly-site -- --env test
+          npm run build -w @kiorly/kiorly-site -- --env test
           # licensed visuals from the private package; without it the site keeps its own
           bash scripts/fetch-premium.sh apps/kiorly-site/dist
           # business site: hashed assets immutable; HTML no-cache (no build-id.json helper).
@@ -127,7 +127,7 @@ jobs:
               aws s3 sync apps/kiorly-site/dist/assets "s3://$bucket/assets" --cache-control "public,max-age=31536000,immutable"
             fi
             aws s3 sync apps/kiorly-site/dist "s3://$bucket" --exclude "assets/*" --cache-control "no-cache"
-            aws cloudfront create-invalidation --distribution-id "$distribution" --paths '/index.html' '/' '/en/' '/en/index.html' '/ar/' '/ar/index.html' '/404.html'
+            aws cloudfront create-invalidation --distribution-id "$distribution" --paths '/index.html' '/' '/en/' '/en/index.html' '/ar/' '/ar/index.html' '/404.html' '/favicon.ico'
           done
 
   release:

@@ -1,4 +1,4 @@
-/** Prints the registry-derived build variables: `npm run env:emit -w @kiorex/kiorly-site -- --env test`. Read-only; never touches the network. */
+/** Prints the registry-derived build variables: `npm run env:emit -w @kiorly/kiorly-site -- --env test`. Read-only; never touches the network. */
 import { loadRegistryEnv } from './registry-env';
 
 const args = process.argv.slice(2);

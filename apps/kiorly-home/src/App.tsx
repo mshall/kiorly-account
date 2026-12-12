@@ -9,7 +9,7 @@ import { ENV, AVAILABLE_CARDS } from './env';
 const LAST = 'kh.last'; const METHOD = 'kh.method';
 const read = (k: string): string | null => { try { return localStorage.getItem(k); } catch { return null; } };
 const write = (k: string, v: string) => { try { localStorage.setItem(k, v); } catch { /* storage blocked: applies to this visit only */ } };
-const KIOREX_URL = (import.meta.env.VITE_KIOREX_URL as string | undefined) ?? ENV.patient; // the patient site of this environment (config/domains.json `patient`, or KX_PATIENT_URL on the dev tier)
+const KIORLY_URL = ((import.meta.env.VITE_KIORLY_URL ?? import.meta.env.VITE_KIOREX_URL) as string | undefined) ?? ENV.patient; // the patient site of this environment (config/domains.json `patient`, or KX_PATIENT_URL on the dev tier)
 const isDark = (theme: Theme) => theme === 'dark' || (theme === 'auto' && typeof matchMedia !== 'undefined' && matchMedia('(prefers-color-scheme: dark)').matches);
 
 /** Reactive CSS media query (layout decisions that change the DOM: where the theme control lives, dev drawer behaviour). */
@@ -122,7 +122,7 @@ function BrandPane() {
         <p className="bp-trust"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false"><path d="M12 3l7 3v5c0 4.5-3 8.2-7 10-4-1.8-7-5.5-7-10V6z" /><path d="M9 12l2 2 4-4" /></svg>{t.paneTrust}</p>
       </div>
       <svg className="bp-pulse" viewBox="0 0 640 120" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path pathLength="1" d="M0 84H210l18-2 14-44 18 84 18-66 14 28H640" /></svg>
-      <p className="bp-by">{t.byKiorex}</p>
+      <p className="bp-by">{t.byKiorly}</p>
     </aside>
   );
 }
@@ -271,7 +271,7 @@ function Shell({ lang, setLang, theme, setTheme, dark }: { lang: Lang; setLang: 
       </main>
       <footer className="foot">
         {wide ? null : <ThemeControl theme={theme} setTheme={setTheme} />}
-        <span>{t.patientNote} <a href={KIOREX_URL}>{t.patientLink}</a></span>
+        <span>{t.patientNote} <a href={KIORLY_URL}>{t.patientLink}</a></span>
       </footer>
       <BrandPane />
     </div>

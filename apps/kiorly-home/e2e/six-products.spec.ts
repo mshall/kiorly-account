@@ -1,7 +1,7 @@
 import { test, expect, type Page } from '@playwright/test';
 
 /**
- * 4 Dec 2026: Kiorex Passport serves every Kiorly vertical. One synthetic person (one Passport identity) belongs to a clinic, a nursing practice, a pharmacy,
+ * 4 Dec 2026: Kiorly Passport serves every Kiorly vertical. One synthetic person (one Passport identity) belongs to a clinic, a nursing practice, a pharmacy,
  * a lab, a radiology centre and a dental practice (seeded by e2e/server.ts). They sign in once through Kiorly Home with the real dev IdP and then switch
  * between all six products without signing in again; Home sends them to each product's own web app. Product web origins are stubbed (this test asserts
  * WHERE Home goes; each product's own sign-in is tested in its repo).

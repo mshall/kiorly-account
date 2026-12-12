@@ -1,5 +1,5 @@
 import { ulid } from 'ulid';
-import { E164 } from '@kiorex/otp-sender';
+import { E164 } from '@kiorly/otp-sender';
 import type { Account } from './accounts.js';
 import type { OtpService } from './otp.js';
 import { HttpError, type Ctx } from './services.js';

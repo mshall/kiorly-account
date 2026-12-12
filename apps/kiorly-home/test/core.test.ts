@@ -105,7 +105,7 @@ describe('i18n', () => {
   it('Arabic and English have the same keys; staff app never called "Kiorly Team"', () => {
     expect(keys(DICT.ar).sort()).toEqual(keys(DICT.en).sort());
     expect(JSON.stringify(DICT)).not.toMatch(/Kiorly Team|Kiorly Work/);
-    for (const k of CARD_KEYS) expect(DICT.en.product[k]).toMatch(/^Kiorly .* by Kiorex$/);
+    for (const k of CARD_KEYS) expect(DICT.en.product[k]).toMatch(/^Kiorly .* by Kiorly$/);
   });
 });
 

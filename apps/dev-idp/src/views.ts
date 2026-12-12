@@ -264,7 +264,7 @@ code{font-family:var(--kx-font-mono)}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}.mk-pulse{stroke-dashoffset:0}.stage-copy li{transform:none}.badge path{stroke-dashoffset:0}}`);
 
-/** The Kiorex mark, geometry verbatim from the founder's logo spec (viewBox 20 20 110 90), drawn on load: bars grow in, the coral pulse is traced. */
+/** The Kiorly mark, geometry verbatim from the founder's logo spec (viewBox 20 20 110 90), drawn on load: bars grow in, the coral pulse is traced. */
 const BAR_H = [22, 20, 17.5, 13.5]; const BAR_Y1 = [26, 33, 40, 47]; const BAR_Y2 = [82, 77, 72.5, 69.5];
 const bars = (xs: number[], fill: string, reverse: boolean, from: number) => xs.map((x, i) => {
   const k = reverse ? 3 - i : i; const d = ((from + i) * 0.06).toFixed(2);

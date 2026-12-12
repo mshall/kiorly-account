@@ -5,7 +5,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { build as esbuild, transform } from 'esbuild';
 import type { SiteConfig } from './config';
-import { renderPages, robotsTxt, sitemapXml } from './render';
+import { renderPages, robotsTxt, sitemapXml, type Assets } from './render';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 export const APP_DIR = path.resolve(here, '..');
@@ -22,6 +22,14 @@ const VENDOR_DIR = path.resolve(APP_DIR, 'assets/vendor');
 /** Source copy marks unresolved human decisions with TODO_NEEDS_HUMAN. The marker never ships, in any build; the sentence around it stays. */
 const unmarked = (s: string): string => s.replace(/\s*\(TODO_NEEDS_HUMAN\)/g, '').replace(/TODO_NEEDS_HUMAN:\s*/g, '');
 
+/** A one-image ICO that wraps a PNG (valid for every browser since IE9). */
+export function pngToIco(png: Buffer): Buffer {
+  const w = png.readUInt32BE(16); const h = png.readUInt32BE(20); const head = Buffer.alloc(22);
+  head.writeUInt16LE(0, 0); head.writeUInt16LE(1, 2); head.writeUInt16LE(1, 4);
+  head.writeUInt8(w >= 256 ? 0 : w, 6); head.writeUInt8(h >= 256 ? 0 : h, 7); head.writeUInt16LE(1, 10); head.writeUInt16LE(32, 12);
+  head.writeUInt32LE(png.length, 14); head.writeUInt32LE(22, 18);
+  return Buffer.concat([head, png]);
+}
 const hash = (b: string | Buffer) => createHash('sha256').update(b).digest('hex').slice(0, 10);
 async function bundle(entry: string): Promise<string> {
   const r = await esbuild({ entryPoints: [path.join(APP_DIR, 'src', entry)], bundle: true, minify: true, format: 'iife', target: 'es2020', write: false, legalComments: 'none' });
@@ -35,10 +43,14 @@ export async function buildSite(cfg: SiteConfig, outDir = path.join(APP_DIR, 'di
   const sheet = ['src/cards/kiorly-cards.css', 'src/marketing/marketing.css', 'assets/site.css'].map((f) => readFileSync(path.join(APP_DIR, f), 'utf8')).join('\n');
   const css = (await transform(sheet, { loader: 'css', minify: true, legalComments: 'none', target: ['chrome100', 'safari15', 'firefox100'] })).code;
   const js = await bundle('client.ts'); const scenesJs = await bundle('scenes.ts'); const langJs = await bundle('client-lang.ts'); const bootJs = await bundle('boot.ts'); const guidedJs = await bundle('guided-client.ts');
-  const assets = { css: `/assets/site.${hash(css)}.css`, js: `/assets/site.${hash(js)}.js`, scenesJs: `/assets/scenes.${hash(scenesJs)}.js`, langJs: `/assets/lang.${hash(langJs)}.js`, bootJs: `/assets/boot.${hash(bootJs)}.js`, guidedJs: `/assets/guided.${hash(guidedJs)}.js` };
-  put(assets.css.slice(1), css); put(assets.js.slice(1), js); put(assets.scenesJs.slice(1), scenesJs); put(assets.langJs.slice(1), langJs); put(assets.bootJs.slice(1), bootJs); put(assets.guidedJs.slice(1), guidedJs);
+  const assets: Assets = { css: `/assets/site.${hash(css)}.css`, js: `/assets/site.${hash(js)}.js`, scenesJs: `/assets/scenes.${hash(scenesJs)}.js`, langJs: `/assets/lang.${hash(langJs)}.js`, bootJs: `/assets/boot.${hash(bootJs)}.js`, guidedJs: `/assets/guided.${hash(guidedJs)}.js` };
+  put(assets.css.slice(1), css); put(assets.js.slice(1), js); put(assets.scenesJs.slice(1), scenesJs); put(assets.langJs.slice(1), langJs); put(assets.bootJs.slice(1), bootJs); put(assets.guidedJs!.slice(1), guidedJs);
   for (const f of BRAND_FILES) put(`assets/brand/${f}`, readFileSync(path.join(BRAND_DIR, f)));
-  put('assets/brand/favicon.svg', readFileSync(path.join(APP_DIR, 'assets/favicon.svg')));
+  // Icons get a content hash in their name: the host serves /assets/* as immutable for a year, so a fixed name keeps an old icon in every browser that ever saw it.
+  const faviconSvg = readFileSync(path.join(APP_DIR, 'assets/favicon.svg')); const favicon32 = readFileSync(path.join(APP_DIR, 'assets/share/favicon-32.png'));
+  assets.faviconSvg = `/assets/brand/favicon.${hash(faviconSvg)}.svg`; assets.favicon32 = `/assets/share/favicon-32.${hash(favicon32)}.png`;
+  put(assets.faviconSvg.slice(1), faviconSvg); put(assets.favicon32.slice(1), favicon32);
+  put('favicon.ico', pngToIco(favicon32)); // browsers and crawlers ask for /favicon.ico by default; without it they got the HTML 404 page
   for (const f of SHARE_FILES) put(`assets/share/${f}`, readFileSync(path.join(APP_DIR, 'assets/share', f)));
   for (const f of readdirSync(path.join(APP_DIR, 'assets/shots'))) put(`assets/shots/${f}`, readFileSync(path.join(APP_DIR, 'assets/shots', f)));
   for (const f of FONT_FILES) put(`assets/fonts/${f}`, readFileSync(path.join(VENDOR_DIR, f)));

@@ -1,4 +1,4 @@
-import { maskPhone, mappingFor, messagingKindOf, providerEnv, type StatusEvent, type StatusState } from '@kiorex/otp-sender';
+import { maskPhone, mappingFor, messagingKindOf, providerEnv, type StatusEvent, type StatusState } from '@kiorly/otp-sender';
 import type { Pool } from './db.js';
 
 const ORDER: StatusState[] = ['QUEUED', 'SENT', 'DELIVERED', 'READ'];

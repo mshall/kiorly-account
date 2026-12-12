@@ -2,7 +2,7 @@ import { createHash, randomBytes } from 'node:crypto';
 import { orgTypesOf } from './mfa-policy.js';
 type Product = 'clinic' | 'pharmacy' | 'lab' | 'radiology' | 'dental';
 import { ulid } from 'ulid';
-import { E164 } from '@kiorex/otp-sender';
+import { E164 } from '@kiorly/otp-sender';
 import type { Account } from './accounts.js';
 import { HttpError, type Ctx } from './services.js';
 import { deriveWorkspaces, personalWorkspace, type Workspace } from './workspaces.js';

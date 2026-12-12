@@ -1,8 +1,8 @@
 import http from 'node:http';
 import { createHash, randomBytes, randomInt } from 'node:crypto';
 import { generateSync } from 'otplib';
-import { LogChannel } from '@kiorex/otp-sender';
-import { handleBackchannelLogout, jwksFromUrl, type VerifiedLogout } from '@kiorex/backchannel';
+import { LogChannel } from '@kiorly/otp-sender';
+import { handleBackchannelLogout, jwksFromUrl, type VerifiedLogout } from '@kiorly/backchannel';
 import { createApp, type DevIdp } from '../src/app.js';
 import { loadIdpConfig, runtimeFromEnv } from '../src/config.js';
 import { dropSchema } from '../src/db.js';

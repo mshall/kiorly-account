@@ -1,5 +1,5 @@
 /**
- * Kiorex Passport DEV-ONLY demo seed (synthetic data, see TEST_DATA.md).
+ * Kiorly Passport DEV-ONLY demo seed (synthetic data, see TEST_DATA.md).
  *   npx tsx scripts/seed-demo.ts            idempotent upsert (also (re)applies config/seed-users.json accounts + TOTP)
  *   npx tsx scripts/seed-demo.ts --reset    first removes ONLY the demo records (subs 01HZKXD*, demo_* ids, org_demo_*)
  * The running dev IdP reads config/seed-users.json at boot for the 000000 OTP test-number list: restart it after the first run.
@@ -43,6 +43,11 @@ for (const u of users) {
   await q(`INSERT INTO accounts (sub, phone, phone_verified, name, locale, roles, data_class) VALUES ($1,$2,true,$3,$4,$5,'DEMO')
            ON CONFLICT (sub) DO UPDATE SET phone=$2, phone_verified=true, name=$3, locale=$4, roles=$5, status='active', deleted_at=NULL, data_class='DEMO'`,
     [u.sub, u.phone, u.name, u.locale, JSON.stringify(u.roles)]);
+  // Control Center seats carry work emails (shall@ / admin.*@kiorly.com); keep them in sync on every seed.
+  if (u.email) {
+    await q(`UPDATE accounts SET email=$2, email_verified=$3 WHERE sub=$1`,
+      [u.sub, String(u.email).toLowerCase(), u.emailVerified === true]);
+  }
   if (u.totpSecret) await q(`INSERT INTO totp_credentials (sub, secret, confirmed_at) VALUES ($1,$2,now())
            ON CONFLICT (sub) DO UPDATE SET secret=$2, confirmed_at=COALESCE(totp_credentials.confirmed_at, now()), last_step=0`, [u.sub, u.totpSecret]);
 }
