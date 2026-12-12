@@ -545,8 +545,7 @@
       "roles": [
         "platform_owner",
         "super_admin"
-      ],
-      "totp": true
+      ]
     },
     {
       "sub": "01HZKXD0000000000000009101",
@@ -557,8 +556,7 @@
       "locale": "en",
       "roles": [
         "marketplace_super_admin"
-      ],
-      "totp": true
+      ]
     },
     {
       "sub": "01HZKXD0000000000000009102",
@@ -569,8 +567,7 @@
       "locale": "en",
       "roles": [
         "business_super_admin"
-      ],
-      "totp": true
+      ]
     },
     {
       "sub": "01HZKXD0000000000000009103",
@@ -581,8 +578,7 @@
       "locale": "en",
       "roles": [
         "ops_admin"
-      ],
-      "totp": true
+      ]
     },
     {
       "sub": "01HZKXD0000000000000009104",
@@ -593,8 +589,7 @@
       "locale": "en",
       "roles": [
         "finance"
-      ],
-      "totp": true
+      ]
     },
     {
       "sub": "01HZKXD0000000000000009105",
@@ -605,8 +600,7 @@
       "locale": "en",
       "roles": [
         "support"
-      ],
-      "totp": true
+      ]
     },
     {
       "sub": "01HZKXD0000000000000009106",
@@ -617,8 +611,7 @@
       "locale": "en",
       "roles": [
         "growth_admin"
-      ],
-      "totp": true
+      ]
     },
     {
       "sub": "01HZKXD0000000000000009107",
@@ -629,8 +622,7 @@
       "locale": "en",
       "roles": [
         "marketing"
-      ],
-      "totp": true
+      ]
     },
     {
       "sub": "01HZKXD0000000000000009108",
@@ -641,8 +633,7 @@
       "locale": "en",
       "roles": [
         "sales"
-      ],
-      "totp": true
+      ]
     },
     {
       "sub": "01HZKXD0000000000000009109",
@@ -653,8 +644,7 @@
       "locale": "en",
       "roles": [
         "legal"
-      ],
-      "totp": true
+      ]
     },
     {
       "sub": "01HZKXD0000000000000009110",
@@ -665,8 +655,7 @@
       "locale": "en",
       "roles": [
         "hr"
-      ],
-      "totp": true
+      ]
     },
     {
       "sub": "01HZKXD0000000000000009111",
@@ -677,8 +666,7 @@
       "locale": "en",
       "roles": [
         "pricing_publisher"
-      ],
-      "totp": true
+      ]
     },
     {
       "sub": "01HZKXD0000000000000009120",
@@ -689,8 +677,7 @@
       "locale": "en",
       "roles": [
         "kiorly_ops"
-      ],
-      "totp": true
+      ]
     },
     {
       "sub": "01HZKXD0000000000000009127",
@@ -701,8 +688,7 @@
       "locale": "en",
       "roles": [
         "kiorly_admin"
-      ],
-      "totp": true
+      ]
     },
     {
       "sub": "01HZKXD0000000000000009121",
@@ -713,8 +699,7 @@
       "locale": "en",
       "roles": [
         "kiorly_marketing"
-      ],
-      "totp": true
+      ]
     },
     {
       "sub": "01HZKXD0000000000000009122",
@@ -725,8 +710,7 @@
       "locale": "en",
       "roles": [
         "kiorly_sales"
-      ],
-      "totp": true
+      ]
     },
     {
       "sub": "01HZKXD0000000000000009123",
@@ -737,8 +721,7 @@
       "locale": "en",
       "roles": [
         "kiorly_finance"
-      ],
-      "totp": true
+      ]
     },
     {
       "sub": "01HZKXD0000000000000009124",
@@ -749,8 +732,7 @@
       "locale": "en",
       "roles": [
         "kiorly_legal"
-      ],
-      "totp": true
+      ]
     },
     {
       "sub": "01HZKXD0000000000000009125",
@@ -761,8 +743,7 @@
       "locale": "en",
       "roles": [
         "kiorly_hr"
-      ],
-      "totp": true
+      ]
     },
     {
       "sub": "01HZKXD0000000000000009126",
@@ -773,8 +754,7 @@
       "locale": "en",
       "roles": [
         "kiorly_support"
-      ],
-      "totp": true
+      ]
     }
   ]
 }
