@@ -2,7 +2,7 @@
 
 **Evidence:** founder named emails in chat; applied to Passport `config/seed-users.json` + `config/idp.json` allow-list + staging `test_phone_numbers`.  
 **Sign-in:** phone OTP; **MFA mandatory** for every seat role (`mfaPolicy.requiredForRoles`).  
-**Environments:** local seed + Cognito demo seed (staging / kx-test with `DEMO_SEED_ALLOWED`). **Not** auto-applied to pilot/prod Cognito.
+**Environments:** local seed + Cognito demo seed (staging / kx-test with `DEMO_SEED_ALLOWED`). Control Center shell is **ENABLED** for test/pilot/prod (default ON). Real Cognito attribute grants for pilot/prod seats still need operator MFA apply (demo seed refuses production pools).
 
 ## MFA (founder: verified)
 
