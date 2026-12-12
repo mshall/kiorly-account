@@ -20,6 +20,7 @@
     "db:reset": "npm run db:reset -w @kiorly/dev-idp",
     "dev:totp-secrets": "tsx scripts/local-totp.ts",
     "db:seed:demo": "DEMO_SEED_ALLOWED=true tsx scripts/seed-demo.ts",
+    "passport:apply-cc-holders": "node scripts/apply-control-center-holders.mjs",
     "test:e2e": "playwright test -c apps/passport-ui/e2e/playwright.config.ts",
     "demo-data:remove": "tsx scripts/demo-data-remove.ts",
     "identity:export": "tsx scripts/identity-export.ts",

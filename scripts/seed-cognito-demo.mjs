@@ -46,13 +46,19 @@ export function loadDemoUsers(file = join(root, "config", "seed-users.json")) {
 }
 
 export function attributesFor(u) {
-  return {
+  const attrs = {
     phone_number: u.phone,
     phone_number_verified: "true",
     name: u.name,
     locale: u.locale ?? "en",
     "custom:kx_roles": (u.roles ?? ["patient"]).join(","),
   };
+  // Control Center seats carry work emails (shall@ / admin.*@kiorly.com).
+  if (u.email) {
+    attrs.email = String(u.email).toLowerCase();
+    attrs.email_verified = u.emailVerified === true ? "true" : "false";
+  }
+  return attrs;
 }
 
 const randomPassword = () => `Aa1!${randomBytes(18).toString("base64url")}`; // never printed or stored; sign-in is phone OTP
