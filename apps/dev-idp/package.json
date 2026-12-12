@@ -1,5 +1,5 @@
 {
-  "name": "@kiorex/dev-idp",
+  "name": "@kiorly/dev-idp",
   "private": true,
   "version": "0.1.0",
   "type": "module",
@@ -10,9 +10,9 @@
     "db:reset": "tsx src/reset.ts"
   },
   "dependencies": {
-    "@kiorex/backchannel": "*",
-    "@kiorex/engines": "file:../../vendor/kiorex-engines-0.10.1.tgz",
-    "@kiorex/otp-sender": "*",
+    "@kiorly/backchannel": "*",
+    "@kiorly/engines": "file:../../vendor/kiorly-engines-0.26.0.tgz",
+    "@kiorly/otp-sender": "*",
     "@simplewebauthn/browser": "^14.0.0",
     "@simplewebauthn/server": "^14.1.0",
     "esbuild": "^0.28.2",

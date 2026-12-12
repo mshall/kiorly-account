@@ -34,9 +34,10 @@ describe('built site (test environment, mock leads, plans not wired)', () => {
       expect(html).toContain('property="og:image" content="https://site.example/assets/share/og-image.jpg"');
       expect(html).toContain('property="og:image:width" content="1200"'); expect(html).toContain('property="og:image:height" content="630"');
       expect(html).toContain('name="twitter:card" content="summary_large_image"'); expect(html).toContain('name="twitter:image" content="https://site.example/assets/share/og-image.jpg"');
-      expect(html).toContain('rel="apple-touch-icon" href="/assets/share/apple-touch-icon.png"'); expect(html).toContain('href="/assets/share/favicon-32.png"');
+      expect(html).toContain('rel="apple-touch-icon" href="/assets/share/apple-touch-icon.png"'); expect(html).toMatch(/rel="icon" href="\/assets\/share\/favicon-32\.[0-9a-f]{10}\.png"/); expect(html).toMatch(/rel="icon" href="\/assets\/brand\/favicon\.[0-9a-f]{10}\.svg"/); expect(html).toContain('rel="shortcut icon" href="/favicon.ico"');
     }
     expect(statSync(path.join(out, 'assets/share/og-image.jpg')).size).toBeLessThan(300 * 1024);
+    expect(existsSync(path.join(out, 'favicon.ico'))).toBe(true); expect(readFileSync(path.join(out, 'favicon.ico')).readUInt16LE(2)).toBe(1); // a real ICO, not the 404 page
     for (const f of ['apple-touch-icon.png', 'favicon-32.png', 'icon-192.png', 'icon-512.png']) expect(existsSync(path.join(out, 'assets/share', f))).toBe(true);
   });
 
@@ -265,9 +266,13 @@ describe('landing chapters', () => {
     for (const l of ['ar', 'en'] as const) {
       const h = read(out, `${l}/index.html`);
       expect(h.match(/<li class="vcard /g)).toHaveLength(6);
-      const surgical = /<section class="sec alt" id="surgical"[\s\S]*?<\/section>/.exec(h)![0];
-      expect(surgical).toContain(l === 'ar' ? 'معاينة' : 'Preview');
-      expect(surgical).not.toMatch(/book surgery|احجز عمليت/i);
+      // surgery lives under solutions: the home page links to it, and its own page is labelled a preview with no booking claim
+      const sol = /<section class="sec alt" id="solutions"[\s\S]*?<\/section>/.exec(h)![0];
+      expect(sol).toContain(`/${l}/surgical-partners/`);
+      expect(h).not.toContain('id="surgical"');
+      const page = read(out, `${l}/surgical-partners/index.html`);
+      expect(page).toContain(l === 'ar' ? 'معاينة' : 'Preview');
+      expect(page).not.toMatch(/book surgery|احجز عمليت/i);
       expect(h).toContain(l === 'ar' ? 'المساعد غير متاح للعموم بعد' : 'The assistant is not generally available yet');
       expect(h).toContain(l === 'ar' ? 'بيانات تجريبية' : 'Demo data');
     }
@@ -278,6 +283,6 @@ describe('landing chapters', () => {
     const h = read(out, 'en/index.html');
     expect(h).toContain(`<script src="/assets/${name}" defer></script>`);
     expect(h).not.toMatch(/\sstyle="/); // the policy is style-src 'self'
-    for (const line of ['Summarise this morning', 'Inquiry', 'Surgical partners']) expect(h).toContain(line);
+    for (const line of ['Summarise this morning', 'Surgical partners']) expect(h).toContain(line);
   });
 });

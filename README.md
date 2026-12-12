@@ -1,10 +1,10 @@
 <div align="center">
 
-<img src="Docs/assets/kiorex-logo-lockup.svg" alt="Kiorex Passport" height="72">
+<img src="Docs/assets/kiorex-logo-lockup.svg" alt="Kiorly Passport" height="72">
 
-# Kiorex Passport (`kiorex-account`)
+# Kiorly Passport (`kiorex-account`)
 
-**One sign-in for the whole Kiorex ecosystem.** Phone OTP, passkeys, family accounts, organisations and back-channel logout, with no clinical data in identity.
+**One sign-in for the whole Kiorly ecosystem.** Phone OTP, passkeys, family accounts, organisations and back-channel logout, with no clinical data in identity.
 
 ![OIDC](https://img.shields.io/badge/OIDC-auth%20code%20%2B%20PKCE-3730A3)
 ![Managed IdP](https://img.shields.io/badge/prod-managed%20IdP%20(Cognito%20default)-0369A1)
@@ -25,7 +25,7 @@
 
 ## What and why
 
-Kiorex Passport (user-facing name; host `account.kiorex.com`; technical name `kiorex-account`) is the shared OIDC identity for Kiorex, Kiorly Clinic and the other products (KX-04, ADR-012/013). Patients sign in with a phone number and a one-time code, optionally add a passkey, and manage family, linked accounts, organisations, sessions and their own data from a self-service web UI. Production runs on a **managed IdP** (default Cognito, vendor decision still open: [IDP_SCORECARD](Docs/IDP_SCORECARD.md)), so this repo holds the **config-as-code**, a **local-only dev OIDC provider** that mirrors the contract, the OTP sender and the back-channel logout helpers. There is no custom crypto in production.
+Kiorly Passport (user-facing name; host `account.kiorex.com`; technical name `kiorex-account`) is the shared OIDC identity for Kiorly, Kiorly Clinic and the other products (KX-04, ADR-012/013). Patients sign in with a phone number and a one-time code, optionally add a passkey, and manage family, linked accounts, organisations, sessions and their own data from a self-service web UI. Production runs on a **managed IdP** (default Cognito, vendor decision still open: [IDP_SCORECARD](Docs/IDP_SCORECARD.md)), so this repo holds the **config-as-code**, a **local-only dev OIDC provider** that mirrors the contract, the OTP sender and the back-channel logout helpers. There is no custom crypto in production.
 
 <img src="Docs/assets/passport-architecture.svg" alt="Passport architecture" width="100%">
 
@@ -68,7 +68,7 @@ Full trace with tests per requirement: [Docs/IDENTITY.md](Docs/IDENTITY.md).
 ```mermaid
 flowchart LR
   subgraph Clients
-    W[Kiorex web :5180]
+    W[Kiorly web :5180]
     O[Ops console :5181]
     M[Expo app]
     K[Kiorly Clinic :5174]
@@ -86,7 +86,7 @@ flowchart LR
   CFG --> IDP
   IDP --> OTP
   IDP --> BC
-  BC -. logout_token .-> API[Kiorex API :4000]
+  BC -. logout_token .-> API[Kiorly API :4000]
   BC -. logout_token .-> KAPI[Kiorly API :3010]
 ```
 
@@ -99,7 +99,7 @@ sequenceDiagram
   participant A as App
   participant P as Passport
   participant S as OTP sender (mock)
-  participant X as Kiorex API
+  participant X as Kiorly API
   A->>P: /auth (code_challenge S256)
   P->>S: send OTP to phone
   S-->>P: delivered (dev inbox)
@@ -254,14 +254,14 @@ Work on `main` through pull requests. Use Conventional Commits with requirement 
 | **SCIM** | Standard for provisioning users and groups from an organisation's directory |
 | **KA-xx** | Requirement IDs from KX-04 |
 
-<div align="center"><sub>Private repository. Part of <a href="https://github.com/mshall/kiorex-workspace">Kiorex v2</a>.</sub></div>
+<div align="center"><sub>Private repository. Part of <a href="https://github.com/mshall/kiorex-workspace">Kiorly v2</a>.</sub></div>
 
 
 ---
 
 ## Status and documentation (1 Dec 2026)
 
-Kiorex Passport: OIDC identity provider for every product (dev IdP, unified login, SCIM, back-channel logout, MFA policy).
+Kiorly Passport: OIDC identity provider for every product (dev IdP, unified login, SCIM, back-channel logout, MFA policy).
 
 | Area | Status |
 |---|---|

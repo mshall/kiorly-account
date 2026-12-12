@@ -1,8 +1,8 @@
 {
-  "name": "kiorex-account",
+  "name": "kiorly-account",
   "private": true,
   "version": "0.1.0",
-  "description": "Kiorex Passport: IdP configuration-as-code, local dev OIDC provider, OTP sender, back-channel logout helpers",
+  "description": "Kiorly Passport: IdP configuration-as-code, local dev OIDC provider, OTP sender, back-channel logout helpers",
   "type": "module",
   "workspaces": [
     "apps/*",
@@ -12,14 +12,15 @@
     "node": ">=26.13.0"
   },
   "scripts": {
-    "dev": "npm run dev -w @kiorex/dev-idp",
+    "dev": "npm run dev -w @kiorly/dev-idp",
     "build": "npm run build --workspaces --if-present",
     "typecheck": "tsc -b",
     "test": "vitest run",
     "test:unit": "vitest run packages",
-    "db:reset": "npm run db:reset -w @kiorex/dev-idp",
+    "db:reset": "npm run db:reset -w @kiorly/dev-idp",
     "dev:totp-secrets": "tsx scripts/local-totp.ts",
     "db:seed:demo": "DEMO_SEED_ALLOWED=true tsx scripts/seed-demo.ts",
+    "passport:apply-cc-holders": "node scripts/apply-control-center-holders.mjs",
     "test:e2e": "playwright test -c apps/passport-ui/e2e/playwright.config.ts",
     "demo-data:remove": "tsx scripts/demo-data-remove.ts",
     "identity:export": "tsx scripts/identity-export.ts",

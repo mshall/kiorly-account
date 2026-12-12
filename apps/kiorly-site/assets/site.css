@@ -380,3 +380,9 @@ html[data-kiorly-product=nurse]{--accent:#DB2777;--prod:#DB2777;--prod-text:#D72
 .ws-stats>*{min-width:0}.ws-stats .kc-label,.ws-stats .kc-stat{overflow-wrap:anywhere;white-space:normal}
 /* without the page script the dashboard shows every panel and is very tall: keep the heading and the primary action at the top of the first screen */
 html:not(.js) .hero-grid{align-items:start}
+/* guided sandbox (/try/): preview label, step card, workspace view, billed/collected/outstanding table */
+.gd-task{padding:2.5rem 0;border-top:1px solid var(--line)}.gd-banner{margin:1rem 0;padding:.75rem 1rem;border-radius:12px;background:var(--warn-bg);color:var(--warn-ink);font-weight:600}
+.gd-meta{display:flex;gap:.75rem;align-items:center;flex-wrap:wrap;color:var(--muted)}.gd-grid{display:grid;gap:1rem;grid-template-columns:1fr}@media (min-width:56rem){.gd-grid{grid-template-columns:1fr 1fr}}
+.gd-step{color:var(--muted);margin:0}.gd-prompt{font-size:1.15rem;font-weight:600;margin:.25rem 0}.gd-opts{display:flex;gap:.5rem;flex-wrap:wrap}.gd-cons{min-height:3rem;margin:.5rem 0;color:var(--ink)}
+.gd-tools{display:flex;gap:.5rem;flex-wrap:wrap;margin:0}.gd-empty{color:var(--muted)}.gd-ok{color:var(--ok)}.gd-notes{margin-top:1rem}.gd-notes summary{cursor:pointer;min-height:44px;display:flex;align-items:center}
+.gd-money{width:100%;border-collapse:collapse;margin-top:.75rem}.gd-money th,.gd-money td{padding:.5rem .25rem;border-top:1px solid var(--line);text-align:start}.gd-money td{font-weight:600}

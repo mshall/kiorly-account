@@ -1,4 +1,4 @@
-/* Kiorex Passport web UI. Tokens come from /static/brand/tokens.css (_brand); this file only adds semantic colours and layout.
+/* Kiorly Passport web UI. Tokens come from /static/brand/tokens.css (_brand); this file only adds semantic colours and layout.
    Logical properties everywhere so the layout mirrors in RTL. Touch targets >= 44px. */
 @import './brand/cards/paper.css';
 /* Semantic aliases onto the brand tokens (tokens.css owns light + dark). */

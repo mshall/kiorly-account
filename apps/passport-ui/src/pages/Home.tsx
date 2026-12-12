@@ -74,7 +74,7 @@ export function HomePage() {
         <Link to="/account/orgs" className="shortcut">{t('nav.orgs')}</Link>
         <Link to="/account/privacy" className="shortcut">{t('nav.privacy')}</Link>
         <Link to="/account/apps" className="shortcut">{t('nav.apps')}</Link>
-        {cfg.kiorexWebUrl ? <a href={cfg.kiorexWebUrl} className="shortcut">{t('app.openKiorex')}</a> : null}
+        {cfg.kiorlyWebUrl ? <a href={cfg.kiorlyWebUrl} className="shortcut">{t('app.openKiorly')}</a> : null}
       </nav>
       {summary.error ? <Alert kind="warning">{t('err.unknown')}</Alert> : null}
     </>

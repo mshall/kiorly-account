@@ -79,7 +79,7 @@ locals {
       // NEEDS_HUMAN: no acr/amr yet. Cognito does not tell this trigger which factor was used, so step-up routes refuse Cognito
       // tokens (fail closed). Never set acr=mfa here without a server-side record of the second factor.
       // NOTE: Cognito access tokens carry client_id (not aud); the audience claim 'kiorex-api' of INTEGRATION.md is
-      // enforced via the resource-server scope - Kiorex API must validate scope/client_id (NEEDS_HUMAN, see README).
+      // enforced via the resource-server scope - Kiorly API must validate scope/client_id (NEEDS_HUMAN, see README).
       exports.handler = async (event) => {
         const a = event.request.userAttributes || {};
         const roles = String(a["custom:kx_roles"] || "patient").split(",").map((s) => s.trim()).filter(Boolean);
@@ -293,11 +293,11 @@ resource "aws_lambda_permission" "cognito" {
 
 resource "aws_cognito_resource_server" "api" {
   identifier   = var.resource_server_identifier
-  name         = "Kiorex Passport"
+  name         = "Kiorly Passport"
   user_pool_id = aws_cognito_user_pool.this.id
   scope {
     scope_name        = "access"
-    scope_description = "Access the Kiorex API as the signed-in user"
+    scope_description = "Access the Kiorly API as the signed-in user"
   }
   scope {
     scope_name        = "kx"

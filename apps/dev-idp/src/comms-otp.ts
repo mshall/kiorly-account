@@ -1,11 +1,11 @@
 import { randomUUID } from 'node:crypto';
-import { commsClient } from '@kiorex/engines';
-import type { OtpChannel, OtpMessage } from '@kiorex/otp-sender';
+import { commsClient } from '@kiorly/engines';
+import type { OtpChannel, OtpMessage } from '@kiorly/otp-sender';
 import type { Pool } from './db.js';
 import { resolveSecretRef } from './provider.js';
 
 /**
- * ADR-101 F4b: Passport sign-in codes through the Kiorex communication hub (contracts 1.44.0: product `kiorex-account`, purpose OTP, template `account.otp`,
+ * ADR-101 F4b: Passport sign-in codes through the Kiorly communication hub (contracts 1.44.0: product `kiorex-account`, purpose OTP, template `account.otp`,
  * WhatsApp then SMS chosen by the hub). Behind the launch-locked flag `account.otp_via_hub` (off by default).
  *
  * The code travels ONLY in the signed request (commsClient) from the durable `comms_outbox`, never in an event or a log line. A row is sent at once; if the
@@ -62,13 +62,15 @@ export class PgCommsOutbox implements commsClient.CommsOutboxStore {
 
 export interface HubOtpConfig { baseUrl: string; productKey: string; secret: string; orgId: string }
 
-/** Hub settings from the environment, or null (then the legacy channel stays). The secret comes by reference only (KIOREX_COMMS_SECRET_REF, e.g. env:NAME). */
-export function hubOtpConfigFromEnv(env: NodeJS.ProcessEnv = process.env): HubOtpConfig | null {
-  const baseUrl = (env.KIOREX_COMMS_URL ?? '').trim(); const productKey = (env.KIOREX_COMMS_PRODUCT_KEY ?? '').trim();
-  const secret = resolveSecretRef(env.KIOREX_COMMS_SECRET_REF, env);
+/** Hub settings from the environment, or null (then the legacy channel stays). The secret comes by reference only (KIORLY_COMMS_SECRET_REF, e.g. env:NAME; the legacy KIOREX_COMMS_* keys are still read as a fallback). */
+export function hubOtpConfigFromEnv(raw: NodeJS.ProcessEnv = process.env): HubOtpConfig | null {
+  const pick = (k: string) => raw[`KIORLY_COMMS_${k}`] || raw[`KIOREX_COMMS_${k}`]; // new key wins, legacy key is the fallback (12 Dec 2026)
+  const env: NodeJS.ProcessEnv = { ...raw, KIORLY_COMMS_URL: pick('URL'), KIORLY_COMMS_PRODUCT_KEY: pick('PRODUCT_KEY'), KIORLY_COMMS_SECRET_REF: pick('SECRET_REF'), KIORLY_COMMS_ORG_ID: pick('ORG_ID') };
+  const baseUrl = (env.KIORLY_COMMS_URL ?? '').trim(); const productKey = (env.KIORLY_COMMS_PRODUCT_KEY ?? '').trim();
+  const secret = resolveSecretRef(env.KIORLY_COMMS_SECRET_REF, env);
   if (!/^https?:\/\/[^\s]+$/.test(baseUrl) || !productKey || !secret) return null;
   if (env.NODE_ENV === 'production' && !baseUrl.startsWith('https://')) return null;
-  return { baseUrl, productKey, secret, orgId: (env.KIOREX_COMMS_ORG_ID ?? 'passport').trim() || 'passport' };
+  return { baseUrl, productKey, secret, orgId: (env.KIORLY_COMMS_ORG_ID ?? 'passport').trim() || 'passport' };
 }
 
 const fetchHttp: commsClient.CommsHttp = async (r) => {

@@ -36,7 +36,7 @@ export function renderApp(ui: ReactElement, o: { api?: Api; lang?: Lang; path?: 
   const lang = o.lang ?? 'en';
   try { localStorage.setItem('kx-lang', lang); } catch { /* ignore */ } // an explicit language choice wins over the account locale
   window.history.replaceState({}, '', o.path ?? '/account');
-  const auth = new Auth({ issuer: 'http://idp', clientId: 'kiorex-passport-web', kiorexWebUrl: 'http://localhost:5180' }, undefined, vi.fn() as never, { assign: vi.fn(), origin: 'http://idp' });
+  const auth = new Auth({ issuer: 'http://idp', clientId: 'kiorex-passport-web', kiorlyWebUrl: 'http://localhost:5180' }, undefined, vi.fn() as never, { assign: vi.fn(), origin: 'http://idp' });
   const api = o.api ?? fakeApi();
   const view = render(
     <I18nProvider initial={lang}>

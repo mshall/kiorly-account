@@ -1,6 +1,6 @@
 import { randomString, sha256b64u } from './util';
 
-export interface AuthConfig { issuer: string; clientId: string; kiorexWebUrl?: string }
+export interface AuthConfig { issuer: string; clientId: string; kiorlyWebUrl?: string }
 export interface AuthLike {
   token(): string | null;
   refresh(): Promise<boolean>;

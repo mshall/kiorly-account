@@ -12,7 +12,7 @@ const EMAIL = /^[^\s@]{1,64}@[a-z0-9]([a-z0-9-]*[a-z0-9])?(\.[a-z0-9]([a-z0-9-]*
 const hash = (sub: string, email: string, code: string) => createHash('sha256').update(`${sub}\n${email}\n${code}`).digest('hex');
 
 /**
- * Verified e-mail for the `email` and `email_verified` claims (gap closure: Kiorex corporate benefits accept a domain e-mail only when the claim is an explicit true).
+ * Verified e-mail for the `email` and `email_verified` claims (gap closure: Kiorly corporate benefits accept a domain e-mail only when the claim is an explicit true).
  * The e-mail is the person's own and optional. It is NEVER verified by being typed: a six-digit code goes to that address (the mock e-mail channel writes the dev inbox, like every
  * other message) and `email_verified` becomes true only when the person sends the code back. Changing the address resets the flag. At most 5 attempts per code, one resend a minute.
  */

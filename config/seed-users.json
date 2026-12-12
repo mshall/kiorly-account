@@ -33,7 +33,7 @@
     {
       "sub": "01HZKXD0000000000000001001",
       "phone": "+201000001001",
-      "name": "هدى محمود",
+      "name": "\u0647\u062f\u0649 \u0645\u062d\u0645\u0648\u062f",
       "locale": "ar",
       "roles": [
         "patient"
@@ -42,7 +42,7 @@
     {
       "sub": "01HZKXD0000000000000001002",
       "phone": "+201000001002",
-      "name": "سمير علي نصار",
+      "name": "\u0633\u0645\u064a\u0631 \u0639\u0644\u064a \u0646\u0635\u0627\u0631",
       "locale": "ar",
       "roles": [
         "patient"
@@ -60,7 +60,7 @@
     {
       "sub": "01HZKXD0000000000000001004",
       "phone": "+201000001004",
-      "name": "نورهان فتحي",
+      "name": "\u0646\u0648\u0631\u0647\u0627\u0646 \u0641\u062a\u062d\u064a",
       "locale": "ar",
       "roles": [
         "patient"
@@ -69,7 +69,7 @@
     {
       "sub": "01HZKXD0000000000000001005",
       "phone": "+201000001005",
-      "name": "محمود السيد",
+      "name": "\u0645\u062d\u0645\u0648\u062f \u0627\u0644\u0633\u064a\u062f",
       "locale": "ar",
       "roles": [
         "patient"
@@ -96,7 +96,7 @@
     {
       "sub": "01HZKXD0000000000000001008",
       "phone": "+201000001008",
-      "name": "داليا إبراهيم",
+      "name": "\u062f\u0627\u0644\u064a\u0627 \u0625\u0628\u0631\u0627\u0647\u064a\u0645",
       "locale": "ar",
       "roles": [
         "patient"
@@ -114,7 +114,7 @@
     {
       "sub": "01HZKXD0000000000000001010",
       "phone": "+201000001010",
-      "name": "هبة صلاح",
+      "name": "\u0647\u0628\u0629 \u0635\u0644\u0627\u062d",
       "locale": "ar",
       "roles": [
         "patient"
@@ -132,7 +132,7 @@
     {
       "sub": "01HZKXD0000000000000001012",
       "phone": "+201000001012",
-      "name": "رنا خالد",
+      "name": "\u0631\u0646\u0627 \u062e\u0627\u0644\u062f",
       "locale": "ar",
       "roles": [
         "patient"
@@ -150,7 +150,7 @@
     {
       "sub": "01HZKXD0000000000000002002",
       "phone": "+201000002002",
-      "name": "سارة لطفي",
+      "name": "\u0633\u0627\u0631\u0629 \u0644\u0637\u0641\u064a",
       "locale": "ar",
       "roles": [
         "patient"
@@ -177,7 +177,7 @@
     {
       "sub": "01HZKXD0000000000000002005",
       "phone": "+201000002005",
-      "name": "دينا وجدي",
+      "name": "\u062f\u064a\u0646\u0627 \u0648\u062c\u062f\u064a",
       "locale": "ar",
       "roles": [
         "patient"
@@ -280,7 +280,7 @@
     {
       "sub": "01HZKXD0000000000000001013",
       "phone": "+201000001013",
-      "name": "نبيلة حمدي",
+      "name": "\u0646\u0628\u064a\u0644\u0629 \u062d\u0645\u062f\u064a",
       "locale": "ar",
       "roles": [
         "patient"
@@ -524,6 +524,237 @@
         "kiorly_support"
       ],
       "totp": true
+    },
+    {
+      "sub": "01HZKXD0000000000000009028",
+      "phone": "+201000009028",
+      "name": "Demo Kiorly for Business Super Admin",
+      "locale": "en",
+      "roles": [
+        "business_super_admin"
+      ],
+      "totp": true
+    },
+    {
+      "sub": "01HZKXD0000000000000009100",
+      "phone": "+201000009100",
+      "name": "Platform Owner (Shall)",
+      "email": "shall@kiorly.com",
+      "emailVerified": true,
+      "locale": "en",
+      "roles": [
+        "platform_owner",
+        "super_admin"
+      ]
+    },
+    {
+      "sub": "01HZKXD0000000000000009101",
+      "phone": "+201000009101",
+      "name": "Marketplace Super Admin",
+      "email": "admin.marketplace@kiorly.com",
+      "emailVerified": true,
+      "locale": "en",
+      "roles": [
+        "marketplace_super_admin"
+      ]
+    },
+    {
+      "sub": "01HZKXD0000000000000009102",
+      "phone": "+201000009102",
+      "name": "Business Super Admin",
+      "email": "admin.business@kiorly.com",
+      "emailVerified": true,
+      "locale": "en",
+      "roles": [
+        "business_super_admin"
+      ]
+    },
+    {
+      "sub": "01HZKXD0000000000000009103",
+      "phone": "+201000009103",
+      "name": "Ops Admin",
+      "email": "admin.ops@kiorly.com",
+      "emailVerified": true,
+      "locale": "en",
+      "roles": [
+        "ops_admin"
+      ]
+    },
+    {
+      "sub": "01HZKXD0000000000000009104",
+      "phone": "+201000009104",
+      "name": "Finance Admin",
+      "email": "admin.finance@kiorly.com",
+      "emailVerified": true,
+      "locale": "en",
+      "roles": [
+        "finance"
+      ]
+    },
+    {
+      "sub": "01HZKXD0000000000000009105",
+      "phone": "+201000009105",
+      "name": "Support Admin",
+      "email": "admin.support@kiorly.com",
+      "emailVerified": true,
+      "locale": "en",
+      "roles": [
+        "support"
+      ]
+    },
+    {
+      "sub": "01HZKXD0000000000000009106",
+      "phone": "+201000009106",
+      "name": "Growth Admin",
+      "email": "admin.growth@kiorly.com",
+      "emailVerified": true,
+      "locale": "en",
+      "roles": [
+        "growth_admin"
+      ]
+    },
+    {
+      "sub": "01HZKXD0000000000000009107",
+      "phone": "+201000009107",
+      "name": "Marketing Admin",
+      "email": "admin.marketing@kiorly.com",
+      "emailVerified": true,
+      "locale": "en",
+      "roles": [
+        "marketing"
+      ]
+    },
+    {
+      "sub": "01HZKXD0000000000000009108",
+      "phone": "+201000009108",
+      "name": "Sales Admin",
+      "email": "admin.sales@kiorly.com",
+      "emailVerified": true,
+      "locale": "en",
+      "roles": [
+        "sales"
+      ]
+    },
+    {
+      "sub": "01HZKXD0000000000000009109",
+      "phone": "+201000009109",
+      "name": "Legal Admin",
+      "email": "admin.legal@kiorly.com",
+      "emailVerified": true,
+      "locale": "en",
+      "roles": [
+        "legal"
+      ]
+    },
+    {
+      "sub": "01HZKXD0000000000000009110",
+      "phone": "+201000009110",
+      "name": "HR Admin",
+      "email": "admin.hr@kiorly.com",
+      "emailVerified": true,
+      "locale": "en",
+      "roles": [
+        "hr"
+      ]
+    },
+    {
+      "sub": "01HZKXD0000000000000009111",
+      "phone": "+201000009111",
+      "name": "Pricing Publisher",
+      "email": "admin.pricing@kiorly.com",
+      "emailVerified": true,
+      "locale": "en",
+      "roles": [
+        "pricing_publisher"
+      ]
+    },
+    {
+      "sub": "01HZKXD0000000000000009120",
+      "phone": "+201000009120",
+      "name": "Business Ops Admin",
+      "email": "admin.business.ops@kiorly.com",
+      "emailVerified": true,
+      "locale": "en",
+      "roles": [
+        "kiorly_ops"
+      ]
+    },
+    {
+      "sub": "01HZKXD0000000000000009127",
+      "phone": "+201000009127",
+      "name": "Business Admin",
+      "email": "admin.business.admin@kiorly.com",
+      "emailVerified": true,
+      "locale": "en",
+      "roles": [
+        "kiorly_admin"
+      ]
+    },
+    {
+      "sub": "01HZKXD0000000000000009121",
+      "phone": "+201000009121",
+      "name": "Business Marketing Admin",
+      "email": "admin.business.marketing@kiorly.com",
+      "emailVerified": true,
+      "locale": "en",
+      "roles": [
+        "kiorly_marketing"
+      ]
+    },
+    {
+      "sub": "01HZKXD0000000000000009122",
+      "phone": "+201000009122",
+      "name": "Business Sales Admin",
+      "email": "admin.business.sales@kiorly.com",
+      "emailVerified": true,
+      "locale": "en",
+      "roles": [
+        "kiorly_sales"
+      ]
+    },
+    {
+      "sub": "01HZKXD0000000000000009123",
+      "phone": "+201000009123",
+      "name": "Business Finance Admin",
+      "email": "admin.business.finance@kiorly.com",
+      "emailVerified": true,
+      "locale": "en",
+      "roles": [
+        "kiorly_finance"
+      ]
+    },
+    {
+      "sub": "01HZKXD0000000000000009124",
+      "phone": "+201000009124",
+      "name": "Business Legal Admin",
+      "email": "admin.business.legal@kiorly.com",
+      "emailVerified": true,
+      "locale": "en",
+      "roles": [
+        "kiorly_legal"
+      ]
+    },
+    {
+      "sub": "01HZKXD0000000000000009125",
+      "phone": "+201000009125",
+      "name": "Business HR Admin",
+      "email": "admin.business.hr@kiorly.com",
+      "emailVerified": true,
+      "locale": "en",
+      "roles": [
+        "kiorly_hr"
+      ]
+    },
+    {
+      "sub": "01HZKXD0000000000000009126",
+      "phone": "+201000009126",
+      "name": "Business Support Admin",
+      "email": "admin.business.support@kiorly.com",
+      "emailVerified": true,
+      "locale": "en",
+      "roles": [
+        "kiorly_support"
+      ]
     }
   ]
 }

@@ -1,10 +1,10 @@
 import { createHash } from 'node:crypto';
-import { auditChain } from '@kiorex/engines';
+import { auditChain } from '@kiorly/engines';
 import type { Pool } from './db.js';
 
 /**
  * Passport auth event log (dev analogue of KA-12; production = CloudTrail/IdP logs -> immutable bucket, 2y), made tamper-evident with the shared
- * @kiorex/engines auditChain (E48): rows are appended plainly, and a seal job chains every row older than a safety margin into numbered checkpoints
+ * @kiorly/engines auditChain (E48): rows are appended plainly, and a seal job chains every row older than a safety margin into numbered checkpoints
  * (audit_checkpoints). verifyAudit recomputes every sealed segment; rows newer than the last seal are reported as unsealed, never as valid.
  *
  * Before 4 Dec 2026 each row carried its own hash (prev_hash, hash). Those rows stay as they are: the first seal is refused while their links are

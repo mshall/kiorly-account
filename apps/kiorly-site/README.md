@@ -1,14 +1,14 @@
-# @kiorex/kiorly-site: the Kiorly public site (single-page index + join flow)
+# @kiorly/kiorly-site: the Kiorly public site (single-page index + join flow)
 
 Static, bilingual (Arabic right to left and English), light theme, no framework. A Node build script renders the pages to HTML, esbuild bundles three tiny scripts, and `dist/` is ready for **S3 + CloudFront** at the registry service `kiorly.marketing` (`test.kiorly.com` now, `kiorly.com` in production; ADR-059). Since 28 Nov 2026 the home page is a rich **single-page experience** with the full lead pipeline behind it (platform `Docs/LEADS.md`).
 
 | Page | Content |
 |---|---|
 | `/` | language chooser. Script: stored choice (`kiorly-lang`, localStorage and cookie) else **Arabic** (the browser language is not consulted), `location.replace` to `/ar/` or `/en/` keeping query and hash. Without JavaScript and for crawlers it shows both links; canonical `/`, hreflang ar/en/x-default |
-| `/<lang>/` | hero with an illustrative one-patient journey across the products, **the five verticals** (Clinic, Pharmacy, Lab, Radiology, Dental, each with status: Available or Beta pilot), how joining works (scroll-driven line), product details (the five plus Nurse, staff app, hospitals and chains: benefits, standalone vs connected, flow, mock-up), who it is for (clinics, pharmacies, labs, imaging, dental, patients), the shared platform (Passport, marketplace, patient app, electronic prescriptions shown only as a draft under legal review), standalone vs connected, what connecting to Kiorex adds (marketplace, bookings, Passport, Pay, growth engine, commission visible to both sides, reconciliation, order flows) with a diagram, four journeys, security and privacy, **plans (live, from the platform)**, FAQ, and the **Join us** form |
+| `/<lang>/` | hero with an illustrative one-patient journey across the products, **the five verticals** (Clinic, Pharmacy, Lab, Radiology, Dental, each with status: Available or Beta pilot), how joining works (scroll-driven line), product details (the five plus Nurse, staff app, hospitals and chains: benefits, standalone vs connected, flow, mock-up), who it is for (clinics, pharmacies, labs, imaging, dental, patients), the shared platform (Passport, marketplace, patient app, electronic prescriptions shown only as a draft under legal review), standalone vs connected, what connecting to Kiorly adds (marketplace, bookings, Passport, Pay, growth engine, commission visible to both sides, reconciliation, order flows) with a diagram, four journeys, security and privacy, **plans (live, from the platform)**, FAQ, and the **Join us** form |
 | `404.html`, `robots.txt`, `sitemap.xml` (production only) | |
 
-Illustrations and "screenshots" are inline SVG generated in `src/art.ts` (illustrative mock-ups with no real data; text inside them is localised and mirrored for RTL). Logos: the Kiorly lockups and marks (identical to `_brand/dist/svg/kiorly-*`, guarded) and the **founder Kiorly logo** (`assets/brand/kiorly-*`, copied byte for byte from the brand kit, parity tested, shown only in "Kiorly by Kiorex" places at 120 px or wider). Fonts: Jost, IBM Plex Sans Arabic and Plus Jakarta Sans SemiBold (SIL OFL, `assets/vendor/OFL.txt`).
+Illustrations and "screenshots" are inline SVG generated in `src/art.ts` (illustrative mock-ups with no real data; text inside them is localised and mirrored for RTL). Logos: the Kiorly lockups and marks (identical to `_brand/dist/svg/kiorly-*`, guarded) and the **founder Kiorly logo** (`assets/brand/kiorly-*`, copied byte for byte from the brand kit, parity tested, shown only in "Kiorly by Kiorly" places at 120 px or wider). Fonts: Jost, IBM Plex Sans Arabic and Plus Jakarta Sans SemiBold (SIL OFL, `assets/vendor/OFL.txt`).
 
 ## Redesign (1 Dec 2026)
 
@@ -38,9 +38,9 @@ Per-language title, description, canonical, hreflang (ar, en, x-default), Open G
 Every host comes from the registry (no host literal in code):
 
 ```
-npm run env:emit -w @kiorex/kiorly-site -- --env test      # KIORLY_SITE_ENV, KIORLY_SITE_ORIGIN, KIORLY_HOME_URL, KIORLY_LEAD_ENDPOINT
-npm run build -w @kiorex/kiorly-site -- --env test         # same values read from the registry, then builds dist/
-KIORLY_SITE_ENV=test KIORLY_SITE_ORIGIN=... KIORLY_HOME_URL=... KIORLY_LEAD_ENDPOINT=... npm run build -w @kiorex/kiorly-site   # explicit values
+npm run env:emit -w @kiorly/kiorly-site -- --env test      # KIORLY_SITE_ENV, KIORLY_SITE_ORIGIN, KIORLY_HOME_URL, KIORLY_LEAD_ENDPOINT
+npm run build -w @kiorly/kiorly-site -- --env test         # same values read from the registry, then builds dist/
+KIORLY_SITE_ENV=test KIORLY_SITE_ORIGIN=... KIORLY_HOME_URL=... KIORLY_LEAD_ENDPOINT=... npm run build -w @kiorly/kiorly-site   # explicit values
 ```
 
 | Variable | Meaning |
@@ -67,7 +67,7 @@ The visitor's choice (`product`, `plan`, `cadence`, `country`, `channel`) lives 
 
 ## The join form
 
-Five steps (how to join + provider type; the business, with fields that depend on the type; contact and location; licences and plan; preferences, review and consent). The two choices **Standalone** / **Standalone and connected to Kiorex** are in the page (cards) and as the first step. Picklists come from the live `GET <endpoint>/config` (edited in the admin Settings) with `src/form-defaults.json` as the offline default (regenerate from the platform: `scripts/emit-lead-form-defaults.ts`). Client validation mirrors the platform rules (`src/lead.ts`); the server stays the authority (400 `VALIDATION_FAILED { fields }` sends the visitor to the right step). Spam control on this side: a hidden honeypot; the platform adds strict validation, body limit, rate limits and idempotency (`Idempotency-Key`, one key per attempt, reused on retries). No CAPTCHA. Nothing the visitor types is stored in the browser or the URL. Success screen: reference number (`KL-XXXXXXXX`), copy button, what happens next.
+Five steps (how to join + provider type; the business, with fields that depend on the type; contact and location; licences and plan; preferences, review and consent). The two choices **Standalone** / **Standalone and connected to Kiorly** are in the page (cards) and as the first step. Picklists come from the live `GET <endpoint>/config` (edited in the admin Settings) with `src/form-defaults.json` as the offline default (regenerate from the platform: `scripts/emit-lead-form-defaults.ts`). Client validation mirrors the platform rules (`src/lead.ts`); the server stays the authority (400 `VALIDATION_FAILED { fields }` sends the visitor to the right step). Spam control on this side: a hidden honeypot; the platform adds strict validation, body limit, rate limits and idempotency (`Idempotency-Key`, one key per attempt, reused on retries). No CAPTCHA. Nothing the visitor types is stored in the browser or the URL. Success screen: reference number (`KL-XXXXXXXX`), copy button, what happens next.
 
 Payload (JSON, no credentials, no referrer): see `buildPayload` in `src/lead.ts` and platform `apps/api/src/leads/lead-validation.ts`.
 

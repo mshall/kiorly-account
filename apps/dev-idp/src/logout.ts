@@ -1,4 +1,4 @@
-import { buildLogoutToken, deliverLogoutToken, type DeliveryResult, type KxLogoutEvent } from '@kiorex/backchannel';
+import { buildLogoutToken, deliverLogoutToken, type DeliveryResult, type KxLogoutEvent } from '@kiorly/backchannel';
 import type { IdpConfig } from './config.js';
 import type { SigningKey } from './keys.js';
 

@@ -5,7 +5,7 @@ import type { Account, Accounts } from './accounts.js';
 import type { OtpService } from './otp.js';
 import type { Passkeys } from './passkeys.js';
 import type { Audit } from './audit.js';
-import { maskPhone } from '@kiorex/otp-sender';
+import { maskPhone } from '@kiorly/otp-sender';
 import { clientIp, readBody, readForm, redirect, send } from './http.js';
 import { codePage, errorText, expiredPage, noticePage, passkeyPage, phonePage, productFor, totpPage, t, t2, esc, type Ctx, type Lang, type Mode } from './views.js';
 import type { Pool } from './db.js';

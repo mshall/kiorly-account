@@ -1,5 +1,5 @@
 /**
- * Provider environment contract shared by the Kiorex platform and Passport (same names in every repo):
+ * Provider environment contract shared by the Kiorly platform and Passport (same names in every repo):
  *   <KIND>_MODE            mock | real            (default mock)
  *   <KIND>_API_URL         vendor base URL        (real only; https, http allowed for loopback only)
  *   <KIND>_API_KEY         vendor credential      (real only; secret)

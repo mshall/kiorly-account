@@ -3,13 +3,13 @@ import http from 'node:http';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import type Provider from 'oidc-provider';
-import { createOtpChannelFromEnv, genericStatusBody, HttpMessagingTransport, isRealOtp, LogChannel, providerEnv, signedWebhookHeaders, type OtpChannel } from '@kiorex/otp-sender';
+import { createOtpChannelFromEnv, genericStatusBody, HttpMessagingTransport, isRealOtp, LogChannel, providerEnv, signedWebhookHeaders, type OtpChannel } from '@kiorly/otp-sender';
 import { DeliveryStatus } from './delivery.js';
 import { loadIdpConfig, loadSeedUsers, BRAND_FILES, brandBytes, REPO_ROOT, type IdpConfig, type RuntimeOptions, type SeedUser } from './config.js';
 import { createPool, migrate, type Pool } from './db.js';
 import { Accounts } from './accounts.js';
 import { Audit } from './audit.js';
-import { requestStats } from '@kiorex/engines';
+import { requestStats } from '@kiorly/engines';
 import { loadOrCreateSigningKey, type SigningKey } from './keys.js';
 import { OtpService } from './otp.js';
 import { Passkeys } from './passkeys.js';
@@ -116,10 +116,10 @@ export async function createApp(o: CreateAppOptions): Promise<DevIdp> {
   const inbox = new DevInbox(pool);
   const onSent = (s: { channel: string; providerRef: string; phone: string }) => delivery.recordSent(s.channel, s.providerRef, s.phone).catch(() => undefined);
   const legacyOtp = realMessaging ? createOtpChannelFromEnv({ nodeEnv: rt.nodeEnv, env, onSent }) : (o.otpChannel ?? new LogChannel((l) => { if (!o.quiet) console.log(l); }));
-  // ADR-101 F4b: flag account.otp_via_hub (off by default; KX_FLAG_ACCOUNT_OTP_VIA_HUB overrides) sends codes through the Kiorex hub, the legacy channel as fallback
+  // ADR-101 F4b: flag account.otp_via_hub (off by default; KX_FLAG_ACCOUNT_OTP_VIA_HUB overrides) sends codes through the Kiorly hub, the legacy channel as fallback
   const otpViaHub = env.KX_FLAG_ACCOUNT_OTP_VIA_HUB !== undefined ? env.KX_FLAG_ACCOUNT_OTP_VIA_HUB === 'true' : cfg.flags[COMMS_OTP_FLAG] ?? false;
   const hubCfg = otpViaHub ? hubOtpConfigFromEnv(env) : null;
-  if (otpViaHub && !hubCfg && !o.quiet) console.warn('[otp] account.otp_via_hub is on but KIOREX_COMMS_URL, KIOREX_COMMS_PRODUCT_KEY or KIOREX_COMMS_SECRET_REF is missing: the legacy OTP channel stays');
+  if (otpViaHub && !hubCfg && !o.quiet) console.warn('[otp] account.otp_via_hub is on but KIORLY_COMMS_URL, KIORLY_COMMS_PRODUCT_KEY or KIORLY_COMMS_SECRET_REF is missing: the legacy OTP channel stays');
   const primaryOtp: OtpChannel = hubCfg ? new HubOtpChannel(pool, hubCfg, legacyOtp) : legacyOtp;
   const otpChannel = realMessaging ? primaryOtp : new TeeChannel(primaryOtp, inbox.otpChannel());
   const notifier = new Notifier(inbox, realMessaging && providerEnv('WHATSAPP', env).mode === 'real' ? { transport: new HttpMessagingTransport('WHATSAPP', providerEnv('WHATSAPP', env)), onSent } : undefined);

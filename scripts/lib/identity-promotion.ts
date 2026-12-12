@@ -209,8 +209,8 @@ export function formatPromotionReport(r: PromotionReport): string {
   return L.join('\n');
 }
 
-/** The declared environment id of the process (KX_ENV, then KIOREX_ENV, ENV_TAG with a `kx-` prefix removed), or null. */
+/** The declared environment id of the process (KX_ENV, then KIORLY_ENV, KIOREX_ENV, ENV_TAG with a `kx-` prefix removed), or null. */
 export function declaredEnv(env: NodeJS.ProcessEnv = process.env): string | null {
-  const v = (env.KX_ENV ?? env.KIOREX_ENV ?? env.ENV_TAG ?? '').trim().toLowerCase().replace(/^kx-/, '');
+  const v = (env.KX_ENV ?? env.KIORLY_ENV ?? env.KIOREX_ENV ?? env.ENV_TAG ?? '').trim().toLowerCase().replace(/^kx-/, '');
   return v === '' ? null : v === 'pro' ? 'prod' : v;
 }

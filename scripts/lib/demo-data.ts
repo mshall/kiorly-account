@@ -1,5 +1,5 @@
 /**
- * Demo-data tagging and removal for Passport (Kiorex identity).
+ * Demo-data tagging and removal for Passport (Kiorly identity).
  *
  * Every seeded demo person, dependant and organisation carries data_class = 'DEMO' (apps/dev-idp/src/db.ts, seed-demo.ts, Accounts.seed).
  * Real sign-ups, SCIM provisioning and API-created organisations keep the default 'REAL'. The removal below deletes ONLY rows that belong to a

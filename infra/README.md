@@ -1,6 +1,6 @@
 # infra
 
-OpenTofu for Kiorex Passport (ADR-028). **Nothing has been applied; do not deploy** until the founder approves. Back to the [README](../README.md).
+OpenTofu for Kiorly Passport (ADR-028). **Nothing has been applied; do not deploy** until the founder approves. Back to the [README](../README.md).
 
 | Path | What |
 |---|---|

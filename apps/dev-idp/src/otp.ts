@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import {
   E164, generateCode, hashCode, isDevBypass, newSalt, verifyCodeHash, type OtpChannel, type OtpLocale,
-} from '@kiorex/otp-sender';
+} from '@kiorly/otp-sender';
 import type { Pool } from './db.js';
 import type { IdpConfig } from './config.js';
 import type { OtpLimits } from './signin-limits.js';
