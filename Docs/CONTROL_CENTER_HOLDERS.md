@@ -2,7 +2,11 @@
 
 **Evidence:** founder named emails in chat; applied to Passport `config/seed-users.json` + `config/idp.json` allow-list + staging `test_phone_numbers`.  
 **Sign-in:** phone OTP; **MFA mandatory** for every seat role (`mfaPolicy.requiredForRoles`).  
-**Environments:** local seed + Cognito demo seed (staging / kx-test with `DEMO_SEED_ALLOWED`). Control Center shell is **ENABLED** for test/pilot/prod (default ON). Real Cognito attribute grants for pilot/prod seats still need operator MFA apply (demo seed refuses production pools).
+**Environments:**  
+- **Local:** APPLIED (`npm run db:seed:demo` — roles + work emails; MFA enrol on first login).  
+- **Test / staging Cognito:** `npm run passport:apply-cc-holders -- --user-pool-id <pool>` (`DEMO_SEED_ALLOWED=true KIORLY_ENV=staging`).  
+- **Pilot / prod Cognito:** same script with `--update-existing-only` (updates `custom:kx_roles` + email on existing users; never creates synthetic demo phones).  
+Control Center shell is **ENABLED** for test/pilot/prod (`CONTROL_CENTER_ENABLED=true` default + deploy env).
 
 ## MFA (founder: verified)
 
@@ -63,16 +67,20 @@ When someone leaves:
 ## Apply
 
 ```bash
-# Local Passport DB
+# Local Passport DB (APPLIED in agent environments)
 cd kiorly-account && npm run db:seed:demo
 # restart local IdP so OTP allow-list includes +2010000091xx
 
-# Staging Cognito (human / CI with DEMO_SEED_ALLOWED + non-prod pool only)
-DEMO_SEED_ALLOWED=true KIORLY_ENV=staging node scripts/seed-cognito-demo.mjs --user-pool-id <pool>
+# Staging / test Cognito (full demo seed including CC seats + emails)
+DEMO_SEED_ALLOWED=true KIORLY_ENV=staging npm run passport:apply-cc-holders -- --user-pool-id <pool>
+
+# Pilot / prod: update roles on existing Cognito users only (no synthetic creates)
+KIORLY_ENV=pilot npm run passport:apply-cc-holders -- --user-pool-id <pool> --update-existing-only
+KIORLY_ENV=prod  npm run passport:apply-cc-holders -- --user-pool-id <pool> --update-existing-only
 ```
 
 Legacy demo `Ops Super Admin` (`+201000000099`, `ops_admin`+`super_admin`) remains for e2e fixtures; day-to-day operators use the emails above.
 
 ## Production / pilot
 
-Founder (or ops with MFA) must set the same `custom:kx_roles` on the **real** Cognito users for these seat emails/phones. Demo seed **refuses** production pools. First Cognito sign-in still forces software-token MFA enrolment for these roles.
+Use `--update-existing-only` against the real Cognito pool after the seat phones/emails exist. Demo seed **refuses** production pools. First Cognito sign-in still forces software-token MFA enrolment for these roles.
