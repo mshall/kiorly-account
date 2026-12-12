@@ -532,8 +532,10 @@
       "email": "shall@kiorly.com",
       "emailVerified": true,
       "locale": "en",
-      "roles": ["platform_owner", "super_admin"],
-      "totp": true
+      "roles": [
+        "platform_owner",
+        "super_admin"
+      ]
     },
     {
       "sub": "01HZKXD0000000000000009101",
@@ -542,8 +544,9 @@
       "email": "admin.marketplace@kiorly.com",
       "emailVerified": true,
       "locale": "en",
-      "roles": ["marketplace_super_admin"],
-      "totp": true
+      "roles": [
+        "marketplace_super_admin"
+      ]
     },
     {
       "sub": "01HZKXD0000000000000009102",
@@ -552,8 +555,9 @@
       "email": "admin.business@kiorly.com",
       "emailVerified": true,
       "locale": "en",
-      "roles": ["business_super_admin"],
-      "totp": true
+      "roles": [
+        "business_super_admin"
+      ]
     },
     {
       "sub": "01HZKXD0000000000000009103",
@@ -562,8 +566,9 @@
       "email": "admin.ops@kiorly.com",
       "emailVerified": true,
       "locale": "en",
-      "roles": ["ops_admin"],
-      "totp": true
+      "roles": [
+        "ops_admin"
+      ]
     },
     {
       "sub": "01HZKXD0000000000000009104",
@@ -572,8 +577,9 @@
       "email": "admin.finance@kiorly.com",
       "emailVerified": true,
       "locale": "en",
-      "roles": ["finance"],
-      "totp": true
+      "roles": [
+        "finance"
+      ]
     },
     {
       "sub": "01HZKXD0000000000000009105",
@@ -582,8 +588,9 @@
       "email": "admin.support@kiorly.com",
       "emailVerified": true,
       "locale": "en",
-      "roles": ["support"],
-      "totp": true
+      "roles": [
+        "support"
+      ]
     },
     {
       "sub": "01HZKXD0000000000000009106",
@@ -592,8 +599,9 @@
       "email": "admin.growth@kiorly.com",
       "emailVerified": true,
       "locale": "en",
-      "roles": ["growth_admin"],
-      "totp": true
+      "roles": [
+        "growth_admin"
+      ]
     },
     {
       "sub": "01HZKXD0000000000000009107",
@@ -602,8 +610,9 @@
       "email": "admin.marketing@kiorly.com",
       "emailVerified": true,
       "locale": "en",
-      "roles": ["marketing"],
-      "totp": true
+      "roles": [
+        "marketing"
+      ]
     },
     {
       "sub": "01HZKXD0000000000000009108",
@@ -612,8 +621,9 @@
       "email": "admin.sales@kiorly.com",
       "emailVerified": true,
       "locale": "en",
-      "roles": ["sales"],
-      "totp": true
+      "roles": [
+        "sales"
+      ]
     },
     {
       "sub": "01HZKXD0000000000000009109",
@@ -622,8 +632,9 @@
       "email": "admin.legal@kiorly.com",
       "emailVerified": true,
       "locale": "en",
-      "roles": ["legal"],
-      "totp": true
+      "roles": [
+        "legal"
+      ]
     },
     {
       "sub": "01HZKXD0000000000000009110",
@@ -632,8 +643,9 @@
       "email": "admin.hr@kiorly.com",
       "emailVerified": true,
       "locale": "en",
-      "roles": ["hr"],
-      "totp": true
+      "roles": [
+        "hr"
+      ]
     },
     {
       "sub": "01HZKXD0000000000000009111",
@@ -642,8 +654,9 @@
       "email": "admin.pricing@kiorly.com",
       "emailVerified": true,
       "locale": "en",
-      "roles": ["pricing_publisher"],
-      "totp": true
+      "roles": [
+        "pricing_publisher"
+      ]
     },
     {
       "sub": "01HZKXD0000000000000009120",
@@ -652,8 +665,9 @@
       "email": "admin.business.ops@kiorly.com",
       "emailVerified": true,
       "locale": "en",
-      "roles": ["kiorly_ops"],
-      "totp": true
+      "roles": [
+        "kiorly_ops"
+      ]
     },
     {
       "sub": "01HZKXD0000000000000009127",
@@ -662,8 +676,9 @@
       "email": "admin.business.admin@kiorly.com",
       "emailVerified": true,
       "locale": "en",
-      "roles": ["kiorly_admin"],
-      "totp": true
+      "roles": [
+        "kiorly_admin"
+      ]
     },
     {
       "sub": "01HZKXD0000000000000009121",
@@ -672,8 +687,9 @@
       "email": "admin.business.marketing@kiorly.com",
       "emailVerified": true,
       "locale": "en",
-      "roles": ["kiorly_marketing"],
-      "totp": true
+      "roles": [
+        "kiorly_marketing"
+      ]
     },
     {
       "sub": "01HZKXD0000000000000009122",
@@ -682,8 +698,9 @@
       "email": "admin.business.sales@kiorly.com",
       "emailVerified": true,
       "locale": "en",
-      "roles": ["kiorly_sales"],
-      "totp": true
+      "roles": [
+        "kiorly_sales"
+      ]
     },
     {
       "sub": "01HZKXD0000000000000009123",
@@ -692,8 +709,9 @@
       "email": "admin.business.finance@kiorly.com",
       "emailVerified": true,
       "locale": "en",
-      "roles": ["kiorly_finance"],
-      "totp": true
+      "roles": [
+        "kiorly_finance"
+      ]
     },
     {
       "sub": "01HZKXD0000000000000009124",
@@ -702,8 +720,9 @@
       "email": "admin.business.legal@kiorly.com",
       "emailVerified": true,
       "locale": "en",
-      "roles": ["kiorly_legal"],
-      "totp": true
+      "roles": [
+        "kiorly_legal"
+      ]
     },
     {
       "sub": "01HZKXD0000000000000009125",
@@ -712,8 +731,9 @@
       "email": "admin.business.hr@kiorly.com",
       "emailVerified": true,
       "locale": "en",
-      "roles": ["kiorly_hr"],
-      "totp": true
+      "roles": [
+        "kiorly_hr"
+      ]
     },
     {
       "sub": "01HZKXD0000000000000009126",
@@ -722,8 +742,9 @@
       "email": "admin.business.support@kiorly.com",
       "emailVerified": true,
       "locale": "en",
-      "roles": ["kiorly_support"],
-      "totp": true
+      "roles": [
+        "kiorly_support"
+      ]
     }
   ]
 }

@@ -1,8 +1,29 @@
 # Control Center Passport holders (founder-approved 12 Dec 2026)
 
 **Evidence:** founder named emails in chat; applied to Passport `config/seed-users.json` + `config/idp.json` allow-list + staging `test_phone_numbers`.  
-**Sign-in:** phone OTP + TOTP (emails are directory identity; tokens still use phone).  
+**Sign-in:** phone OTP; **MFA mandatory** for every seat role (`mfaPolicy.requiredForRoles`).  
 **Environments:** local seed + Cognito demo seed (staging / kx-test with `DEMO_SEED_ALLOWED`). **Not** auto-applied to pilot/prod Cognito.
+
+## MFA (founder: verified)
+
+- MFA is **required** for all Control Center seat roles (not optional).
+- **First login:** the person may complete phone OTP, then **must enrol** TOTP (authenticator). Enrolment is **not skippable** when the role is in `requiredForRoles`.
+- Seed holders intentionally have **no** pre-seeded TOTP secret so the first-login enrol path is what operators see (local + Cognito). Legacy e2e `+201000000099` still has a local TOTP seed for fixtures.
+- After enrolment, every later sign-in and privileged step-up needs the authenticator code.
+
+## Seats are transferable (founder: verified)
+
+Work emails (`admin.*@kiorly.com`) are **job seats**, not permanently tied to one human.
+
+When someone leaves:
+
+1. Passport: `POST /api/ops/control-center-seats/reassign` `{ seatEmail, phone|sub, note }` as `platform_owner` / `super_admin` with fresh MFA.  
+   - Strips seat roles from the previous holder, clears their TOTP, ends sessions.  
+   - Grants seat roles (+ seat e-mail) to the replacement.  
+   - Replacement enrols MFA on first sign-in if not already enrolled.
+2. Marketplace directory (optional mirror): `POST /api/v1/admin/internal/staff/:id/reassign` keeps the same `workEmail`, updates `displayName` / `passportSub`.
+
+`GET /api/ops/control-center-seats` lists the catalog and current holders.
 
 ## Top roles
 
@@ -54,4 +75,4 @@ Legacy demo `Ops Super Admin` (`+201000000099`, `ops_admin`+`super_admin`) remai
 
 ## Production / pilot
 
-Founder (or ops with MFA) must set the same `custom:kx_roles` on the **real** Cognito users for these emails/phones. Demo seed **refuses** production pools.
+Founder (or ops with MFA) must set the same `custom:kx_roles` on the **real** Cognito users for these seat emails/phones. Demo seed **refuses** production pools. First Cognito sign-in still forces software-token MFA enrolment for these roles.
