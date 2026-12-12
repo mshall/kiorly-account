@@ -524,6 +524,16 @@
         "kiorly_support"
       ],
       "totp": true
+    },
+    {
+      "sub": "01HZKXD0000000000000009028",
+      "phone": "+201000009028",
+      "name": "Demo Kiorly for Business Super Admin",
+      "locale": "en",
+      "roles": [
+        "business_super_admin"
+      ],
+      "totp": true
     }
   ]
 }
