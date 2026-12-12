@@ -258,6 +258,9 @@ body{background:var(--bg)}
 :root{--kxm-a:#3730A3;--kxm-b:#0369a1;--kxm-c:#e8735e;--kxm-ink:#111827;--kxm-paper:#ffffff;--kxm-line:rgba(55,48,163,.18)}
 :root[data-theme=dark]{--kxm-a:#6366f1;--kxm-b:#38bdf8;--kxm-c:#e8735e;--kxm-ink:#f1f5f9;--kxm-paper:#191d30;--kxm-line:rgba(241,245,249,.18)}
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]){--kxm-a:#6366f1;--kxm-b:#38bdf8;--kxm-c:#e8735e;--kxm-ink:#f1f5f9;--kxm-paper:#191d30;--kxm-line:rgba(241,245,249,.18)}}
+/* ecosystem node, pressed, dark theme: white on #6366f1 is 4.47:1 (axe colour-contrast, no-script audit); the node alone takes a deeper indigo (6.3:1). The shared kit's --kxm-a stays for the canvases. */
+:root[data-theme=dark] .kxm-node[aria-pressed="true"]{background:#4f46e5;border-color:#4f46e5}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .kxm-node[aria-pressed="true"]{background:#4f46e5;border-color:#4f46e5}}
 html:not(.js) .js-only{display:none}
 .text-link{display:inline-flex;align-items:center;min-height:44px;font-weight:700;color:var(--brand-text)}
 .hero>.kxm-backdrop{pointer-events:none}.hero>.kxm-backdrop:not([data-kxm=live]):not([data-kxm=still]){background:none}

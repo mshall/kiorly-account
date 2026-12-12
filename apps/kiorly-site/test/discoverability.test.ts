@@ -77,3 +77,10 @@ describe('fail-safe: a failed script or animation never hides content', () => {
     const b = readFileSync(path.join(out, 'assets', boot!), 'utf8'); expect(b).toContain('no-anim'); expect(b).toContain('kx-live');
   });
 });
+
+describe('ecosystem node contrast in the dark theme', () => {
+  it('the pressed node is deeper than the kit accent so white text keeps 4.5:1', () => {
+    const css = readFileSync(path.join(__dirname, '..', 'assets', 'site.css'), 'utf8');
+    expect(css).toMatch(/\[data-theme=dark\] \.kxm-node\[aria-pressed="true"\]\{background:#4f46e5/);
+  });
+});
