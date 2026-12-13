@@ -4,12 +4,19 @@
  * Marketplace dry-run (`GET …/migration-preview`) proposes mappings; Passport is the system of record
  * for role grants. This module applies an **explicit founder-approved** mapping only — never silent
  * auto-apply of the dry-run. Privilege expansion (minting product supers) is refused.
+ *
+ * founderApprovalRef is **digest-bound** to the mappings body (not an arbitrary opaque string):
+ * canonicalize sorted mappings → SHA-256; accept `FOUNDER-<first16hex>` or a matching `mappingsDigest`.
  */
+import { createHash } from 'node:crypto';
 import type { Account } from './accounts.js';
 import { HttpError, type Ctx } from './services.js';
 
 const PRODUCT_SUPERS = new Set(['marketplace_super_admin', 'business_super_admin']);
 const BREAK_GLASS = new Set(['platform_owner', 'super_admin']);
+
+/** Aligned with Marketplace `validateMigrationApplyRequest`. */
+export const MAX_MIGRATION_APPLY_MAPPINGS = 200;
 
 export type MigrationMapping = {
   passportSub: string;
@@ -18,8 +25,13 @@ export type MigrationMapping = {
 };
 
 export type MigrationApplyPlan =
-  | { ok: true; founderApprovalRef: string; mappings: MigrationMapping[] }
+  | { ok: true; founderApprovalRef: string; mappingsDigest: string; mappings: MigrationMapping[] }
   | { ok: false; code: string; message: string; details?: Record<string, unknown> };
+
+/** Pure actor gate: platform_owner (or legacy super_admin) may apply; ops_admin alone may not. */
+export function actorMayApplyMigration(roles: readonly string[]): boolean {
+  return roles.some((r) => BREAK_GLASS.has(r));
+}
 
 /** Dry-run proposal mirror: legacy `super_admin` → `platform_owner`; never mint product supers. */
 export function proposePassportRoles(roles: readonly string[]): {
@@ -51,9 +63,42 @@ function sameSet(a: readonly string[], b: readonly string[]): boolean {
   return b.every((x) => s.has(x));
 }
 
+/** Stable canonical rows for digest: sorted by passportSub; roles sorted within each row. */
+export function canonicalizeMigrationMappings(mappings: readonly MigrationMapping[]): MigrationMapping[] {
+  return [...mappings]
+    .map((m) => ({
+      passportSub: m.passportSub,
+      fromRoles: [...m.fromRoles].map(String).sort(),
+      toRoles: [...m.toRoles].map(String).sort(),
+    }))
+    .sort((a, b) => (a.passportSub < b.passportSub ? -1 : a.passportSub > b.passportSub ? 1 : 0));
+}
+
+/** SHA-256 hex of canonical JSON for the mappings body. */
+export function computeMigrationMappingsDigest(mappings: readonly MigrationMapping[]): string {
+  const canonical = canonicalizeMigrationMappings(mappings);
+  return createHash('sha256').update(JSON.stringify(canonical), 'utf8').digest('hex');
+}
+
+export function founderApprovalRefFromDigest(digest: string): string {
+  return `FOUNDER-${digest.slice(0, 16)}`;
+}
+
+function approvalDigestBound(
+  founderApprovalRef: string,
+  mappingsDigestField: string | undefined,
+  digest: string,
+): boolean {
+  const expectedRef = founderApprovalRefFromDigest(digest);
+  if (founderApprovalRef === expectedRef) return true;
+  if (!mappingsDigestField) return false;
+  const d = mappingsDigestField.trim();
+  return d === digest || d === digest.slice(0, 16) || d === expectedRef;
+}
+
 /**
  * Validate an apply body. Requires:
- * - founderApprovalRef (8–128 chars, opaque ticket/decision id)
+ * - founderApprovalRef digest-bound to mappings (`FOUNDER-<first16hex>`) OR mappingsDigest matching body digest
  * - mappings[] with passportSub + fromRoles + toRoles
  * Refuses privilege expansion and product-super minting.
  */
@@ -65,8 +110,8 @@ export function planMigrationApply(body: Record<string, unknown>): MigrationAppl
   if (!Array.isArray(body?.mappings) || body.mappings.length === 0) {
     return { ok: false, code: 'MAPPINGS_REQUIRED', message: 'mappings[] of explicit passportSub/fromRoles/toRoles is required' };
   }
-  if (body.mappings.length > 200) {
-    return { ok: false, code: 'MAPPINGS_TOO_LARGE', message: 'at most 200 mappings per apply' };
+  if (body.mappings.length > MAX_MIGRATION_APPLY_MAPPINGS) {
+    return { ok: false, code: 'MAPPINGS_TOO_LARGE', message: `at most ${MAX_MIGRATION_APPLY_MAPPINGS} mappings per apply` };
   }
 
   const mappings: MigrationMapping[] = [];
@@ -108,14 +153,25 @@ export function planMigrationApply(body: Record<string, unknown>): MigrationAppl
     mappings.push({ passportSub, fromRoles: [...fromRoles], toRoles: normalized });
   }
 
-  return { ok: true, founderApprovalRef: ref, mappings };
+  const mappingsDigest = computeMigrationMappingsDigest(mappings);
+  const mappingsDigestField = typeof body?.mappingsDigest === 'string' ? body.mappingsDigest : undefined;
+  if (!approvalDigestBound(ref, mappingsDigestField, mappingsDigest)) {
+    return {
+      ok: false,
+      code: 'APPROVAL_DIGEST_MISMATCH',
+      message: 'founderApprovalRef must be FOUNDER-<first16hex of mappings digest>, or mappingsDigest must match the canonical mappings SHA-256',
+      details: { expectedRef: founderApprovalRefFromDigest(mappingsDigest), mappingsDigest },
+    };
+  }
+
+  return { ok: true, founderApprovalRef: ref, mappingsDigest, mappings };
 }
 
 export class ControlCenterMigration {
   constructor(private readonly c: Ctx) {}
 
   private requireOwner(actor: Account): void {
-    if (!actor.roles.some((r) => BREAK_GLASS.has(r))) throw new HttpError(403, 'platform_owner_required');
+    if (!actorMayApplyMigration(actor.roles)) throw new HttpError(403, 'platform_owner_required');
   }
 
   /**
@@ -124,6 +180,7 @@ export class ControlCenterMigration {
    */
   async apply(actor: Account, body: Record<string, unknown>): Promise<{
     founderApprovalRef: string;
+    mappingsDigest: string;
     applied: number;
     skipped: number;
     results: Array<{ passportSub: string; status: 'applied' | 'skipped' | 'not_found' | 'from_mismatch'; previous?: string[]; next?: string[] }>;
@@ -157,6 +214,7 @@ export class ControlCenterMigration {
       await this.c.hooks.revokeSessions(acct.sub);
       await this.c.audit.record('control_center.migration.applied', actor.sub, {
         founderApprovalRef: plan.founderApprovalRef,
+        mappingsDigest: plan.mappingsDigest,
         target: acct.sub,
         previous: current,
         next: m.toRoles,
@@ -167,11 +225,12 @@ export class ControlCenterMigration {
 
     await this.c.audit.record('control_center.migration.apply_batch', actor.sub, {
       founderApprovalRef: plan.founderApprovalRef,
+      mappingsDigest: plan.mappingsDigest,
       applied,
       skipped,
       count: plan.mappings.length,
     });
 
-    return { founderApprovalRef: plan.founderApprovalRef, applied, skipped, results };
+    return { founderApprovalRef: plan.founderApprovalRef, mappingsDigest: plan.mappingsDigest, applied, skipped, results };
   }
 }

@@ -53,12 +53,12 @@ When someone leaves:
 
 Marketplace dry-run: `GET /api/v1/admin/internal/control-center/migration-preview` (no Passport writes).
 
-Passport apply (SoR): `POST /api/ops/control-center-migration/apply` as `platform_owner` / `super_admin` with **fresh MFA StepUp**. Body **must** include:
+Passport apply (SoR): `POST /api/ops/control-center-migration/apply` as **`platform_owner`** (or legacy `super_admin`) with **fresh MFA StepUp**. Pure `platform_owner` is enough; **`ops_admin`-only is refused**. Body **must** include:
 
-- `founderApprovalRef` — opaque ticket/decision id (8–128 chars)
-- `mappings[]` — `{ passportSub, fromRoles, toRoles }` matching the dry-run proposal (`super_admin` → `platform_owner` only)
+- `mappings[]` — `{ passportSub, fromRoles, toRoles }` matching the dry-run proposal (`super_admin` → `platform_owner` only); at most 200 rows
+- `founderApprovalRef` — **digest-bound**, not an arbitrary opaque string: SHA-256 over canonical sorted mappings (`passportSub` + sorted `fromRoles`/`toRoles`) → accept `FOUNDER-<first16hex>`, **or** pass a separate `mappingsDigest` that must equal that SHA-256 (full hex or first 16). Mismatched / modified mappings → `APPROVAL_DIGEST_MISMATCH`
 
-Without both, the request is refused (dry-run stays GET-only). Refuses minting `marketplace_super_admin` / `business_super_admin`. Idempotent when already at `toRoles`. Audited as `control_center.migration.applied` / `control_center.migration.apply_batch`. **Do not** run against live Cognito holders without founder review — kx-test/dev-idp first.
+Without a digest-bound approval + mappings, the request is refused (dry-run stays GET-only). Refuses minting `marketplace_super_admin` / `business_super_admin`. Idempotent when already at `toRoles`. Audited as `control_center.migration.applied` / `control_center.migration.apply_batch` (includes `mappingsDigest`). **Do not** run against live Cognito holders without founder review — kx-test/dev-idp first.
 
 ### Offboarding without a replacement
 

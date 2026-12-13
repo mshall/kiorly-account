@@ -9,7 +9,7 @@ import { readBody, send, clientIp } from './http.js';
 import { signAccessToken } from './tokens.js';
 import { KiorlyRoles, KIORLY_ROLES } from './kiorly-roles.js';
 import { ControlCenterSeats, SEAT_CATALOG } from './control-center-seats.js';
-import { ControlCenterMigration } from './control-center-migration.js';
+import { actorMayApplyMigration, ControlCenterMigration } from './control-center-migration.js';
 import { requestStats, slo } from '@kiorly/engines';
 
 /** E50: Passport availability objective (sign-in is on every product's critical path). Measured per process; fleet availability needs the load balancer. */
@@ -53,6 +53,18 @@ async function account(d: ApiDeps, caller: Caller): Promise<Account> {
 async function opsReviewer(d: ApiDeps, caller: Caller): Promise<Account> {
   const a = await account(d, caller);
   if (!a.roles.some((r) => r === 'ops_admin' || r === 'super_admin')) throw new HttpError(403, 'ops_role_required');
+  const ch = stepUpChallenge(d, caller);
+  if (ch) throw ch;
+  return a;
+}
+
+/**
+ * Platform owner / break-glass reviewer (R-17 seats + migration apply).
+ * Pure `platform_owner` with StepUp is allowed; `ops_admin`-only is refused (unlike opsReviewer).
+ */
+async function platformOwnerReviewer(d: ApiDeps, caller: Caller): Promise<Account> {
+  const a = await account(d, caller);
+  if (!actorMayApplyMigration(a.roles)) throw new HttpError(403, 'platform_owner_required');
   const ch = stepUpChallenge(d, caller);
   if (ch) throw ch;
   return a;
@@ -257,8 +269,7 @@ export async function handleExtended(d: ApiDeps, caller: Caller, req: IncomingMe
 
   // ---------------- Control Center seats: transferable admin.* work e-mails; platform_owner / super_admin only ----------------
   if (s[0] === 'api' && s[1] === 'ops' && s[2] === 'control-center-seats') {
-    const actor = await opsReviewer(d, caller);
-    if (!(actor.roles.includes('platform_owner') || actor.roles.includes('super_admin'))) throw new HttpError(403, 'platform_owner_required');
+    const actor = await platformOwnerReviewer(d, caller);
     const seats = new ControlCenterSeats(d.ctx);
     if (s.length === 3 && m === 'GET') return ok(200, { ...(await seats.list()), catalog: SEAT_CATALOG, me: { sub: actor.sub } });
     if (s.length === 4 && s[3] === 'reassign' && m === 'POST') return ok(200, await seats.reassign(actor, await json(req)));
@@ -268,8 +279,7 @@ export async function handleExtended(d: ApiDeps, caller: Caller, req: IncomingMe
 
   // ---------------- Control Center migration apply (R-17): founder-approved mapping only; Passport SoR ----------------
   if (s[0] === 'api' && s[1] === 'ops' && s[2] === 'control-center-migration') {
-    const actor = await opsReviewer(d, caller);
-    if (!(actor.roles.includes('platform_owner') || actor.roles.includes('super_admin'))) throw new HttpError(403, 'platform_owner_required');
+    const actor = await platformOwnerReviewer(d, caller);
     const mig = new ControlCenterMigration(d.ctx);
     if (s.length === 4 && s[3] === 'apply' && m === 'POST') return ok(200, await mig.apply(actor, await json(req)));
     throw new HttpError(404, 'not_found');
