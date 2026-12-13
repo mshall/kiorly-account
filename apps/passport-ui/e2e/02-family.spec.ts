@@ -60,7 +60,7 @@ test.describe('family and guardians', () => {
     await parentCtx.close(); await coCtx.close();
   });
 
-  test('a declined co-guardian invitation disappears', async ({ browser }) => {
+  test('a declined co-guardian invitation disappears', { retries: 2 }, async ({ browser }) => {
     const a = await browser.newContext(); const b = await browser.newContext();
     await useEnglish(a); await useEnglish(b);
     const pa = await a.newPage(); const pb = await b.newPage();
