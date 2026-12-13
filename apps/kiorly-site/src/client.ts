@@ -4,7 +4,6 @@ import defaults from './form-defaults.json';
 import { mountJoinForm } from './form';
 import { mountPlans, type PlansLabels } from './plans';
 import { mountApply } from './apply-open';
-import { mountCalculators } from './calc';
 import { bindTabs } from './tabs';
 import { mountPremium } from './premium';
 import { storeLang, switchTarget } from './lang-pref';
@@ -124,10 +123,6 @@ document.addEventListener('click', (e) => {
 });
 
 void mountPremium();
-
-// the scenario calculators follow the plan chosen above
-const calcHost = document.querySelector<HTMLElement>('[data-calculators]');
-if (calcHost) mountCalculators(calcHost, { lang: calcHost.dataset.lang === 'ar' ? 'ar' : 'en', currency: null });
 
 // the live plans: read from the platform when the page loads (skeleton first, then plans, or an honest empty/failed state with a retry)
 const plansHost = document.querySelector<HTMLElement>('[data-plans]');
