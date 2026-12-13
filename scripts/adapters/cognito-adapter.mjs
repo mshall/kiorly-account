@@ -20,7 +20,8 @@ export async function createCognitoAdapter({ region = "eu-central-1", profile } 
     async getUser(userPoolId, username) {
       try {
         const r = await client.send(new sdk.AdminGetUserCommand({ UserPoolId: userPoolId, Username: username }));
-        return { sub: r.UserAttributes?.find((a) => a.Name === "sub")?.Value ?? null };
+        const attributes = Object.fromEntries((r.UserAttributes ?? []).map((a) => [a.Name, a.Value]));
+        return { sub: attributes.sub ?? null, attributes };
       } catch (e) {
         if (notFound(e)) return null;
         throw e;
