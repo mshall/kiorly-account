@@ -83,70 +83,77 @@ export function assertNoPlaintextSecrets(cfg: MultiProviderIdpConfig): void {
   }
 }
 
-/** Default Wave 1 config: Cognito-only continuation; Keycloak registered but disabled. */
+/**
+ * Default Wave 1 config: Cognito-only continuation; Keycloak registered but disabled.
+ * Production issuers must be passed in (from config/idp.json / domains registry) —
+ * ADR-059 forbids hardcoding *.kiorex.com / *.kiorly.com in runtime source.
+ */
 export function defaultMultiProviderConfig(opts?: {
   cognitoIssuer?: string;
   keycloakIssuer?: string;
 }): MultiProviderIdpConfig {
-  const cognitoIssuer = opts?.cognitoIssuer ?? 'https://account.kiorex.com';
-  const keycloakIssuer = opts?.keycloakIssuer ?? 'https://account.eg.kiorly.com/realms/kiorly-consumer';
+  const cognitoIssuer = opts?.cognitoIssuer?.trim() || undefined;
+  const keycloakIssuer = opts?.keycloakIssuer?.trim() || undefined;
+  const scopes: MultiProviderScopeConfig[] = [
+    {
+      scope: 'environment',
+      key: 'local',
+      operatingMode: 'COGNITO_ONLY',
+      providers: [
+        {
+          kind: 'cognito',
+          issuer: 'http://localhost:4400',
+          discoveryUrl: 'http://localhost:4400/.well-known/openid-configuration',
+          jwksUrl: 'http://localhost:4400/jwks',
+          enabled: true,
+        },
+        {
+          kind: 'keycloak',
+          issuer: 'http://127.0.0.1:8088/realms/kiorly-consumer',
+          enabled: false,
+        },
+      ],
+      trustedIssuers: {
+        issuers: ['http://localhost:4400'],
+        audiences: ['kiorex-api'],
+      },
+      notes: 'Local uses apps/dev-idp as Cognito-shaped stand-in; Keycloak compose optional and off by default.',
+    },
+  ];
+  if (cognitoIssuer) {
+    scopes.push({
+      scope: 'environment',
+      key: 'production',
+      operatingMode: 'COGNITO_ONLY',
+      providers: [
+        {
+          kind: 'cognito',
+          issuer: cognitoIssuer,
+          enabled: true,
+          clientSecretRef: 'aws-sm:/kiorly/prod/passport/cognito-client',
+        },
+        {
+          kind: 'keycloak',
+          issuer: keycloakIssuer ?? `${cognitoIssuer.replace(/\/$/, '')}/keycloak-disabled`,
+          enabled: false,
+          clientSecretRef: 'huawei-csms:/kiorly/eg/passport/keycloak-client',
+        },
+      ],
+      trustedIssuers: {
+        issuers: [cognitoIssuer],
+        audiences: ['kiorex-api'],
+      },
+      notes: 'No forced Keycloak cutover. Enable Keycloak + change mode only with founder approval. Issuers from config, not code literals.',
+    });
+  }
   return {
     schemaVersion: MULTI_PROVIDER_CONFIG_SCHEMA_VERSION,
     defaultOperatingMode: DEFAULT_IDP_OPERATING_MODE,
     globalTrustedIssuers: {
-      issuers: [cognitoIssuer, 'http://localhost:4400'],
+      issuers: cognitoIssuer ? [cognitoIssuer, 'http://localhost:4400'] : ['http://localhost:4400'],
       audiences: ['kiorex-api'],
     },
-    scopes: [
-      {
-        scope: 'environment',
-        key: 'local',
-        operatingMode: 'COGNITO_ONLY',
-        providers: [
-          {
-            kind: 'cognito',
-            issuer: 'http://localhost:4400',
-            discoveryUrl: 'http://localhost:4400/.well-known/openid-configuration',
-            jwksUrl: 'http://localhost:4400/jwks',
-            enabled: true,
-          },
-          {
-            kind: 'keycloak',
-            issuer: 'http://127.0.0.1:8088/realms/kiorly-consumer',
-            enabled: false,
-          },
-        ],
-        trustedIssuers: {
-          issuers: ['http://localhost:4400'],
-          audiences: ['kiorex-api'],
-        },
-        notes: 'Local uses apps/dev-idp as Cognito-shaped stand-in; Keycloak compose optional and off by default.',
-      },
-      {
-        scope: 'environment',
-        key: 'production',
-        operatingMode: 'COGNITO_ONLY',
-        providers: [
-          {
-            kind: 'cognito',
-            issuer: cognitoIssuer,
-            enabled: true,
-            clientSecretRef: 'aws-sm:/kiorly/prod/passport/cognito-client',
-          },
-          {
-            kind: 'keycloak',
-            issuer: keycloakIssuer,
-            enabled: false,
-            clientSecretRef: 'huawei-csms:/kiorly/eg/passport/keycloak-client',
-          },
-        ],
-        trustedIssuers: {
-          issuers: [cognitoIssuer],
-          audiences: ['kiorex-api'],
-        },
-        notes: 'No forced Keycloak cutover. Enable Keycloak + change mode only with founder approval.',
-      },
-    ],
+    scopes,
   };
 }
 
