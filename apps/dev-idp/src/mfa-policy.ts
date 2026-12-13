@@ -60,6 +60,21 @@ export function matchPolicy(
   return undefined;
 }
 
+/**
+ * Server-side MFA gate at token mint (13 Dec 2026). Sign-in already refuses a session without the second factor for baseline roles, but a
+ * session that signed in at the basic level BEFORE a baseline role was added (role grant, seat move, SCIM, direct DB) would keep minting access
+ * tokens carrying that role until its refresh token dies. This strips the baseline (MFA-required) roles from `kx_roles` whenever the session's
+ * acr is not the MFA acr; the person signs in again with the authenticator to get them. Patient tokens (no baseline role) are untouched.
+ */
+export function mfaGatedRoles(roles: readonly string[], requiredForRoles: readonly string[], acr: unknown, mfaAcr: string): { roles: string[]; withheld: string[] } {
+  if (acr === mfaAcr) return { roles: [...roles], withheld: [] };
+  const base = new Set(requiredForRoles);
+  const withheld = roles.filter((r) => base.has(r));
+  if (!withheld.length) return { roles: [...roles], withheld: [] };
+  const kept = roles.filter((r) => !base.has(r));
+  return { roles: kept.length ? kept : ['patient'], withheld };
+}
+
 export interface TypeCoverage { mandatory: string[]; partial: string[] }
 export interface PublicCoverage { enabled: boolean; version: number; types: Record<OrgType, TypeCoverage> }
 

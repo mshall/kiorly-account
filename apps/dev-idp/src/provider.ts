@@ -6,6 +6,7 @@ import type { SigningKey } from './keys.js';
 import type { Pool } from './db.js';
 import { makePgAdapter } from './adapter.js';
 import { logoutPage, loggedOutPage, type Lang } from './views.js';
+import { mfaGatedRoles } from './mfa-policy.js';
 
 /** Resource indicators must be absolute URIs (RFC 8707); the access-token `aud` claim is the friendly name `kiorex-api`. */
 export const RESOURCE_INDICATOR = 'urn:kiorex:api';
@@ -137,6 +138,9 @@ export function createProvider(deps: ProviderDeps): Provider {
         if (session.amr) out.amr = session.amr;
         if (session.loginTs) out.auth_time = session.loginTs;
       }
+      // MFA-required roles only travel in a token whose session passed the second factor (refresh after a role was added mid-session)
+      const gate = mfaGatedRoles(a.roles, (cfg.mfaPolicy as { requiredForRoles: string[] }).requiredForRoles, out.acr, cfg.stepUp.acr.mfa);
+      if (gate.withheld.length) { out.kx_roles = gate.roles; out.kx_mfa_required = true; }
       // KA-09: membership hints only when the client asked for scope kx_org (no clinical data, ADR-013)
       const scope = String((token as { scope?: string }).scope ?? '');
       if (orgClaims && scope.split(' ').includes('kx_org')) out.kx_orgs = await orgClaims(accountId);

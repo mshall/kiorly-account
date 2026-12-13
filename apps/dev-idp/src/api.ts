@@ -95,6 +95,9 @@ export async function revokeSession(d: ApiDeps, sessionUid: string, sub: string)
 
 export async function revokeAllSessions(d: ApiDeps, sub: string): Promise<void> {
   for (const s of await listSessions(d, sub)) await revokeSession(d, s.session_id, sub);
+  // a grant can outlive its browser session (logout elsewhere, session expiry): its refresh tokens must not survive a revoke-all
+  const left = await d.pool.query(`SELECT id FROM oidc_payloads WHERE model='Grant' AND payload->>'accountId'=$1`, [sub]);
+  for (const g of left.rows) await revokeGrant(d.pool, g.id as string);
 }
 
 async function listSessions(d: ApiDeps, sub: string, current?: string) {
