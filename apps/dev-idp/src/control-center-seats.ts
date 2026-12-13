@@ -60,10 +60,12 @@ export function planStripSeatRoles(current: readonly string[], strip: readonly s
   return next.length ? next : ['patient'];
 }
 
-/** Pure: roles after assigning seat roles onto a target (replaces overlapping seat roles; refuses marketplace∪business mix). */
+/**
+ * Pure: roles after assigning seat roles onto a target. Keeps every role the target already holds (another seat is never vacated silently:
+ * move or offboard it explicitly) and refuses a marketplace∪business mix.
+ */
 export function planAssignSeat(current: readonly string[], seatRoles: readonly string[]): { roles: string[] } | { conflicting: string[] } {
-  const withoutSeat = current.filter((r) => !ALL_SEAT_ROLES.has(r) && r !== 'patient');
-  const next = [...new Set([...withoutSeat, ...seatRoles])];
+  const next = [...new Set([...current.filter((r) => r !== 'patient'), ...seatRoles])];
   const hasM = next.some((r) => MARKETPLACE_FAMILY.has(r));
   const hasB = next.some((r) => BUSINESS_FAMILY.has(r));
   // platform_owner / super_admin are break-glass and may coexist with either family as seat tops;
@@ -73,6 +75,20 @@ export function planAssignSeat(current: readonly string[], seatRoles: readonly s
     return { conflicting: next.filter((r) => MARKETPLACE_FAMILY.has(r) || BUSINESS_FAMILY.has(r)) };
   }
   return { roles: next };
+}
+
+/** Pure: the seat work e-mail leaves with the seat (null when the account's e-mail is not a catalog seat e-mail). */
+export function seatEmailToClear(email: string | null | undefined, seatEmail?: string): string | null {
+  const e = (email ?? '').trim().toLowerCase();
+  if (!e) return null;
+  if (seatEmail) return e === seatEmail.toLowerCase() ? e : null;
+  return seatByEmail(e) ? e : null;
+}
+
+/** Pure: roles left after offboarding (every Control Center seat role removed; empty ⇒ patient) and the roles removed. */
+export function planOffboard(current: readonly string[]): { roles: string[]; removed: string[] } {
+  const removed = current.filter((r) => ALL_SEAT_ROLES.has(r));
+  return { roles: planStripSeatRoles(current, removed), removed };
 }
 
 const mask = (phone: string | null) => (phone ? `${phone.slice(0, 4)}${'*'.repeat(Math.max(0, phone.length - 7))}${phone.slice(-3)}` : null);
@@ -116,6 +132,45 @@ export class ControlCenterSeats {
    * Strips seat roles (+ clears TOTP) from previous holders; grants seat roles to the replacement;
    * ends sessions on both sides. Replacement enrolls MFA on next sign-in if not already enrolled.
    */
+  private async target(input: Record<string, unknown>): Promise<Account> {
+    let target: Account | undefined;
+    if (typeof input.sub === 'string' && input.sub) target = await this.c.accounts.findBySub(input.sub);
+    else {
+      const phone = normalisePhone(input.phone);
+      if (!phone) throw new HttpError(400, 'invalid_target', { detail: 'phone (E.164) or sub required' });
+      target = await this.c.accounts.findByPhone(phone);
+    }
+    if (!target) throw new HttpError(404, 'account_not_found', { detail: 'the person must have signed in to Passport once' });
+    return target;
+  }
+
+  /**
+   * Offboard a person from every Control Center seat they hold (they left, or their access is pulled): strips all seat roles, clears their
+   * TOTP and the seat work e-mail, revokes every session and refresh-token grant (back-channel logout to products). Never the last platform owner.
+   */
+  async offboard(actor: Account, input: Record<string, unknown>): Promise<{ sub: string; removed: string[]; roles: string[]; email_cleared: boolean }> {
+    this.requireOwner(actor);
+    const note = typeof input.note === 'string' ? input.note.trim() : '';
+    if (note.length < 3 || note.length > 300) throw new HttpError(400, 'reason_required', { detail: 'a reason of 3 to 300 characters is required' });
+    const target = await this.target(input);
+    if (target.sub === actor.sub) throw new HttpError(409, 'cannot_offboard_self');
+    const plan = planOffboard(target.roles);
+    if (!plan.removed.length) throw new HttpError(409, 'not_a_seat_holder');
+    if (plan.removed.includes('platform_owner')) {
+      const others = await this.c.pool.query(`SELECT count(*)::int AS n FROM accounts WHERE status='active' AND roles ? 'platform_owner' AND sub <> $1`, [target.sub]);
+      if (!others.rows[0]?.n) throw new HttpError(409, 'last_platform_owner');
+    }
+    await this.c.pool.query(`UPDATE accounts SET roles = $2::jsonb WHERE sub = $1`, [target.sub, JSON.stringify(plan.roles)]);
+    await this.c.pool.query(`DELETE FROM totp_credentials WHERE sub = $1`, [target.sub]);
+    const emailCleared = seatEmailToClear(target.email);
+    if (emailCleared) await this.c.pool.query(`UPDATE accounts SET email = NULL, email_verified = false WHERE sub = $1 AND lower(email) = $2`, [target.sub, emailCleared]);
+    await this.c.hooks.revokeSessions(target.sub);
+    await this.c.audit.record('control_center.seat.offboarded', actor.sub, {
+      target: target.sub, removed: plan.removed, previous: target.roles, next: plan.roles, email_cleared: !!emailCleared, note,
+    });
+    return { sub: target.sub, removed: plan.removed, roles: plan.roles, email_cleared: !!emailCleared };
+  }
+
   async reassign(actor: Account, input: Record<string, unknown>): Promise<{
     seatEmail: string; roles: string[]; from: string[]; to: { sub: string; roles: string[] };
   }> {
@@ -126,14 +181,7 @@ export class ControlCenterSeats {
     const seat = typeof input.seatEmail === 'string' ? seatByEmail(input.seatEmail) : undefined;
     if (!seat) throw new HttpError(400, 'unknown_seat', { allowed: SEAT_CATALOG.map((s) => s.seatEmail) });
 
-    let target: Account | undefined;
-    if (typeof input.sub === 'string' && input.sub) target = await this.c.accounts.findBySub(input.sub);
-    else {
-      const phone = normalisePhone(input.phone);
-      if (!phone) throw new HttpError(400, 'invalid_target', { detail: 'phone (E.164) or sub required' });
-      target = await this.c.accounts.findByPhone(phone);
-    }
-    if (!target) throw new HttpError(404, 'account_not_found', { detail: 'the person must have signed in to Passport once' });
+    const target = await this.target(input);
     if (target.kind !== 'person') throw new HttpError(409, 'account_not_eligible');
     if (target.sub === actor.sub) throw new HttpError(409, 'cannot_reassign_self');
 
@@ -141,7 +189,7 @@ export class ControlCenterSeats {
     if ('conflicting' in plan) throw new HttpError(409, 'mixed_roles', { conflicting: plan.conflicting });
 
     const prev = await this.c.pool.query(
-      `SELECT sub, roles FROM accounts WHERE status='active' AND roles ?& $1::text[]`,
+      `SELECT sub, roles, email FROM accounts WHERE status='active' AND roles ?& $1::text[]`,
       [seat.roles],
     );
     const fromSubs: string[] = [];
@@ -151,12 +199,14 @@ export class ControlCenterSeats {
       if (!seat.roles.every((x) => roles.includes(x))) continue;
       const next = planStripSeatRoles(roles, seat.roles);
       await this.c.pool.query(`UPDATE accounts SET roles = $2::jsonb WHERE sub = $1`, [row.sub, JSON.stringify(next)]);
+      const emailCleared = seatEmailToClear(row.email as string | null, seat.seatEmail);
+      if (emailCleared) await this.c.pool.query(`UPDATE accounts SET email = NULL, email_verified = false WHERE sub = $1 AND lower(email) = $2`, [row.sub, emailCleared]);
       // previous holder leaves the company seat: drop their TOTP so MFA must be re-established if they return under another seat
       await this.c.pool.query(`DELETE FROM totp_credentials WHERE sub = $1`, [row.sub]);
       await this.c.hooks.revokeSessions(row.sub);
       fromSubs.push(row.sub);
       await this.c.audit.record('control_center.seat.stripped', actor.sub, {
-        seat: seat.seatEmail, target: row.sub, roles: seat.roles, previous: roles, next, note,
+        seat: seat.seatEmail, target: row.sub, roles: seat.roles, previous: roles, next, note, email_cleared: !!emailCleared,
       });
     }
 

@@ -261,6 +261,7 @@ export async function handleExtended(d: ApiDeps, caller: Caller, req: IncomingMe
     const seats = new ControlCenterSeats(d.ctx);
     if (s.length === 3 && m === 'GET') return ok(200, { ...(await seats.list()), catalog: SEAT_CATALOG, me: { sub: actor.sub } });
     if (s.length === 4 && s[3] === 'reassign' && m === 'POST') return ok(200, await seats.reassign(actor, await json(req)));
+    if (s.length === 4 && s[3] === 'offboard' && m === 'POST') return ok(200, await seats.offboard(actor, await json(req)));
     throw new HttpError(404, 'not_found');
   }
 
