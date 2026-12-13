@@ -208,7 +208,7 @@ describe('built site (test environment, mock leads, plans not wired)', () => {
     }
   });
   it('the FAQ is in the page and in the structured data', () => { const h = read(out, 'en/index.html'); for (const f of FAQ.items.en) expect(h).toContain(f.q.replace(/'/g, '&#39;')); expect(h).toContain('"@type":"FAQPage"'); });
-  it('the script stays small', () => { const js = readdirSync(path.join(out, 'assets')).find((n) => /^site\..*\.js$/.test(n))!; expect(statSync(path.join(out, 'assets', js)).size).toBeLessThan(115_000); }); // 80k -> 85k: short demo request (six-product picker, both languages) and form draft preservation are client code
+  it('the script stays small', () => { const js = readdirSync(path.join(out, 'assets')).find((n) => /^site\..*\.js$/.test(n))!; expect(statSync(path.join(out, 'assets', js)).size).toBeLessThan(145_000); }); // 115k -> 145k: T26 sector ROI scenario math on pricing (client-only, no new prices)
 });
 
 describe('built site (production, live lead endpoint, live plans endpoint)', () => {
