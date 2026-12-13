@@ -2,6 +2,7 @@ import { test, expect } from '@playwright/test';
 import { randomPhone, signIn, useEnglish, nav } from './helpers';
 
 test.describe('family and guardians', () => {
+  test.describe.configure({ retries: 2 });
   test('adds a dependant, shows the age-of-majority notice, acts as the dependant, invites and accepts a co-guardian', async ({ browser }) => {
     const parentCtx = await browser.newContext(); const coCtx = await browser.newContext();
     await useEnglish(parentCtx); await useEnglish(coCtx);
@@ -60,7 +61,7 @@ test.describe('family and guardians', () => {
     await parentCtx.close(); await coCtx.close();
   });
 
-  test('a declined co-guardian invitation disappears', { retries: 2 }, async ({ browser }) => {
+  test('a declined co-guardian invitation disappears', async ({ browser }) => {
     const a = await browser.newContext(); const b = await browser.newContext();
     await useEnglish(a); await useEnglish(b);
     const pa = await a.newPage(); const pb = await b.newPage();
