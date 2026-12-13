@@ -1,5 +1,5 @@
 /**
- * Redacted Cognito → Keycloak migration inventory. Never prints hashes, TOTP seeds, OTPs, or refresh tokens.
+ * Redacted Cognito → Keycloak migration inventory. Never prints hashes, authenticator secrets, OTPs, or refresh tokens.
  */
 import { resolvePlacement } from './lib/identity-placement.js';
 
@@ -14,7 +14,7 @@ console.log(
       synthetic: process.argv.includes('--synthetic'),
       status: 'NOT RUN',
       counts: { sourceUsers: 'UNVERIFIED', duplicates: 'UNVERIFIED', privilegedSeats: 'UNVERIFIED' },
-      portable: { passwords: false, totpSeeds: false, passkeyPrivateKeys: false, refreshTokens: false },
+      portable: { passwords: false, authenticatorSecrets: false, passkeyPrivateKeys: false, refreshTokens: false },
       note: 'Requires authorized Cognito DescribeUserPool metadata. No export executed in this session.',
     },
     null,
