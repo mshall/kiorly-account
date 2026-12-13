@@ -139,7 +139,8 @@ if (plansHost?.dataset.endpoint) {
         lastPlanProduct = p;
         join?.prefill({ module: ({ clinic: 'CLINIC', pharmacy: 'PHARMACY', lab: 'LAB', radiology: 'RADIOLOGY', dental: 'DENTAL', nurse: 'NURSE' } as const)[p], exclusive: true });
       }
-      document.dispatchEvent(new CustomEvent('kx-sector-roi', { detail: { product: p } }));
+      const published = plansHost.querySelector(`#ppanel-${p}`)?.getAttribute('data-published') !== '0';
+      document.dispatchEvent(new CustomEvent('kx-sector-roi', { detail: { product: p, published } }));
     },
   });
 }

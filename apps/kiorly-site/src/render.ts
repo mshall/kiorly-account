@@ -230,6 +230,7 @@ function plans(cfg: SiteConfig, l: Lang, o: { compact?: boolean } = {}): string 
     included: P.included[l], extra: P.extra[l], noPlans: P.noPlans[l], more: P.more[l], compare: P.compare[l], feature: P.feature[l], yes: P.yes[l], no: P.no[l],
     chargesTitle: P.chargesTitle[l], chargesLead: P.chargesLead[l], chargesValue: P.chargesValue[l], charges: P.charges[l],
     selectedTitle: P.selectedTitle[l], continue: P.continue[l], clear: P.clear[l], gone: P.gone[l], countryNote: P.countryNote[l], offerNew: P.offerNew[l],
+    enterCost: P.enterCost[l], maxViable: P.maxViable[l], quoteOnlyLead: P.quoteOnlyLead[l],
   };
   const quote = `<div class="note-box" data-plans-fallback><p>${esc(P.fallback[l])}</p><p><a class="btn" href="#join" data-join-mode="">${esc(P.contact[l])}</a></p></div>`;
   // With a plans endpoint the page shows a skeleton of the same size until the platform answers (and an honest panel if it cannot); without JavaScript, the honest text.
@@ -302,7 +303,11 @@ function calculators(l: Lang): string {
     + renderSectorRoiForm(l)
     + `</form>`
     + `<form class="calc card" data-cost novalidate aria-labelledby="cost-h" data-sector="clinic"><h3 id="cost-h">${esc(CALC.costTitle[l])}</h3>`
-    + field('clinicians', g('seatsClinic'), '1', { mode: 'numeric' }) + field('messages', g('messages'), '')
+    + `<div data-cost-published>${field('clinicians', g('seatsClinic'), '1', { mode: 'numeric' })}${field('messages', g('messages'), '')}</div>`
+    + `<div data-cost-quote hidden><p class="muted">${esc(g('costQuoteLead'))}</p>`
+    + field('monthlyBenefit', g('monthlyBenefit'), '') + field('monthlyAddOns', g('monthlyAddOns'), '')
+    + field('monthlyFee', g('monthlyFee'), '') + field('setup', g('setupCost'), '')
+    + `<p><button type="button" class="btn" data-run-max-viable>${esc(g('runMaxViable'))}</button></p></div>`
     + `<div class="calc-out" data-cost-out aria-live="polite"></div></form></div></div></section>`;
 }
 const pricingHero = (l: Lang): string => `<section class="hero small pd-hero price-hero" id="top" aria-labelledby="hero-h"><div class="wrap"><h1 id="hero-h">${esc(CALC.pricingTitle[l])}</h1><p class="lead">${esc(CALC.pricingLead[l])}</p></div></section>`;

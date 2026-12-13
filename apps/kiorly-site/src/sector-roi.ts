@@ -6,6 +6,7 @@
  */
 import type { ProductId } from './plans';
 import { bpOf, half, monthlySubMinor, needBp, needInt, needMinor, optMinor, type ParseError } from './calc-parse';
+import { simulateSectorException } from './sector-exception';
 
 export type SectorId = ProductId;
 export type ScenarioTier = 'conservative' | 'expected' | 'optimistic';
@@ -16,6 +17,8 @@ export interface SectorRoiShared {
   extraCharges?: string;
   contributionPerUnit?: string;
   variableCostPct?: string;
+  /** optional exception overlay; blank = skipped. Local simulation only. */
+  exceptionPct?: string;
 }
 
 export interface ClinicRoiFields extends SectorRoiShared {
@@ -90,6 +93,14 @@ function variableCostOn(recovered: number, variableCostBp: number | null, contri
   return { contribution, perUnit };
 }
 
+function overlayException(sector: SectorId, pool: number, exceptionPct: string | undefined, errors: Record<string, ParseError>, lines: Array<{ key: string; minor: number }>): number {
+  const sim = simulateSectorException(sector, pool, exceptionPct);
+  if (!sim.ok) { errors.exceptionPct = 'invalid'; return 0; }
+  if ('skipped' in sim) return 0;
+  lines.push({ key: 'exceptionSim', minor: sim.extraMinor });
+  return sim.extraMinor;
+}
+
 function finish(
   sector: SectorId,
   recovered: number,
@@ -159,7 +170,8 @@ export function computeSectorRoi(input: SectorRoiFields, opts: { subscriptionAnn
         { key: 'recovered', minor: recovered },
       ];
       if (labor) lines.push({ key: 'labor', minor: labor });
-      return finish('clinic', recovered, units, shared.variableCostBp, shared.contributionPerUnit, labor,
+      const extra = overlayException('clinic', atRisk, input.exceptionPct, errors, lines);
+      return finish('clinic', recovered + extra, units, shared.variableCostBp, shared.contributionPerUnit, labor,
         shared.subscription, shared.subscriptionAnnual, shared.extra, errors, lines);
     }
     case 'dental': {
@@ -181,7 +193,8 @@ export function computeSectorRoi(input: SectorRoiFields, opts: { subscriptionAnn
         { key: 'collectedRecovered', minor: collRecovered },
         { key: 'recovered', minor: recovered },
       ];
-      return finish('dental', recovered, Math.max(units, recovered > 0 ? 1 : 0), shared.variableCostBp, shared.contributionPerUnit, 0,
+      const extra = overlayException('dental', stagePool, input.exceptionPct, errors, lines);
+      return finish('dental', recovered + extra, Math.max(units, recovered > 0 ? 1 : 0), shared.variableCostBp, shared.contributionPerUnit, 0,
         shared.subscription, shared.subscriptionAnnual, shared.extra, errors, lines);
     }
     case 'pharmacy': {
@@ -209,8 +222,9 @@ export function computeSectorRoi(input: SectorRoiFields, opts: { subscriptionAnn
       const marginContribution = half(recovered * margin!, 10_000);
       lines.push({ key: 'marginContribution', minor: marginContribution });
       const perUnit = units > 0 ? Math.round(marginContribution / units) : 0;
+      const extra = overlayException('pharmacy', expiryAtRisk, input.exceptionPct, errors, lines);
       const contribOverride = shared.contributionPerUnit?.trim() ? shared.contributionPerUnit : (perUnit > 0 ? String(perUnit / 100) : undefined);
-      return finish('pharmacy', recovered, units, null, contribOverride, 0,
+      return finish('pharmacy', recovered + extra, units, null, contribOverride, 0,
         shared.subscription, shared.subscriptionAnnual, shared.extra, errors, lines);
     }
     case 'lab': {
@@ -232,7 +246,8 @@ export function computeSectorRoi(input: SectorRoiFields, opts: { subscriptionAnn
         { key: 'recovered', minor: recovered },
       ];
       if (opsSaving) lines.push({ key: 'opsSaving', minor: opsSaving });
-      return finish('lab', recovered, units, shared.variableCostBp, shared.contributionPerUnit, opsSaving,
+      const extra = overlayException('lab', delayedValue, input.exceptionPct, errors, lines);
+      return finish('lab', recovered + extra, units, shared.variableCostBp, shared.contributionPerUnit, opsSaving,
         shared.subscription, shared.subscriptionAnnual, shared.extra, errors, lines);
     }
     case 'radiology': {
@@ -250,7 +265,8 @@ export function computeSectorRoi(input: SectorRoiFields, opts: { subscriptionAnn
         { key: 'recoveredHours', minor: recoveredHours },
         { key: 'recovered', minor: recovered },
       ];
-      return finish('radiology', recovered, units || (recovered > 0 ? 1 : 0), shared.variableCostBp, shared.contributionPerUnit, 0,
+      const extra = overlayException('radiology', recovered, input.exceptionPct, errors, lines);
+      return finish('radiology', recovered + extra, units || (recovered > 0 ? 1 : 0), shared.variableCostBp, shared.contributionPerUnit, 0,
         shared.subscription, shared.subscriptionAnnual, shared.extra, errors, lines);
     }
     case 'nurse': {
@@ -277,7 +293,8 @@ export function computeSectorRoi(input: SectorRoiFields, opts: { subscriptionAnn
       ];
       if (travelSaved) lines.push({ key: 'travelSaved', minor: travelSaved });
       lines.push({ key: 'recovered', minor: recovered });
-      return finish('nurse', recovered, units, shared.variableCostBp, shared.contributionPerUnit, travelSaved,
+      const extraTravel = overlayException('nurse', travelPool, input.exceptionPct, errors, lines);
+      return finish('nurse', recovered, units, shared.variableCostBp, shared.contributionPerUnit, travelSaved + extraTravel,
         shared.subscription, shared.subscriptionAnnual, shared.extra, errors, lines);
     }
     default:

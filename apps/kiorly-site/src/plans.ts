@@ -31,6 +31,7 @@ export interface PlansLabels {
   included: string; extra: string; noPlans: string; more: PluralForms; compare: string; feature: string; yes: string; no: string;
   chargesTitle: string; chargesLead: string; chargesValue: string; charges: string[];
   selectedTitle: string; continue: string; clear: string; gone: string; countryNote: string; offerNew?: string;
+  enterCost?: string; maxViable?: string; quoteOnlyLead?: string;
 }
 
 const isObj = (v: unknown): v is Record<string, unknown> => !!v && typeof v === 'object' && !Array.isArray(v);
@@ -227,12 +228,20 @@ export function catalog(m: PlansModel): ModuleView[] {
   return PRODUCT_IDS.map((id) => m.modules.find((x) => x.id === id) ?? { id, unavailable: false, plans: [] });
 }
 
+function quoteOnlyBox(x: ModuleView, L: PlansLabels, j: { module: string; type: string }): string {
+  const lead = x.unavailable ? L.unavailable : (L.quoteOnlyLead ?? L.noPlans);
+  const enter = L.enterCost ? `<a class="btn ghost" href="#calculators" data-enter-cost data-join-module="${j.module}" data-join-type="${j.type}">${esc(L.enterCost)}</a>` : '';
+  const maxV = L.maxViable ? `<a class="btn ghost" href="#calculators" data-max-viable data-join-module="${j.module}" data-join-type="${j.type}">${esc(L.maxViable)}</a>` : '';
+  return `<div class="note-box" data-product-quote="${x.id}" data-quote-only><p>${esc(lead)}</p><p class="quote-only-ctas">${enter}${maxV}<a class="btn" href="#join" data-join-mode="" data-join-module="${j.module}" data-join-type="${j.type}">${esc(L.ask)}</a></p></div>`;
+}
+
 function productPanel(x: ModuleView, hidden: boolean, lang: Lang, L: PlansLabels, oc?: OfferCtx): string {
   const j = MODULE_JOIN[x.id];
+  const published = x.plans.some((p) => !p.quoteOnly && p.prices.length > 0);
   const body = x.plans.length
-    ? `<ul class="plans">${x.plans.map((p) => renderPlan(x.id, p, lang, L, oc)).join('')}</ul>${renderComparison(x.plans, L)}`
-    : `<div class="note-box" data-product-quote="${x.id}"><p>${esc(x.unavailable ? L.unavailable : L.noPlans)}</p><p><a class="btn" href="#join" data-join-mode="" data-join-module="${j.module}" data-join-type="${j.type}">${esc(L.ask)}</a></p></div>`;
-  return `<div role="tabpanel" id="ppanel-${x.id}" aria-labelledby="ptab-${x.id}" tabindex="0"${hidden ? ' hidden' : ''}>${body}</div>`;
+    ? `<ul class="plans">${x.plans.map((p) => renderPlan(x.id, p, lang, L, oc)).join('')}</ul>${renderComparison(x.plans, L)}${published ? '' : quoteOnlyBox(x, L, j)}`
+    : quoteOnlyBox(x, L, j);
+  return `<div role="tabpanel" id="ppanel-${x.id}" aria-labelledby="ptab-${x.id}" tabindex="0" data-published="${published ? '1' : '0'}"${hidden ? ' hidden' : ''}>${body}</div>`;
 }
 
 /** What the plan price does not include: every item says it is stated in the quote, none carries a number. */

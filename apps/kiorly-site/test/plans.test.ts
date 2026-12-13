@@ -15,6 +15,7 @@ const L = (lang: 'ar' | 'en'): PlansLabels => {
     included: P.included[l], extra: P.extra[l], noPlans: P.noPlans[l], more: P.more[l], compare: P.compare[l], feature: P.feature[l], yes: P.yes[l], no: P.no[l],
     chargesTitle: P.chargesTitle[l], chargesLead: P.chargesLead[l], chargesValue: P.chargesValue[l], charges: P.charges[l],
     selectedTitle: P.selectedTitle[l], continue: P.continue[l], clear: P.clear[l], gone: P.gone[l], countryNote: P.countryNote[l],
+    enterCost: P.enterCost[l], maxViable: P.maxViable[l], quoteOnlyLead: P.quoteOnlyLead[l],
   };
 };
 const loc = (en: string, ar = `ع ${en}`) => ({ en, ar });
@@ -84,6 +85,18 @@ describe('plans rendering', () => {
     for (const id of ['lab', 'radiology', 'dental', 'nurse']) expect(html).toContain(`data-product-quote="${id}"`);
     expect(html).toContain('data-join-module="RADIOLOGY"'); expect(html).toContain('data-join-module="DENTAL"'); expect(html).toContain('data-join-module="NURSE"');
     expect(html).toContain('id="ptab-clinic" aria-controls="ppanel-clinic" aria-selected="true"');
+  });
+  it('quote-only sectors hide package-selection copy and offer the three CTAs in both languages', () => {
+    const en = renderPlans(parsePlans(body(), 'en')!, 'en', L('en'));
+    const nurse = en.slice(en.indexOf('id="ppanel-nurse"'));
+    expect(nurse).toContain('data-quote-only'); expect(nurse).toContain('data-enter-cost'); expect(nurse).toContain('data-max-viable');
+    expect(nurse).toContain('Enter an estimated monthly cost'); expect(nurse).toContain('Work out the maximum worthwhile subscription'); expect(nurse).toContain('Request a quote');
+    expect(nurse.toLowerCase()).not.toContain('select a package'); expect(nurse.toLowerCase()).not.toContain('choose this plan');
+    expect(en.slice(en.indexOf('id="ppanel-clinic"'), en.indexOf('id="ppanel-pharmacy"'))).not.toContain('data-quote-only');
+    const ar = renderPlans(parsePlans(body(), 'ar')!, 'ar', L('ar'));
+    const arNurse = ar.slice(ar.indexOf('id="ppanel-nurse"'));
+    expect(arNurse).toContain('أدخل تكلفة شهرية تقديرية'); expect(arNurse).toContain('احسب أقصى اشتراك مجدٍ'); expect(arNurse).toContain('اطلب عرض سعر');
+    expect(arNurse).not.toContain('اختر هذه الباقة');
   });
   it('shows both billing periods with the monthly view first, effective monthly cost and the computed saving', () => {
     const html = renderPlans(parsePlans(body(), 'en')!, 'en', L('en'));
