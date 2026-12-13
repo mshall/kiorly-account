@@ -1,46 +1,229 @@
 {
-  "$comment": "Kiorly Passport IdP configuration-as-code (KX-04 KA-01..KA-05, KX-22). Single source of truth read by (a) apps/dev-idp (environment 'local') and (b) the Cognito OpenTofu stack (environments 'staging'/'production'). Never put production secrets here: the tofu stack generates client secrets into Secrets Manager. No clinical data in tokens or claims (ADR-013).",
+  "$comment": "Kiorly Passport IdP configuration-as-code (KX-04 KA-01..KA-05, KX-22). Self-hosted Keycloak packaging is present (ADR-115) but cutover is OFF by default: defaultOperatingMode remains COGNITO_ONLY / Cognito continuation until an admin explicitly enables Keycloak via control-plane / multiProvider operatingMode. Never put production secrets here. No clinical data in tokens or claims (ADR-013).",
   "schemaVersion": 1,
+  "identityProvider": {
+    "defaultForNewInstalls": "cognito",
+    "legacyManaged": "cognito",
+    "keycloakPin": "identity/keycloak/PIN.json",
+    "placement": "config/placement.json",
+    "keycloakCutover": "admin_opt_in",
+    "$comment": "Keycloak assets may ship; live switch requires admin enablement (not default)."
+  },
   "issuer": {
     "local": "http://localhost:4400",
     "staging": "https://account.staging.kiorex.com",
     "production": "https://account.kiorex.com"
   },
+  "keycloakIssuer": {
+    "local": "http://127.0.0.1:8088/realms/kiorly-consumer",
+    "test": "https://account.test.kiorly.com/realms/kiorly-consumer",
+    "productionEG": "https://account.eg.kiorly.com/realms/kiorly-consumer"
+  },
   "resourceServers": [
-    { "identifier": "kiorex-api", "name": "Kiorly API", "accessTokenFormat": "jwt", "signingAlg": "RS256" },
     {
-      "identifier": "kiorly-radiology", "indicator": "urn:kiorly:radiology", "name": "Kiorly Radiology API (G-XP-01: Kiorly calls Radiology)", "accessTokenFormat": "jwt", "signingAlg": "RS256",
-      "scopes": ["radiology.partner.read", "radiology.partner.book", "radiology.partner.inbox", "radiology.partner.reports"],
-      "clients": ["kiorex-platform-service"],
+      "identifier": "kiorex-api",
+      "name": "Kiorly API",
+      "accessTokenFormat": "jwt",
+      "signingAlg": "RS256"
+    },
+    {
+      "identifier": "kiorly-radiology",
+      "indicator": "urn:kiorly:radiology",
+      "name": "Kiorly Radiology API (G-XP-01: Kiorly calls Radiology)",
+      "accessTokenFormat": "jwt",
+      "signingAlg": "RS256",
+      "scopes": [
+        "radiology.partner.read",
+        "radiology.partner.book",
+        "radiology.partner.inbox",
+        "radiology.partner.reports"
+      ],
+      "clients": [
+        "kiorex-platform-service"
+      ],
       "$comment": "Service-to-service only: these scopes are granted to the listed client-credentials clients and never appear in a person's token."
     }
   ],
   "defaultAudience": "kiorex-api",
   "scopes": [
-    { "name": "openid", "claims": ["sub", "sid", "auth_time", "acr", "amr"] },
-    { "name": "profile", "claims": ["name", "locale"] },
-    { "name": "phone", "claims": ["phone_number", "phone_number_verified"] },
-    { "name": "email", "description": "The person's own e-mail, only after they verified it with a code (email_verified is an explicit true only then). Optional; Kiorly uses it for corporate-benefit domain eligibility.", "claims": ["email", "email_verified"] },
-    { "name": "kx", "description": "Role hints only. Never grants clinical access (ADR-013/BR40). Optional kx_role_assignments is the structured Control Center seat claim (R-06; EG-only fixtures).", "claims": ["kx_roles", "kx_role_assignments"] },
-    { "name": "kx_org", "description": "Organisation membership hints (org_id + role hint). Never grants clinical access (ADR-013/BR40).", "claims": ["kx_orgs"] },
-    { "name": "offline_access", "claims": [] }
+    {
+      "name": "openid",
+      "claims": [
+        "sub",
+        "sid",
+        "auth_time",
+        "acr",
+        "amr"
+      ]
+    },
+    {
+      "name": "profile",
+      "claims": [
+        "name",
+        "locale"
+      ]
+    },
+    {
+      "name": "phone",
+      "claims": [
+        "phone_number",
+        "phone_number_verified"
+      ]
+    },
+    {
+      "name": "email",
+      "description": "The person's own e-mail, only after they verified it with a code (email_verified is an explicit true only then). Optional; Kiorly uses it for corporate-benefit domain eligibility.",
+      "claims": [
+        "email",
+        "email_verified"
+      ]
+    },
+    {
+      "name": "kx",
+      "description": "Role hints only. Never grants clinical access (ADR-013/BR40). Optional kx_role_assignments is the structured Control Center seat claim (R-06; EG-only fixtures).",
+      "claims": [
+        "kx_roles",
+        "kx_role_assignments"
+      ]
+    },
+    {
+      "name": "kx_org",
+      "description": "Organisation membership hints (org_id + role hint). Never grants clinical access (ADR-013/BR40).",
+      "claims": [
+        "kx_orgs"
+      ]
+    },
+    {
+      "name": "offline_access",
+      "claims": []
+    }
   ],
-  "accessTokenClaims": ["sub", "phone_number", "phone_number_verified", "email", "email_verified", "name", "locale", "kx_roles", "kx_role_assignments", "kx_orgs", "act", "acr", "amr"],
+  "accessTokenClaims": [
+    "sub",
+    "phone_number",
+    "phone_number_verified",
+    "email",
+    "email_verified",
+    "name",
+    "locale",
+    "kx_roles",
+    "kx_role_assignments",
+    "kx_orgs",
+    "act",
+    "acr",
+    "amr"
+  ],
   "claimsMapping": {
     "$comment": "IdP attribute -> token claim. Cognito: custom attributes are declared on the user pool schema (custom:kx_roles etc.) and mapped via the pre-token-generation trigger.",
-    "sub": { "source": "subject.id", "cognito": "sub", "note": "Opaque ULID/UUID; never derived from phone or email (KX-04 §03)." },
-    "phone_number": { "source": "contact.phone", "cognito": "phone_number" },
-    "phone_number_verified": { "source": "contact.phoneVerified", "cognito": "phone_number_verified" },
-    "name": { "source": "subject.displayName", "cognito": "name" },
-    "locale": { "source": "subject.locale", "cognito": "locale", "allowed": ["ar", "en"] },
-    "kx_roles": { "source": "membership.roleHints", "cognito": "custom:kx_roles", "type": "string[]", "allowed": ["patient", "ops_admin", "super_admin", "platform_owner", "marketplace_super_admin", "business_super_admin", "finance", "growth_admin", "support", "marketing", "sales", "legal", "hr", "pricing_publisher", "kiorly_ops", "kiorly_admin", "kiorly_marketing", "kiorly_sales", "kiorly_finance", "kiorly_legal", "kiorly_hr", "kiorly_support", "identity_provider_steward", "identity_org_steward", "identity_workforce_steward"], "note": "13 Dec 2026 Control Center: platform_owner / marketplace_super_admin / business_super_admin added (founder-named holders). 28 Nov 2026 (ADR-062): kiorly_ops and kiorly_admin are Kiorly-only roles, granted only by a super_admin in the Passport ops console, never together with Kiorex marketplace family roles (a grant replaces patient). finance and growth_admin were already issued by the seed; they are listed so the schema matches the tokens." },
-    "kx_role_assignments": { "source": "controlCenter.seatAssignments", "type": "{role,productScope,countries,verticals,status}[]", "note": "R-06 (13 Dec 2026): optional structured Control Center seat assignments minted from SEAT_CATALOG countries (default EG only; governance uses *). Marketplace prefers this claim over flat kx_roles for market ABAC. Cognito pre-token emission is NOT applied in this change (founder Cognito-apply stays separate)." },
-    "kx_orgs": { "source": "membership.activeOrgs", "cognito": "custom:kx_orgs", "type": "{org_id,role_hint}[]", "note": "KA-09. Only when scope kx_org is requested. Hints only; the product decides permissions (KX-04 section 03)." },
-    "act": { "source": "guardian.actor", "note": "KA-06. RFC 8693 actor claim on guardian acting-as tokens: sub = dependant, act.sub = guardian." },
-    "acr": { "source": "session.assurance", "note": "KA-10. urn:kiorex:acr:basic (phone OTP / federation) or urn:kiorex:acr:mfa (second factor or user-verifying passkey)." },
-    "amr": { "source": "session.methods", "note": "KA-10. RFC 8176 values (otp, swk, hwk, user, mfa) plus Kiorly extensions 'totp' and 'fed'." }
+    "sub": {
+      "source": "subject.id",
+      "cognito": "sub",
+      "note": "Opaque ULID/UUID; never derived from phone or email (KX-04 §03)."
+    },
+    "phone_number": {
+      "source": "contact.phone",
+      "cognito": "phone_number"
+    },
+    "phone_number_verified": {
+      "source": "contact.phoneVerified",
+      "cognito": "phone_number_verified"
+    },
+    "name": {
+      "source": "subject.displayName",
+      "cognito": "name"
+    },
+    "locale": {
+      "source": "subject.locale",
+      "cognito": "locale",
+      "allowed": [
+        "ar",
+        "en"
+      ]
+    },
+    "kx_roles": {
+      "source": "membership.roleHints",
+      "cognito": "custom:kx_roles",
+      "type": "string[]",
+      "allowed": [
+        "patient",
+        "ops_admin",
+        "super_admin",
+        "platform_owner",
+        "marketplace_super_admin",
+        "business_super_admin",
+        "finance",
+        "growth_admin",
+        "support",
+        "marketing",
+        "sales",
+        "legal",
+        "hr",
+        "pricing_publisher",
+        "kiorly_ops",
+        "kiorly_admin",
+        "kiorly_marketing",
+        "kiorly_sales",
+        "kiorly_finance",
+        "kiorly_legal",
+        "kiorly_hr",
+        "kiorly_support",
+        "identity_provider_steward",
+        "identity_org_steward",
+        "identity_workforce_steward"
+      ],
+      "note": "13 Dec 2026 Control Center: platform_owner / marketplace_super_admin / business_super_admin added (founder-named holders). 28 Nov 2026 (ADR-062): kiorly_ops and kiorly_admin are Kiorly-only roles, granted only by a super_admin in the Passport ops console, never together with Kiorex marketplace family roles (a grant replaces patient). finance and growth_admin were already issued by the seed; they are listed so the schema matches the tokens."
+    },
+    "kx_role_assignments": {
+      "source": "controlCenter.seatAssignments",
+      "type": "{role,productScope,countries,verticals,status}[]",
+      "note": "R-06 (13 Dec 2026): optional structured Control Center seat assignments minted from SEAT_CATALOG countries (default EG only; governance uses *). Marketplace prefers this claim over flat kx_roles for market ABAC. Cognito pre-token emission is NOT applied in this change (founder Cognito-apply stays separate)."
+    },
+    "kx_orgs": {
+      "source": "membership.activeOrgs",
+      "cognito": "custom:kx_orgs",
+      "type": "{org_id,role_hint}[]",
+      "note": "KA-09. Only when scope kx_org is requested. Hints only; the product decides permissions (KX-04 section 03)."
+    },
+    "act": {
+      "source": "guardian.actor",
+      "note": "KA-06. RFC 8693 actor claim on guardian acting-as tokens: sub = dependant, act.sub = guardian."
+    },
+    "acr": {
+      "source": "session.assurance",
+      "note": "KA-10. urn:kiorex:acr:basic (phone OTP / federation) or urn:kiorex:acr:mfa (second factor or user-verifying passkey)."
+    },
+    "amr": {
+      "source": "session.methods",
+      "note": "KA-10. RFC 8176 values (otp, swk, hwk, user, mfa) plus Kiorly extensions 'totp' and 'fed'."
+    }
   },
-  "forbiddenClaims": ["diagnosis", "medications", "allergies", "conditions", "national_id", "patient_id", "chart", "encounter", "prescription", "result", "email_verified_clinical", "address", "addresses", "home_address", "visit_address", "location", "district", "profession", "specialty", "licence", "license", "licence_number", "registration", "scope_of_practice", "edition"],
+  "forbiddenClaims": [
+    "diagnosis",
+    "medications",
+    "allergies",
+    "conditions",
+    "national_id",
+    "patient_id",
+    "chart",
+    "encounter",
+    "prescription",
+    "result",
+    "email_verified_clinical",
+    "address",
+    "addresses",
+    "home_address",
+    "visit_address",
+    "location",
+    "district",
+    "profession",
+    "specialty",
+    "licence",
+    "license",
+    "licence_number",
+    "registration",
+    "scope_of_practice",
+    "edition"
+  ],
   "$forbiddenClaimsNote": "KA-13 / KX-04 Rev 2.3: patient addresses live in the Kiorly patient profile; professions, licences and verification evidence live in Kiorly (ADR-013, ADR-029). None may appear in any token, userinfo, event or org entry. Edition is a display hint held by Passport and shown by the product; the token carries org_id + role_hint only (KA-14).",
   "tokenLifetimes": {
     "$comment": "KA-04: access <= 15 min; refresh 30 days with rotation + reuse detection; audience-specific tokens.",
@@ -63,16 +246,64 @@
       "maxSendsPerPhonePerHour": 5,
       "maxSendsPerIpPerHour": 20,
       "lockoutMinutesAfterExhaustedChallenge": 15,
-      "channels": ["whatsapp", "sms"],
-      "channelFallbackOrder": ["whatsapp", "sms"],
-      "devBypass": { "code": "000000", "onlyWhenNodeEnvNot": "production", "onlySeededTestNumbers": true }
+      "channels": [
+        "whatsapp",
+        "sms"
+      ],
+      "channelFallbackOrder": [
+        "whatsapp",
+        "sms"
+      ],
+      "devBypass": {
+        "code": "000000",
+        "onlyWhenNodeEnvNot": "production",
+        "onlySeededTestNumbers": true
+      }
     },
-    "passkeys": { "flag": "account.passkeys", "optional": true, "rpName": "Kiorly", "userVerification": "preferred", "residentKey": "preferred" }
+    "passkeys": {
+      "flag": "account.passkeys",
+      "optional": true,
+      "rpName": "Kiorly",
+      "userVerification": "preferred",
+      "residentKey": "preferred"
+    }
   },
   "mfaPolicy": {
     "$comment": "KA-03/KA-10: TOTP for privileged/ops/provider roles. The dev IdP enforces TOTP locally (otplib) at login for accounts holding any requiredForRoles role (a user-verifying passkey also satisfies it). Production: Cognito MFA = ON with software token for these groups via pre-auth/step-up.",
-    "requiredForRoles": ["ops_admin", "super_admin", "platform_owner", "marketplace_super_admin", "business_super_admin", "owner", "admin", "finance", "support", "growth_admin", "marketing", "sales", "legal", "hr", "pricing_publisher", "kiorly_ops", "kiorly_admin", "kiorly_marketing", "kiorly_sales", "kiorly_finance", "kiorly_legal", "kiorly_hr", "kiorly_support", "identity_provider_steward", "identity_org_steward", "identity_workforce_steward"],
-    "assignableRoles": ["branch_manager", "chain_ops", "lab_director", "authorized_signatory"],
+    "requiredForRoles": [
+      "ops_admin",
+      "super_admin",
+      "platform_owner",
+      "marketplace_super_admin",
+      "business_super_admin",
+      "owner",
+      "admin",
+      "finance",
+      "support",
+      "growth_admin",
+      "marketing",
+      "sales",
+      "legal",
+      "hr",
+      "pricing_publisher",
+      "kiorly_ops",
+      "kiorly_admin",
+      "kiorly_marketing",
+      "kiorly_sales",
+      "kiorly_finance",
+      "kiorly_legal",
+      "kiorly_hr",
+      "kiorly_support",
+      "identity_provider_steward",
+      "identity_org_steward",
+      "identity_workforce_steward"
+    ],
+    "assignableRoles": [
+      "branch_manager",
+      "chain_ops",
+      "lab_director",
+      "authorized_signatory"
+    ],
     "policyNote": "27 Nov 2026: MFA is OPTIONAL for everybody except the baseline requiredForRoles above (Passport ROLES, unchanged). An ops_admin proposes and a second ops_admin or super_admin approves (a super_admin may apply directly, audited) a policy in the Passport ops console (Ops, MFA policy) that makes TOTP or a user-verifying passkey MANDATORY at sign-in for chosen roles (membership role hints and Passport roles; * = every member) everywhere, per organisation type (clinic, nurse, pharmacy, lab) or per organisation. Default OFF. It can only add requirements. assignableRoles are extra role names a policy may name (product staff roles that Passport memberships may carry). 12 Dec 2026 Control Center: seat roles in requiredForRoles force MFA; first login may complete phone OTP then MUST enrol TOTP (not skippable). Seats (admin.* emails) are transferable via /api/ops/control-center-seats/reassign.",
     "method": "totp",
     "patients": "optional_passkey",
@@ -80,37 +311,136 @@
   },
   "stepUp": {
     "$comment": "KA-10. Products require acr=urn:kiorex:acr:mfa and a fresh auth_time for money, clinical and ops actions. The IdP issues a step-up token from POST /api/step-up after TOTP or a user-verifying passkey assertion.",
-    "acr": { "basic": "urn:kiorex:acr:basic", "mfa": "urn:kiorex:acr:mfa" },
+    "acr": {
+      "basic": "urn:kiorex:acr:basic",
+      "mfa": "urn:kiorex:acr:mfa"
+    },
     "freshnessSeconds": 300,
-    "sensitiveActions": ["money", "clinical", "ops", "account_merge", "guardian_override"],
-    "totp": { "issuer": "Kiorly Passport", "periodSeconds": 30, "digits": 6, "epochToleranceSeconds": 30, "maxAttemptsPerWindow": 5, "lockoutMinutes": 5 }
+    "sensitiveActions": [
+      "money",
+      "clinical",
+      "ops",
+      "account_merge",
+      "guardian_override"
+    ],
+    "totp": {
+      "issuer": "Kiorly Passport",
+      "periodSeconds": 30,
+      "digits": 6,
+      "epochToleranceSeconds": 30,
+      "maxAttemptsPerWindow": 5,
+      "lockoutMinutes": 5
+    }
   },
   "guardianship": {
     "$comment": "KA-06 (KX-04 sections 03/05). Guardian links expire automatically at the age of majority. TODO_NEEDS_HUMAN: legal confirmation of the age per market and of the accepted evidence types (Docs/NEEDS_HUMAN.md).",
     "defaultMarket": "EG",
-    "ageOfMajority": { "EG": 18, "default": 18 },
+    "ageOfMajority": {
+      "EG": 18,
+      "default": 18
+    },
     "scopedTokenSeconds": 600,
-    "actScopes": ["dependant:profile", "dependant:booking", "dependant:consent"],
-    "evidenceTypes": ["self_declared", "birth_certificate_ref", "court_order_ref", "provider_attested"],
+    "actScopes": [
+      "dependant:profile",
+      "dependant:booking",
+      "dependant:consent"
+    ],
+    "evidenceTypes": [
+      "self_declared",
+      "birth_certificate_ref",
+      "court_order_ref",
+      "provider_attested"
+    ],
     "maxDependantsPerGuardian": 20
   },
   "orgs": {
     "$comment": "KA-09. Membership = hint only; products decide permissions. No clinical data in orgs, memberships or claims (ADR-013).",
-    "roleHints": ["owner", "admin", "finance", "doctor", "physiotherapist", "nurse", "dispatcher", "assistant", "front_desk", "receptionist", "pharmacist", "lab_technician", "staff", "radiologist", "technologist", "dentist", "hygienist"],
+    "roleHints": [
+      "owner",
+      "admin",
+      "finance",
+      "doctor",
+      "physiotherapist",
+      "nurse",
+      "dispatcher",
+      "assistant",
+      "front_desk",
+      "receptionist",
+      "pharmacist",
+      "lab_technician",
+      "staff",
+      "radiologist",
+      "technologist",
+      "dentist",
+      "hygienist"
+    ],
     "roleHintsNote": "4 Dec 2026: radiologist and technologist (Radiology), dentist and hygienist (Dental) added; reception is front_desk, admin and assistant are shared. KX-04 Rev 2.3 KA09: owner, admin, finance, doctor, physiotherapist, nurse, dispatcher, assistant, front_desk. receptionist/pharmacist/lab_technician/staff are kept for existing memberships and Pharmacy/Lab. Strings only: profession, licence and scope of practice stay in Kiorly (ADR-029); a nursing agency owner/admin is owner/admin of an org whose edition is NURSE.",
-    "editions": ["CLINIC", "NURSE"],
+    "editions": [
+      "CLINIC",
+      "NURSE"
+    ],
     "defaultEdition": "CLINIC",
     "editionsNote": "KA-14: edition (CLINIC|NURSE) is a DISPLAY HINT on the organisation (KX-04 section 03, ADR-031). One subject may hold memberships in orgs of different editions (solo nurse + agency). The token kx_orgs carries org_id + role_hint only; the product shows the edition.",
     "invitationTtlDays": 7,
-    "productRefKeys": ["kiorly_clinic_tenant_id", "kiorly_pharmacy_tenant_id", "kiorly_lab_tenant_id", "kiorly_radiology_tenant_id", "kiorly_dental_tenant_id"],
+    "productRefKeys": [
+      "kiorly_clinic_tenant_id",
+      "kiorly_pharmacy_tenant_id",
+      "kiorly_lab_tenant_id",
+      "kiorly_radiology_tenant_id",
+      "kiorly_dental_tenant_id"
+    ],
     "productRoleHints": {
       "$comment": "4 Dec 2026: the role hints each product offers when its organisation invites someone (hints only; each product's own staff links decide access, ADR-013).",
-      "clinic": ["owner", "admin", "finance", "doctor", "physiotherapist", "nurse", "assistant", "front_desk"],
-      "nurse": ["owner", "admin", "finance", "nurse", "dispatcher", "front_desk"],
-      "pharmacy": ["owner", "admin", "finance", "pharmacist", "assistant", "front_desk"],
-      "lab": ["owner", "admin", "finance", "lab_technician", "front_desk"],
-      "radiology": ["owner", "admin", "finance", "radiologist", "technologist", "front_desk"],
-      "dental": ["owner", "admin", "finance", "dentist", "hygienist", "assistant", "front_desk"]
+      "clinic": [
+        "owner",
+        "admin",
+        "finance",
+        "doctor",
+        "physiotherapist",
+        "nurse",
+        "assistant",
+        "front_desk"
+      ],
+      "nurse": [
+        "owner",
+        "admin",
+        "finance",
+        "nurse",
+        "dispatcher",
+        "front_desk"
+      ],
+      "pharmacy": [
+        "owner",
+        "admin",
+        "finance",
+        "pharmacist",
+        "assistant",
+        "front_desk"
+      ],
+      "lab": [
+        "owner",
+        "admin",
+        "finance",
+        "lab_technician",
+        "front_desk"
+      ],
+      "radiology": [
+        "owner",
+        "admin",
+        "finance",
+        "radiologist",
+        "technologist",
+        "front_desk"
+      ],
+      "dental": [
+        "owner",
+        "admin",
+        "finance",
+        "dentist",
+        "hygienist",
+        "assistant",
+        "front_desk"
+      ]
     }
   },
   "federation": {
@@ -121,32 +451,78 @@
         "id": "fake-hospital",
         "name": "Fake Hospital SSO (dev)",
         "local": {
-          "port": 4401, "clientId": "kiorex-passport", "clientSecret": "dev-fake-upstream-secret",
+          "port": 4401,
+          "clientId": "kiorex-passport",
+          "clientSecret": "dev-fake-upstream-secret",
           "users": [
-            { "id": "dr-salma", "name": "Dr. Salma", "email": "salma@fake-hospital.test" },
-            { "id": "nurse-omar", "name": "Omar (nurse)", "email": "omar@fake-hospital.test" }
+            {
+              "id": "dr-salma",
+              "name": "Dr. Salma",
+              "email": "salma@fake-hospital.test"
+            },
+            {
+              "id": "nurse-omar",
+              "name": "Omar (nurse)",
+              "email": "omar@fake-hospital.test"
+            }
           ]
         }
       }
     ]
   },
-  "sessions": { "listAndRevoke": true, "backchannelLogout": true, "events": ["session.revoked", "subject.deleted"] },
+  "sessions": {
+    "listAndRevoke": true,
+    "backchannelLogout": true,
+    "events": [
+      "session.revoked",
+      "subject.deleted"
+    ]
+  },
   "clients": [
     {
       "clientId": "kiorex-web",
       "name": "Kiorly patient web",
       "type": "public",
-      "grantTypes": ["authorization_code", "refresh_token"],
-      "scopes": ["openid", "profile", "phone", "email", "kx", "kx_org", "offline_access"],
+      "grantTypes": [
+        "authorization_code",
+        "refresh_token"
+      ],
+      "scopes": [
+        "openid",
+        "profile",
+        "phone",
+        "email",
+        "kx",
+        "kx_org",
+        "offline_access"
+      ],
       "pkce": "S256",
       "environments": {
         "local": {
-          "redirectUris": ["http://localhost:5180/auth/callback"],
-          "postLogoutRedirectUris": ["http://localhost:5180/"],
+          "redirectUris": [
+            "http://localhost:5180/auth/callback"
+          ],
+          "postLogoutRedirectUris": [
+            "http://localhost:5180/"
+          ],
           "backchannelLogoutUri": "http://localhost:4000/api/v1/auth/backchannel-logout"
         },
-        "staging": { "redirectUris": ["TODO_NEEDS_HUMAN"], "postLogoutRedirectUris": [], "backchannelLogoutUri": "TODO_NEEDS_HUMAN" },
-        "production": { "redirectUris": ["https://kiorex.com/auth/callback"], "postLogoutRedirectUris": ["https://kiorex.com/"], "backchannelLogoutUri": "TODO_NEEDS_HUMAN: Kiorly API URL (api.kiorex.com?) per KX-19" }
+        "staging": {
+          "redirectUris": [
+            "TODO_NEEDS_HUMAN"
+          ],
+          "postLogoutRedirectUris": [],
+          "backchannelLogoutUri": "TODO_NEEDS_HUMAN"
+        },
+        "production": {
+          "redirectUris": [
+            "https://kiorex.com/auth/callback"
+          ],
+          "postLogoutRedirectUris": [
+            "https://kiorex.com/"
+          ],
+          "backchannelLogoutUri": "TODO_NEEDS_HUMAN: Kiorly API URL (api.kiorex.com?) per KX-19"
+        }
       }
     },
     {
@@ -154,52 +530,125 @@
       "name": "Kiorly booking widget (embedded; Passport opens in a popup from the widget host)",
       "$comment": "GRW-P1-G: public PKCE client of the embeddable booking widget. The widget app runs on the widget host (domains.json `widget`: book.kiorex.com; local = the Kiorly API port) inside the provider's iframe and opens Passport in a POPUP; the popup returns to /v1/embed/auth/callback on that host, which hands the one-time code to the iframe. No refresh token (the access token lives in widget memory only), no back-channel URI (the widget holds no server session).",
       "type": "public",
-      "grantTypes": ["authorization_code"],
-      "scopes": ["openid", "profile", "phone"],
+      "grantTypes": [
+        "authorization_code"
+      ],
+      "scopes": [
+        "openid",
+        "profile",
+        "phone"
+      ],
       "pkce": "S256",
       "environments": {
         "local": {
-          "redirectUris": ["http://localhost:4000/v1/embed/auth/callback"],
+          "redirectUris": [
+            "http://localhost:4000/v1/embed/auth/callback"
+          ],
           "postLogoutRedirectUris": []
         },
-        "staging": { "redirectUris": ["https://book.staging.kiorex.com/v1/embed/auth/callback"], "postLogoutRedirectUris": [] },
-        "production": { "redirectUris": ["https://book.kiorex.com/v1/embed/auth/callback"], "postLogoutRedirectUris": [] }
+        "staging": {
+          "redirectUris": [
+            "https://book.staging.kiorex.com/v1/embed/auth/callback"
+          ],
+          "postLogoutRedirectUris": []
+        },
+        "production": {
+          "redirectUris": [
+            "https://book.kiorex.com/v1/embed/auth/callback"
+          ],
+          "postLogoutRedirectUris": []
+        }
       }
     },
     {
       "clientId": "kiorex-ops",
       "name": "Kiorly ops console / super admin",
       "type": "public",
-      "grantTypes": ["authorization_code", "refresh_token"],
-      "scopes": ["openid", "profile", "phone", "kx", "kx_org", "offline_access"],
+      "grantTypes": [
+        "authorization_code",
+        "refresh_token"
+      ],
+      "scopes": [
+        "openid",
+        "profile",
+        "phone",
+        "kx",
+        "kx_org",
+        "offline_access"
+      ],
       "pkce": "S256",
       "mfaRequired": true,
       "environments": {
         "local": {
-          "redirectUris": ["http://localhost:5181/auth/callback"],
-          "postLogoutRedirectUris": ["http://localhost:5181/"],
+          "redirectUris": [
+            "http://localhost:5181/auth/callback"
+          ],
+          "postLogoutRedirectUris": [
+            "http://localhost:5181/"
+          ],
           "backchannelLogoutUri": "http://localhost:4000/api/v1/auth/backchannel-logout"
         },
-        "staging": { "redirectUris": ["TODO_NEEDS_HUMAN"], "postLogoutRedirectUris": [], "backchannelLogoutUri": "TODO_NEEDS_HUMAN" },
-        "production": { "redirectUris": ["TODO_NEEDS_HUMAN: ops.kiorex.com callback"], "postLogoutRedirectUris": [], "backchannelLogoutUri": "TODO_NEEDS_HUMAN" }
+        "staging": {
+          "redirectUris": [
+            "TODO_NEEDS_HUMAN"
+          ],
+          "postLogoutRedirectUris": [],
+          "backchannelLogoutUri": "TODO_NEEDS_HUMAN"
+        },
+        "production": {
+          "redirectUris": [
+            "TODO_NEEDS_HUMAN: ops.kiorex.com callback"
+          ],
+          "postLogoutRedirectUris": [],
+          "backchannelLogoutUri": "TODO_NEEDS_HUMAN"
+        }
       }
     },
     {
       "clientId": "kiorex-mobile",
       "name": "Kiorly mobile (Expo)",
       "type": "public",
-      "grantTypes": ["authorization_code", "refresh_token"],
-      "scopes": ["openid", "profile", "phone", "email", "kx", "kx_org", "offline_access"],
+      "grantTypes": [
+        "authorization_code",
+        "refresh_token"
+      ],
+      "scopes": [
+        "openid",
+        "profile",
+        "phone",
+        "email",
+        "kx",
+        "kx_org",
+        "offline_access"
+      ],
       "pkce": "S256",
       "applicationType": "native",
       "environments": {
         "local": {
-          "redirectUris": ["kiorex://auth/callback", "http://localhost:8081/auth/callback"],
-          "postLogoutRedirectUris": ["kiorex://auth/logout", "http://localhost:8081/"],
+          "redirectUris": [
+            "kiorex://auth/callback",
+            "http://localhost:8081/auth/callback"
+          ],
+          "postLogoutRedirectUris": [
+            "kiorex://auth/logout",
+            "http://localhost:8081/"
+          ],
           "backchannelLogoutUri": "http://localhost:4000/api/v1/auth/backchannel-logout"
         },
-        "staging": { "redirectUris": ["kiorex://auth/callback"], "postLogoutRedirectUris": [], "backchannelLogoutUri": "TODO_NEEDS_HUMAN" },
-        "production": { "redirectUris": ["kiorex://auth/callback"], "postLogoutRedirectUris": [], "backchannelLogoutUri": "TODO_NEEDS_HUMAN" }
+        "staging": {
+          "redirectUris": [
+            "kiorex://auth/callback"
+          ],
+          "postLogoutRedirectUris": [],
+          "backchannelLogoutUri": "TODO_NEEDS_HUMAN"
+        },
+        "production": {
+          "redirectUris": [
+            "kiorex://auth/callback"
+          ],
+          "postLogoutRedirectUris": [],
+          "backchannelLogoutUri": "TODO_NEEDS_HUMAN"
+        }
       }
     },
     {
@@ -207,17 +656,49 @@
       "name": "Kiorly for Business (Expo; bundle com.kiorly.business)",
       "$comment": "Public PKCE native client for the Kiorly staff app (final name, founder decision 23 Nov 2026; replaces the legacy client kiorly-team, which stays registered so installed dev builds keep working). Local redirects: native scheme kiorly, the Expo dev-client scheme exp+kiorly, and Expo web on :8082. No back-channel URI: the staff app holds no server session; products revoke through their own session APIs. Staging/production use the same native schemes (config only; the Cognito app client is created from this entry, store/bundle ids per Docs/NEEDS_HUMAN.md).",
       "type": "public",
-      "grantTypes": ["authorization_code", "refresh_token"],
-      "scopes": ["openid", "profile", "phone", "kx", "kx_org", "offline_access"],
+      "grantTypes": [
+        "authorization_code",
+        "refresh_token"
+      ],
+      "scopes": [
+        "openid",
+        "profile",
+        "phone",
+        "kx",
+        "kx_org",
+        "offline_access"
+      ],
       "pkce": "S256",
       "applicationType": "native",
       "environments": {
         "local": {
-          "redirectUris": ["kiorly://auth/callback", "exp+kiorly://auth/callback", "http://localhost:8082/auth/callback"],
-          "postLogoutRedirectUris": ["kiorly://auth/logout", "exp+kiorly://auth/logout", "http://localhost:8082/"]
+          "redirectUris": [
+            "kiorly://auth/callback",
+            "exp+kiorly://auth/callback",
+            "http://localhost:8082/auth/callback"
+          ],
+          "postLogoutRedirectUris": [
+            "kiorly://auth/logout",
+            "exp+kiorly://auth/logout",
+            "http://localhost:8082/"
+          ]
         },
-        "staging": { "redirectUris": ["kiorly://auth/callback"], "postLogoutRedirectUris": ["kiorly://auth/logout"] },
-        "production": { "redirectUris": ["kiorly://auth/callback"], "postLogoutRedirectUris": ["kiorly://auth/logout"] }
+        "staging": {
+          "redirectUris": [
+            "kiorly://auth/callback"
+          ],
+          "postLogoutRedirectUris": [
+            "kiorly://auth/logout"
+          ]
+        },
+        "production": {
+          "redirectUris": [
+            "kiorly://auth/callback"
+          ],
+          "postLogoutRedirectUris": [
+            "kiorly://auth/logout"
+          ]
+        }
       }
     },
     {
@@ -225,34 +706,92 @@
       "name": "Kiorly Team (LEGACY staff app client, superseded by kiorly)",
       "$comment": "LEGACY (kept additive, 23 Nov 2026): the previous staff-app name Kiorly Team, now final-renamed Kiorly (client kiorly). Local redirects: native scheme kiorlyteam, the Expo dev-client scheme exp+kiorly-team, and Expo web on :8082. No back-channel URI: the staff app holds no server session; products revoke through their own session APIs. Staging/production use the same native schemes (config only; the Cognito app client is created from this entry, store/bundle ids per Docs/NEEDS_HUMAN.md).",
       "type": "public",
-      "grantTypes": ["authorization_code", "refresh_token"],
-      "scopes": ["openid", "profile", "phone", "kx", "kx_org", "offline_access"],
+      "grantTypes": [
+        "authorization_code",
+        "refresh_token"
+      ],
+      "scopes": [
+        "openid",
+        "profile",
+        "phone",
+        "kx",
+        "kx_org",
+        "offline_access"
+      ],
       "pkce": "S256",
       "applicationType": "native",
       "environments": {
         "local": {
-          "redirectUris": ["kiorlyteam://auth/callback", "exp+kiorly-team://auth/callback", "http://localhost:8082/auth/callback"],
-          "postLogoutRedirectUris": ["kiorlyteam://auth/logout", "exp+kiorly-team://auth/logout", "http://localhost:8082/"]
+          "redirectUris": [
+            "kiorlyteam://auth/callback",
+            "exp+kiorly-team://auth/callback",
+            "http://localhost:8082/auth/callback"
+          ],
+          "postLogoutRedirectUris": [
+            "kiorlyteam://auth/logout",
+            "exp+kiorly-team://auth/logout",
+            "http://localhost:8082/"
+          ]
         },
-        "staging": { "redirectUris": ["kiorlyteam://auth/callback"], "postLogoutRedirectUris": ["kiorlyteam://auth/logout"] },
-        "production": { "redirectUris": ["kiorlyteam://auth/callback"], "postLogoutRedirectUris": ["kiorlyteam://auth/logout"] }
+        "staging": {
+          "redirectUris": [
+            "kiorlyteam://auth/callback"
+          ],
+          "postLogoutRedirectUris": [
+            "kiorlyteam://auth/logout"
+          ]
+        },
+        "production": {
+          "redirectUris": [
+            "kiorlyteam://auth/callback"
+          ],
+          "postLogoutRedirectUris": [
+            "kiorlyteam://auth/logout"
+          ]
+        }
       }
     },
     {
       "clientId": "kiorex-passport-web",
       "name": "Kiorly Passport (self-service web)",
       "type": "public",
-      "grantTypes": ["authorization_code", "refresh_token"],
-      "scopes": ["openid", "profile", "phone", "kx", "kx_org", "offline_access"],
+      "grantTypes": [
+        "authorization_code",
+        "refresh_token"
+      ],
+      "scopes": [
+        "openid",
+        "profile",
+        "phone",
+        "kx",
+        "kx_org",
+        "offline_access"
+      ],
       "pkce": "S256",
       "$comment": "The Passport self-service SPA served at /account. First-party; calls the /api account endpoints with its own access token. The dev IdP rewrites the local redirect URIs to its own issuer origin so tests on other ports work.",
       "environments": {
         "local": {
-          "redirectUris": ["http://localhost:4400/account/callback"],
-          "postLogoutRedirectUris": ["http://localhost:4400/account"]
+          "redirectUris": [
+            "http://localhost:4400/account/callback"
+          ],
+          "postLogoutRedirectUris": [
+            "http://localhost:4400/account"
+          ]
         },
-        "staging": { "redirectUris": ["TODO_NEEDS_HUMAN"], "postLogoutRedirectUris": [] },
-        "production": { "redirectUris": ["https://account.kiorex.com/account/callback"], "postLogoutRedirectUris": ["https://account.kiorex.com/account"] }
+        "staging": {
+          "redirectUris": [
+            "TODO_NEEDS_HUMAN"
+          ],
+          "postLogoutRedirectUris": []
+        },
+        "production": {
+          "redirectUris": [
+            "https://account.kiorex.com/account/callback"
+          ],
+          "postLogoutRedirectUris": [
+            "https://account.kiorex.com/account"
+          ]
+        }
       }
     },
     {
@@ -260,20 +799,62 @@
       "name": "Kiorly Clinic + Kiorly Nurse (provider SSO, KCV-201 seam; ONE client, edition-aware, aud=kiorly-clinic for both editions, KX-04 Rev 2.3)",
       "$comment": "Kiorly Nurse is an edition of Kiorly Clinic (ADR-031): same OIDC client, same audience. Local dev: the Nurse edition runs on the same Kiorly web, http://localhost:5174 (CLAUDE.md), so no extra local redirect URI is needed. The :5184 entries are the DEV FALLBACK for when another checkout owns :5174 (this workspace then runs its Clinic web on :5184 and its Clinic API on :3011). Production nurse.kiorly.com URIs are TODO_NEEDS_HUMAN (KX-19 domain confirmation).",
       "type": "confidential",
-      "grantTypes": ["authorization_code", "refresh_token"],
-      "scopes": ["openid", "profile", "phone", "kx", "kx_org", "offline_access"],
+      "grantTypes": [
+        "authorization_code",
+        "refresh_token"
+      ],
+      "scopes": [
+        "openid",
+        "profile",
+        "phone",
+        "kx",
+        "kx_org",
+        "offline_access"
+      ],
       "pkce": "S256",
       "tokenEndpointAuthMethod": "client_secret_basic",
       "mfaRequired": true,
       "environments": {
         "local": {
           "clientSecret": "dev-kiorly-clinic-secret",
-          "redirectUris": ["http://localhost:5174/auth/kiorex/callback", "http://localhost:5184/auth/kiorex/callback"],
-          "postLogoutRedirectUris": ["http://localhost:5174/", "http://localhost:5184/", "http://localhost:5194/signin", "http://127.0.0.1:5194/signin"],
+          "redirectUris": [
+            "http://localhost:5174/auth/kiorex/callback",
+            "http://localhost:5184/auth/kiorex/callback"
+          ],
+          "postLogoutRedirectUris": [
+            "http://localhost:5174/",
+            "http://localhost:5184/",
+            "http://localhost:5194/signin",
+            "http://127.0.0.1:5194/signin"
+          ],
           "backchannelLogoutUri": "http://localhost:3010/api/v1/auth/kiorex/backchannel-logout"
         },
-        "staging": {"redirectUris": ["https://clinic.staging.kiorly.com/auth/kiorex/callback", "https://nurse.staging.kiorly.com/auth/kiorex/callback"], "postLogoutRedirectUris": ["https://clinic.staging.kiorly.com/", "https://nurse.staging.kiorly.com/", "https://www.staging.kiorly.com/signin"], "backchannelLogoutUri": "https://api.clinic.staging.kiorly.com/api/v1/auth/kiorex/backchannel-logout"},
-        "production": {"redirectUris": ["https://clinic.kiorly.com/auth/kiorex/callback", "https://nurse.kiorly.com/auth/kiorex/callback", "https://app.kiorly.com/auth/kiorex/callback"], "postLogoutRedirectUris": ["https://clinic.kiorly.com/", "https://nurse.kiorly.com/", "https://app.kiorly.com/", "https://www.kiorly.com/signin"], "backchannelLogoutUri": "https://api.clinic.kiorly.com/api/v1/auth/kiorex/backchannel-logout"}
+        "staging": {
+          "redirectUris": [
+            "https://clinic.staging.kiorly.com/auth/kiorex/callback",
+            "https://nurse.staging.kiorly.com/auth/kiorex/callback"
+          ],
+          "postLogoutRedirectUris": [
+            "https://clinic.staging.kiorly.com/",
+            "https://nurse.staging.kiorly.com/",
+            "https://www.staging.kiorly.com/signin"
+          ],
+          "backchannelLogoutUri": "https://api.clinic.staging.kiorly.com/api/v1/auth/kiorex/backchannel-logout"
+        },
+        "production": {
+          "redirectUris": [
+            "https://clinic.kiorly.com/auth/kiorex/callback",
+            "https://nurse.kiorly.com/auth/kiorex/callback",
+            "https://app.kiorly.com/auth/kiorex/callback"
+          ],
+          "postLogoutRedirectUris": [
+            "https://clinic.kiorly.com/",
+            "https://nurse.kiorly.com/",
+            "https://app.kiorly.com/",
+            "https://www.kiorly.com/signin"
+          ],
+          "backchannelLogoutUri": "https://api.clinic.kiorly.com/api/v1/auth/kiorex/backchannel-logout"
+        }
       }
     },
     {
@@ -281,17 +862,49 @@
       "name": "Kiorly Pharmacy staff web",
       "$comment": "Staff web, OIDC authorization code + PKCE (S256), public client. The browser only redirects; the product API redeems the code server-side (POST /api/v1/auth/oidc/exchange) because the IdP token endpoint is not CORS-enabled, and returns the RP-initiated logout URL (id_token_hint) the web navigates to on sign-out; the registered post-logout URI is the web root. Back-channel logout: Passport POSTs a signed logout_token to <product API>/api/v1/auth/oidc/backchannel-logout when a session is revoked (account page, admin, sign-out elsewhere) or the account is deleted; the API ends the matching web session (sid) at once. The web session also has a short max age (OIDC_SESSION_MAX_AGE_SECONDS, default 1 h) as a fallback. Staging/production registration is config only (Docs/NEEDS_HUMAN.md).",
       "type": "public",
-      "grantTypes": ["authorization_code"],
-      "scopes": ["openid", "profile", "phone"],
+      "grantTypes": [
+        "authorization_code"
+      ],
+      "scopes": [
+        "openid",
+        "profile",
+        "phone"
+      ],
       "pkce": "S256",
       "environments": {
         "local": {
-          "redirectUris": ["http://localhost:5192/auth/callback", "http://127.0.0.1:5192/auth/callback"],
-          "postLogoutRedirectUris": ["http://localhost:5192/", "http://127.0.0.1:5192/", "http://localhost:5194/signin", "http://127.0.0.1:5194/signin"],
+          "redirectUris": [
+            "http://localhost:5192/auth/callback",
+            "http://127.0.0.1:5192/auth/callback"
+          ],
+          "postLogoutRedirectUris": [
+            "http://localhost:5192/",
+            "http://127.0.0.1:5192/",
+            "http://localhost:5194/signin",
+            "http://127.0.0.1:5194/signin"
+          ],
           "backchannelLogoutUri": "http://localhost:3100/api/v1/auth/oidc/backchannel-logout"
         },
-        "staging": {"redirectUris": ["https://pharmacy.staging.kiorly.com/auth/callback"], "postLogoutRedirectUris": ["https://pharmacy.staging.kiorly.com/", "https://www.staging.kiorly.com/signin"], "backchannelLogoutUri": "https://api.pharmacy.staging.kiorly.com/api/v1/auth/oidc/backchannel-logout"},
-        "production": {"redirectUris": ["https://pharmacy.kiorly.com/auth/callback"], "postLogoutRedirectUris": ["https://pharmacy.kiorly.com/", "https://www.kiorly.com/signin"], "backchannelLogoutUri": "https://api.pharmacy.kiorly.com/api/v1/auth/oidc/backchannel-logout"}
+        "staging": {
+          "redirectUris": [
+            "https://pharmacy.staging.kiorly.com/auth/callback"
+          ],
+          "postLogoutRedirectUris": [
+            "https://pharmacy.staging.kiorly.com/",
+            "https://www.staging.kiorly.com/signin"
+          ],
+          "backchannelLogoutUri": "https://api.pharmacy.staging.kiorly.com/api/v1/auth/oidc/backchannel-logout"
+        },
+        "production": {
+          "redirectUris": [
+            "https://pharmacy.kiorly.com/auth/callback"
+          ],
+          "postLogoutRedirectUris": [
+            "https://pharmacy.kiorly.com/",
+            "https://www.kiorly.com/signin"
+          ],
+          "backchannelLogoutUri": "https://api.pharmacy.kiorly.com/api/v1/auth/oidc/backchannel-logout"
+        }
       }
     },
     {
@@ -299,17 +912,49 @@
       "name": "Kiorly Lab staff web",
       "$comment": "Staff web, OIDC authorization code + PKCE (S256), public client. The browser only redirects; the product API redeems the code server-side (POST /api/v1/auth/oidc/exchange) because the IdP token endpoint is not CORS-enabled, and returns the RP-initiated logout URL (id_token_hint) the web navigates to on sign-out; the registered post-logout URI is the web root. Back-channel logout: Passport POSTs a signed logout_token to <product API>/api/v1/auth/oidc/backchannel-logout when a session is revoked (account page, admin, sign-out elsewhere) or the account is deleted; the API ends the matching web session (sid) at once. The web session also has a short max age (OIDC_SESSION_MAX_AGE_SECONDS, default 1 h) as a fallback. Staging/production registration is config only (Docs/NEEDS_HUMAN.md).",
       "type": "public",
-      "grantTypes": ["authorization_code"],
-      "scopes": ["openid", "profile", "phone"],
+      "grantTypes": [
+        "authorization_code"
+      ],
+      "scopes": [
+        "openid",
+        "profile",
+        "phone"
+      ],
       "pkce": "S256",
       "environments": {
         "local": {
-          "redirectUris": ["http://localhost:5193/auth/callback", "http://127.0.0.1:5193/auth/callback"],
-          "postLogoutRedirectUris": ["http://localhost:5193/", "http://127.0.0.1:5193/", "http://localhost:5194/signin", "http://127.0.0.1:5194/signin"],
+          "redirectUris": [
+            "http://localhost:5193/auth/callback",
+            "http://127.0.0.1:5193/auth/callback"
+          ],
+          "postLogoutRedirectUris": [
+            "http://localhost:5193/",
+            "http://127.0.0.1:5193/",
+            "http://localhost:5194/signin",
+            "http://127.0.0.1:5194/signin"
+          ],
           "backchannelLogoutUri": "http://localhost:3200/api/v1/auth/oidc/backchannel-logout"
         },
-        "staging": {"redirectUris": ["https://lab.staging.kiorly.com/auth/callback"], "postLogoutRedirectUris": ["https://lab.staging.kiorly.com/", "https://www.staging.kiorly.com/signin"], "backchannelLogoutUri": "https://api.lab.staging.kiorly.com/api/v1/auth/oidc/backchannel-logout"},
-        "production": {"redirectUris": ["https://lab.kiorly.com/auth/callback"], "postLogoutRedirectUris": ["https://lab.kiorly.com/", "https://www.kiorly.com/signin"], "backchannelLogoutUri": "https://api.lab.kiorly.com/api/v1/auth/oidc/backchannel-logout"}
+        "staging": {
+          "redirectUris": [
+            "https://lab.staging.kiorly.com/auth/callback"
+          ],
+          "postLogoutRedirectUris": [
+            "https://lab.staging.kiorly.com/",
+            "https://www.staging.kiorly.com/signin"
+          ],
+          "backchannelLogoutUri": "https://api.lab.staging.kiorly.com/api/v1/auth/oidc/backchannel-logout"
+        },
+        "production": {
+          "redirectUris": [
+            "https://lab.kiorly.com/auth/callback"
+          ],
+          "postLogoutRedirectUris": [
+            "https://lab.kiorly.com/",
+            "https://www.kiorly.com/signin"
+          ],
+          "backchannelLogoutUri": "https://api.lab.kiorly.com/api/v1/auth/oidc/backchannel-logout"
+        }
       }
     },
     {
@@ -317,13 +962,39 @@
       "name": "Kiorly Radiology staff web",
       "$comment": "4 Dec 2026. Staff web at <Radiology API>/app/, OIDC authorization code + PKCE (S256), public client, same pattern as kiorly-lab-web: the browser only redirects; the Radiology API redeems the code server-side (POST /v1/auth/passport), verifies the ID token (audience = this client, nonce) and grants access only through the centre's staff links (invite by phone and role). Session is the product's own 1 h token. No back-channel logout yet (sessions end within 1 h of revoke). kx-test redirects come from the workspace service URL registry (oidc_clients, KX_CLIENT_OVERRIDES_JSON via scripts/emit-client-overrides.ts); staging and production hostnames are not decided: TODO_NEEDS_HUMAN (D15). The API reads RM_PASSPORT_ISSUER (+ RM_PASSPORT_WEB_CLIENT_ID if renamed).",
       "type": "public",
-      "grantTypes": ["authorization_code"],
-      "scopes": ["openid", "profile", "phone", "kx_org"],
+      "grantTypes": [
+        "authorization_code"
+      ],
+      "scopes": [
+        "openid",
+        "profile",
+        "phone",
+        "kx_org"
+      ],
       "pkce": "S256",
       "environments": {
-        "local": { "redirectUris": ["http://localhost:4600/app/", "http://127.0.0.1:4600/app/"], "postLogoutRedirectUris": ["http://localhost:4600/app/", "http://127.0.0.1:4600/app/"] },
-        "staging": { "redirectUris": ["TODO_NEEDS_HUMAN: hosted test Radiology URL + /app/"], "postLogoutRedirectUris": [] },
-        "production": { "redirectUris": ["TODO_NEEDS_HUMAN: production Radiology URL + /app/"], "postLogoutRedirectUris": [] }
+        "local": {
+          "redirectUris": [
+            "http://localhost:4600/app/",
+            "http://127.0.0.1:4600/app/"
+          ],
+          "postLogoutRedirectUris": [
+            "http://localhost:4600/app/",
+            "http://127.0.0.1:4600/app/"
+          ]
+        },
+        "staging": {
+          "redirectUris": [
+            "TODO_NEEDS_HUMAN: hosted test Radiology URL + /app/"
+          ],
+          "postLogoutRedirectUris": []
+        },
+        "production": {
+          "redirectUris": [
+            "TODO_NEEDS_HUMAN: production Radiology URL + /app/"
+          ],
+          "postLogoutRedirectUris": []
+        }
       }
     },
     {
@@ -331,13 +1002,39 @@
       "name": "Kiorly Dental staff web",
       "$comment": "4 Dec 2026. Staff web at <Dental API>/app/, OIDC authorization code + PKCE (S256), public client, same pattern as kiorly-radiology-web: the Dental API redeems the code server-side (POST /v1/auth/passport), verifies the ID token and grants access only through the practice's staff links. kx-test redirects come from the workspace service URL registry (oidc_clients, KX_CLIENT_OVERRIDES_JSON via scripts/emit-client-overrides.ts); staging and production hostnames are not decided: TODO_NEEDS_HUMAN (D15). The API reads KD_PASSPORT_ISSUER (+ KD_PASSPORT_WEB_CLIENT_ID if renamed).",
       "type": "public",
-      "grantTypes": ["authorization_code"],
-      "scopes": ["openid", "profile", "phone", "kx_org"],
+      "grantTypes": [
+        "authorization_code"
+      ],
+      "scopes": [
+        "openid",
+        "profile",
+        "phone",
+        "kx_org"
+      ],
       "pkce": "S256",
       "environments": {
-        "local": { "redirectUris": ["http://localhost:4700/app/", "http://127.0.0.1:4700/app/"], "postLogoutRedirectUris": ["http://localhost:4700/app/", "http://127.0.0.1:4700/app/"] },
-        "staging": { "redirectUris": ["TODO_NEEDS_HUMAN: hosted test Dental URL + /app/"], "postLogoutRedirectUris": [] },
-        "production": { "redirectUris": ["TODO_NEEDS_HUMAN: production Dental URL + /app/"], "postLogoutRedirectUris": [] }
+        "local": {
+          "redirectUris": [
+            "http://localhost:4700/app/",
+            "http://127.0.0.1:4700/app/"
+          ],
+          "postLogoutRedirectUris": [
+            "http://localhost:4700/app/",
+            "http://127.0.0.1:4700/app/"
+          ]
+        },
+        "staging": {
+          "redirectUris": [
+            "TODO_NEEDS_HUMAN: hosted test Dental URL + /app/"
+          ],
+          "postLogoutRedirectUris": []
+        },
+        "production": {
+          "redirectUris": [
+            "TODO_NEEDS_HUMAN: production Dental URL + /app/"
+          ],
+          "postLogoutRedirectUris": []
+        }
       }
     },
     {
@@ -345,16 +1042,44 @@
       "name": "Kiorly Home (one web sign-in for Kiorly Clinic, Nurse, Pharmacy and Lab)",
       "$comment": "ADR-038. Public SPA client (code + PKCE S256) at kiorly.com/signin (alias app.kiorly.com): signs the person in to Passport, calls GET /api/workspaces with its own access token, then redirects to the chosen product, which completes its OWN silent code flow against the Passport session. Never used by the products. Local dev port 5194, route /signin. Production URIs are TODO_NEEDS_HUMAN (domain/DNS and the production Passport client).",
       "type": "public",
-      "grantTypes": ["authorization_code"],
-      "scopes": ["openid", "profile", "phone", "kx", "kx_org"],
+      "grantTypes": [
+        "authorization_code"
+      ],
+      "scopes": [
+        "openid",
+        "profile",
+        "phone",
+        "kx",
+        "kx_org"
+      ],
       "pkce": "S256",
       "environments": {
         "local": {
-          "redirectUris": ["http://localhost:5194/signin/callback", "http://127.0.0.1:5194/signin/callback"],
-          "postLogoutRedirectUris": ["http://localhost:5194/signin", "http://127.0.0.1:5194/signin"]
+          "redirectUris": [
+            "http://localhost:5194/signin/callback",
+            "http://127.0.0.1:5194/signin/callback"
+          ],
+          "postLogoutRedirectUris": [
+            "http://localhost:5194/signin",
+            "http://127.0.0.1:5194/signin"
+          ]
         },
-        "staging": {"redirectUris": ["https://www.staging.kiorly.com/signin/callback"], "postLogoutRedirectUris": ["https://www.staging.kiorly.com/signin"]},
-        "production": {"redirectUris": ["https://www.kiorly.com/signin/callback"], "postLogoutRedirectUris": ["https://www.kiorly.com/signin"]}
+        "staging": {
+          "redirectUris": [
+            "https://www.staging.kiorly.com/signin/callback"
+          ],
+          "postLogoutRedirectUris": [
+            "https://www.staging.kiorly.com/signin"
+          ]
+        },
+        "production": {
+          "redirectUris": [
+            "https://www.kiorly.com/signin/callback"
+          ],
+          "postLogoutRedirectUris": [
+            "https://www.kiorly.com/signin"
+          ]
+        }
       }
     },
     {
@@ -362,14 +1087,30 @@
       "name": "Kiorly platform service identity (G-XP-01 2b-A: Kiorly -> Kiorly Radiology)",
       "$comment": "Client credentials only (no person, no redirect). The secret is a REFERENCE per environment; the dev IdP registers the client only when the referenced secret resolves, so nothing works with a committed value.",
       "type": "confidential",
-      "grantTypes": ["client_credentials"],
-      "scopes": ["radiology.partner.read", "radiology.partner.book", "radiology.partner.inbox", "radiology.partner.reports"],
+      "grantTypes": [
+        "client_credentials"
+      ],
+      "scopes": [
+        "radiology.partner.read",
+        "radiology.partner.book",
+        "radiology.partner.inbox",
+        "radiology.partner.reports"
+      ],
       "pkce": "S256",
       "tokenEndpointAuthMethod": "client_secret_basic",
       "environments": {
-        "local": { "clientSecretRef": "env:KX_SECRET_PASSPORT_KIOREX_PLATFORM_SERVICE", "redirectUris": [] },
-        "staging": { "clientSecretRef": "aws-sm:/kiorex/staging/passport-kiorex-platform-service", "redirectUris": [] },
-        "production": { "clientSecretRef": "aws-sm:/kiorex/prod/passport-kiorex-platform-service", "redirectUris": [] }
+        "local": {
+          "clientSecretRef": "env:KX_SECRET_PASSPORT_KIOREX_PLATFORM_SERVICE",
+          "redirectUris": []
+        },
+        "staging": {
+          "clientSecretRef": "aws-sm:/kiorex/staging/passport-kiorex-platform-service",
+          "redirectUris": []
+        },
+        "production": {
+          "clientSecretRef": "aws-sm:/kiorex/prod/passport-kiorex-platform-service",
+          "redirectUris": []
+        }
       }
     }
   ],
@@ -377,14 +1118,30 @@
     "$comment": "ADR-038 / GET /api/workspaces. Product URLs are NOT here: they come from config/domains.json per environment (override KX_WORKSPACE_URL_<PRODUCT|NURSE>). Nurse is an EDITION of Clinic (ADR-031): same app, edition NURSE, host nurse.<domain>. Source today: Passport organisation memberships (product from product_refs, default clinic); the Passport-to-staff links in the product APIs become the authoritative source (seam documented in KX-08). 4 Dec 2026: Kiorly Radiology and Kiorly Dental are first-class products (staff web at <origin>/app/); a product with no URL for the environment (domains.json or KX_WORKSPACE_URL_<PRODUCT>) is not offered rather than guessed.",
     "defaultProduct": "clinic",
     "products": {
-      "clinic": { "refKey": "kiorly_clinic_tenant_id" },
-      "pharmacy": { "refKey": "kiorly_pharmacy_tenant_id" },
-      "lab": { "refKey": "kiorly_lab_tenant_id" },
-      "radiology": { "refKey": "kiorly_radiology_tenant_id", "path": "/app/" },
-      "dental": { "refKey": "kiorly_dental_tenant_id", "path": "/app/" }
+      "clinic": {
+        "refKey": "kiorly_clinic_tenant_id"
+      },
+      "pharmacy": {
+        "refKey": "kiorly_pharmacy_tenant_id"
+      },
+      "lab": {
+        "refKey": "kiorly_lab_tenant_id"
+      },
+      "radiology": {
+        "refKey": "kiorly_radiology_tenant_id",
+        "path": "/app/"
+      },
+      "dental": {
+        "refKey": "kiorly_dental_tenant_id",
+        "path": "/app/"
+      }
     }
   },
-  "flags": { "account.passkeys": true, "account.provider_sso": true, "account.otp_via_hub": false },
+  "flags": {
+    "account.passkeys": true,
+    "account.provider_sso": true,
+    "account.otp_via_hub": false
+  },
   "multiProvider": {
     "$comment": "IDP-01/03/04 + FINAL-002..010: Cognito + Keycloak officially supported; default keeps Cognito continuation. Secrets are references only. Parsed by @kiorly/idp-provider (stripped by current IdpConfig zod schema — does not break Cognito clients). No forced Keycloak cutover. Account #64 packaging is harvest-only. See Docs/MULTI_PROVIDER_IDENTITY.md and Docs/IDP_MIGRATION_ENGINE.md.",
     "schemaVersion": 1,
@@ -404,8 +1161,14 @@
       "keycloakAdminTokenRef": "env:KX_KEYCLOAK_ADMIN_TOKEN"
     },
     "globalTrustedIssuers": {
-      "issuers": ["http://localhost:4400", "https://account.staging.kiorex.com", "https://account.kiorex.com"],
-      "audiences": ["kiorex-api"]
+      "issuers": [
+        "http://localhost:4400",
+        "https://account.staging.kiorex.com",
+        "https://account.kiorex.com"
+      ],
+      "audiences": [
+        "kiorex-api"
+      ]
     },
     "scopes": [
       {
@@ -428,8 +1191,12 @@
           }
         ],
         "trustedIssuers": {
-          "issuers": ["http://localhost:4400"],
-          "audiences": ["kiorex-api"]
+          "issuers": [
+            "http://localhost:4400"
+          ],
+          "audiences": [
+            "kiorex-api"
+          ]
         },
         "notes": "Local Cognito-shaped stand-in is apps/dev-idp. Keycloak compose is optional and off by default."
       },
@@ -453,8 +1220,12 @@
           }
         ],
         "trustedIssuers": {
-          "issuers": ["https://account.kiorex.com"],
-          "audiences": ["kiorex-api"]
+          "issuers": [
+            "https://account.kiorex.com"
+          ],
+          "audiences": [
+            "kiorex-api"
+          ]
         },
         "notes": "Keycloak registered for future coexistence only; enable + mode change requires founder approval."
       },
@@ -463,12 +1234,24 @@
         "key": "consumer",
         "operatingMode": "COGNITO_ONLY",
         "providers": [
-          { "kind": "cognito", "issuer": "https://account.kiorex.com", "enabled": true },
-          { "kind": "keycloak", "issuer": "https://account.eg.kiorly.com/realms/kiorly-consumer", "enabled": false }
+          {
+            "kind": "cognito",
+            "issuer": "https://account.kiorex.com",
+            "enabled": true
+          },
+          {
+            "kind": "keycloak",
+            "issuer": "https://account.eg.kiorly.com/realms/kiorly-consumer",
+            "enabled": false
+          }
         ],
         "trustedIssuers": {
-          "issuers": ["https://account.kiorex.com"],
-          "audiences": ["kiorex-api"]
+          "issuers": [
+            "https://account.kiorex.com"
+          ],
+          "audiences": [
+            "kiorex-api"
+          ]
         }
       }
     ]

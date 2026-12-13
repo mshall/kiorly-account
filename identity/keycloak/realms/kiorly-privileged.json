@@ -1,0 +1,31 @@
+{
+  "realm": "kiorly-privileged",
+  "enabled": true,
+  "displayName": "Kiorly Control Center",
+  "internationalizationEnabled": true,
+  "supportedLocales": ["ar", "en"],
+  "sslRequired": "external",
+  "accessTokenLifespan": 900,
+  "accessCodeLifespan": 60,
+  "ssoSessionIdleTimeout": 900,
+  "ssoSessionMaxLifespan": 28800,
+  "revokeRefreshToken": true,
+  "refreshTokenMaxReuse": 0,
+  "attributes": {
+    "kiorly.totpRequired": "true",
+    "kiorly.stepUpFreshnessSeconds": "300"
+  },
+  "clients": [
+    {
+      "clientId": "kiorex-ops",
+      "name": "Kiorly ops / Control Center",
+      "publicClient": true,
+      "protocol": "openid-connect",
+      "standardFlowEnabled": true,
+      "implicitFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "redirectUris": ["http://localhost:5181/auth/callback"],
+      "attributes": { "pkce.code.challenge.method": "S256" }
+    }
+  ]
+}

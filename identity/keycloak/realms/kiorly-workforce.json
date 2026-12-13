@@ -1,0 +1,27 @@
+{
+  "realm": "kiorly-workforce",
+  "enabled": true,
+  "displayName": "Kiorly Workforce",
+  "internationalizationEnabled": true,
+  "supportedLocales": ["ar", "en"],
+  "defaultLocale": "ar",
+  "sslRequired": "external",
+  "accessTokenLifespan": 900,
+  "accessCodeLifespan": 60,
+  "ssoSessionMaxLifespan": 2592000,
+  "revokeRefreshToken": true,
+  "refreshTokenMaxReuse": 0,
+  "clients": [
+    {
+      "clientId": "kiorly-clinic",
+      "name": "Kiorly Clinic + Nurse",
+      "publicClient": false,
+      "protocol": "openid-connect",
+      "standardFlowEnabled": true,
+      "implicitFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "redirectUris": ["http://localhost:5174/auth/kiorex/callback"],
+      "attributes": { "pkce.code.challenge.method": "S256" }
+    }
+  ]
+}
