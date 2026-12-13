@@ -18,7 +18,7 @@ import { graphFilter, isNoindexPath } from './seo-settings';
 import { AUDIENCE, EXTRA_FAQ, FEED, HOW, PLATFORM, TRUST_NOTE, UI, VERTICALS, VERTICALS_COPY } from './content-home';
 import { DAYS, WORKSPACE } from './content-workspace';
 import { ANATOMY, ASSISTANT, DEMO, FINAL, HAND_ATLAS, INTELLIGENCE, NETWORK } from './content-landing';
-import { COMMON, CONNECTED, FAQ, FLOWS, FOOT, HERO, JOIN, MODES, MODULES, MODULES_LEAD, MODULES_TITLE, MODULE_ORDER, MODULE_UI, NAV, PLANS, SECURITY, BRAND } from './content';
+import { CALC, COMMON, CONNECTED, FAQ, FLOWS, FOOT, HERO, JOIN, MODES, MODULES, MODULES_LEAD, MODULES_TITLE, MODULE_ORDER, MODULE_UI, NAV, PLANS, SECURITY, BRAND } from './content';
 
 export { esc };
 export interface Assets { css: string; js: string; scenesJs: string; langJs: string; bootJs: string; /** guided sandbox script, loaded only by /try/ */ guidedJs?: string; faviconSvg?: string; favicon32?: string }
@@ -219,7 +219,7 @@ function security(cfg: SiteConfig, l: Lang): string {
  * Plans are never typed on this page. The section ships only the neutral 'being finalised' text; when the page loads, the browser reads the platform's public plans
  * (`data-endpoint`) and replaces that text with what the Kiorly super admin and ops keep in the Kiorly admin. If the platform cannot be reached the text stays.
  */
-function plans(cfg: SiteConfig, l: Lang): string {
+function plans(cfg: SiteConfig, l: Lang, o: { compact?: boolean } = {}): string {
   const P = PLANS;
   const labels: PlansLabels = {
     tabs: P.tabs[l], modules: P.modules[l], tbd: P.tbd[l], quote: P.quote[l], noCadence: P.noCadence[l], ask: P.ask[l], choose: P.choose[l], chosen: P.chosen[l], includes: P.includes[l], free: P.free[l], unavailable: P.unavailable[l], marketNote: P.marketNote[l],
@@ -228,13 +228,15 @@ function plans(cfg: SiteConfig, l: Lang): string {
     perMonth: P.perMonth[l], perYear: P.perYear[l], perClinic: P.perClinic[l], perClinician: P.perClinician[l], perPharmacy: P.perPharmacy[l], perLab: P.perLab[l], perCentre: P.perCentre[l], perPractice: P.perPractice[l], perNursing: P.perNursing[l],
     included: P.included[l], extra: P.extra[l], noPlans: P.noPlans[l], more: P.more[l], compare: P.compare[l], feature: P.feature[l], yes: P.yes[l], no: P.no[l],
     chargesTitle: P.chargesTitle[l], chargesLead: P.chargesLead[l], chargesValue: P.chargesValue[l], charges: P.charges[l],
-    selectedTitle: P.selectedTitle[l], continue: P.continue[l], clear: P.clear[l], gone: P.gone[l], countryNote: P.countryNote[l],
+    selectedTitle: P.selectedTitle[l], continue: P.continue[l], clear: P.clear[l], gone: P.gone[l], countryNote: P.countryNote[l], offerNew: P.offerNew[l],
   };
   const quote = `<div class="note-box" data-plans-fallback><p>${esc(P.fallback[l])}</p><p><a class="btn" href="#join" data-join-mode="">${esc(P.contact[l])}</a></p></div>`;
   // With a plans endpoint the page shows a skeleton of the same size until the platform answers (and an honest panel if it cannot); without JavaScript, the honest text.
   const live = cfg.plansEndpoint ? `<div class="plans-live tabs" data-plans-live aria-live="polite" aria-busy="true" data-state="loading">${renderSkeleton(labels)}</div><noscript>${quote}</noscript>` : quote;
   const attrs = cfg.plansEndpoint ? ` data-endpoint="${esc(cfg.plansEndpoint)}" data-lang="${l}" data-state="loading" data-labels="${esc(JSON.stringify(labels))}"` : '';
-  return `<section class="sec alt" id="plans" aria-labelledby="plans-h"><div class="wrap">${sectionHead('plans', NAV.plans[l], PLANS.title[l], PLANS.lead[l])}<div data-plans${attrs}>${live}</div></div></section>`;
+  // the pricing page opens with the plans: no second introduction, so the sector selector and the first price are in the first screen (03.3)
+  const head = o.compact ? `<h2 id="plans-h" class="sr">${esc(PLANS.title[l])}</h2>` : sectionHead('plans', NAV.plans[l], PLANS.title[l], PLANS.lead[l]);
+  return `<section class="sec alt${o.compact ? ' plans-compact' : ''}" id="plans" aria-labelledby="plans-h"><div class="wrap">${head}<div data-plans${attrs}>${live}</div></div></section>`;
 }
 
 function faq(cfg: SiteConfig, l: Lang): string {
@@ -289,8 +291,23 @@ function notFound(cfg: SiteConfig, a: Assets): string {
   return shell(cfg, l, `${COMMON.notFoundTitle.en} | Kiorly`, COMMON.notFoundText.en, a, main, { noindex: true, script: false, base: '/en/' }).replace('</body>', `<script src="${a.langJs}" defer></script></body>`); // an unprefixed legacy URL lands on its /ar|/en twin (never loops: prefixed paths are left alone)
 }
 
+const field = (name: string, label: string, value: string, o: { hint?: string; mode?: string } = {}): string => `<div class="field"><label for="c-${name}">${esc(label)}</label><input id="c-${name}" name="${name}" inputmode="${o.mode ?? 'decimal'}" autocomplete="off" dir="ltr" value="${esc(value)}"${o.hint ? ` aria-describedby="c-${name}-h"` : ''}>${o.hint ? `<small class="muted" id="c-${name}-h">${esc(o.hint)}</small>` : ''}</div>`;
+/** The two scenario calculators under the plans: arithmetic from the visitor's own assumptions (nothing is sent anywhere). Example values are editable starting points, not prices. */
+function calculators(l: Lang): string {
+  const g = (k: keyof typeof CALC) => (CALC[k] as unknown as Record<Lang, string>)[l];
+  return `<section class="sec" id="calculators" aria-labelledby="calc-h"><div class="wrap">${sectionHead('calc', NAV.plans[l], CALC.title[l], CALC.lead[l])}<div class="calc-grid" data-calculators data-lang="${l}">`
+    + `<form class="calc card" data-roi novalidate aria-labelledby="roi-h"><h3 id="roi-h">${esc(CALC.roiTitle[l])}</h3><p class="muted">${esc(CALC.roiHelp[l])}</p>`
+    + field('dailyAppointments', g('dailyAppointments'), '20', { mode: 'numeric' }) + field('operatingDays', g('operatingDays'), '24', { mode: 'numeric' }) + field('fee', g('fee'), '500')
+    + field('absencePct', g('absencePct'), '10') + field('recoveryPct', g('recoveryPct'), '20') + field('adminHours', g('adminHours'), '') + field('hourlyCost', g('hourlyCost'), '')
+    + field('subscription', g('subscription'), '', { hint: CALC.subscriptionHint[l] }) + field('extraCharges', g('extraCharges'), '')
+    + `<div class="calc-out" data-roi-out aria-live="polite"></div></form>`
+    + `<form class="calc card" data-cost novalidate aria-labelledby="cost-h"><h3 id="cost-h">${esc(CALC.costTitle[l])}</h3>`
+    + field('clinicians', g('clinicians'), '1', { mode: 'numeric' }) + field('messages', g('messages'), '')
+    + `<div class="calc-out" data-cost-out aria-live="polite"></div></form></div></div></section>`;
+}
+const pricingHero = (l: Lang): string => `<section class="hero small pd-hero price-hero" id="top" aria-labelledby="hero-h"><div class="wrap"><h1 id="hero-h">${esc(CALC.pricingTitle[l])}</h1><p class="lead">${esc(CALC.pricingLead[l])}</p></div></section>`;
 const conversionBody = (cfg: SiteConfig, l: Lang, slug: string): string =>
-  (slug === 'try' ? guidedBody(l) : conversionHero(l, slug)) + (slug === 'pricing' ? plans(cfg, l) + join(cfg, l) : slug === 'demos' ? '' : slug === 'try' ? '' : slug === 'migration' ? migrationBody(l) : join(cfg, l));
+  slug === 'pricing' ? pricingHero(l) + plans(cfg, l, { compact: true }) + calculators(l) + join(cfg, l) : (slug === 'try' ? guidedBody(l) : conversionHero(l, slug)) + (slug === 'demos' || slug === 'try' ? '' : slug === 'migration' ? migrationBody(l) : join(cfg, l));
 
 /** Page product id -> brand registry id (appearance only). */
 const PRODUCT_BRAND: Record<string, string> = { clinic: 'clinic', pharmacy: 'pharmacy', lab: 'laboratory', radiology: 'radiology', dental: 'dental', nurse: 'nurse' };

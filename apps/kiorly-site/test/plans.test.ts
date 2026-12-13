@@ -199,7 +199,7 @@ describe('mounting: the five states', () => {
     const storage = mem(); const h = host(); let chosen: unknown = 'unset'; const { p, done } = run(h, ok(body(), 0), { storage, search: '?ref=ad1&channel=partner', onSelect: (c: unknown) => { chosen = c; } }); await done;
     h.querySelector<HTMLButtonElement>('[data-plan="clinic-pro"] [data-select-plan]')!.click();
     const strip = h.querySelector<HTMLElement>('[data-plan-selection]')!;
-    expect(strip.hidden).toBe(false); expect(strip.textContent).toContain('Clinic'); expect(strip.textContent).toContain('PRO'); expect(strip.textContent).toContain('Monthly'); expect(strip.textContent).toContain('EG');
+    expect(strip.hidden).toBe(false); expect(strip.textContent).toContain('Clinic'); expect(strip.textContent).toContain('PRO'); expect(strip.textContent).toContain('Monthly'); expect(strip.textContent).toContain('Egypt');
     expect(p.loc.search).toBe('?ref=ad1&channel=partner&product=clinic&plan=pro&cadence=monthly&country=EG'); expect(chosen).toMatchObject({ product: 'clinic', plan: 'pro' });
     expect(h.querySelector('[data-plan="clinic-pro"] [data-select-plan]')!.getAttribute('aria-pressed')).toBe('true');
     // language change: the address is carried to the other page; that page restores the same choice (Arabic names)

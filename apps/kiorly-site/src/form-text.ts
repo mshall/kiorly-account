@@ -45,6 +45,7 @@ export const FORM = {
   another: t('إرسال طلب آخر', 'Send another request'), mockSent: t('نسخة تجريبية: لم يُرسل شيء. هذا رقم تجريبي.', 'Preview: nothing was sent. This is a sample reference.'),
   failed: t('تعذر إرسال الطلب. تحقق من الاتصال وحاول مرة أخرى. بياناتك محفوظة في النموذج.', 'We could not send your request. Check your connection and try again. Your answers are still in the form.'),
   rate: t('طلبات كثيرة من هذا الاتصال. حاول بعد قليل.', 'Too many requests from this connection. Please try again shortly.'),
+  priceChanged: t('تغيّرت الأسعار أو الباقة المختارة. حدّثنا الأسعار ولم نحفظ شيئا. بياناتك ما زالت في النموذج، راجع اختيارك وأرسل مرة أخرى.', 'The prices or the chosen plan changed. Nothing was saved. Your details are still in the form: check your choice and send again.'),
   conflict: t('تم استخدام هذا الإرسال لطلب مختلف. حدّث الصفحة وحاول مجددا.', 'This submission was used for a different request. Reload the page and try again.'),
   draftRestored: t('استعدنا اختياراتك السابقة. بيانات التواصل والتراخيص والموافقة لا تُحفظ، فأدخلها من جديد.', 'We restored your earlier choices. Contact details, licence numbers and consent are never saved: enter them again.'),
   draftDiscard: t('ابدأ من جديد', 'Start again'),

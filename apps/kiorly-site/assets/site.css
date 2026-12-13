@@ -380,6 +380,25 @@ html[data-kiorly-product=nurse]{--accent:#DB2777;--prod:#DB2777;--prod-text:#D72
 .ws-stats>*{min-width:0}.ws-stats .kc-label,.ws-stats .kc-stat{overflow-wrap:anywhere;white-space:normal}
 /* without the page script the dashboard shows every panel and is very tall: keep the heading and the primary action at the top of the first screen */
 html:not(.js) .hero-grid{align-items:start}
+/* pricing page (Depth Master 03.3): one short introduction, the sector selector, the billing period and the first price in the first screen of a 390 x 844 phone */
+.price-hero{padding-block:1.25rem .5rem}.price-hero h1{font-size:clamp(1.5rem,6.4vw,2.4rem);line-height:1.25;margin:0 auto .35rem}.price-hero .lead{margin:0 auto;font-size:1rem;line-height:1.5}
+.plans-compact{padding-block:.75rem 2.5rem}.plans-compact .cadence{margin-bottom:.75rem}
+.ftab{white-space:normal;line-height:1.25}.cad-btn{white-space:normal}.plan-selection .btn,.plan .btn{max-width:100%}
+@media (max-width:40rem){.plans-compact .ftabs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,7rem),1fr));gap:.4rem;margin-bottom:.75rem}.plans-compact .ftab{padding:.35rem .25rem;font-size:.95rem;text-align:center}}
+/* the two scenario calculators */
+.calc-grid{display:grid;gap:1.25rem}@media (min-width:48rem){.calc-grid{grid-template-columns:1fr 1fr;align-items:start}}
+.calc{padding:1.25rem;border:1.5px solid var(--line);border-radius:16px;background:var(--surface);min-width:0}.calc h3{margin-top:0}
+.calc .field{margin-block:.65rem}.calc .field label{display:block;font-weight:600;margin-bottom:.2rem}.calc .field input{width:100%;min-height:44px;box-sizing:border-box;padding:.45rem .7rem;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:inherit}
+.calc .field input[aria-invalid=true]{border-color:#B42318}.calc .err{display:block;color:#B42318;font-size:.9rem;margin-top:.2rem}
+.calc-out{margin-top:1rem;padding-top:.75rem;border-top:1px solid var(--line)}.calc-out table{width:100%;border-collapse:collapse}.calc-out th{text-align:start;font-weight:500;padding:.3rem 0}.calc-out td{text-align:end;padding:.3rem 0;font-variant-numeric:tabular-nums}
+.calc-out tr.total th,.calc-out tr.total td{font-weight:700;border-top:1px solid var(--line);padding-top:.5rem}.quote-items{margin:.4rem 0 0;padding-inline-start:1.2rem;columns:2;column-gap:1.5rem}.quote-items li{break-inside:avoid;color:var(--muted)}
+/* larger text: the five join steps shrink with the room they have instead of widening the page */
+.wiz-steps li{min-width:0}.wiz-steps .num{width:min(2rem,100%);height:auto;aspect-ratio:1/1;font-size:min(1rem,3.4vw)}
+.plans{grid-template-columns:repeat(auto-fit,minmax(min(100%,16rem),1fr))}.plan{min-width:0;overflow-wrap:anywhere}
+
+.ftab,.cad-btn{overflow-wrap:anywhere}
+.calc-out table{table-layout:fixed}.calc-out th,.calc-out td{overflow-wrap:anywhere}.calc-out td{width:42%}
+.cad small.offer{display:block;color:var(--brand-text);font-weight:500}
 /* guided sandbox (/try/): preview label, step card, workspace view, billed/collected/outstanding table */
 .gd-task{padding:2.5rem 0;border-top:1px solid var(--line)}.gd-banner{margin:1rem 0;padding:.75rem 1rem;border-radius:12px;background:var(--warn-bg);color:var(--warn-ink);font-weight:600}
 .gd-meta{display:flex;gap:.75rem;align-items:center;flex-wrap:wrap;color:var(--muted)}.gd-grid{display:grid;gap:1rem;grid-template-columns:1fr}@media (min-width:56rem){.gd-grid{grid-template-columns:1fr 1fr}}

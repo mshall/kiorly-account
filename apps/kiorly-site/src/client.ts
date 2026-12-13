@@ -4,10 +4,12 @@ import defaults from './form-defaults.json';
 import { mountJoinForm } from './form';
 import { mountPlans, type PlansLabels } from './plans';
 import { mountApply } from './apply-open';
+import { mountCalculators } from './calc';
 import { bindTabs } from './tabs';
 import { mountPremium } from './premium';
 import { storeLang, switchTarget } from './lang-pref';
 import type { FormConfig } from './lead';
+import type { CommercialPayload } from './commercial';
 
 const reduce = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -15,7 +17,7 @@ const reduce = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-
 const pageLang = document.documentElement.lang === 'ar' ? 'ar' : 'en';
 storeLang(pageLang);
 const syncLangLinks = () => { for (const a of document.querySelectorAll<HTMLAnchorElement>('a.lang')) a.setAttribute('href', switchTarget(location, a.hreflang === 'ar' ? 'ar' : 'en')); };
-syncLangLinks(); window.addEventListener('hashchange', syncLangLinks);
+syncLangLinks(); window.addEventListener('hashchange', syncLangLinks); window.addEventListener('kx-url-change', syncLangLinks);
 for (const a of document.querySelectorAll<HTMLAnchorElement>('a.lang')) a.addEventListener('click', () => storeLang(a.hreflang === 'ar' ? 'ar' : 'en'));
 
 // header state and mobile menu
@@ -88,8 +90,9 @@ if (links.length && typeof IntersectionObserver === 'function') {
 // the join form
 const host = document.querySelector<HTMLElement>('[data-join]');
 let join: ReturnType<typeof mountJoinForm> | null = null;
+let commercialNow: CommercialPayload | null = null; // what the pricing section has chosen, bound to the catalogue revision it was made against
 if (host) {
-  join = mountJoinForm(host, { lang: host.dataset.lang === 'ar' ? 'ar' : 'en', env: host.dataset.env ?? '', endpoint: host.dataset.endpoint || null, defaults: defaults as unknown as FormConfig });
+  join = mountJoinForm(host, { lang: host.dataset.lang === 'ar' ? 'ar' : 'en', env: host.dataset.env ?? '', endpoint: host.dataset.endpoint || null, defaults: defaults as unknown as FormConfig, getCommercial: () => commercialNow });
   host.dataset.ready = 'true';
 }
 // the short demo inquiry on a product page
@@ -122,13 +125,22 @@ document.addEventListener('click', (e) => {
 
 void mountPremium();
 
+// the scenario calculators follow the plan chosen above
+const calcHost = document.querySelector<HTMLElement>('[data-calculators]');
+if (calcHost) mountCalculators(calcHost, { lang: calcHost.dataset.lang === 'ar' ? 'ar' : 'en', currency: null });
+
 // the live plans: read from the platform when the page loads (skeleton first, then plans, or an honest empty/failed state with a retry)
 const plansHost = document.querySelector<HTMLElement>('[data-plans]');
 let lastPlanProduct: string | null = null;
 if (plansHost?.dataset.endpoint) {
   let labels: PlansLabels | null = null;
   try { labels = JSON.parse(plansHost.dataset.labels ?? 'null') as PlansLabels | null; } catch { labels = null; }
-  if (labels) void mountPlans(plansHost, { endpoint: plansHost.dataset.endpoint, lang: plansHost.dataset.lang === 'ar' ? 'ar' : 'en', labels, bind: bindTabs, onSelect: (c) => { if (c && c.product !== lastPlanProduct) { lastPlanProduct = c.product; join?.prefill({ module: ({ clinic: 'CLINIC', pharmacy: 'PHARMACY', lab: 'LAB', radiology: 'RADIOLOGY', dental: 'DENTAL', nurse: 'NURSE' } as const)[c.product] }); } else if (!c) lastPlanProduct = null; } });
+  if (labels) void mountPlans(plansHost, {
+    endpoint: plansHost.dataset.endpoint, lang: plansHost.dataset.lang === 'ar' ? 'ar' : 'en', labels, bind: bindTabs,
+    onCommercial: (c) => { commercialNow = c; },
+    // the registration form always follows the product being looked at: the earlier product's module is replaced, never added to
+    onProduct: (p) => { if (p !== lastPlanProduct) { lastPlanProduct = p; join?.prefill({ module: ({ clinic: 'CLINIC', pharmacy: 'PHARMACY', lab: 'LAB', radiology: 'RADIOLOGY', dental: 'DENTAL', nurse: 'NURSE' } as const)[p], exclusive: true }); } },
+  });
 }
 
 // the full page menu: Escape or a click elsewhere closes it

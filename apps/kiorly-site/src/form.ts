@@ -9,11 +9,15 @@ import type { L10n } from './config';
 
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
 const TOTAL = 5;
+import type { CommercialPayload } from './commercial';
+import { forgetKey, keyFor, payloadFingerprint } from './idem';
 import { DRAFT_KEY, restoreDraft, serializeDraft } from './draft';
 
-export interface JoinOptions { lang: 'ar' | 'en'; env: string; endpoint: string | null; defaults: FormConfig; contactEmail?: string | null }
+export interface JoinOptions { lang: 'ar' | 'en'; env: string; endpoint: string | null; defaults: FormConfig; contactEmail?: string | null; /** what the pricing section has chosen right now (null: nothing, or nothing that can be bound to a catalogue revision) */ getCommercial?: () => CommercialPayload | null }
 
-export function mountJoinForm(root: HTMLElement, o: JoinOptions): { prefill: (p: { mode?: string; type?: string; module?: string }) => void } {
+/** the platform's codes for a selection that no longer fits the live catalogue (apps/api commercial-selection.ts) */
+const REFUSED = new Set(['COMMERCIAL_INVALID', 'SELECTION_EXPIRED', 'CATALOG_STALE', 'COUNTRY_MISMATCH', 'CURRENCY_MISMATCH', 'PRODUCT_PAUSED', 'QUOTE_ONLY_PRODUCT', 'PLAN_REQUIRED', 'PLAN_NOT_IN_PRODUCT', 'PLAN_NOT_PUBLISHED', 'CADENCE_UNSUPPORTED', 'INTENT_PLAN_MISMATCH', 'SELECTION_MISMATCH']);
+export function mountJoinForm(root: HTMLElement, o: JoinOptions): { prefill: (p: { mode?: string; type?: string; module?: string; exclusive?: boolean }) => void } {
   const lang = o.lang; const tx = <T = string>(v: L10n<T> | string): T => (typeof v === 'string' ? (v as unknown as T) : v[lang]);
   let cfg: FormConfig = o.defaults; let step = 1; let state: FormState = emptyState(lang, cfg.markets[0]?.key); let errors: Errors = {}; let idem = ''; let busy = false; let sentRef = '';
   const store = (() => { try { return globalThis.localStorage ?? null; } catch { return null; } })();
@@ -148,8 +152,10 @@ export function mountJoinForm(root: HTMLElement, o: JoinOptions): { prefill: (p:
     if (busy) return; const e = validateAll(state, cfg); showErrors(e);
     if (Object.keys(e).length) { const first = Object.keys(e).map((k) => stepOfField(k)).sort((a, b) => a - b)[0]!; step = first; errors = e; render('none'); showErrors(e); summary.focus(); return; }
     busy = true; const btn = $<HTMLButtonElement>('[data-submit]'); btn.disabled = true; status.className = 'status'; status.textContent = t('sending');
-    idem ||= (globalThis.crypto?.randomUUID?.() ?? `${Date.now().toString(36)}${Math.random().toString(36).slice(2)}`).replace(/[^A-Za-z0-9_-]/g, '');
     const payload = buildPayload(state, cfg, { env: o.env, now: new Date() });
+    const commercial = o.getCommercial?.() ?? null; if (commercial) payload.commercial = commercial;
+    const lsStore = (() => { try { return typeof localStorage === 'undefined' ? null : localStorage; } catch { return null; } })();
+    idem = keyFor(lsStore, payloadFingerprint(payload), new Date());
     try {
       if (!o.endpoint) { await new Promise((r) => setTimeout(r, 400)); finish('KL-SAMPLE00', true); return; }
       const ctl = new AbortController(); const to = setTimeout(() => ctl.abort(), 20_000);
@@ -160,13 +166,18 @@ export function mountJoinForm(root: HTMLElement, o: JoinOptions): { prefill: (p:
         const fe: Errors = {}; for (const [k, v] of Object.entries(j.fields)) fe[(LICENCE_FIELDS as readonly string[]).includes(k) ? `licences.${k}` : k] = (['required', 'invalid', 'too_long', 'too_short', 'too_many'].includes(v) ? v : 'invalid') as Errors[string];
         const first = Object.keys(fe).map((k) => stepOfField(k)).sort((a, b) => a - b)[0] ?? 5; step = first; errors = fe; render('none'); showErrors(fe); summary.focus(); idem = ''; return;
       }
-      status.className = 'status bad'; status.textContent = r.status === 429 ? t('rate') : r.status === 409 ? t('conflict') : t('failed'); if (r.status === 409) idem = '';
+      if (r.status === 409 && j.code && REFUSED.has(j.code)) {
+        // the platform judged the chosen product, plan or price against the live catalogue and refused: nothing was stored, what the visitor typed stays, and the prices are read again
+        status.className = 'status bad'; status.textContent = t('priceChanged'); idem = ''; forgetKey(lsStore);
+        document.dispatchEvent(new CustomEvent('kx-commercial-refused', { detail: { code: j.code } })); return;
+      }
+      status.className = 'status bad'; status.textContent = r.status === 429 ? t('rate') : r.status === 409 ? t('conflict') : t('failed'); if (r.status === 409) { idem = ''; forgetKey(lsStore); }
     } catch { status.className = 'status bad'; status.textContent = t('failed'); } finally { busy = false; btn.disabled = false; }
   }
   form.addEventListener('submit', (ev) => { ev.preventDefault(); if (state.website) { finish('KL-' + 'X'.repeat(8), false); return; } void submit(); }); // a filled honeypot gets a fake success (bots learn nothing)
 
   function finish(ref: string, mock: boolean) {
-    busy = false; sentRef = ref; idem = ''; clearDraft();
+    busy = false; sentRef = ref; idem = ''; try { forgetKey(typeof localStorage === 'undefined' ? null : localStorage); } catch { /* blocked */ } clearDraft();
     form.hidden = true; root.querySelector<HTMLElement>('.wiz-steps')!.hidden = true; done.hidden = false;
     done.innerHTML = `<div class="done-art" aria-hidden="true"><svg viewBox="0 0 64 64" width="72" height="72"><circle cx="32" cy="32" r="30" fill="#E8F7EE"/><path d="m19 33 9 9 17-19" fill="none" stroke="#16A34A" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
     <h3 tabindex="-1" data-done-title>${esc(t('sentTitle'))}</h3>${mock ? `<p class="alert" role="note">${esc(t('mockSent'))}</p>` : ''}
@@ -192,7 +203,7 @@ export function mountJoinForm(root: HTMLElement, o: JoinOptions): { prefill: (p:
     prefill: (p) => {
       if (p.mode === 'STANDALONE' || p.mode === 'CONNECTED') state.mode = p.mode;
       if (p.type && cfg.providerTypes.some((x) => x.key === p.type)) { if (state.providerType !== p.type) state.answers = {}; state.providerType = p.type; }
-      if (p.module && cfg.modules.some((x) => x.key === p.module) && !state.modules.includes(p.module)) state.modules = [...state.modules, p.module];
+      if (p.module && cfg.modules.some((x) => x.key === p.module)) { if (p.exclusive) state.modules = [p.module]; else if (!state.modules.includes(p.module)) state.modules = [...state.modules, p.module]; }
       if (!done.hidden) return; if (step === 1) render('none'); else go(1, 'none');
     },
   };

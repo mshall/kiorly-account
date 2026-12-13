@@ -4,6 +4,7 @@
  * required the text says so and carries the platform's marker TODO_NEEDS_HUMAN (shown as a visible note in preview builds only).
  */
 import type { L10n } from './config';
+export { CALC } from './content-calc';
 
 const t = <T,>(ar: T, en: T): L10n<T> => ({ ar, en });
 export const BRAND = t('كيورلي', 'Kiorly');
@@ -240,8 +241,8 @@ export const PLANS = {
     { one: 'Show {n} more feature', other: 'Show {n} more features' },
   ),
   compare: t('قارن الباقات', 'Compare plans'), feature: t('الميزة', 'Feature'), yes: t('متاحة', 'Included'), no: t('غير متاحة', 'Not included'),
-  marketNote: t('الأسعار بعملة {currency} لسوق {market}.', 'Prices are in {currency} for the {market} market.'),
-  cadenceLabel: t('فترة الدفع', 'Billing period'), monthly: t('شهريا', 'Monthly'), annual: t('سنويا', 'Annual'),
+  marketNote: t('الأسعار ب{currency} في {market}.', 'Prices are in {currency} for {market}.'),
+  cadenceLabel: t('فترة الدفع', 'Billing period'), monthly: t('شهريًا', 'Monthly'), annual: t('سنويًا', 'Annual'),
   perMonth: t('شهريًا', 'month'), perYear: t('سنويًا', 'year'), perClinic: t('لكل عيادة', 'per clinic'), perClinician: t('لكل طبيب', 'per clinician'), perPharmacy: t('لكل صيدلية', 'per pharmacy'), perLab: t('لكل معمل', 'per lab'),
   perCentre: t('لكل مركز', 'per centre'), perPractice: t('لكل عيادة أسنان', 'per practice'), perNursing: t('لكل جهة تمريض', 'per provider'),
   effective: t('أي {amount} شهريًا', 'about {amount} a month'),
@@ -254,12 +255,13 @@ export const PLANS = {
     ['الإعداد والنقل من نظامك الحالي', 'تكلفة الرسائل', 'الدعم', 'التدريب', 'فترة التجربة', 'الضرائب المطبقة', 'الإلغاء', 'التجديد', 'الانتقال إلى باقة أقل', 'تصدير بياناتك', 'العمولة', 'رسوم الدفع', 'طبيب أو فرع أو مساعد إضافي'],
     ['Setup and migration from your current system', 'Message costs', 'Support', 'Training', 'Trial terms', 'Applicable taxes', 'Cancellation', 'Renewal', 'Downgrading', 'Exporting your data', 'Commission', 'Payment fees', 'Extra doctors, branches or assistants'],
   ),
+  offerNew: t('للمشتركين الجدد فقط', 'for new subscribers only'),
   selectedTitle: t('الباقة التي اخترتها', 'Your selected plan'),
   selectedNone: t('', ''),
   continue: t('متابعة إلى التسجيل', 'Continue to registration'),
   clear: t('إلغاء الاختيار', 'Clear selection'),
   gone: t('الباقة المطلوبة لم تعد متاحة. اختر من الباقات المعروضة.', 'The requested plan is no longer available. Choose from the plans shown.'),
-  countryNote: t('الأسعار المعروضة لسوق {market}.', 'The prices shown are for the {market} market.'),
+  countryNote: t('الأسعار المعروضة لسوق {market}.', 'The prices shown are for {market}.'),
 };
 
 export const FAQ = {
@@ -304,3 +306,4 @@ export const COMMON = {
   notFoundTitle: t('الصفحة غير موجودة', 'Page not found'), notFoundText: t('هذه الصفحة غير موجودة.', 'This page does not exist.'), backHome: t('العودة إلى الرئيسية', 'Back to the home page'),
   chooser: t('اختر اللغة', 'Choose your language'), previewBanner: FOOT.preview,
 };
+
