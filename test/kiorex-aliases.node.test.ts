@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { RetiredAliasError, assertNewUsersAllowed, loadAliases } from '../scripts/lib/kiorex-aliases.ts';
+import { RetiredAliasError, assertNewUsersAllowed, loadAliases } from '../scripts/lib/kiorex-aliases.js';
 
 describe('Kiorex alias inventory', () => {
   it('lists owner, reason, and retirement for every alias', () => {

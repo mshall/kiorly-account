@@ -11,8 +11,8 @@ import {
   reportFromHistoricalAcceptance,
   type RunnerEvidence,
   type VerifyReport,
-} from '../scripts/lib/identity-verify.ts';
-import { resolvePlacement } from '../scripts/lib/identity-placement.ts';
+} from '../scripts/lib/identity-verify.js';
+import { resolvePlacement } from '../scripts/lib/identity-placement.js';
 
 const expected: RunnerEvidence = {
   digest: 'sha256:identity-verify-p0-pin',

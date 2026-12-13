@@ -9,7 +9,7 @@ import {
   loadPlacement,
   placementFromRequestHeaders,
   resolvePlacement,
-} from '../scripts/lib/identity-placement.ts';
+} from '../scripts/lib/identity-placement.js';
 
 const doc = loadPlacement();
 

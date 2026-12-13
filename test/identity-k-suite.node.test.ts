@@ -11,9 +11,9 @@ import {
   loadKSuite,
   missingMappedFiles,
   notApplicableLocalIds,
-} from '../scripts/lib/identity-k-suite.ts';
-import { evaluateVerify, loadManifest, type RunnerEvidence } from '../scripts/lib/identity-verify.ts';
-import { resolvePlacement } from '../scripts/lib/identity-placement.ts';
+} from '../scripts/lib/identity-k-suite.js';
+import { evaluateVerify, loadManifest, type RunnerEvidence } from '../scripts/lib/identity-verify.js';
+import { resolvePlacement } from '../scripts/lib/identity-placement.js';
 
 const ROOT = join(import.meta.dirname, '..');
 
