@@ -1,9 +1,9 @@
 # IdP scorecard for Kiorly Passport (repo: kiorex-account) (KX-04 §6, open question Q3)
 
-> **STATUS: NEEDS_HUMAN.** The vendor decision (KX-01 Q3, owner: CEO / acting CTO, due month 2) is the founder's.
-> This document is an engineering recommendation. Scores are desk estimates from public product knowledge and have **not**
-> been validated by a spike; pricing and "supported" claims marked *verify* must be checked against current vendor docs
-> before the decision is recorded as an amendment to ADR-012.
+> **STATUS (13 Dec 2026 founder update):** Officially support **both** AWS Cognito and self-hosted Keycloak.
+> No forced Keycloak cutover; Cognito continues until a separately approved migration. Passport remains the branded
+> governance layer. Wave 1 engineering lives in `@kiorly/idp-provider` and [MULTI_PROVIDER_IDENTITY.md](MULTI_PROVIDER_IDENTITY.md).
+> Historical scores below remain desk estimates and must **not** be cited as a live spike result.
 
 ## 1. What we need from the IdP (from KX-04, ADR-012/013, INTEGRATION.md)
 

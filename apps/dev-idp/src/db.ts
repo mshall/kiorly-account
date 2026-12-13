@@ -156,6 +156,10 @@ export async function migrate(pool: Pool, schema: string): Promise<void> {
       upstream_id text NOT NULL, upstream_sub text NOT NULL, sub text NOT NULL, email text, display_name text,
       linked_at timestamptz NOT NULL DEFAULT now(), PRIMARY KEY (upstream_id, upstream_sub)
     );
+    -- IDP-02 follow-up (NOT applied in Wave 1): provider_identity_bindings(issuer, provider_subject)
+    -- uniqueness for Cognito/Keycloak subjects mapped to accounts.sub. See
+    -- @kiorly/idp-provider CanonicalIdentityRegistry + Docs/MULTI_PROVIDER_IDENTITY.md.
+    -- Do not auto-link by email/phone/name. Additive migration only when IDP-08 needs persistence.
     CREATE INDEX IF NOT EXISTS federated_identities_sub ON federated_identities (sub);
     CREATE TABLE IF NOT EXISTS federation_txn (
       state text PRIMARY KEY, interaction_uid text NOT NULL, upstream_id text NOT NULL, nonce text NOT NULL,

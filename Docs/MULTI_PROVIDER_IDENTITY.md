@@ -1,0 +1,59 @@
+# Multi-provider identity (Wave 1) — Cognito + Keycloak
+
+Evidence labels: **BUILT** (contracts + unit tests in `@kiorly/idp-provider`). **Not** a live cutover. **No** AWS/Huawei apply. **No** real-user migration.
+
+## Founder decision (supersedes Keycloak-only cutover)
+
+- Officially support **both** AWS Cognito and self-hosted Keycloak.
+- **No forced migration.** Cognito remains working until a separately approved migration.
+- **Kiorly Passport** stays the branded identity product and governance layer.
+- Canonical Kiorly identities stay **independent** of provider subject IDs.
+- Account PR #64 (Keycloak-as-default cutover) must **not** be force-merged; useful packaging may be harvested later without adopting global cutover.
+
+## Package pointer
+
+| Concern | Location |
+|---|---|
+| Provider contracts + adapters | `packages/idp-provider/` (`CognitoAdapter`, `KeycloakAdapter`) |
+| Capability matrix | `packages/idp-provider/src/capabilities.ts` + tests |
+| Operating modes (IDP-04) | `packages/idp-provider/src/modes.ts` |
+| Config model (IDP-03) | `packages/idp-provider/src/config.ts` + `config/idp.json` → `multiProvider` |
+| Canonical mapping sketch (IDP-02) | `packages/idp-provider/src/identity-mapping.ts` |
+| Permissions (IDP-06) | `packages/idp-provider/src/permissions.ts` |
+
+## Operating modes
+
+`COGNITO_ONLY` (default) · `KEYCLOAK_ONLY` · `COEXISTENCE` · `MIGRATION_IN_PROGRESS` · `ROLLBACK_IN_PROGRESS`
+
+- Default keeps **Cognito continuation**.
+- Invalid jumps (e.g. `COGNITO_ONLY` → `KEYCLOAK_ONLY`) are **rejected**.
+- **No silent failover** on auth failure in any mode.
+
+## Capability matrix (honest)
+
+Cognito is **native** for phone OTP custom auth; **unsupported** for native OIDC back-channel logout (Passport compensates via `@kiorly/backchannel`).
+
+Keycloak is **native** for sessions / back-channel logout; **partial** for phone OTP until a custom authenticator SPI exists.
+
+Do not cite either column as full parity.
+
+## Rollback notes
+
+1. Stay on / return to `COGNITO_ONLY` or `COEXISTENCE` via allowed transitions only.
+2. `ROLLBACK_IN_PROGRESS` keeps Cognito primary; drain Keycloak cohorts explicitly (IDP-08 engine — not Wave 1).
+3. Never delete Cognito user pools as part of an incomplete migration.
+4. Trusted issuer allow-lists must be narrowed carefully so already-issued Cognito tokens keep validating during rollback.
+
+## What Wave 1 does **not** deliver
+
+- **IDP-05** Control Center / Passport UI for provider ops.
+- **IDP-08** migration engine (rehearsal, dual-write, cutover jobs).
+- **K01–K20** Keycloak acceptance cases from packaging work — remain NOT RUN / BLOCKED until a non-cutover Keycloak track is approved separately.
+- Live DNS, tofu apply, or production issuer changes.
+
+## Tests
+
+```bash
+npm run typecheck
+npx vitest run packages/idp-provider
+```
