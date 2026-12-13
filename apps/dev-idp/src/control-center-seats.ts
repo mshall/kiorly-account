@@ -3,7 +3,7 @@ import { HttpError, type Ctx } from './services.js';
 import { normalisePhone } from './kiorly-roles.js';
 
 /**
- * Control Center seats (founder 12 Dec 2026).
+ * Control Center seats (founder 12 Dec 2026; R-06 per-seat countries 13 Dec 2026).
  *
  * Work emails (`admin.*@kiorly.com`) are **job seats**, not personal identities forever.
  * A seat’s Passport roles may be reassigned when the person leaves: strip roles from the
@@ -12,28 +12,56 @@ import { normalisePhone } from './kiorly-roles.js';
  *
  * MFA: every seat role is in `mfaPolicy.requiredForRoles`. First sign-in without an
  * authenticator walks through **mandatory** TOTP enrolment (not skippable).
+ *
+ * Countries (optional on each seat): ISO codes authorized for that seat alone. Default **EG only**.
+ * Do **not** invent SA/AE (or other) seat assignments without founder approval. Governance
+ * (`platform_owner` / `super_admin`) uses `['*']` so Marketplace may expand to deployment-supported
+ * markets — that is not a second-market seat row.
  */
-export const SEAT_CATALOG: ReadonlyArray<{ seatEmail: string; roles: readonly string[]; label: string }> = [
-  { seatEmail: 'shall@kiorly.com', roles: ['platform_owner', 'super_admin'], label: 'Platform owner' },
-  { seatEmail: 'admin.marketplace@kiorly.com', roles: ['marketplace_super_admin'], label: 'Marketplace super admin' },
-  { seatEmail: 'admin.business@kiorly.com', roles: ['business_super_admin'], label: 'Business super admin' },
-  { seatEmail: 'admin.ops@kiorly.com', roles: ['ops_admin'], label: 'Ops admin' },
-  { seatEmail: 'admin.finance@kiorly.com', roles: ['finance'], label: 'Finance' },
-  { seatEmail: 'admin.support@kiorly.com', roles: ['support'], label: 'Support' },
-  { seatEmail: 'admin.growth@kiorly.com', roles: ['growth_admin'], label: 'Growth' },
-  { seatEmail: 'admin.marketing@kiorly.com', roles: ['marketing'], label: 'Marketing' },
-  { seatEmail: 'admin.sales@kiorly.com', roles: ['sales'], label: 'Sales' },
-  { seatEmail: 'admin.legal@kiorly.com', roles: ['legal'], label: 'Legal' },
-  { seatEmail: 'admin.hr@kiorly.com', roles: ['hr'], label: 'HR' },
-  { seatEmail: 'admin.pricing@kiorly.com', roles: ['pricing_publisher'], label: 'Pricing publisher' },
-  { seatEmail: 'admin.business.ops@kiorly.com', roles: ['kiorly_ops'], label: 'Business ops' },
-  { seatEmail: 'admin.business.admin@kiorly.com', roles: ['kiorly_admin'], label: 'Business admin' },
-  { seatEmail: 'admin.business.marketing@kiorly.com', roles: ['kiorly_marketing'], label: 'Business marketing' },
-  { seatEmail: 'admin.business.sales@kiorly.com', roles: ['kiorly_sales'], label: 'Business sales' },
-  { seatEmail: 'admin.business.finance@kiorly.com', roles: ['kiorly_finance'], label: 'Business finance' },
-  { seatEmail: 'admin.business.legal@kiorly.com', roles: ['kiorly_legal'], label: 'Business legal' },
-  { seatEmail: 'admin.business.hr@kiorly.com', roles: ['kiorly_hr'], label: 'Business HR' },
-  { seatEmail: 'admin.business.support@kiorly.com', roles: ['kiorly_support'], label: 'Business support' },
+export const DEFAULT_SEAT_COUNTRIES = ['EG'] as const;
+export const GOVERNANCE_SEAT_COUNTRIES = ['*'] as const;
+export const SCOPE_WILDCARD = '*' as const;
+
+export type SeatProductScope = 'global' | 'marketplace' | 'business';
+
+export interface SeatDefinition {
+  seatEmail: string;
+  roles: readonly string[];
+  label: string;
+  /** ISO countries for this seat (or `['*']` for governance). Omitted ⇒ EG only. */
+  countries?: readonly string[];
+}
+
+/** Claim shape expected by Marketplace `parseRoleAssignmentClaims` / `scoped-role-assignments.ts`. */
+export interface RoleAssignmentClaim {
+  role: string;
+  productScope: SeatProductScope | typeof SCOPE_WILDCARD;
+  countries: string[];
+  verticals: string[];
+  status: 'ACTIVE';
+}
+
+export const SEAT_CATALOG: ReadonlyArray<SeatDefinition> = [
+  { seatEmail: 'shall@kiorly.com', roles: ['platform_owner', 'super_admin'], label: 'Platform owner', countries: GOVERNANCE_SEAT_COUNTRIES },
+  { seatEmail: 'admin.marketplace@kiorly.com', roles: ['marketplace_super_admin'], label: 'Marketplace super admin', countries: DEFAULT_SEAT_COUNTRIES },
+  { seatEmail: 'admin.business@kiorly.com', roles: ['business_super_admin'], label: 'Business super admin', countries: DEFAULT_SEAT_COUNTRIES },
+  { seatEmail: 'admin.ops@kiorly.com', roles: ['ops_admin'], label: 'Ops admin', countries: DEFAULT_SEAT_COUNTRIES },
+  { seatEmail: 'admin.finance@kiorly.com', roles: ['finance'], label: 'Finance', countries: DEFAULT_SEAT_COUNTRIES },
+  { seatEmail: 'admin.support@kiorly.com', roles: ['support'], label: 'Support', countries: DEFAULT_SEAT_COUNTRIES },
+  { seatEmail: 'admin.growth@kiorly.com', roles: ['growth_admin'], label: 'Growth', countries: DEFAULT_SEAT_COUNTRIES },
+  { seatEmail: 'admin.marketing@kiorly.com', roles: ['marketing'], label: 'Marketing', countries: DEFAULT_SEAT_COUNTRIES },
+  { seatEmail: 'admin.sales@kiorly.com', roles: ['sales'], label: 'Sales', countries: DEFAULT_SEAT_COUNTRIES },
+  { seatEmail: 'admin.legal@kiorly.com', roles: ['legal'], label: 'Legal', countries: DEFAULT_SEAT_COUNTRIES },
+  { seatEmail: 'admin.hr@kiorly.com', roles: ['hr'], label: 'HR', countries: DEFAULT_SEAT_COUNTRIES },
+  { seatEmail: 'admin.pricing@kiorly.com', roles: ['pricing_publisher'], label: 'Pricing publisher', countries: DEFAULT_SEAT_COUNTRIES },
+  { seatEmail: 'admin.business.ops@kiorly.com', roles: ['kiorly_ops'], label: 'Business ops', countries: DEFAULT_SEAT_COUNTRIES },
+  { seatEmail: 'admin.business.admin@kiorly.com', roles: ['kiorly_admin'], label: 'Business admin', countries: DEFAULT_SEAT_COUNTRIES },
+  { seatEmail: 'admin.business.marketing@kiorly.com', roles: ['kiorly_marketing'], label: 'Business marketing', countries: DEFAULT_SEAT_COUNTRIES },
+  { seatEmail: 'admin.business.sales@kiorly.com', roles: ['kiorly_sales'], label: 'Business sales', countries: DEFAULT_SEAT_COUNTRIES },
+  { seatEmail: 'admin.business.finance@kiorly.com', roles: ['kiorly_finance'], label: 'Business finance', countries: DEFAULT_SEAT_COUNTRIES },
+  { seatEmail: 'admin.business.legal@kiorly.com', roles: ['kiorly_legal'], label: 'Business legal', countries: DEFAULT_SEAT_COUNTRIES },
+  { seatEmail: 'admin.business.hr@kiorly.com', roles: ['kiorly_hr'], label: 'Business HR', countries: DEFAULT_SEAT_COUNTRIES },
+  { seatEmail: 'admin.business.support@kiorly.com', roles: ['kiorly_support'], label: 'Business support', countries: DEFAULT_SEAT_COUNTRIES },
 ];
 
 const ALL_SEAT_ROLES = new Set(SEAT_CATALOG.flatMap((s) => s.roles));
@@ -47,10 +75,65 @@ const BUSINESS_FAMILY = new Set([
   'business_super_admin', 'kiorly_ops', 'kiorly_admin', 'kiorly_marketing', 'kiorly_sales',
   'kiorly_finance', 'kiorly_legal', 'kiorly_hr', 'kiorly_support',
 ]);
+const GOVERNANCE_ROLES = new Set(['platform_owner', 'super_admin']);
 
 export function seatByEmail(email: string): (typeof SEAT_CATALOG)[number] | undefined {
   const e = email.trim().toLowerCase();
   return SEAT_CATALOG.find((s) => s.seatEmail === e);
+}
+
+/** Countries authorized for a catalog seat (EG default — never invent SA/AE). */
+export function countriesForSeat(seat: SeatDefinition): string[] {
+  if (seat.countries?.length) {
+    return seat.countries.map((c) => (c === SCOPE_WILDCARD ? SCOPE_WILDCARD : c.trim().toUpperCase())).filter(Boolean);
+  }
+  return [...DEFAULT_SEAT_COUNTRIES];
+}
+
+/** Product workspace for a seat role (mirrors Marketplace INTERNAL_ROLES productScope). */
+export function productScopeForSeatRole(role: string): SeatProductScope | typeof SCOPE_WILDCARD {
+  if (GOVERNANCE_ROLES.has(role)) return 'global';
+  if (BUSINESS_FAMILY.has(role)) return 'business';
+  if (MARKETPLACE_FAMILY.has(role)) return 'marketplace';
+  return SCOPE_WILDCARD;
+}
+
+/**
+ * Mint structured `kx_role_assignments` for token claims from flat Passport roles + seat catalog.
+ * One atomic assignment per held seat role (role × product × countries × vertical *) — never a
+ * Cartesian product across seats. Returns undefined when no Control Center seat role is present
+ * so products keep the legacy flat `kx_roles` path.
+ */
+export function roleAssignmentsForRoles(roles: readonly string[]): RoleAssignmentClaim[] | undefined {
+  const held = new Set(roles);
+  const out: RoleAssignmentClaim[] = [];
+  const seen = new Set<string>();
+  for (const seat of SEAT_CATALOG) {
+    const countries = countriesForSeat(seat);
+    for (const role of seat.roles) {
+      if (!held.has(role) || seen.has(role)) continue;
+      seen.add(role);
+      out.push({
+        role,
+        productScope: productScopeForSeatRole(role),
+        countries,
+        verticals: [SCOPE_WILDCARD],
+        status: 'ACTIVE',
+      });
+    }
+  }
+  return out.length ? out : undefined;
+}
+
+/** Attach claim onto a claims bag when assignments exist (mutates + returns the bag). */
+export function applyRoleAssignmentsClaim(
+  claims: Record<string, unknown>,
+  roles: readonly string[],
+): Record<string, unknown> {
+  const assignments = roleAssignmentsForRoles(roles);
+  if (assignments) claims.kx_role_assignments = assignments;
+  else delete claims.kx_role_assignments;
+  return claims;
 }
 
 /** Pure: roles after removing every seat role in `strip` (empty ⇒ patient). */
@@ -104,7 +187,7 @@ export class ControlCenterSeats {
 
   async list(): Promise<{
     seats: Array<{
-      seatEmail: string; label: string; roles: string[];
+      seatEmail: string; label: string; roles: string[]; countries: string[];
       holders: Array<{ sub: string; name: string | null; phone: string | null; email: string | null }>;
     }>;
   }> {
@@ -122,7 +205,10 @@ export class ControlCenterSeats {
           holders.push({ sub: row.sub, name: row.name, phone: mask(row.phone), email: row.email ?? null });
         }
       }
-      seats.push({ seatEmail: seat.seatEmail, label: seat.label, roles: [...seat.roles], holders });
+      seats.push({
+        seatEmail: seat.seatEmail, label: seat.label, roles: [...seat.roles],
+        countries: countriesForSeat(seat), holders,
+      });
     }
     return { seats };
   }

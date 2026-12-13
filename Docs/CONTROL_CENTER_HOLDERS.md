@@ -27,6 +27,13 @@ Control Center shell is **ENABLED** for test/pilot/prod (`CONTROL_CENTER_ENABLED
   from the main pool **fail** step-up (fail closed). The MFA path for staff on Cognito is the privileged pool
   (`infra/tofu/modules/aws/identity-privileged`, `mfa_configuration = ON`), which is behind `privileged_pool_enabled` (default `false`).
 
+## Per-seat countries / `kx_role_assignments` (R-06)
+
+- Each catalog seat may carry optional `countries` (ISO). **Fixtures default to EG only.**
+- Governance seat (`shall@kiorly.com`) uses `['*']` so Marketplace may expand to deployment-supported markets — that is **not** an invented SA/AE seat assignment.
+- Local / kx-test Passport (dev-idp) mints optional access-token claim `kx_role_assignments` from the seat catalog (atomic role × product × countries × vertical `*`).
+- Marketplace prefers that claim over flat `kx_roles` for country ABAC. **Cognito pre-token emission / Cognito-apply is NOT part of this change** (founder AWS).
+
 ## Seats are transferable (founder: verified)
 
 Work emails (`admin.*@kiorly.com`) are **job seats**, not permanently tied to one human.

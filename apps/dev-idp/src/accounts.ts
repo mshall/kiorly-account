@@ -1,6 +1,7 @@
 import { ulid } from 'ulid';
 import type { Pool } from './db.js';
 import type { SeedUser } from './config.js';
+import { applyRoleAssignmentsClaim } from './control-center-seats.js';
 
 export interface Account {
   sub: string; phone: string | null; phone_verified: boolean; name: string | null;
@@ -96,5 +97,7 @@ export function identityClaims(a: Account): Record<string, unknown> {
   if (a.name) out.name = a.name;
   // `email_verified` is an explicit true only after the code round trip (email.ts); an unverified address is never released as a claim
   if (a.email && a.email_verified === true) { out.email = a.email; out.email_verified = true; }
+  // R-06: optional structured seat assignments (EG-only fixtures; no Cognito apply in this change)
+  applyRoleAssignmentsClaim(out, a.roles);
   return out;
 }
