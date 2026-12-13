@@ -405,3 +405,6 @@ html:not(.js) .hero-grid{align-items:start}
 .gd-step{color:var(--muted);margin:0}.gd-prompt{font-size:1.15rem;font-weight:600;margin:.25rem 0}.gd-opts{display:flex;gap:.5rem;flex-wrap:wrap}.gd-cons{min-height:3rem;margin:.5rem 0;color:var(--ink)}
 .gd-tools{display:flex;gap:.5rem;flex-wrap:wrap;margin:0}.gd-empty{color:var(--muted)}.gd-ok{color:var(--ok)}.gd-notes{margin-top:1rem}.gd-notes summary{cursor:pointer;min-height:44px;display:flex;align-items:center}
 .gd-money{width:100%;border-collapse:collapse;margin-top:.75rem}.gd-money th,.gd-money td{padding:.5rem .25rem;border-top:1px solid var(--line);text-align:start}.gd-money td{font-weight:600}
+.gd-receipt{margin-top:1rem;padding:1rem;border:1px solid var(--line);border-radius:12px;background:var(--surface,transparent)}.gd-receipt-h{margin:0 0 .35rem;font-size:1.05rem}.gd-receipt-note{margin:0 0 .75rem;color:var(--muted);font-size:.92rem}
+.gd-receipt-dl{margin:0;display:grid;gap:.35rem}.gd-receipt-row{display:grid;grid-template-columns:minmax(7rem,38%) 1fr;gap:.5rem;padding:.35rem 0;border-top:1px solid var(--line)}.gd-receipt-row:first-child{border-top:0}.gd-receipt-row dt{color:var(--muted);margin:0}.gd-receipt-row dd{margin:0;font-weight:600}
+.gd-done-opts{margin-top:.5rem}

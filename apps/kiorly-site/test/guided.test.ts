@@ -63,7 +63,8 @@ describe('guided sandbox page', () => {
   });
   it('renders the interactive card with live region, undo and reset disabled at the start, and a demo link when done', () => {
     const h = renderGuided(start('clinic'), 'en'); expect(h).toContain('aria-live="polite"'); expect(h).toMatch(/data-undo disabled/); expect(h).toContain('data-pick="go"');
-    const d = renderGuided(finish('clinic', { close: 'split' }), 'ar'); expect(d).toContain('/ar/request-demo/'); expect(d).toContain('200');
+    const d = renderGuided(finish('clinic', { close: 'split' }), 'ar'); expect(d).toContain('/ar/request-demo/'); expect(d).toContain('module=CLINIC'); expect(d).toContain('200');
+    expect(d).toContain('انتهيت من تجربة يوم عمل داخل كيورلي'); expect(d).toContain('اطلب تجربة كاملة'); expect(d).toContain('استكشف منتجًا آخر'); expect(d).toContain('أعد التجربة');
   });
   it('is published as /ar/try/ and /en/try/ and listed in the sitemap', () => {
     const paths = renderPages(cfg, { css: '/a.css', js: '/a.js', scenesJs: '/s.js', langJs: '/l.js', bootJs: '/b.js' }).map((p) => p.path);
@@ -112,5 +113,42 @@ describe('guided sandbox K2: pharmacy, laboratory, radiology', () => {
     expect(TASKS.lab.proof.en).toMatch(/read-receipt does not exist/);
     for (const id of ['pharmacy', 'lab', 'radiology'] as const) { expect(TASKS[id].limits.en).toMatch(/does not show/); expect(TASKS[id].proof.en).toMatch(/Deep test/); }
     expect(JSON.stringify([TASKS.pharmacy, TASKS.lab, TASKS.radiology].map((k) => [k.limits, k.proof, k.intro]))).not.toMatch(/guarantee|certified|100%|ضمان/i);
+  });
+});
+
+describe('guided sandbox T25: clinic receipt completion and payment idempotency', () => {
+  it('shows no receipt until the fifth step; cash and split receipts match the money view', () => {
+    expect(view(run('clinic', ['go', 'go', 'go', 'cash'])).receipt).toBeNull();
+    const cash = view(finish('clinic', { close: 'cash' }));
+    expect(cash.receipt).toMatchObject({ id: 'SYN-RCPT-5001', total: 500, collected: 500, remaining: 0 });
+    expect(cash.receipt!.status.en).toMatch(/fictitious/i);
+    expect(cash.receipt!.facility.ar).toContain('تجريبية');
+    const split = view(finish('clinic', { close: 'split' }));
+    expect(split.receipt).toMatchObject({ id: 'SYN-RCPT-5001', total: 500, collected: 300, remaining: 200 });
+    expect(split.money).toMatchObject({ billed: 500, collected: 300, outstanding: 200 });
+  });
+  it('renders receipt fields, moves focus target, and preserves sector on the full-trial link', () => {
+    const html = renderGuided(finish('clinic', { close: 'cash' }), 'ar');
+    for (const needle of ['SYN-RCPT-5001', 'إيصال وهمي', 'رقم الإيصال', 'المنشأة', 'المريض', 'الخدمة', 'العملة', 'الإجمالي', 'المحصّل', 'المتبقي', 'طريقة الدفع', 'التاريخ', 'الحالة', 'data-receipt', 'module=CLINIC', 'type=CLINIC', 'product=clinic', 'try/#try-dental']) {
+      expect(html).toContain(needle);
+    }
+    expect(html).not.toMatch(/data-pick=/);
+  });
+  it('refuses a second payment or receipt after the close step (idempotent choose)', () => {
+    const closed = run('clinic', ['go', 'go', 'go', 'cash']);
+    const moneyOnce = view(closed).money!;
+    // cannot re-pick cash on the receipt step
+    expect(choose(closed, 'cash')).toBe(closed);
+    const done = choose(closed, 'go');
+    expect(isDone(done)).toBe(true);
+    expect(choose(done, 'go')).toBe(done);
+    expect(choose(done, 'cash')).toBe(done);
+    expect(view(done).money).toEqual(moneyOnce);
+    expect(view(done).receipt!.id).toBe('SYN-RCPT-5001');
+    // undo of receipt keeps the single payment; another cash pick is not available
+    const back = undo(done);
+    expect(view(back).receipt).toBeNull();
+    expect(view(back).money).toEqual(moneyOnce);
+    expect(current(back)!.id).toBe('receipt');
   });
 });
