@@ -9,6 +9,7 @@ import { readBody, send, clientIp } from './http.js';
 import { signAccessToken } from './tokens.js';
 import { KiorlyRoles, KIORLY_ROLES } from './kiorly-roles.js';
 import { ControlCenterSeats, SEAT_CATALOG } from './control-center-seats.js';
+import { ControlCenterMigration } from './control-center-migration.js';
 import { requestStats, slo } from '@kiorly/engines';
 
 /** E50: Passport availability objective (sign-in is on every product's critical path). Measured per process; fleet availability needs the load balancer. */
@@ -262,6 +263,15 @@ export async function handleExtended(d: ApiDeps, caller: Caller, req: IncomingMe
     if (s.length === 3 && m === 'GET') return ok(200, { ...(await seats.list()), catalog: SEAT_CATALOG, me: { sub: actor.sub } });
     if (s.length === 4 && s[3] === 'reassign' && m === 'POST') return ok(200, await seats.reassign(actor, await json(req)));
     if (s.length === 4 && s[3] === 'offboard' && m === 'POST') return ok(200, await seats.offboard(actor, await json(req)));
+    throw new HttpError(404, 'not_found');
+  }
+
+  // ---------------- Control Center migration apply (R-17): founder-approved mapping only; Passport SoR ----------------
+  if (s[0] === 'api' && s[1] === 'ops' && s[2] === 'control-center-migration') {
+    const actor = await opsReviewer(d, caller);
+    if (!(actor.roles.includes('platform_owner') || actor.roles.includes('super_admin'))) throw new HttpError(403, 'platform_owner_required');
+    const mig = new ControlCenterMigration(d.ctx);
+    if (s.length === 4 && s[3] === 'apply' && m === 'POST') return ok(200, await mig.apply(actor, await json(req)));
     throw new HttpError(404, 'not_found');
   }
 

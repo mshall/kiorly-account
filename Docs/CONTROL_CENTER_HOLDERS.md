@@ -4,7 +4,7 @@
 **Sign-in:** phone OTP; **MFA mandatory** for every seat role (`mfaPolicy.requiredForRoles`).  
 **Environments (13 Dec 2026, evidence labels):**  
 - **Local:** APPLIED (`npm run db:seed:demo` — roles + work emails; MFA enrol on first login).  
-- **kx-test Passport** (`passport.test.kiorex.com`, the dev-idp container image): seat holders are inserted-if-missing at every boot from `config/seed-users.json` (DEPLOYED once with #52; the #53 MFA gate / offboarding is NOT DEPLOYED until merged). Runbook below.  
+- **kx-test Passport** (`passport.test.kiorex.com`, the dev-idp container image): tip **`87627625`** (#54 ← #53) **DEPLOYED_TEST** (Deploy `49061022400`) — MFA gate at mint + offboarding live on the image. Runbook below.  
 - **Staging Cognito** (`kiorex-passport-staging` prefix domain): UNVERIFIED — needs AWS credentials; runbook below.  
 - **Pilot / prod Cognito:** UNVERIFIED — `--update-existing-only` with a holders file, dry-run first; runbook below.  
 Control Center shell is **ENABLED** for test/pilot/prod (`CONTROL_CENTER_ENABLED=true` default + deploy env).
@@ -41,6 +41,17 @@ When someone leaves:
 2. Marketplace directory (optional mirror): `POST /api/v1/admin/internal/staff/:id/reassign` keeps the same `workEmail`, updates `displayName` / `passportSub`.
 
 `GET /api/ops/control-center-seats` lists the catalog and current holders.
+
+### Legacy role migration apply (R-17)
+
+Marketplace dry-run: `GET /api/v1/admin/internal/control-center/migration-preview` (no Passport writes).
+
+Passport apply (SoR): `POST /api/ops/control-center-migration/apply` as `platform_owner` / `super_admin` with **fresh MFA StepUp**. Body **must** include:
+
+- `founderApprovalRef` — opaque ticket/decision id (8–128 chars)
+- `mappings[]` — `{ passportSub, fromRoles, toRoles }` matching the dry-run proposal (`super_admin` → `platform_owner` only)
+
+Without both, the request is refused (dry-run stays GET-only). Refuses minting `marketplace_super_admin` / `business_super_admin`. Idempotent when already at `toRoles`. Audited as `control_center.migration.applied` / `control_center.migration.apply_batch`. **Do not** run against live Cognito holders without founder review — kx-test/dev-idp first.
 
 ### Offboarding without a replacement
 
