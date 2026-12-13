@@ -11,7 +11,8 @@ const L = (l: 'ar' | 'en'): PlansLabels => { const P = PLANS; return {
   loading: P.loading[l], emptyAll: P.emptyAll[l], failed: P.failed[l], timedOut: P.timedOut[l], retry: P.retry[l], stale: P.stale[l], contact: P.contact[l], cadenceLabel: P.cadenceLabel[l], monthly: P.monthly[l], annual: P.annual[l], effective: P.effective[l], saving: P.saving[l],
   perMonth: P.perMonth[l], perYear: P.perYear[l], perClinic: P.perClinic[l], perClinician: P.perClinician[l], perPharmacy: P.perPharmacy[l], perLab: P.perLab[l], perCentre: P.perCentre[l], perPractice: P.perPractice[l], perNursing: P.perNursing[l],
   included: P.included[l], extra: P.extra[l], noPlans: P.noPlans[l], more: P.more[l], compare: P.compare[l], feature: P.feature[l], yes: P.yes[l], no: P.no[l], chargesTitle: P.chargesTitle[l], chargesLead: P.chargesLead[l], chargesValue: P.chargesValue[l], charges: P.charges[l],
-  selectedTitle: P.selectedTitle[l], continue: P.continue[l], clear: P.clear[l], gone: P.gone[l], countryNote: P.countryNote[l], offerNew: P.offerNew[l] }; };
+    selectedTitle: P.selectedTitle[l], continue: P.continue[l], clear: P.clear[l], gone: P.gone[l], countryNote: P.countryNote[l], offerNew: P.offerNew[l],
+    enterCost: P.enterCost[l], maxViable: P.maxViable[l], quoteOnlyLead: P.quoteOnlyLead[l] }; };
 const loc = (en: string) => ({ en, ar: `ع ${en}` });
 const price = (interval: string, amount: string) => ({ interval, unit: 'PER_TENANT', amount, currency: 'EGP', includedClinicians: 1, extraClinicianAmount: null });
 const plan = (id: string, prices: unknown[] = [], o: Record<string, unknown> = {}) => ({ id, name: loc(id.toUpperCase()), summary: null, limits: { en: [], ar: [] }, features: { en: ['F'], ar: ['ع F'] }, priceStatus: prices.length ? 'SET' : 'TO_BE_ANNOUNCED', prices, ...o });
@@ -86,6 +87,29 @@ describe('the reported reproduction (03.1): annual clinic Solo, language round t
     h.querySelector<HTMLButtonElement>('[data-set-cadence="annual"]')!.click(); expect(r.p.loc.search).toContain('cadence=annual');
     tab(h, 'pharmacy'); expect(r.p.loc.search).not.toContain('cadence=annual'); // pharmacy publishes monthly only
     tab(h, 'clinic'); expect(r.p.loc.search).not.toContain('cadence=annual');
+  });
+  it('T17 refresh and a shared URL: clinic annual then nursing, back, monthly/annual — incompatible prices clear atomically', async () => {
+    const storage = mem(); let sent: CommercialPayload | null = null;
+    const h = host(); const r = mount(h, ok(body()), { storage, search: '?product=clinic&plan=lite&cadence=annual&country=EG', onCommercial: (c: CommercialPayload | null) => { sent = c; } }); await r.done;
+    expect(sent).toMatchObject({ product: 'clinic', plan: 'lite', cadence: 'annual', intent: 'subscription' });
+    document.body.innerHTML = '';
+    const refreshed = host(); const r2 = mount(refreshed, ok(body()), { storage, search: r.p.loc.search, onCommercial: (c: CommercialPayload | null) => { sent = c; } }); await r2.done;
+    expect(sent).toMatchObject({ product: 'clinic', plan: 'lite', cadence: 'annual' });
+    tab(refreshed, 'nurse');
+    expect(sent).toMatchObject({ product: 'nurse', plan: null, cadence: null, intent: 'quote' });
+    expect(r2.p.loc.search).toContain('product=nurse'); expect(r2.p.loc.search).not.toContain('plan=lite'); expect(r2.p.loc.search).not.toContain('cadence=annual');
+    const shared = r2.p.loc.search;
+    document.body.innerHTML = '';
+    const other = host(); const r3 = mount(other, ok(body()), { storage: mem(), search: shared, onCommercial: (c: CommercialPayload | null) => { sent = c; } }); await r3.done;
+    expect(sent).toMatchObject({ product: 'nurse', plan: null, cadence: null, intent: 'quote' });
+    expect(other.querySelector<HTMLElement>('[data-plan-selection]')!.hidden).toBe(true);
+    tab(other, 'clinic'); expect(sent).toBeNull(); expect(other.querySelector('[aria-pressed="true"][data-select-plan]')).toBeNull();
+    other.querySelector<HTMLButtonElement>('[data-set-cadence="monthly"]')!.click();
+    other.querySelector<HTMLButtonElement>('[data-plan="clinic-lite"] [data-select-plan]')!.click();
+    expect(sent).toMatchObject({ product: 'clinic', plan: 'lite', cadence: 'monthly', intent: 'subscription' });
+    other.querySelector<HTMLButtonElement>('[data-set-cadence="annual"]')!.click();
+    expect(sent).toMatchObject({ cadence: 'annual', plan: 'lite' });
+    tab(other, 'nurse'); expect(sent).toMatchObject({ product: 'nurse', plan: null, cadence: null, intent: 'quote' });
   });
   it('a quote request for a quote-only sector asks about that sector and carries no subscription', async () => {
     let sent: CommercialPayload | null = null; const h = host(); await mount(h, ok(body()), { onCommercial: (c: CommercialPayload | null) => { sent = c; } }).done;

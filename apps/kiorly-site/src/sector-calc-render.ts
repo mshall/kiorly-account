@@ -9,6 +9,10 @@ type FieldDef = { name: string; labelKey: keyof typeof CALC; value?: string; mod
 
 const g = (k: keyof typeof CALC, l: Lang): string => (CALC[k] as unknown as Record<Lang, string>)[l];
 
+const EXCEPTION_LABEL: Record<ProductId, keyof typeof CALC> = {
+  clinic: 'exceptionClinic', dental: 'exceptionDental', pharmacy: 'exceptionPharmacy', lab: 'exceptionLab', radiology: 'exceptionRadiology', nurse: 'exceptionNurse',
+};
+
 const FIELDS: Record<ProductId, FieldDef[]> = {
   clinic: [
     { name: 'dailyAppointments', labelKey: 'dailyAppointments', value: '20', mode: 'numeric', sectorOnly: 'clinic' },
@@ -77,9 +81,11 @@ export function renderSectorRoiForm(l: Lang): string {
     const fields = FIELDS[id].map((f) => fieldHtml(f.name, g(f.labelKey, l), f.value ?? '', { mode: f.mode, hint: f.hintKey ? g(f.hintKey, l) : undefined })).join('');
     const formula = g((({ clinic: 'formulaClinic', dental: 'formulaDental', pharmacy: 'formulaPharmacy', lab: 'formulaLab', radiology: 'formulaRadiology', nurse: 'formulaNurse' } as const)[id]), l);
     const hidden = id === 'clinic' ? '' : ' hidden';
-    return `<div class="calc-sector" data-sector-panel="${id}"${hidden}><p class="muted calc-formula" data-formula>${esc(formula)}</p>${fields}</div>`;
+    const exception = `<details class="calc-exception" data-exception="${id}"><summary>${esc(g('exceptionToggle', l))}</summary><div class="field" data-field-wrap="exceptionPct"><label for="c-${id}-exceptionPct">${esc(g(EXCEPTION_LABEL[id], l))}</label><input id="c-${id}-exceptionPct" name="exceptionPct" inputmode="decimal" autocomplete="off" dir="ltr" value=""></div></details>`;
+    return `<div class="calc-sector" data-sector-panel="${id}"${hidden}><p class="muted calc-formula" data-formula>${esc(formula)}</p>${fields}${exception}</div>`;
   }).join('');
-  const shared = fieldHtml('subscription', g('subscription', l), '', { hint: g('subscriptionHint', l) })
+  const shared = fieldHtml('subscription', g('subscription', l), '', { hint: g('subscriptionHint', l) }).replace('id="c-subscription-h"', 'id="c-subscription-h" data-plan-hint')
+    + `<small class="muted" id="c-subscription-quote-h" data-quote-hint hidden>${esc(g('subscriptionHintQuote', l))}</small>`
     + fieldHtml('extraCharges', g('extraCharges', l), '')
     + `<input type="hidden" name="subscriptionAnnual" value="0" data-sub-annual>`;
   return `<div class="calc-scenario" role="group" aria-label="${esc(g('scenarioGroup', l))}"><span class="muted">${esc(g('scenarioLead', l))}</span> <span class="calc-scenario-btns">${scenarioBtns}</span></div>`
