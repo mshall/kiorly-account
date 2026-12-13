@@ -16,7 +16,11 @@ import { DEFAULT_IDP_OPERATING_MODE } from '../src/modes.js';
 
 describe('IDP-03 configuration model', () => {
   it('defaults to Cognito continuation and secret references only', () => {
-    const cfg = defaultMultiProviderConfig();
+    // Issuers are passed from config/fixtures (ADR-059: no host literals in runtime src).
+    const cfg = defaultMultiProviderConfig({
+      cognitoIssuer: 'https://account.kiorex.com',
+      keycloakIssuer: 'https://account.eg.kiorly.com/realms/kiorly-consumer',
+    });
     expect(cfg.schemaVersion).toBe(1);
     expect(cfg.defaultOperatingMode).toBe(DEFAULT_IDP_OPERATING_MODE);
     expect(cfg.defaultOperatingMode).toBe('COGNITO_ONLY');
@@ -26,6 +30,12 @@ describe('IDP-03 configuration model', () => {
     expect(prod.providers.find((p) => p.kind === 'keycloak')?.enabled).toBe(false);
     expect(isSecretRef('aws-sm:/kiorly/prod/passport/cognito-client')).toBe(true);
     expect(isSecretRef('plaintext-secret')).toBe(false);
+  });
+
+  it('local-only default has no production scope until issuers are supplied', () => {
+    const cfg = defaultMultiProviderConfig();
+    expect(cfg.scopes.map((s) => s.key)).toEqual(['local']);
+    expect(resolveScopeConfig(cfg, { environment: 'production' }).key).toBe('local');
   });
 
   it('rejects plaintext client secrets in config', () => {
