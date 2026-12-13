@@ -208,6 +208,24 @@ export async function migrate(pool: Pool, schema: string): Promise<void> {
       org_id text NOT NULL, seq int NOT NULL, up_to_at timestamptz NOT NULL, up_to_id text NOT NULL, row_count int NOT NULL,
       chain_hash text NOT NULL, prev_chain_hash text NOT NULL, sealed_at timestamptz NOT NULL DEFAULT now(), PRIMARY KEY (org_id, seq)
     );
+
+    -- CC-SUP-001 (13 Dec 2026): trusted server-side approval for Control Center migration apply (R-17). The mappings digest only binds payload
+    -- integrity; execution is authorised by an approved, unexpired, unconsumed row here, approved by a second platform_owner in the same environment and realm.
+    CREATE TABLE IF NOT EXISTS migration_approvals (
+      id text PRIMARY KEY, migration_request_id text NOT NULL, requested_by text NOT NULL, approved_by text,
+      target_subs jsonb NOT NULL, mappings jsonb NOT NULL, permission_diffs jsonb NOT NULL,
+      mappings_digest text NOT NULL CHECK (mappings_digest ~ '^[0-9a-f]{64}$'),
+      target_environment text NOT NULL, identity_realm text NOT NULL, policy_version text NOT NULL, note text,
+      approval_status text NOT NULL DEFAULT 'pending' CHECK (approval_status IN ('pending', 'approved', 'revoked')),
+      execution_status text NOT NULL DEFAULT 'not_executed' CHECK (execution_status IN ('not_executed', 'executed')),
+      created_at timestamptz NOT NULL, approved_at timestamptz, expires_at timestamptz NOT NULL, decision_note text,
+      executed_at timestamptz, executed_by text, revoked_at timestamptz, revoked_by text, revocation_reason text,
+      audit_refs jsonb NOT NULL DEFAULT '[]',
+      CHECK (approved_by IS NULL OR approved_by <> requested_by),
+      CHECK (execution_status = 'not_executed' OR (approval_status = 'approved' AND approved_by IS NOT NULL AND executed_at IS NOT NULL))
+    );
+    CREATE INDEX IF NOT EXISTS migration_approvals_status ON migration_approvals (approval_status, created_at DESC);
+    CREATE UNIQUE INDEX IF NOT EXISTS migration_approvals_open_request ON migration_approvals (migration_request_id) WHERE approval_status <> 'revoked';
   `);
   // ADR-101 F4b: durable outbox for messages sent through the Kiorly communication hub (the @kiorly/engines commsClient reference DDL)
   await pool.query(commsClient.COMMS_OUTBOX_DDL);

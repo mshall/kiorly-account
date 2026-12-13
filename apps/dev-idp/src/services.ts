@@ -13,6 +13,26 @@ export interface Ctx {
   key: SigningKey; issuer: string; dispatcher: LogoutDispatcher; now: () => number; // epoch seconds
   /** Wired by the app after the API deps exist: revokes every session of a subject (back-channel logout included). */
   hooks: { revokeSessions: (sub: string) => Promise<void> };
+  /** Where this Passport runs: trusted approvals (CC-SUP-001) are bound to it and refused anywhere else. */
+  deployment: Deployment;
+}
+
+export interface Deployment {
+  /** Declared environment id (KX_ENV, KIORLY_ENV, KIOREX_ENV, ENV_TAG; `kx-` prefix removed); `local` when none is declared. */
+  environment: string;
+  /** Identity realm the role grants live in (this issuer). */
+  identityRealm: string;
+  /** Subjects allowed to approve and execute a migration in founder-only environments (KX_MIGRATION_FOUNDER_APPROVER_SUBS); empty refuses all. */
+  founderApproverSubs: string[];
+}
+
+export function deploymentFromEnv(env: NodeJS.ProcessEnv, issuer: string): Deployment {
+  const v = (env.KX_ENV ?? env.KIORLY_ENV ?? env.KIOREX_ENV ?? env.ENV_TAG ?? '').trim().toLowerCase().replace(/^kx-/, '');
+  return {
+    environment: v === '' ? 'local' : v === 'pro' ? 'prod' : v,
+    identityRealm: `passport:${issuer}`,
+    founderApproverSubs: (env.KX_MIGRATION_FOUNDER_APPROVER_SUBS ?? '').split(',').map((s) => s.trim()).filter(Boolean),
+  };
 }
 
 export class HttpError extends Error {

@@ -53,12 +53,21 @@ When someone leaves:
 
 Marketplace dry-run: `GET /api/v1/admin/internal/control-center/migration-preview` (no Passport writes).
 
-Passport apply (SoR): `POST /api/ops/control-center-migration/apply` as **`platform_owner`** (or legacy `super_admin`) with **fresh MFA StepUp**. Pure `platform_owner` is enough; **`ops_admin`-only is refused**. Body **must** include:
+Passport apply (SoR) needs a **trusted server-side approval record** (CC-SUP-001, 13 Dec 2026). A SHA-256 digest only binds payload integrity: anyone who can submit mappings can recompute it, so **a digest or `FOUNDER-<digest>` ref on its own authorises nothing** (`TRUSTED_APPROVAL_REQUIRED`). Every route below is under `/api/ops/control-center-migration`, needs **`platform_owner`** (or legacy `super_admin`) with **fresh MFA StepUp**, and refuses `ops_admin`-only.
 
-- `mappings[]` — `{ passportSub, fromRoles, toRoles }` matching the dry-run proposal (`super_admin` → `platform_owner` only); at most 200 rows
-- `founderApprovalRef` — **digest-bound**, not an arbitrary opaque string: SHA-256 over canonical sorted mappings (`passportSub` + sorted `fromRoles`/`toRoles`) → accept `FOUNDER-<first16hex>`, **or** pass a separate `mappingsDigest` that must equal that SHA-256 (full hex or first 16). Mismatched / modified mappings → `APPROVAL_DIGEST_MISMATCH`
+| Step | Route | Rule |
+|---|---|---|
+| Request (maker) | `POST /approvals` `{ mappings[], migrationRequestId?, note? }` | Mappings must match the dry-run proposal (`super_admin` → `platform_owner` only, no product supers, no no-op or duplicate rows, ≤ 200). Every target's **current** roles must equal `fromRoles`. Stores a `migration_approvals` row: approval id `MAPR-<ulid>`, request id, requester, exact target accounts, original + proposed assignments, permission diffs, full canonical SHA-256 digest, environment, identity realm (`passport:<issuer>`), policy version `cc-mig-approval-v1`, created / expires (24 h), status `pending`. |
+| Approve (checker) | `POST /approvals/:id/approve` `{ mappingsDigest, note? }` | A **different** account holding **`platform_owner`** itself (legacy `super_admin` alone cannot approve). Re-submits the full 64-hex digest it reviewed. Self-approval is refused in code and by a table CHECK. Must be in the same environment and realm, before expiry. |
+| Revoke | `POST /approvals/:id/revoke` `{ reason }` | Pending or approved, not yet executed. |
+| Read | `GET /approvals`, `GET /approvals/:id` | Includes policy and this Passport's environment/realm. |
+| Apply | `POST /apply` `{ approvalId, mappingsDigest, mappings[] }` | Loads the record under a row lock and refuses: unknown or caller-made ids (`APPROVAL_UNKNOWN`), mappings or a recomputed digest that differ from the record (`MAPPINGS_NOT_APPROVED` / `APPROVAL_DIGEST_MISMATCH`), other environment / realm / policy (`APPROVAL_ENVIRONMENT_MISMATCH` / `APPROVAL_REALM_MISMATCH` / `APPROVAL_POLICY_STALE`), expired, revoked, pending, an approver who is not (or no longer) a `platform_owner` (`APPROVER_UNAUTHORIZED`), replay (`APPROVAL_CONSUMED`), current roles that drifted from the approved `fromRoles` (`CURRENT_ASSIGNMENTS_CHANGED`), and a stored row that no longer re-validates (`APPROVAL_RECORD_INTEGRITY`). Writes exactly the approved `toRoles`, consumes the record with a conditional update in the same transaction (a concurrent second call gets `APPROVAL_CONSUMED`), then revokes sessions. |
 
-Without a digest-bound approval + mappings, the request is refused (dry-run stays GET-only). Refuses minting `marketplace_super_admin` / `business_super_admin`. Idempotent when already at `toRoles`. Audited as `control_center.migration.applied` / `control_center.migration.apply_batch` (includes `mappingsDigest`). **Do not** run against live Cognito holders without founder review — kx-test/dev-idp first.
+**Founder path:** in `pilot` / `prod` / `production` the approver **and** the executor must be listed in `KX_MIGRATION_FOUNDER_APPROVER_SUBS` (empty by default, so nothing executes there without the founder). The dev IdP still refuses to start in production. **Do not** run against live Cognito holders without founder review — kx-test/dev-idp first; no live R-17 execution was done.
+
+Audited (each event's seq is appended to the record's `audit_refs`): `control_center.migration.approval.requested` / `.approved` / `.revoked`, `control_center.migration.applied`, `control_center.migration.apply_batch` (approval id, request id, digest, requester, approver, environment), and `control_center.migration.apply_refused` (code). Storage: additive `CREATE TABLE IF NOT EXISTS migration_approvals` in `apps/dev-idp/src/db.ts` (this repo has no Prisma; the idempotent SQL is its migration path).
+
+**Evidence:** BUILT + FIXTURE_TESTED + LOCAL_E2E_TESTED (`apps/dev-idp/test/control-center-migration.test.ts`: CC-SUP-SEC-001..005, founder environment, concurrent consume, drift, StepUp, over HTTP against Postgres 16). Not DEPLOYED.
 
 ### Offboarding without a replacement
 

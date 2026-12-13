@@ -56,7 +56,13 @@ export class Audit {
   constructor(private readonly pool: Pool) { this.store = new PgAuditStore(pool); }
 
   async record(type: string, sub: string | null, data: Record<string, unknown> = {}): Promise<void> {
-    await this.pool.query(`INSERT INTO audit_events (at, type, sub, data) VALUES ($1,$2,$3,$4)`, [new Date(), type, sub, JSON.stringify(data)]);
+    await this.recordRef(type, sub, data);
+  }
+
+  /** Same as record, returning the event's seq so another row can reference it. */
+  async recordRef(type: string, sub: string | null, data: Record<string, unknown> = {}): Promise<string> {
+    const r = await this.pool.query(`INSERT INTO audit_events (at, type, sub, data) VALUES ($1,$2,$3,$4) RETURNING seq`, [new Date(), type, sub, JSON.stringify(data)]);
+    return String(r.rows[0].seq);
   }
 
   /**
