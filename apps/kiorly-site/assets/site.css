@@ -392,6 +392,8 @@ html:not(.js) .hero-grid{align-items:start}
 .calc .field input[aria-invalid=true]{border-color:#B42318}.calc .err{display:block;color:#B42318;font-size:.9rem;margin-top:.2rem}
 .calc-out{margin-top:1rem;padding-top:.75rem;border-top:1px solid var(--line)}.calc-out table{width:100%;border-collapse:collapse}.calc-out th{text-align:start;font-weight:500;padding:.3rem 0}.calc-out td{text-align:end;padding:.3rem 0;font-variant-numeric:tabular-nums}
 .calc-out tr.total th,.calc-out tr.total td{font-weight:700;border-top:1px solid var(--line);padding-top:.5rem}.quote-items{margin:.4rem 0 0;padding-inline-start:1.2rem;columns:2;column-gap:1.5rem}.quote-items li{break-inside:avoid;color:var(--muted)}
+.calc-scenario{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;margin:.5rem 0 1rem}.calc-scenario-btns{display:inline-flex;flex-wrap:wrap;gap:.35rem}.calc-formula{font-size:.92rem;line-height:1.45}
+.calc-sector[hidden]{display:none}
 /* larger text: the five join steps shrink with the room they have instead of widening the page */
 .wiz-steps li{min-width:0}.wiz-steps .num{width:min(2rem,100%);height:auto;aspect-ratio:1/1;font-size:min(1rem,3.4vw)}
 .plans{grid-template-columns:repeat(auto-fit,minmax(min(100%,16rem),1fr))}.plan{min-width:0;overflow-wrap:anywhere}

@@ -1,46 +1,120 @@
-/** Browser side of the scenario calculators (the arithmetic is in roi.ts). Reads only what the visitor types and the plan they chose; sends nothing anywhere. */
+/** Browser side of the scenario calculators (the arithmetic is in sector-roi.ts). Reads only what the visitor types; sends nothing anywhere. */
 import { CALC } from './content-calc';
-import { computeRoi, estimatePlanCost, type PlanCost, type RoiField, type RoiInput } from './roi';
-import { formatMoney, type Lang, type PlanPrice } from './plans';
+import { estimatePlanCost } from './roi';
+import { formatMoney, type Lang, type PlanPrice, type ProductId } from './plans';
+import { CLINIC_ONLY_FIELDS, computeSectorRoi, SECTOR_PRESETS, type ScenarioTier, type SectorRoiFields } from './sector-roi';
 
 const g = (k: keyof typeof CALC, l: Lang): string => (CALC[k] as unknown as Record<Lang, string>)[l];
+const lineLabel = (k: string, l: Lang): string => {
+  const row = (CALC as unknown as Record<string, { ar: string; en: string } | undefined>)[k];
+  return row?.[l] ?? k;
+};
 const major = (minor: number, exponent: number): string => { const sign = minor < 0 ? '-' : ''; const a = Math.abs(minor); return `${sign}${Math.floor(a / 10 ** exponent)}${exponent ? `.${String(a % 10 ** exponent).padStart(exponent, '0')}` : ''}`; };
 const expOf = (c: string): number => { try { return new Intl.NumberFormat('en', { style: 'currency', currency: c }).resolvedOptions().maximumFractionDigits ?? 2; } catch { return 2; } };
 
+const SEAT_LABEL: Record<ProductId, keyof typeof CALC> = {
+  clinic: 'seatsClinic', dental: 'seatsDental', pharmacy: 'seatsPharmacy', lab: 'seatsLab', radiology: 'seatsRadiology', nurse: 'seatsNurse',
+};
+
 export interface ChosenPlan { product: string; plan: string; price: PlanPrice | null }
 
+function readForm(roi: HTMLFormElement, sector: ProductId): SectorRoiFields {
+  const val = (n: string) => (roi.elements.namedItem(n) as HTMLInputElement | null)?.value ?? '';
+  const base = { subscription: val('subscription'), extraCharges: val('extraCharges'), subscriptionAnnual: (roi.querySelector<HTMLInputElement>('[data-sub-annual]')?.value === '1' ? '1' : undefined) as '1' | undefined };
+  switch (sector) {
+    case 'clinic':
+      return { sector, ...base, dailyAppointments: val('dailyAppointments'), operatingDays: val('operatingDays'), fee: val('fee'), absencePct: val('absencePct'), recoveryPct: val('recoveryPct'), variableCostPct: val('variableCostPct'), contributionPerUnit: val('contributionPerUnit'), adminHours: val('adminHours'), hourlyCost: val('hourlyCost') };
+    case 'dental':
+      return { sector, ...base, unfinishedCases: val('unfinishedCases'), avgStageDue: val('avgStageDue'), stageRecoveryPct: val('stageRecoveryPct'), overdueBalance: val('overdueBalance'), collectionRecoveryPct: val('collectionRecoveryPct'), contributionPerUnit: val('contributionPerUnit') };
+    case 'pharmacy':
+      return { sector, ...base, expiringValue: val('expiringValue'), expiryLossPct: val('expiryLossPct'), expiryRecoveryPct: val('expiryRecoveryPct'), stockoutsMonth: val('stockoutsMonth'), avgStockoutSale: val('avgStockoutSale'), stockoutRecoveryPct: val('stockoutRecoveryPct'), marginPct: val('marginPct') };
+    case 'lab':
+      return { sector, ...base, ordersMonth: val('ordersMonth'), avgOrderValue: val('avgOrderValue'), delayedSharePct: val('delayedSharePct'), delayRecoveryPct: val('delayRecoveryPct'), dailyOperatingCost: val('dailyOperatingCost'), daysSaved: val('daysSaved'), contributionPerUnit: val('contributionPerUnit') };
+    case 'radiology':
+      return { sector, ...base, deviceHoursMonth: val('deviceHoursMonth'), idlePct: val('idlePct'), revenuePerHour: val('revenuePerHour'), utilizationRecoveryPct: val('utilizationRecoveryPct'), contributionPerUnit: val('contributionPerUnit') };
+    case 'nurse':
+      return { sector, ...base, visitsMonth: val('visitsMonth'), cancellationPct: val('cancellationPct'), avgVisitFee: val('avgVisitFee'), cancellationRecoveryPct: val('cancellationRecoveryPct'), cancellationsMonth: val('cancellationsMonth'), travelCostPerCancel: val('travelCostPerCancel'), travelRecoveryPct: val('travelRecoveryPct'), contributionPerUnit: val('contributionPerUnit') };
+  }
+}
+
+function clearClinicOnly(roi: HTMLFormElement) {
+  for (const n of CLINIC_ONLY_FIELDS) {
+    const el = roi.elements.namedItem(n) as HTMLInputElement | null;
+    if (el) el.value = '';
+  }
+}
+
+function setSector(root: HTMLElement, roi: HTMLFormElement, cost: HTMLFormElement | null, sector: ProductId, prev: ProductId | null) {
+  root.dataset.sector = sector; roi.dataset.sector = sector; if (cost) cost.dataset.sector = sector;
+  for (const p of root.querySelectorAll<HTMLElement>('[data-sector-panel]')) {
+    const on = p.dataset.sectorPanel === sector;
+    p.hidden = !on;
+    for (const inp of p.querySelectorAll<HTMLInputElement>('input')) inp.disabled = !on;
+  }
+  if (prev === 'clinic' && sector !== 'clinic') clearClinicOnly(roi);
+  if (cost) {
+    const lab = cost.querySelector('label[for="c-clinicians"]');
+    if (lab) lab.textContent = g(SEAT_LABEL[sector], (root.dataset.lang === 'ar' ? 'ar' : 'en') as Lang);
+  }
+}
+
 export function mountCalculators(root: HTMLElement, o: { lang: Lang; currency?: string | null }): void {
-  const l = o.lang; let cur: string | null = o.currency ?? null; // the market's currency arrives with the catalogue; until then amounts are plain numbers
+  const l = o.lang; let cur: string | null = o.currency ?? null;
   document.addEventListener('kx-market', (e) => { cur = (e as CustomEvent<{ currency?: string }>).detail?.currency ?? cur; root.querySelector<HTMLFormElement>('[data-roi]')?.dispatchEvent(new Event('input')); });
   const roi = root.querySelector<HTMLFormElement>('[data-roi]'); const cost = root.querySelector<HTMLFormElement>('[data-cost]');
   const money = (minor: number, exp: number, currency: string | null = cur) => (currency ? formatMoney(major(minor, exp), currency, l) : new Intl.NumberFormat(l === 'ar' ? 'ar-EG' : 'en', { minimumFractionDigits: exp, maximumFractionDigits: exp }).format(minor / 10 ** exp));
+
+  let sector: ProductId = (root.dataset.sector as ProductId) || 'clinic';
+  if (roi) setSector(root, roi, cost, sector, null);
 
   if (roi) {
     const out = roi.querySelector<HTMLElement>('[data-roi-out]')!; const field = (n: string) => roi.elements.namedItem(n) as HTMLInputElement;
     const touchedSub = { v: false }; field('subscription').addEventListener('input', () => { touchedSub.v = true; });
     const run = () => {
-      const i: RoiInput = { dailyAppointments: field('dailyAppointments').value, operatingDays: field('operatingDays').value, fee: field('fee').value, absencePct: field('absencePct').value, recoveryPct: field('recoveryPct').value,
-        adminHours: field('adminHours').value, hourlyCost: field('hourlyCost').value, subscription: field('subscription').value, extraCharges: field('extraCharges').value };
-      const r = computeRoi(i);
-      for (const el of roi.querySelectorAll<HTMLInputElement>('input')) { el.removeAttribute('aria-invalid'); roi.querySelector(`#roi-e-${el.name}`)?.remove(); }
+      const input = readForm(roi, sector);
+      const r = computeSectorRoi(input);
+      for (const el of roi.querySelectorAll<HTMLInputElement>('input:not([type=hidden])')) { el.removeAttribute('aria-invalid'); roi.querySelector(`#roi-e-${el.name}`)?.remove(); }
       if (!r.ok) {
-        for (const [k, code] of Object.entries(r.errors) as Array<[RoiField, string]>) {
-          const el = field(k); el.setAttribute('aria-invalid', 'true'); el.setAttribute('aria-describedby', `roi-e-${k}`);
+        for (const [k, code] of Object.entries(r.errors)) {
+          const el = roi.elements.namedItem(k) as HTMLInputElement | null; if (!el) continue;
+          el.setAttribute('aria-invalid', 'true'); el.setAttribute('aria-describedby', `roi-e-${k}`);
           el.insertAdjacentHTML('afterend', `<span class="err" id="roi-e-${k}">${code === 'required' ? g('required', l) : g('invalid', l)}</span>`);
         }
         out.dataset.state = 'invalid'; out.innerHTML = `<p class="err" role="alert">${g('fix', l)}</p>`; return;
       }
-      const row = (k: keyof typeof CALC, v: number, key: string) => `<tr data-line="${key}"><th scope="row">${g(k, l)}</th><td><bdi>${money(v, 2)}</bdi></td></tr>`;
-      out.dataset.state = 'ok'; out.dataset.net = String(r.net);
-      out.innerHTML = `<table><tbody>${row('scheduled', r.scheduledValue, 'scheduled')}${row('atRisk', r.atRiskValue, 'atRisk')}${row('recovered', r.recoveredValue, 'recovered')}${r.laborSaving ? row('labor', r.laborSaving, 'labor') : ''}`
-        + `${r.subscription ? row('subscriptionLine', -r.subscription, 'subscription') : ''}${r.extraCharges ? row('extraLine', -r.extraCharges, 'extra') : ''}`
-        + `<tr class="total" data-line="net"><th scope="row">${g(r.subscriptionEntered ? 'net' : 'netNoSub', l)}</th><td><bdi>${money(r.net, 2)}</bdi></td></tr></tbody></table><p class="muted" data-scenario>${g('scenario', l)}</p>`;
+      const row = (label: string, v: number, key: string, neg = false) => `<tr data-line="${key}"><th scope="row">${escHtml(label)}</th><td><bdi>${money(neg ? -v : v, 2)}</bdi></td></tr>`;
+      const detail = r.lines.map((x) => row(lineLabel(x.key, l), x.minor, x.key)).join('');
+      const breakEven = r.breakEvenReason === 'zero-contribution' ? `<p class="muted" data-break-even>${g('breakEvenZero', l)}</p>`
+        : r.breakEvenReason === 'no-incremental-cost' ? `<p class="muted" data-break-even>${g('breakEvenNoCost', l)}</p>`
+          : r.breakEvenRecoveredUnits !== null ? `<tr data-line="breakEven"><th scope="row">${g('breakEven', l)}</th><td><bdi>${r.breakEvenRecoveredUnits}</bdi></td></tr>` : '';
+      out.dataset.state = 'ok'; out.dataset.net = String(r.netCash);
+      out.innerHTML = `<p class="muted">${g('periodMonthly', l)}</p><table><tbody>${detail}`
+        + row(g('recoveredLine', l), r.recoveredRevenue, 'recoveredTotal')
+        + row(g('contributionLine', l), r.contribution, 'contribution')
+        + (r.timeOrOpsSaving ? row(lineLabel(r.sector === 'nurse' ? 'travelSaved' : r.sector === 'lab' ? 'opsSaving' : 'labor', l), r.timeOrOpsSaving, 'saving') : '')
+        + (r.subscriptionMonthly ? row(g('subscriptionLine', l), r.subscriptionMonthly, 'subscription', true) : '')
+        + (r.extraCharges ? row(g('extraLine', l), r.extraCharges, 'extra', true) : '')
+        + `<tr class="total" data-line="net"><th scope="row">${g(r.subscriptionEntered ? 'cashNet' : 'cashNetNoSub', l)}</th><td><bdi>${money(r.netCash, 2)}</bdi></td></tr>`
+        + breakEven + `</tbody></table><p class="muted" data-scenario>${g('scenario', l)}</p>`;
     };
+    for (const b of roi.querySelectorAll<HTMLButtonElement>('[data-scenario]')) {
+      b.addEventListener('click', () => {
+        const tier = b.dataset.scenario as ScenarioTier; const preset = SECTOR_PRESETS[sector][tier];
+        for (const [k, v] of Object.entries(preset)) { const el = roi.elements.namedItem(k) as HTMLInputElement | null; if (el) el.value = v; }
+        run();
+      });
+    }
     roi.addEventListener('input', run); roi.addEventListener('submit', (e) => { e.preventDefault(); run(); }); run();
-    // a plan chosen above fills the subscription (the visitor's own typing wins)
     document.addEventListener('kx-plan-chosen', (e) => {
       const d = (e as CustomEvent<ChosenPlan | null>).detail; if (touchedSub.v) return;
-      const p = d?.price; field('subscription').value = p ? major(p.interval === 'ANNUAL' ? Math.round(Number(p.amount) * 100 / 12) : Math.round(Number(p.amount) * 100), 2).replace(/\.00$/, '') : ''; run();
+      const p = d?.price; const ann = p?.interval === 'ANNUAL';
+      roi.querySelector<HTMLInputElement>('[data-sub-annual]')!.value = ann ? '1' : '0';
+      field('subscription').value = p ? major(ann ? Math.round(Number(p.amount) * 100 / 12) : Math.round(Number(p.amount) * 100), 2).replace(/\.00$/, '') : '';
+      run();
+    });
+    document.addEventListener('kx-sector-roi', (e) => {
+      const next = (e as CustomEvent<{ product: ProductId }>).detail?.product; if (!next || next === sector) return;
+      const prev = sector; sector = next; setSector(root, roi, cost, sector, prev); run();
     });
   }
 
@@ -66,3 +140,5 @@ export function mountCalculators(root: HTMLElement, o: { lang: Lang; currency?: 
     run();
   }
 }
+
+const escHtml = (s: string): string => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');

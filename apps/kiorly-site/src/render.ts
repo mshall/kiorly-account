@@ -19,6 +19,7 @@ import { AUDIENCE, EXTRA_FAQ, FEED, HOW, PLATFORM, TRUST_NOTE, UI, VERTICALS, VE
 import { DAYS, WORKSPACE } from './content-workspace';
 import { ANATOMY, ASSISTANT, DEMO, FINAL, HAND_ATLAS, INTELLIGENCE, NETWORK } from './content-landing';
 import { CALC, COMMON, CONNECTED, FAQ, FLOWS, FOOT, HERO, JOIN, MODES, MODULES, MODULES_LEAD, MODULES_TITLE, MODULE_ORDER, MODULE_UI, NAV, PLANS, SECURITY, BRAND } from './content';
+import { renderSectorRoiForm } from './sector-calc-render';
 
 export { esc };
 export interface Assets { css: string; js: string; scenesJs: string; langJs: string; bootJs: string; /** guided sandbox script, loaded only by /try/ */ guidedJs?: string; faviconSvg?: string; favicon32?: string }
@@ -295,14 +296,12 @@ const field = (name: string, label: string, value: string, o: { hint?: string; m
 /** The two scenario calculators under the plans: arithmetic from the visitor's own assumptions (nothing is sent anywhere). Example values are editable starting points, not prices. */
 function calculators(l: Lang): string {
   const g = (k: keyof typeof CALC) => (CALC[k] as unknown as Record<Lang, string>)[l];
-  return `<section class="sec" id="calculators" aria-labelledby="calc-h"><div class="wrap">${sectionHead('calc', NAV.plans[l], CALC.title[l], CALC.lead[l])}<div class="calc-grid" data-calculators data-lang="${l}">`
-    + `<form class="calc card" data-roi novalidate aria-labelledby="roi-h"><h3 id="roi-h">${esc(CALC.roiTitle[l])}</h3><p class="muted">${esc(CALC.roiHelp[l])}</p>`
-    + field('dailyAppointments', g('dailyAppointments'), '20', { mode: 'numeric' }) + field('operatingDays', g('operatingDays'), '24', { mode: 'numeric' }) + field('fee', g('fee'), '500')
-    + field('absencePct', g('absencePct'), '10') + field('recoveryPct', g('recoveryPct'), '20') + field('adminHours', g('adminHours'), '') + field('hourlyCost', g('hourlyCost'), '')
-    + field('subscription', g('subscription'), '', { hint: CALC.subscriptionHint[l] }) + field('extraCharges', g('extraCharges'), '')
-    + `<div class="calc-out" data-roi-out aria-live="polite"></div></form>`
-    + `<form class="calc card" data-cost novalidate aria-labelledby="cost-h"><h3 id="cost-h">${esc(CALC.costTitle[l])}</h3>`
-    + field('clinicians', g('clinicians'), '1', { mode: 'numeric' }) + field('messages', g('messages'), '')
+  return `<section class="sec" id="calculators" aria-labelledby="calc-h"><div class="wrap">${sectionHead('calc', NAV.plans[l], CALC.title[l], CALC.lead[l])}<div class="calc-grid" data-calculators data-lang="${l}" data-sector="clinic">`
+    + `<form class="calc card" data-roi novalidate aria-labelledby="roi-h" data-sector="clinic"><h3 id="roi-h">${esc(CALC.roiTitle[l])}</h3><p class="muted">${esc(CALC.roiHelp[l])}</p>`
+    + renderSectorRoiForm(l)
+    + `</form>`
+    + `<form class="calc card" data-cost novalidate aria-labelledby="cost-h" data-sector="clinic"><h3 id="cost-h">${esc(CALC.costTitle[l])}</h3>`
+    + field('clinicians', g('seatsClinic'), '1', { mode: 'numeric' }) + field('messages', g('messages'), '')
     + `<div class="calc-out" data-cost-out aria-live="polite"></div></form></div></div></section>`;
 }
 const pricingHero = (l: Lang): string => `<section class="hero small pd-hero price-hero" id="top" aria-labelledby="hero-h"><div class="wrap"><h1 id="hero-h">${esc(CALC.pricingTitle[l])}</h1><p class="lead">${esc(CALC.pricingLead[l])}</p></div></section>`;
