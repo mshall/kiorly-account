@@ -23,6 +23,13 @@ describe("seed-cognito-demo (Q10)", () => {
     expect(() => assertSeedAllowed({ DEMO_SEED_ALLOWED: "true", KIORLY_ENV: "staging", ENV_TAG: "production" })).toThrow(/production/);
     expect(() => assertSeedAllowed({ DEMO_SEED_ALLOWED: "true" })).toThrow(/declare/);
     expect(() => assertSeedAllowed({ DEMO_SEED_ALLOWED: "true", KIORLY_ENV: "staging" })).not.toThrow();
+    expect(() =>
+      assertSeedAllowed({
+        DEMO_SEED_ALLOWED: "true",
+        KIORLY_ENV: "staging",
+        PASSPORT_ISSUER: "https://passport.test.kiorex.com",
+      }),
+    ).toThrow(/retired passport\.test\.kiorex\.com/);
   });
   it("refuses a production-looking pool by name or tag", () => {
     expect(() => assertPoolAllowed({ name: "kiorex-account-prod", tags: {} })).toThrow(/production/);

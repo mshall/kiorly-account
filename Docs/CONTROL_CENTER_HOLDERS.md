@@ -4,7 +4,7 @@
 **Sign-in:** phone OTP; **MFA mandatory** for every seat role (`mfaPolicy.requiredForRoles`).  
 **Environments (13 Dec 2026, evidence labels):**  
 - **Local:** APPLIED (`npm run db:seed:demo` — roles + work emails; MFA enrol on first login).  
-- **kx-test Passport** (`passport.test.kiorex.com`, the dev-idp container image): tip **`87627625`** (#54 ← #53) **DEPLOYED_TEST** (Deploy `49061022400`) — MFA gate at mint + offboarding live on the image. Runbook below.  
+- **kx-test Passport** (`passport.test.kiorly.com`; `passport.test.kiorex.com` is retired — no new users; the dev-idp container image): tip **`87627625`** (#54 ← #53) **DEPLOYED_TEST** (Deploy `49061022400`) — MFA gate at mint + offboarding live on the image. Runbook below.  
 - **Staging Cognito** (`kiorex-passport-staging` prefix domain): UNVERIFIED — needs AWS credentials; runbook below.  
 - **Pilot / prod Cognito:** UNVERIFIED — `--update-existing-only` with a holders file, dry-run first; runbook below.  
 Control Center shell is **ENABLED** for test/pilot/prod (`CONTROL_CENTER_ENABLED=true` default + deploy env).
@@ -126,7 +126,7 @@ Nothing to run against Cognito: kx-test Passport is the `kx-test/passport` image
 released by the workspace `kx-test-release.yml` workflow when `main` moves.
 
 1. Merge the account PR to `main` (deploys kx-test unless `[skip ci]`), then smoke
-   `curl -fsS https://passport.test.kiorex.com/.well-known/openid-configuration`.
+   `curl -fsS https://passport.test.kiorly.com/.well-known/openid-configuration`.
 2. Boot inserts any missing seat holder (phone + roles + work e-mail, **no** TOTP). Existing rows are left alone (insert-if-missing).
 3. Sign-in code: the fixed code `000000` is **not** accepted for seat numbers (bypass is narrowed to demo patients). Messaging is mocked, so
    the operator reads the code from the Passport container log on the kx-test host, or from `GET /dev/inbox` only if the secret bag

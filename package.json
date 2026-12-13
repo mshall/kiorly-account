@@ -23,8 +23,11 @@
     "passport:apply-cc-holders": "node scripts/apply-control-center-holders.mjs",
     "test:e2e": "playwright test -c apps/passport-ui/e2e/playwright.config.ts",
     "demo-data:remove": "tsx scripts/demo-data-remove.ts",
+    "identity": "tsx scripts/identity.ts",
     "identity:export": "tsx scripts/identity-export.ts",
     "identity:promote": "tsx scripts/identity-promote.ts",
+    "identity:clients": "tsx scripts/emit-client-coverage.ts",
+    "test:identity": "node --import tsx --test test/identity-verify.node.test.ts test/identity-placement.node.test.ts test/kiorex-aliases.node.test.ts test/identity-k-suite.node.test.ts",
     "client-overrides:emit": "tsx scripts/emit-client-overrides.ts"
   },
   "devDependencies": {

@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "deniedIssuerHosts": [
+    "passport.test.kiorex.com",
+    "account.ki0rex.com",
+    "kiorly.co",
+    "xn--kiorly-9za.com",
+    "account.kiorly.com.evil.example",
+    "passport.test.kiorly.com.attacker.test"
+  ]
+}

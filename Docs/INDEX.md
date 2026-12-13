@@ -5,6 +5,8 @@ Start with the [README](../README.md), then pick a document.
 | Document | What it covers |
 |---|---|
 | [IDENTITY.md](IDENTITY.md) | Dev IdP contract, clients, tokens, session API, guardian, linking, orgs, step-up, federation, SCIM, Passport UI |
+| [IDENTITY_VERIFY.md](IDENTITY_VERIFY.md) | V5 P0 identity verification: required-case manifest, evidence, placement, retired Kiorex aliases |
+| [CLIENT_COVERAGE.md](CLIENT_COVERAGE.md) | Generated OIDC client × environment inventory (not verify evidence) |
 | [IDENTITY.md](IDENTITY.md) | KX-04 requirement trace (KA-01 to KA-14) with tests and prod path |
 | [IDP_SCORECARD.md](IDP_SCORECARD.md) | Managed IdP comparison; vendor decision NEEDS_HUMAN |
 | [IDENTITY.md](IDENTITY.md) | Optional-by-default two-step verification, the ops console policy (roles, organisation type, organisation, maker-checker), what a real owner sees, Pharmacy and Lab interplay |

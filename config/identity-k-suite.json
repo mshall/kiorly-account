@@ -1,0 +1,175 @@
+{
+  "$comment": "Canonical K01–K20 → existing local fixture files. Mapping is not runner evidence. awsTestStatus must never be PASS. Production apply stays locked. No real OTP.",
+  "schemaVersion": 1,
+  "updated": "2026-12-13",
+  "manifestVersion": "v5-p0-2026-12-13",
+  "awsTestPassClaimed": false,
+  "productionLocked": true,
+  "realOtpForbidden": true,
+  "keycloakCutoverPr": 64,
+  "verifyCli": "scripts/identity.ts",
+  "localStatuses": ["LOCAL_FIXTURE_MAPPED", "NOT_APPLICABLE_LOCAL"],
+  "awsTestStatuses": ["UNVERIFIED"],
+  "cases": [
+    {
+      "id": "K01",
+      "scope": "local bootstrap twice",
+      "localStatus": "NOT_APPLICABLE_LOCAL",
+      "awsTestStatus": "UNVERIFIED",
+      "mappedTests": [],
+      "reason": "Hosted Keycloak/docker bootstrap twice is not a workstation fixture; Keycloak cutover stays on PR #64."
+    },
+    {
+      "id": "K02",
+      "scope": "client registry",
+      "localStatus": "LOCAL_FIXTURE_MAPPED",
+      "awsTestStatus": "UNVERIFIED",
+      "mappedTests": ["config/idp.json", "test/client-overrides.test.ts", "apps/dev-idp/test/client-overrides.test.ts"],
+      "reason": "Client registry is configuration-as-code plus override tests. Not hosted Keycloak evidence."
+    },
+    {
+      "id": "K03",
+      "scope": "OIDC",
+      "localStatus": "LOCAL_FIXTURE_MAPPED",
+      "awsTestStatus": "UNVERIFIED",
+      "mappedTests": ["apps/dev-idp/test/flow.test.ts"],
+      "reason": "Dev IdP OIDC/PKCE/JWKS fixtures. Not Keycloak TEST PASS."
+    },
+    {
+      "id": "K04",
+      "scope": "OTP",
+      "localStatus": "LOCAL_FIXTURE_MAPPED",
+      "awsTestStatus": "UNVERIFIED",
+      "mappedTests": ["apps/dev-idp/test/otp-via-hub.test.ts", "packages/otp-sender/test/otp-sender.test.ts"],
+      "reason": "Hub HMAC + outbox fixtures only. Real OTP send is forbidden."
+    },
+    {
+      "id": "K05",
+      "scope": "passkeys",
+      "localStatus": "LOCAL_FIXTURE_MAPPED",
+      "awsTestStatus": "UNVERIFIED",
+      "mappedTests": ["apps/dev-idp/test/ka03-passkey-login.test.ts"],
+      "reason": "VirtualAuthenticator WebAuthn fixtures on the local IdP."
+    },
+    {
+      "id": "K06",
+      "scope": "privileged MFA",
+      "localStatus": "LOCAL_FIXTURE_MAPPED",
+      "awsTestStatus": "UNVERIFIED",
+      "mappedTests": ["apps/dev-idp/test/ka10-stepup.test.ts", "apps/dev-idp/test/mfa-policy.test.ts"],
+      "reason": "Local TOTP/step-up and MFA policy fixtures. Cognito privileged pool remains BLOCKED_FOUNDER."
+    },
+    {
+      "id": "K07",
+      "scope": "linking boundaries",
+      "localStatus": "LOCAL_FIXTURE_MAPPED",
+      "awsTestStatus": "UNVERIFIED",
+      "mappedTests": ["apps/dev-idp/test/ka08-linking.test.ts"],
+      "reason": "Local linking/review fixtures. Not hosted identity linking evidence."
+    },
+    {
+      "id": "K08",
+      "scope": "seat/JIT invalidation",
+      "localStatus": "LOCAL_FIXTURE_MAPPED",
+      "awsTestStatus": "UNVERIFIED",
+      "mappedTests": ["apps/dev-idp/test/control-center-seats.test.ts"],
+      "reason": "Control Center seat fixtures. Not AWS TEST JIT evidence."
+    },
+    {
+      "id": "K09",
+      "scope": "sessions/logout",
+      "localStatus": "LOCAL_FIXTURE_MAPPED",
+      "awsTestStatus": "UNVERIFIED",
+      "mappedTests": ["apps/dev-idp/test/sessions-logout.test.ts", "packages/backchannel/test/backchannel.test.ts"],
+      "reason": "Local session + back-channel fixtures."
+    },
+    {
+      "id": "K10",
+      "scope": "refresh/key rotation",
+      "localStatus": "NOT_APPLICABLE_LOCAL",
+      "awsTestStatus": "UNVERIFIED",
+      "mappedTests": [],
+      "reason": "Hosted Keycloak JWKS rotation is not covered by a workstation fixture."
+    },
+    {
+      "id": "K11",
+      "scope": "synthetic migration",
+      "localStatus": "LOCAL_FIXTURE_MAPPED",
+      "awsTestStatus": "UNVERIFIED",
+      "mappedTests": ["test/identity-promotion.test.ts", "apps/dev-idp/test/control-center-migration.test.ts"],
+      "reason": "Synthetic promotion/migration fixtures. Mapping does not run them in test:identity."
+    },
+    {
+      "id": "K12",
+      "scope": "replica/restore",
+      "localStatus": "NOT_APPLICABLE_LOCAL",
+      "awsTestStatus": "UNVERIFIED",
+      "mappedTests": [],
+      "reason": "Replica/restore needs hosted ops; not a local identity fixture."
+    },
+    {
+      "id": "K13",
+      "scope": "artifact hygiene",
+      "localStatus": "LOCAL_FIXTURE_MAPPED",
+      "awsTestStatus": "UNVERIFIED",
+      "mappedTests": ["test/no-published-totp-secrets.test.ts", "packages/otp-sender/test/dev-bypass.security.test.ts"],
+      "reason": "No committed TOTP seeds; CLI/tests must not print secrets. Not AWS TEST PASS."
+    },
+    {
+      "id": "K14",
+      "scope": "portable path",
+      "localStatus": "LOCAL_FIXTURE_MAPPED",
+      "awsTestStatus": "UNVERIFIED",
+      "mappedTests": ["test/identity-placement.node.test.ts", "config/placement.json"],
+      "reason": "Placement has no Cognito IAM for sign-in. TEST may still use AWS infra; this is not TEST PASS."
+    },
+    {
+      "id": "K15",
+      "scope": "placement matrix",
+      "localStatus": "LOCAL_FIXTURE_MAPPED",
+      "awsTestStatus": "UNVERIFIED",
+      "mappedTests": ["test/identity-placement.node.test.ts"],
+      "reason": "Contract tests only. Isolated TEST verify does not imply overlay apply."
+    },
+    {
+      "id": "K16",
+      "scope": "product smoke",
+      "localStatus": "NOT_APPLICABLE_LOCAL",
+      "awsTestStatus": "UNVERIFIED",
+      "mappedTests": [],
+      "reason": "Cross-product hosted smoke is outside this identity fixture suite."
+    },
+    {
+      "id": "K17",
+      "scope": "i18n/a11y",
+      "localStatus": "LOCAL_FIXTURE_MAPPED",
+      "awsTestStatus": "UNVERIFIED",
+      "mappedTests": ["apps/passport-ui/test/i18n.test.ts"],
+      "reason": "Passport UI i18n fixtures. Not hosted a11y TEST PASS."
+    },
+    {
+      "id": "K18",
+      "scope": "prod isolation",
+      "localStatus": "LOCAL_FIXTURE_MAPPED",
+      "awsTestStatus": "UNVERIFIED",
+      "mappedTests": ["test/identity-placement.node.test.ts", "test/identity-verify.node.test.ts"],
+      "reason": "resolvePlacement refuses EG-on-AWS and TEST-on-Huawei; apply locked. Isolation fixtures ≠ production unlock."
+    },
+    {
+      "id": "K19",
+      "scope": "TEST rollback / Huawei",
+      "localStatus": "NOT_APPLICABLE_LOCAL",
+      "awsTestStatus": "UNVERIFIED",
+      "mappedTests": [],
+      "reason": "No AWS TEST Keycloak release in this programme; Huawei apply forbidden."
+    },
+    {
+      "id": "K20",
+      "scope": "ops evidence",
+      "localStatus": "NOT_APPLICABLE_LOCAL",
+      "awsTestStatus": "UNVERIFIED",
+      "mappedTests": [],
+      "reason": "Dashboards/alerts not wired in this verification programme; cost UNPRICED."
+    }
+  ]
+}

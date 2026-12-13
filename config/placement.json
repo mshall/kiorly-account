@@ -1,0 +1,68 @@
+{
+  "$comment": "Single identity placement contract (V5 P0, 13 Dec 2026). Resolve environment first, then market. Operators cannot select placement from request headers or a lone env var. Production apply stays locked. Null provider/region is deny.",
+  "schemaVersion": 1,
+  "updated": "2026-12-13",
+  "unknownTarget": "deny",
+  "hosted_test": {
+    "provider": "aws",
+    "targetRef": "existingApprovedAwsTest",
+    "accountId": "990597228737",
+    "region": "eu-central-1",
+    "productionDataAllowed": false,
+    "huaweiForbidden": true,
+    "notes": "AWS TEST for every market fixture (EG/AE/SA). Market changes policy/fixtures only, never cloud placement. Used by aws-test and post-deploy gates."
+  },
+  "local": {
+    "provider": "workstation",
+    "productionDataAllowed": false,
+    "notes": "Isolated workstation. Never a hosted test site."
+  },
+  "pilot": {
+    "provider": "aws",
+    "inheritsHostedTest": true,
+    "enabled": false,
+    "approvalRequired": true,
+    "productionDataAllowed": false,
+    "notes": "Pilot is a distinct gate from production and from AWS TEST. Apply stays locked in this programme."
+  },
+  "production": {
+    "EG": {
+      "provider": "huawei",
+      "region": "af-north-1",
+      "enabled": false,
+      "approvalRequired": true,
+      "awsForbidden": true,
+      "notes": "Egypt production: Huawei Cairo (af-north-1). Overlay disabled. No AWS fallback."
+    },
+    "AE": {
+      "provider": "aws",
+      "region": "me-central-1",
+      "enabled": false,
+      "approvalRequired": true,
+      "inheritFromTestAccountForbidden": true,
+      "notes": "UAE production overlay disabled until a dedicated AWS account exists. Never inherit 990597228737."
+    },
+    "SA": {
+      "provider": null,
+      "region": null,
+      "enabled": false,
+      "approvalRequired": true,
+      "notes": "Saudi production denied until an in-country provider/region is approved."
+    }
+  },
+  "allowlist": {
+    "awsTestAccountIds": ["990597228737"],
+    "awsTestRegions": ["eu-central-1"],
+    "huaweiEgRegions": ["af-north-1"],
+    "awsAeRegions": ["me-central-1"]
+  },
+  "issuers": {
+    "localDevIdp": "http://localhost:4400",
+    "testPassportUi": "https://passport.test.kiorly.com",
+    "testKeycloakConsumer": "https://account.test.kiorly.com/realms/kiorly-consumer",
+    "productionEgKeycloakConsumer": "https://account.eg.kiorly.com/realms/kiorly-consumer",
+    "legacyCognitoStaging": "https://account.staging.kiorex.com",
+    "legacyCognitoProduction": "https://account.kiorex.com"
+  },
+  "realms": ["kiorly-consumer", "kiorly-workforce", "kiorly-privileged"]
+}
