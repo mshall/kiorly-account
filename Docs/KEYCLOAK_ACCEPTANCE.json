@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "updated": "2026-12-13",
+  "$comment": "HISTORICAL runner-shaped snapshot (5 PASS / 13 NOT RUN / 2 BLOCKED). Not the required-case manifest. identity verify must fail this file: it only checked for FAIL.",
+  "release": "historical-not-a-pin",
+  "cases": [
+    { "id": "K01", "result": "NOT RUN", "scope": "local bootstrap twice", "justification": "Docker not confirmed in this agent VM at packaging time." },
+    { "id": "K02", "result": "PASS", "scope": "client registry", "justification": "14 clients in config/idp.json; PASS here had no runner evidence." },
+    { "id": "K03", "result": "NOT RUN", "scope": "OIDC", "justification": "Requires running Keycloak." },
+    { "id": "K04", "result": "NOT RUN", "scope": "OTP", "justification": "No real OTP in this programme." },
+    { "id": "K05", "result": "NOT RUN", "scope": "passkeys" },
+    { "id": "K06", "result": "NOT RUN", "scope": "privileged MFA" },
+    { "id": "K07", "result": "NOT RUN", "scope": "linking boundaries" },
+    { "id": "K08", "result": "NOT RUN", "scope": "seat/JIT invalidation" },
+    { "id": "K09", "result": "NOT RUN", "scope": "sessions/logout" },
+    { "id": "K10", "result": "NOT RUN", "scope": "refresh/key rotation" },
+    { "id": "K11", "result": "NOT RUN", "scope": "synthetic migration" },
+    { "id": "K12", "result": "NOT RUN", "scope": "replica/restore" },
+    { "id": "K13", "result": "PASS", "scope": "artifact hygiene", "justification": "CLI and tests print no secrets, OTPs, or tokens." },
+    { "id": "K14", "result": "PASS", "scope": "portable path", "justification": "Placement has no Cognito IAM for sign-in; TEST may still use AWS infra." },
+    { "id": "K15", "result": "PASS", "scope": "placement matrix", "justification": "test/identity-placement.node.test.ts" },
+    { "id": "K16", "result": "NOT RUN", "scope": "product smoke" },
+    { "id": "K17", "result": "NOT RUN", "scope": "i18n/a11y" },
+    { "id": "K18", "result": "PASS", "scope": "prod isolation", "justification": "resolvePlacement refuses EG-on-AWS and TEST-on-Huawei; apply locked." },
+    { "id": "K19", "result": "BLOCKED", "scope": "TEST rollback / Huawei", "justification": "No AWS TEST Keycloak release deployed; Huawei apply forbidden." },
+    { "id": "K20", "result": "BLOCKED", "scope": "ops evidence", "justification": "Dashboards/alerts not wired; cost UNPRICED." }
+  ]
+}

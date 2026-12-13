@@ -30,6 +30,10 @@ export function assertSeedAllowed(env = process.env) {
   if (!tags.length) throw new Error("Refusing: declare the environment (KIORLY_ENV=staging)");
   const unknown = tags.find((t) => !NON_PROD.has(t));
   if (unknown) throw new Error(`Refusing: unknown environment "${unknown}"`);
+  const hostRaw = env.PASSPORT_ISSUER || env.IDENTITY_HOST || env.KX_PASSPORT_HOST || "";
+  if (/passport\.test\.kiorex\.com/i.test(hostRaw)) {
+    throw new Error("Refusing: new users forbidden on retired passport.test.kiorex.com; use passport.test.kiorly.com");
+  }
 }
 
 /** The pool itself must not look like production (name or tags), whatever the environment variables say. */

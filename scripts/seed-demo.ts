@@ -11,8 +11,21 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { assertDemoSeedAllowed } from './demo-seed-guard.js';
+import { assertNewUsersAllowed } from './lib/kiorex-aliases.js';
 import { loadSeedUsers } from '../apps/dev-idp/src/config.js';
 assertDemoSeedAllowed('Kiorly Passport dev IdP (local DB kiorex_account)');
+{
+  const hostRaw = process.env.PASSPORT_ISSUER || process.env.IDENTITY_HOST || process.env.KX_PASSPORT_HOST;
+  if (hostRaw) {
+    let host = hostRaw;
+    try {
+      host = new URL(hostRaw).hostname;
+    } catch {
+      /* already a hostname */
+    }
+    assertNewUsersAllowed(host);
+  }
+}
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const url = process.env.DATABASE_URL ?? 'postgresql://postgres:postgres@127.0.0.1:5433/kiorex_account';
 const reset = process.argv.includes('--reset');

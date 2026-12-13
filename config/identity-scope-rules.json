@@ -1,0 +1,15 @@
+{
+  "$comment": "Reviewed non-applicability rules. A case is N/A only when a rule here matches the verify context. Runner output cannot mark a required case N/A.",
+  "schemaVersion": 1,
+  "updated": "2026-12-13",
+  "rules": [
+    {
+      "id": "LOCAL-NO-HOSTED-OPS",
+      "reviewedBy": "identity-steward",
+      "reviewedAt": "2026-12-13",
+      "gate": "local",
+      "caseIds": ["K19", "K20"],
+      "reason": "Workstation local gate has no hosted TEST rollback or ops dashboards; those cases are required on aws-test/post-deploy/pilot/production instead."
+    }
+  ]
+}
