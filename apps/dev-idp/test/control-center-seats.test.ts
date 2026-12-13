@@ -1,6 +1,10 @@
 import { describe, it, expect, beforeAll, afterAll, beforeEach } from 'vitest';
 import { decodeJwt } from 'jose';
-import { planAssignSeat, planOffboard, planStripSeatRoles, seatByEmail, seatEmailToClear, SEAT_CATALOG } from '../src/control-center-seats.js';
+import {
+  countriesForSeat, planAssignSeat, planOffboard, planStripSeatRoles, productScopeForSeatRole,
+  roleAssignmentsForRoles, seatByEmail, seatEmailToClear, SEAT_CATALOG, DEFAULT_SEAT_COUNTRIES,
+  GOVERNANCE_SEAT_COUNTRIES,
+} from '../src/control-center-seats.js';
 import { mfaGatedRoles } from '../src/mfa-policy.js';
 import { loadIdpConfig } from '../src/config.js';
 import { startHarness, login, randomPhone, call, opsLogin, type Harness } from './helpers.js';
@@ -16,6 +20,38 @@ describe('Control Center seats (pure)', () => {
     expect(seatByEmail('admin.ops@kiorly.com')?.roles).toEqual(['ops_admin']);
     expect(seatByEmail('admin.business.ops@kiorly.com')?.roles).toEqual(['kiorly_ops']);
     expect(SEAT_CATALOG.length).toBeGreaterThanOrEqual(20);
+  });
+
+  it('R-06: fixtures default EG-only; governance uses wildcard (no invented SA/AE seats)', () => {
+    for (const seat of SEAT_CATALOG) {
+      const countries = countriesForSeat(seat);
+      if (seat.seatEmail === 'shall@kiorly.com') {
+        expect(countries).toEqual([...GOVERNANCE_SEAT_COUNTRIES]);
+      } else {
+        expect(countries).toEqual([...DEFAULT_SEAT_COUNTRIES]);
+        expect(countries).not.toContain('SA');
+        expect(countries).not.toContain('AE');
+      }
+    }
+  });
+
+  it('R-06: roleAssignmentsForRoles mints atomic per-seat claims (no product×country Cartesian mix)', () => {
+    expect(roleAssignmentsForRoles(['patient'])).toBeUndefined();
+    const ops = roleAssignmentsForRoles(['ops_admin']);
+    expect(ops).toEqual([{
+      role: 'ops_admin', productScope: 'marketplace', countries: ['EG'], verticals: ['*'], status: 'ACTIVE',
+    }]);
+    expect(productScopeForSeatRole('kiorly_finance')).toBe('business');
+    // Holding marketplace ops + business finance must stay two atomic tuples, not Ops×AE or Finance×EG cross-product.
+    const mixedGlass = roleAssignmentsForRoles(['platform_owner', 'ops_admin', 'kiorly_finance']);
+    expect(mixedGlass).toHaveLength(3);
+    expect(mixedGlass!.find((a) => a.role === 'ops_admin')).toMatchObject({ countries: ['EG'], productScope: 'marketplace' });
+    expect(mixedGlass!.find((a) => a.role === 'kiorly_finance')).toMatchObject({ countries: ['EG'], productScope: 'business' });
+    expect(mixedGlass!.find((a) => a.role === 'platform_owner')).toMatchObject({ countries: ['*'], productScope: 'global' });
+    // No assignment invents a second market on department seats:
+    for (const a of mixedGlass!.filter((x) => x.role !== 'platform_owner')) {
+      expect(a.countries).toEqual(['EG']);
+    }
   });
 
   it('strip leaves patient when no other roles remain', () => {
@@ -75,6 +111,23 @@ describe('Control Center seats + MFA enforcement (dev IdP)', () => {
     expect(claims.acr).toBe(MFA);
     expect(claims.kx_roles).toEqual(expect.arrayContaining(['ops_admin', 'super_admin']));
     expect(claims.kx_mfa_required).toBeUndefined();
+  });
+
+  it('R-06: MFA seat tokens mint kx_role_assignments (EG-only for department seats)', async () => {
+    const ops = await opsLogin(h);
+    const claims = decodeJwt(ops.tokens.access_token) as {
+      kx_roles: string[];
+      kx_role_assignments?: Array<{ role: string; countries: string[]; productScope: string }>;
+    };
+    expect(claims.kx_role_assignments?.length).toBeGreaterThan(0);
+    for (const a of claims.kx_role_assignments ?? []) {
+      expect(claims.kx_roles).toContain(a.role);
+      if (a.role === 'super_admin' || a.role === 'platform_owner') {
+        expect(a.countries).toEqual(['*']);
+      } else {
+        expect(a.countries).toEqual(['EG']);
+      }
+    }
   });
 
   it('reassign clears the seat e-mail from the previous holder; offboard strips roles, TOTP, e-mail and kills refresh tokens', async () => {

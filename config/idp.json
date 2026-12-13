@@ -21,11 +21,11 @@
     { "name": "profile", "claims": ["name", "locale"] },
     { "name": "phone", "claims": ["phone_number", "phone_number_verified"] },
     { "name": "email", "description": "The person's own e-mail, only after they verified it with a code (email_verified is an explicit true only then). Optional; Kiorly uses it for corporate-benefit domain eligibility.", "claims": ["email", "email_verified"] },
-    { "name": "kx", "description": "Role hints only. Never grants clinical access (ADR-013/BR40).", "claims": ["kx_roles"] },
+    { "name": "kx", "description": "Role hints only. Never grants clinical access (ADR-013/BR40). Optional kx_role_assignments is the structured Control Center seat claim (R-06; EG-only fixtures).", "claims": ["kx_roles", "kx_role_assignments"] },
     { "name": "kx_org", "description": "Organisation membership hints (org_id + role hint). Never grants clinical access (ADR-013/BR40).", "claims": ["kx_orgs"] },
     { "name": "offline_access", "claims": [] }
   ],
-  "accessTokenClaims": ["sub", "phone_number", "phone_number_verified", "email", "email_verified", "name", "locale", "kx_roles", "kx_orgs", "act", "acr", "amr"],
+  "accessTokenClaims": ["sub", "phone_number", "phone_number_verified", "email", "email_verified", "name", "locale", "kx_roles", "kx_role_assignments", "kx_orgs", "act", "acr", "amr"],
   "claimsMapping": {
     "$comment": "IdP attribute -> token claim. Cognito: custom attributes are declared on the user pool schema (custom:kx_roles etc.) and mapped via the pre-token-generation trigger.",
     "sub": { "source": "subject.id", "cognito": "sub", "note": "Opaque ULID/UUID; never derived from phone or email (KX-04 §03)." },
@@ -34,6 +34,7 @@
     "name": { "source": "subject.displayName", "cognito": "name" },
     "locale": { "source": "subject.locale", "cognito": "locale", "allowed": ["ar", "en"] },
     "kx_roles": { "source": "membership.roleHints", "cognito": "custom:kx_roles", "type": "string[]", "allowed": ["patient", "ops_admin", "super_admin", "platform_owner", "marketplace_super_admin", "business_super_admin", "finance", "growth_admin", "support", "marketing", "sales", "legal", "hr", "pricing_publisher", "kiorly_ops", "kiorly_admin", "kiorly_marketing", "kiorly_sales", "kiorly_finance", "kiorly_legal", "kiorly_hr", "kiorly_support", "identity_provider_steward", "identity_org_steward", "identity_workforce_steward"], "note": "13 Dec 2026 Control Center: platform_owner / marketplace_super_admin / business_super_admin added (founder-named holders). 28 Nov 2026 (ADR-062): kiorly_ops and kiorly_admin are Kiorly-only roles, granted only by a super_admin in the Passport ops console, never together with Kiorex marketplace family roles (a grant replaces patient). finance and growth_admin were already issued by the seed; they are listed so the schema matches the tokens." },
+    "kx_role_assignments": { "source": "controlCenter.seatAssignments", "type": "{role,productScope,countries,verticals,status}[]", "note": "R-06 (13 Dec 2026): optional structured Control Center seat assignments minted from SEAT_CATALOG countries (default EG only; governance uses *). Marketplace prefers this claim over flat kx_roles for market ABAC. Cognito pre-token emission is NOT applied in this change (founder Cognito-apply stays separate)." },
     "kx_orgs": { "source": "membership.activeOrgs", "cognito": "custom:kx_orgs", "type": "{org_id,role_hint}[]", "note": "KA-09. Only when scope kx_org is requested. Hints only; the product decides permissions (KX-04 section 03)." },
     "act": { "source": "guardian.actor", "note": "KA-06. RFC 8693 actor claim on guardian acting-as tokens: sub = dependant, act.sub = guardian." },
     "acr": { "source": "session.assurance", "note": "KA-10. urn:kiorex:acr:basic (phone OTP / federation) or urn:kiorex:acr:mfa (second factor or user-verifying passkey)." },
