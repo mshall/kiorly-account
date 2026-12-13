@@ -117,18 +117,19 @@ export function placementFromRequestHeaders(headers: Record<string, string | und
   throw new PlacementDeniedError('placement cannot be selected from request headers');
 }
 
-const LOOKALIKE_DENIED = [
-  'passport.test.kiorex.com',
-  'account.ki0rex.com',
-  'kiorly.co',
-  'xn--kiorly-9za.com',
-  'account.kiorly.com.evil.example',
-  'passport.test.kiorly.com.attacker.test',
-];
+let lookalikeCache: string[] | null = null;
+
+function deniedLookalikeHosts(): string[] {
+  if (lookalikeCache) return lookalikeCache;
+  const p = join(ROOT, 'config', 'identity-placement-lookalikes.json');
+  const raw = JSON.parse(readFileSync(p, 'utf8')) as { deniedIssuerHosts: string[] };
+  lookalikeCache = raw.deniedIssuerHosts.map((h) => h.trim().toLowerCase());
+  return lookalikeCache;
+}
 
 export function assertIssuerHostAllowed(hostname: string, doc?: PlacementDoc): void {
   const host = hostname.trim().toLowerCase().replace(/\.$/, '');
-  if (LOOKALIKE_DENIED.includes(host)) {
+  if (deniedLookalikeHosts().includes(host)) {
     throw new PlacementDeniedError(`lookalike or retired issuer host refused: ${host}`);
   }
   const placement = doc ?? loadPlacement();
