@@ -48,6 +48,31 @@ describe('the reported reproduction (03.1): annual clinic Solo, language round t
     // and back to a published sector: nothing chosen there, nothing sent
     tab(h2, 'clinic'); expect(h2.querySelector<HTMLElement>('[data-plan-selection]')!.hidden).toBe(true); expect(sent).toBeNull();
   });
+  it('03.2: deep link product=nurse&country=EG keeps nurse (not clinic); clinic Solo survives EN↔AR when plan is in the address', async () => {
+    const storage = mem();
+    const h = host(); const rNurse = mount(h, ok(body()), { storage, search: '?product=nurse&country=EG' }); await rNurse.done;
+    expect(rNurse.p.loc.search).toContain('product=nurse'); expect(h.querySelector('#ptab-nurse')!.getAttribute('aria-selected')).toBe('true');
+    expect(h.querySelector<HTMLElement>('[data-plan-selection]')!.hidden).toBe(true);
+    document.body.innerHTML = '';
+    const en = host(); const r = mount(en, ok(body()), { storage, search: '?product=clinic&plan=lite&cadence=annual&country=EG' }, 'en'); await r.done;
+    expect(en.querySelector<HTMLElement>('[data-plan-selection]')!.hidden).toBe(false);
+    document.body.innerHTML = '';
+    const back = host(); const rBack = mount(back, ok(body()), { storage, search: r.p.loc.search }, 'ar'); await rBack.done;
+    expect(back.querySelector('[data-plan="clinic-lite"] [data-select-plan]')!.getAttribute('aria-pressed')).toBe('true');
+    const price = back.querySelector('[data-plan="clinic-lite"] .plan-price')!.textContent ?? '';
+    expect(price.replace(/\s/g, '')).toMatch(/699|٦٩٩/);
+  });
+
+  it('a stale plan from another product never appears in the summary when the visible tab has moved on (founder repro guard)', async () => {
+    let sent: CommercialPayload | null = null;
+    const h = host(); const r = mount(h, ok(body()), { search: '?product=clinic&plan=lite&cadence=annual&country=EG', onCommercial: (c: CommercialPayload | null) => { sent = c; } }); await r.done;
+    // simulate a desynced state: nursing tab selected while a clinic plan row is still in the address
+    h.querySelector<HTMLButtonElement>('#ptab-nurse')!.click();
+    expect(h.querySelector<HTMLElement>('[data-plan-selection]')!.hidden).toBe(true);
+    expect(r.p.loc.search).toContain('product=nurse'); expect(r.p.loc.search).not.toContain('plan=lite');
+    expect(sent).toMatchObject({ product: 'nurse', plan: null, cadence: null, intent: 'quote' });
+  });
+
   it('a chosen plan is never shown under another product tab, whatever the order of switches', async () => {
     const h = host(); await mount(h, ok(body())).done;
     h.querySelector<HTMLButtonElement>('[data-plan="clinic-pro"] [data-select-plan]')!.click();

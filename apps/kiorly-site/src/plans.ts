@@ -11,7 +11,7 @@
  * a plan that is no longer in the answer is dropped with a message. The browser never sends a price: the platform stays the authority for every amount.
  */
 import { plural, type PluralForms } from './plural';
-import { choosePlan as pickPlan, latestOnly, parseDraft, serializeDraft, switchProduct, toPayload, type CommercialPayload, type Intent, type Selection as Commercial } from './commercial';
+import { choosePlan as pickPlan, emptySelection, fromQuery, latestOnly, parseDraft, reconcile, resolveInitial, serializeDraft, switchProduct, toPayload, type CommercialPayload, type Intent, type Selection as Commercial } from './commercial';
 
 export type Lang = 'ar' | 'en';
 export const PRODUCT_IDS = ['clinic', 'pharmacy', 'lab', 'radiology', 'dental', 'nurse'] as const;
@@ -132,6 +132,24 @@ export function writeSelection(search: string, s: Selection): string {
   for (const k of ['product', 'plan', 'cadence', 'country', 'channel'] as const) { const v = s[k]; if (v) q.set(k, v); else q.delete(k); }
   const out = q.toString(); return out ? `?${out}` : '';
 }
+
+const planSelFromCommercial = (c: Commercial, keepChannel?: string): Selection => ({
+  product: c.product,
+  plan: c.plan ?? undefined,
+  cadence: c.cadence ?? undefined,
+  country: c.country ?? undefined,
+  channel: keepChannel ?? c.channel ?? undefined,
+});
+const storedDraft = (store: Pick<Storage, 'getItem'> | null): { draft: Commercial | null; at?: string } => {
+  if (!store) return { draft: null };
+  try {
+    const wrapped = parseDraft(store.getItem(CHOICE)); if (wrapped.draft) return wrapped;
+    const flat = JSON.parse(store.getItem(CHOICE) ?? 'null') as (Selection & { at?: string }) | null;
+    if (!flat || !isProduct(flat.product)) return { draft: null };
+    const cadence = flat.cadence === 'annual' || flat.cadence === 'monthly' ? flat.cadence : null;
+    return { at: flat.at, draft: { country: flat.country ?? null, currency: null, product: flat.product, plan: flat.plan ?? null, cadence, intent: flat.plan ? 'subscription' : 'quote', catalogRevision: null, expiresAt: null, channel: flat.channel ?? null } };
+  } catch { return { draft: null }; }
+};
 
 // ───────────── rendering ─────────────
 const unitLabel = (id: ProductId, x: PlanPrice, L: PlansLabels): string => (x.unit === 'PER_CLINICIAN' ? L.perClinician : ({ clinic: L.perClinic, pharmacy: L.perPharmacy, lab: L.perLab, radiology: L.perCentre, dental: L.perPractice, nurse: L.perNursing } as const)[id]);
@@ -267,26 +285,22 @@ export async function mountPlans(host: HTMLElement, o: MountOptions): Promise<Mo
   const loc = o.location ?? window.location; const hist = o.history ?? window.history;
   const store = o.storage === undefined ? safeStorage() : o.storage;
   const L = o.labels; const lang = o.lang;
-  let sel: Selection = readSelection(loc.search);
+  const urlSel = readSelection(loc.search);
+  const draftRaw = storedDraft(store);
   const now = (): Date => o.now?.() ?? new Date();
-  // precedence: an explicit, valid address wins; otherwise a saved draft that is still fresh; otherwise the defaults
-  if (!sel.product && store) {
-    try {
-      const saved = JSON.parse(store.getItem(CHOICE) ?? 'null') as (Selection & { at?: string }) | null;
-      const fresh = !saved?.at || now().getTime() - Date.parse(saved.at) <= DRAFT_TTL_MS;
-      if (saved && fresh) sel = readSelection(writeSelection('', { ...saved, ...sel }));
-    } catch { /* storage blocked or damaged */ }
-  }
+  let sel: Selection = urlSel;
   let model: PlansModel | null = null;
   let viewing: ProductId = sel.product ?? 'clinic';
   let intent: Intent | null = null; // an explicit quote or demo request; a chosen plan is always a subscription
+  let catalogReady = false; let showGone = false;
   const loads = latestOnly(); let inflight: AbortController | null = null; let expiryTimer: ReturnType<typeof setTimeout> | undefined;
   const asCatalog = () => (model ? { model, revision: model.revision ?? null, expiresAt: model.expiresAt ?? null } : null);
   /** the single commercial selection of this page, derived from the choice, the product being viewed and the catalogue answer */
   const commercial = (): Commercial | null => {
     const c = asCatalog(); if (!c) return null;
-    const product = sel.product ?? viewing;
-    const base: Commercial = { country: model!.market?.code ?? null, currency: model!.market?.currency ?? null, product, plan: planOf() ? sel.plan ?? null : null, cadence: sel.cadence ?? null, intent: 'quote', catalogRevision: c.revision, expiresAt: c.expiresAt, ...(sel.channel ? { channel: sel.channel } : {}) };
+    const product = activeProduct();
+    const hit = visiblePlan();
+    const base: Commercial = { country: model!.market?.code ?? null, currency: model!.market?.currency ?? null, product, plan: hit ? sel.plan ?? null : null, cadence: hit ? sel.cadence ?? null : null, intent: 'quote', catalogRevision: c.revision, expiresAt: c.expiresAt, ...(sel.channel ? { channel: sel.channel } : {}) };
     base.intent = base.plan ? 'subscription' : intent ?? (catalog(model!).find((x) => x.id === product)?.plans.some((p) => !p.quoteOnly && p.prices.length) ? 'subscription' : 'quote');
     if (!base.plan && base.intent === 'subscription') base.cadence = null;
     return base;
@@ -298,16 +312,30 @@ export async function mountPlans(host: HTMLElement, o: MountOptions): Promise<Mo
     try { window.dispatchEvent(new Event('kx-url-change')); } catch { /* no window */ } // the language links follow the address, so a language change carries the choice
     try { store?.setItem(CHOICE, JSON.stringify({ ...sel, at: now().toISOString() })); } catch { /* storage blocked */ }
   };
+  /** The sector shown in the tab list wins when the address and the visible tab disagree (until adoptProduct realigns them). */
+  const activeProduct = (): ProductId => (sel.product && sel.product !== viewing ? viewing : (sel.product ?? viewing));
   const planOf = (): { view: ModuleView; plan: PlanView } | null => {
     if (!model || !sel.product || !sel.plan) return null;
     const view = catalog(model).find((x) => x.id === sel.product); const plan = view?.plans.find((p) => p.id === sel.plan && !p.quoteOnly && p.prices.length > 0);
     return view && plan ? { view, plan } : null;
   };
+  const visiblePlan = (): ReturnType<typeof planOf> => { const hit = planOf(); return hit && sel.product === activeProduct() ? hit : null; };
+  const adoptProduct = (product: ProductId) => {
+    viewing = product; intent = null; o.onProduct?.(product);
+    const c = asCatalog();
+    if (c) {
+      const current = commercial() ?? emptySelection(c, product);
+      const switched = switchProduct({ ...current, channel: sel.channel ?? current.channel ?? null }, product, c);
+      sel = planSelFromCommercial(reconcile(switched, c).selection, sel.channel);
+      viewing = sel.product ?? product;
+      if (switched.intent === 'quote' || switched.intent === 'demo') intent = switched.intent;
+    } else sel = { ...sel, product, plan: undefined, cadence: undefined };
+  };
   const paintSelection = (gone = false) => {
     const strip = target.querySelector<HTMLElement>('[data-plan-selection]'); if (!strip) return;
-    const hit = planOf(); const cont = strip.querySelector<HTMLElement>('[data-selection-continue]')!;
+    const hit = visiblePlan(); const cont = strip.querySelector<HTMLElement>('[data-selection-continue]')!;
     for (const b of target.querySelectorAll<HTMLButtonElement>('[data-select-plan]')) {
-      const on = !!hit && b.dataset.product === sel.product && b.dataset.plan === sel.plan;
+      const on = !!hit && b.dataset.product === hit.view.id && b.dataset.plan === hit.plan.id;
       b.setAttribute('aria-pressed', String(on)); b.textContent = on ? b.dataset.labelOn ?? '' : b.dataset.label ?? ''; b.classList.toggle('is-chosen', on);
       b.closest('.plan')?.classList.toggle('is-selected', on);
     }
@@ -331,6 +359,28 @@ export async function mountPlans(host: HTMLElement, o: MountOptions): Promise<Mo
   };
   const mountLive = (state: 'live' | 'empty' | 'stale', banner = '') => {
     const m = model!;
+    const c = { model: m, revision: m.revision ?? null, expiresAt: m.expiresAt ?? null };
+    const link = fromQuery(loc.search);
+    const prevPlan = sel.plan;
+    if (!catalogReady) {
+      if (link.product || draftRaw.draft) {
+        const resolved = resolveInitial({ deepLink: link, draft: draftRaw.draft, draftSavedAt: draftRaw.at }, c, now());
+        intent = resolved.selection.plan ? null : resolved.selection.intent === 'quote' || resolved.selection.intent === 'demo' ? resolved.selection.intent : null;
+        showGone = resolved.notes.includes('plan');
+        sel = planSelFromCommercial(resolved.selection, sel.channel ?? urlSel.channel);
+        if (isProduct(link.product) && sel.product !== link.product) {
+          sel = { ...planSelFromCommercial(reconcile(emptySelection(c, link.product), c).selection, sel.channel), country: urlSel.country, channel: urlSel.channel ?? sel.channel };
+        }
+      } else sel = { ...urlSel };
+      viewing = sel.product ?? 'clinic';
+      catalogReady = true;
+    } else {
+      const cur = commercial() ?? emptySelection(c, sel.product ?? viewing);
+      const rec = reconcile({ ...cur, product: sel.product ?? viewing, plan: sel.plan ?? null, cadence: sel.cadence ?? null }, c);
+      showGone = !!prevPlan && !rec.selection.plan && rec.dropped != null;
+      sel = planSelFromCommercial(rec.selection, sel.channel);
+      viewing = sel.product ?? viewing;
+    }
     if (sel.country && m.market && sel.country !== m.market.code) banner += `<div class="note-box" data-country-note><p>${esc(fill(L.countryNote, { market: regionName(m.market.code, lang) }))}</p></div>`;
     draw(`${banner}${state === 'empty' ? `<div class="note-box" data-plans-empty><p>${esc(L.emptyAll)}</p></div>` : ''}${renderPlans(m, lang, L, { cadence: sel.cadence, product: sel.product, channel: sel.channel ?? null })}`, state);
     target.removeAttribute('aria-busy');
@@ -339,9 +389,11 @@ export async function mountPlans(host: HTMLElement, o: MountOptions): Promise<Mo
     paintCadence();
     if (sel.product) o.onProduct?.(sel.product);
     if (m.market) document.dispatchEvent(new CustomEvent('kx-market', { detail: { currency: m.market.currency, country: m.market.code } }));
-    const gone = !!(sel.plan && !planOf());
-    if (gone) { sel = { ...sel, plan: undefined }; persist(); }
+    const gone = showGone || (!!link.plan && !sel.plan && !visiblePlan());
+    if (gone && sel.plan) { sel = { ...sel, plan: undefined }; persist(); }
+    else if (gone) persist();
     paintSelection(gone);
+    showGone = false;
   };
 
   const load = async (): Promise<MountResult> => {
@@ -401,14 +453,14 @@ export async function mountPlans(host: HTMLElement, o: MountOptions): Promise<Mo
       // a request for a price or a demo of a product with no published price: a quote about THAT product, never the subscription that was open before
       const ask = el.closest<HTMLElement>('[data-join-module]:not([data-select-plan])');
       const askedProduct = (Object.entries(MODULE_JOIN).find(([, v]) => v.module === ask?.dataset.joinModule)?.[0]) as ProductId | undefined;
-      if (askedProduct) { intent = 'quote'; viewing = askedProduct; o.onProduct?.(viewing); sel = { ...sel, product: askedProduct, plan: undefined }; persist(); paintSelection(); }
+      if (askedProduct) { adoptProduct(askedProduct); intent = 'quote'; persist(); paintSelection(); }
     });
     // a tab chosen by the visitor is a product switch: one step that drops the old plan, the summary, the address entry and the draft together
     host.addEventListener('kx-tab-select', (e) => {
-      const id = String((e as CustomEvent<{ id?: string }>).detail?.id ?? '').replace(/^ptab-/, ''); if (!isProduct(id) || id === viewing) return;
-      viewing = id; intent = null; o.onProduct?.(id); const c = asCatalog();
-      const next = c ? switchProduct(commercial() ?? emptyFor(id), id, c) : null;
-      sel = { ...sel, product: id, plan: undefined, cadence: next?.cadence ?? undefined }; persist(); paintSelection();
+      const id = String((e as CustomEvent<{ id?: string }>).detail?.id ?? '').replace(/^ptab-/, ''); if (!isProduct(id)) return;
+      const fits = id === viewing && sel.product === id && (!sel.plan || !!visiblePlan());
+      if (fits) return;
+      adoptProduct(id); persist(); paintSelection();
     });
   }
   return load();
