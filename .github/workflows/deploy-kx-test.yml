@@ -135,6 +135,6 @@ jobs:
     uses: mshall/kiorly-workspace/.github/workflows/kx-test-release.yml@main
     with:
       tags: passport=${{ needs.build-push.outputs.short_sha }}
-      smoke_urls: https://passport.test.kiorex.com/.well-known/openid-configuration
+      smoke_urls: https://passport.test.kiorly.com/.well-known/openid-configuration https://business.test.kiorly.com/
     secrets:
       AWS_DEPLOY_ROLE_ARN: ${{ secrets.AWS_DEPLOY_ROLE_ARN }}
