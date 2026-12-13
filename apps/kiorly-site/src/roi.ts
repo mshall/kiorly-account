@@ -5,6 +5,10 @@
  * The result is an illustrative scenario from the visitor's own assumptions, never a promise. Time and money are kept apart so nothing is counted twice: the recovered
  * revenue is only the recovered share of the at-risk value; staff time saved is a separate, optional line; the subscription and extra charges are subtracted once.
  */
+import { bpOf, half, intOf, minorOf, type ParseError } from './calc-parse';
+
+export { minorOf } from './calc-parse';
+
 export interface RoiInput {
   dailyAppointments: string; operatingDays: string; fee: string; absencePct: string; recoveryPct: string;
   /** optional: hours of administration the visitor assumes are saved, and what an hour costs */
@@ -13,25 +17,13 @@ export interface RoiInput {
   subscription?: string; extraCharges?: string;
 }
 export type RoiField = keyof RoiInput;
-export type RoiError = 'required' | 'invalid' | 'range';
+export type RoiError = ParseError;
 export interface RoiResult {
   ok: true; currencyMinor: number;
   scheduledValue: number; atRiskValue: number; recoveredValue: number; laborSaving: number; subscription: number; extraCharges: number; net: number;
   subscriptionEntered: boolean; label: 'scenario';
 }
 export type RoiOutcome = RoiResult | { ok: false; errors: Partial<Record<RoiField, RoiError>> };
-
-const AR = '٠١٢٣٤٥٦٧٨٩'; const FA = '۰۱۲۳۴۵۶۷۸۹';
-const digits = (s: string): string => s.replace(/[٠-٩]/g, (d) => String(AR.indexOf(d))).replace(/[۰-۹]/g, (d) => String(FA.indexOf(d))).replace(/[٫]/g, '.').replace(/[٬,\s]/g, '');
-/** "1,234.5" or "١٢٣٤٫٥" -> minor units (x100) as an integer; null when it is not a plain non-negative decimal with at most two places */
-export function minorOf(raw: string): number | null {
-  const t = digits(raw.trim()); if (!/^\d{1,12}(\.\d{1,2})?$/.test(t)) return null;
-  const [w, f = ''] = t.split('.'); return Number(w) * 100 + Number(f.padEnd(2, '0'));
-}
-/** percent with up to two decimals -> basis points (x100) */
-const bpOf = (raw: string): number | null => { const m = minorOf(raw); return m === null || m > 10_000 ? null : m; };
-const intOf = (raw: string, max: number): number | null => { const t = digits(raw.trim()); return /^\d{1,6}$/.test(t) && Number(t) <= max ? Number(t) : null; };
-const half = (n: number, d: number): number => Math.floor((n * 2 + d) / (2 * d)); // round half up for non-negative integers
 
 const LIMITS = { dailyAppointments: 1000, operatingDays: 31 } as const;
 
@@ -47,7 +39,6 @@ export function computeRoi(i: RoiInput): RoiOutcome {
   const opt = (f: RoiField, v: string | undefined): number => { if (blank(v)) return 0; const m = minorOf(v!); if (m === null) { errors[f] = 'invalid'; return 0; } return m; };
   const hours = blank(i.adminHours) ? 0 : (() => { const m = minorOf(i.adminHours!); if (m === null || m > 24 * 31 * 100) { errors.adminHours = m === null ? 'invalid' : 'range'; return 0; } return m; })(); // hundredths of an hour
   const hourly = opt('hourlyCost', i.hourlyCost); const sub = opt('subscription', i.subscription); const extra = opt('extraCharges', i.extraCharges);
-  if (hours > 0 && hourly === 0 && !blank(i.hourlyCost)) { /* an hourly cost of zero is allowed: the time line is then zero */ }
   if (appts === null || days === null || fee === null || absence === null || recovery === null || Object.keys(errors).length) return { ok: false, errors };
 
   const scheduledValue = appts * days * fee;

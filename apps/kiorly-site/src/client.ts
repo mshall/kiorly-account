@@ -139,7 +139,13 @@ if (plansHost?.dataset.endpoint) {
     endpoint: plansHost.dataset.endpoint, lang: plansHost.dataset.lang === 'ar' ? 'ar' : 'en', labels, bind: bindTabs,
     onCommercial: (c) => { commercialNow = c; },
     // the registration form always follows the product being looked at: the earlier product's module is replaced, never added to
-    onProduct: (p) => { if (p !== lastPlanProduct) { lastPlanProduct = p; join?.prefill({ module: ({ clinic: 'CLINIC', pharmacy: 'PHARMACY', lab: 'LAB', radiology: 'RADIOLOGY', dental: 'DENTAL', nurse: 'NURSE' } as const)[p], exclusive: true }); } },
+    onProduct: (p) => {
+      if (p !== lastPlanProduct) {
+        lastPlanProduct = p;
+        join?.prefill({ module: ({ clinic: 'CLINIC', pharmacy: 'PHARMACY', lab: 'LAB', radiology: 'RADIOLOGY', dental: 'DENTAL', nurse: 'NURSE' } as const)[p], exclusive: true });
+      }
+      document.dispatchEvent(new CustomEvent('kx-sector-roi', { detail: { product: p } }));
+    },
   });
 }
 
