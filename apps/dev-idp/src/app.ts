@@ -32,7 +32,7 @@ import { FakeUpstreamIdp } from './fake-upstream.js';
 import type { Ctx } from './services.js';
 import { configureViews, notFoundPage } from './views.js';
 import { send, redirect, readBody, setNativeFormActionSchemes } from './http.js';
-import { HttpError } from './services.js';
+import { deploymentFromEnv, HttpError } from './services.js';
 import { purgeExpired } from './adapter.js';
 import { PASSPORT_CLIENT_ID, handleAccountUi } from './account-ui.js';
 
@@ -127,7 +127,7 @@ export async function createApp(o: CreateAppOptions): Promise<DevIdp> {
   const dispatcher = new LogoutDispatcher(rt.issuer, key, cfg, o.fetchImpl);
   const events = new Events(pool);
   const hooks: Ctx['hooks'] = { revokeSessions: async () => undefined };
-  const ctx: Ctx = { pool, cfg, accounts, audit, events, notifier, key, issuer: rt.issuer, dispatcher, now, hooks };
+  const ctx: Ctx = { pool, cfg, accounts, audit, events, notifier, key, issuer: rt.issuer, dispatcher, now, hooks, deployment: deploymentFromEnv(env, rt.issuer) };
   const orgs = new Orgs(ctx);
   const provider = createProvider({ cfg, pool, accounts, key, issuer: rt.issuer, cookieKeys: rt.cookieKeys, orgClaims: (sub) => orgs.claimsFor(sub) });
   provider.proxy = rt.trustProxy;

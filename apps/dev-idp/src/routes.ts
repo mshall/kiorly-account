@@ -9,7 +9,7 @@ import { readBody, send, clientIp } from './http.js';
 import { signAccessToken } from './tokens.js';
 import { KiorlyRoles, KIORLY_ROLES } from './kiorly-roles.js';
 import { ControlCenterSeats, SEAT_CATALOG } from './control-center-seats.js';
-import { actorMayApplyMigration, ControlCenterMigration } from './control-center-migration.js';
+import { actorMayApplyMigration, ControlCenterMigration, MIGRATION_APPROVAL_POLICY } from './control-center-migration.js';
 import { requestStats, slo } from '@kiorly/engines';
 
 /** E50: Passport availability objective (sign-in is on every product's critical path). Measured per process; fleet availability needs the load balancer. */
@@ -277,10 +277,18 @@ export async function handleExtended(d: ApiDeps, caller: Caller, req: IncomingMe
     throw new HttpError(404, 'not_found');
   }
 
-  // ---------------- Control Center migration apply (R-17): founder-approved mapping only; Passport SoR ----------------
+  // ---------------- Control Center migration apply (R-17 + CC-SUP-001): trusted server-side approval record; Passport SoR ----------------
   if (s[0] === 'api' && s[1] === 'ops' && s[2] === 'control-center-migration') {
     const actor = await platformOwnerReviewer(d, caller);
     const mig = new ControlCenterMigration(d.ctx);
+    if (s.length === 4 && s[3] === 'approvals' && m === 'GET') {
+      const dep = d.ctx.deployment;
+      return ok(200, { approvals: await mig.list(), policy: MIGRATION_APPROVAL_POLICY, deployment: { environment: dep.environment, identityRealm: dep.identityRealm }, me: { sub: actor.sub } });
+    }
+    if (s.length === 4 && s[3] === 'approvals' && m === 'POST') return ok(201, await mig.requestApproval(actor, await json(req)));
+    if (s.length === 5 && s[3] === 'approvals' && m === 'GET') return ok(200, await mig.get(s[4]!));
+    if (s.length === 6 && s[3] === 'approvals' && s[5] === 'approve' && m === 'POST') return ok(200, await mig.approve(actor, s[4]!, await json(req)));
+    if (s.length === 6 && s[3] === 'approvals' && s[5] === 'revoke' && m === 'POST') return ok(200, await mig.revoke(actor, s[4]!, await json(req)));
     if (s.length === 4 && s[3] === 'apply' && m === 'POST') return ok(200, await mig.apply(actor, await json(req)));
     throw new HttpError(404, 'not_found');
   }
