@@ -7,10 +7,11 @@
  * Adding a sector means adding one `Task` here; the page and the client script need no change. All people and money are fictitious.
  */
 import type { L10n } from './config';
+import { lab, pharmacy, radiology } from './guided-ops';
 
 const t = <T,>(ar: T, en: T): L10n<T> => ({ ar, en });
 
-export type TaskId = 'clinic' | 'dental' | 'nursing';
+export type TaskId = 'clinic' | 'dental' | 'nursing' | 'pharmacy' | 'lab' | 'radiology';
 export type Tone = 'ok' | 'wait' | 'info';
 /** One option the visitor can pick at a step (a step with one option is a plain button). */
 export interface Option { id: string; label: L10n }
@@ -114,8 +115,8 @@ const nursing: Task = {
   proof: t('الاختبار العميق: إعادة إسناد زيارة متأخرة، ومزامنة جهاز غير متصل، ومطابقة المواعيد المتكررة دون الكتابة فوق إسناد أحدث، وأسرة ترى التحديثات المصرّح بها فقط.', 'Deep test: a late visit reassigned, a disconnected device synced, recurring appointments reconciled without overwriting a newer assignment, and the family seeing only authorised updates.'),
 };
 
-export const TASKS: Record<TaskId, Task> = { clinic, dental, nursing };
-export const TASK_IDS: TaskId[] = ['clinic', 'dental', 'nursing'];
+export const TASKS: Record<TaskId, Task> = { clinic, dental, nursing, pharmacy, lab, radiology };
+export const TASK_IDS: TaskId[] = ['clinic', 'dental', 'nursing', 'pharmacy', 'lab', 'radiology'];
 
 /** The whole state of a running task: the choices made so far, one per completed step. */
 export interface State { task: TaskId; picks: string[] }

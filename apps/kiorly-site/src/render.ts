@@ -8,6 +8,7 @@ import { SOLUTIONS } from './pages/solutions';
 import { PLATFORM_PAGES } from './pages/platform';
 import { LEGAL, legalBody } from './pages/legal';
 import { CONVERSION, conversionHero } from './pages/conversion';
+import { migrationBody } from './pages/migration';
 import { guidedBody } from './guided-page';
 import { applyBlock, screens } from './screens';
 import { LANGS, type Lang, type SiteConfig } from './config';
@@ -306,7 +307,7 @@ function calculators(l: Lang): string {
 }
 const pricingHero = (l: Lang): string => `<section class="hero small pd-hero price-hero" id="top" aria-labelledby="hero-h"><div class="wrap"><h1 id="hero-h">${esc(CALC.pricingTitle[l])}</h1><p class="lead">${esc(CALC.pricingLead[l])}</p></div></section>`;
 const conversionBody = (cfg: SiteConfig, l: Lang, slug: string): string =>
-  slug === 'pricing' ? pricingHero(l) + plans(cfg, l, { compact: true }) + calculators(l) + join(cfg, l) : (slug === 'try' ? guidedBody(l) : conversionHero(l, slug)) + (slug === 'demos' || slug === 'try' ? '' : join(cfg, l));
+  slug === 'pricing' ? pricingHero(l) + plans(cfg, l, { compact: true }) + calculators(l) + join(cfg, l) : (slug === 'try' ? guidedBody(l) : conversionHero(l, slug)) + (slug === 'demos' || slug === 'try' ? '' : slug === 'migration' ? migrationBody(l) : join(cfg, l));
 
 /** Page product id -> brand registry id (appearance only). */
 const PRODUCT_BRAND: Record<string, string> = { clinic: 'clinic', pharmacy: 'pharmacy', lab: 'laboratory', radiology: 'radiology', dental: 'dental', nurse: 'nurse' };

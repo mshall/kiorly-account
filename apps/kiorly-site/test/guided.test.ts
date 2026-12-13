@@ -10,8 +10,8 @@ const run = (task: State['task'], picks: string[]) => picks.reduce(choose, start
 const finish = (task: State['task'], pick: Record<string, string> = {}) => TASKS[task].steps.reduce((s) => choose(s, pick[current(s)!.id] ?? current(s)!.options[0]!.id), start(task));
 
 describe('guided sandbox (T21): pure state machine', () => {
-  it('covers clinic, dental and nursing, each inside the 60-120 second promise', () => {
-    expect(TASK_IDS).toEqual(['clinic', 'dental', 'nursing']);
+  it('covers the six sectors, each inside the 60-120 second promise', () => {
+    expect(TASK_IDS).toEqual(['clinic', 'dental', 'nursing', 'pharmacy', 'lab', 'radiology']);
     for (const id of TASK_IDS) { expect(TASKS[id].seconds).toBeGreaterThanOrEqual(60); expect(TASKS[id].seconds).toBeLessThanOrEqual(120); }
   });
   it('runs the exact steps the brief names', () => {
@@ -58,8 +58,8 @@ describe('guided sandbox (T21): pure state machine', () => {
 describe('guided sandbox page', () => {
   const text = JSON.stringify([GUIDED_UI, TASKS]);
   it('never uses the retired name, AI, or an invented outcome', () => { expect(text.toLowerCase()).not.toContain('kiorex'); expect(text).not.toMatch(/\bAI\b|ذكاء/); });
-  it('renders three sections, a noscript fallback and the same markup in both languages', () => {
-    for (const l of ['ar', 'en'] as const) { const h = guidedBody(l); expect((h.match(/data-guided="/g) ?? []).length).toBe(3); expect((h.match(/<noscript>/g) ?? []).length).toBe(3); expect(h).toContain('role="note"'); }
+  it('renders six sections, a noscript fallback and the same markup in both languages', () => {
+    for (const l of ['ar', 'en'] as const) { const h = guidedBody(l); expect((h.match(/data-guided="/g) ?? []).length).toBe(6); expect((h.match(/<noscript>/g) ?? []).length).toBe(6); expect(h).toContain('role="note"'); }
   });
   it('renders the interactive card with live region, undo and reset disabled at the start, and a demo link when done', () => {
     const h = renderGuided(start('clinic'), 'en'); expect(h).toContain('aria-live="polite"'); expect(h).toMatch(/data-undo disabled/); expect(h).toContain('data-pick="go"');
@@ -68,5 +68,49 @@ describe('guided sandbox page', () => {
   it('is published as /ar/try/ and /en/try/ and listed in the sitemap', () => {
     const paths = renderPages(cfg, { css: '/a.css', js: '/a.js', scenesJs: '/s.js', langJs: '/l.js', bootJs: '/b.js' }).map((p) => p.path);
     expect(paths).toContain('ar/try/index.html'); expect(paths).toContain('en/try/index.html');
+  });
+});
+
+describe('guided sandbox K2: pharmacy, laboratory, radiology', () => {
+  it('runs the exact steps the brief names', () => {
+    expect(TASKS.pharmacy.steps.map((s) => s.id)).toEqual(['review', 'verify', 'route', 'handover']);
+    expect(TASKS.lab.steps.map((s) => s.id)).toEqual(['find', 'receive', 'analyse', 'approve', 'view']);
+    expect(TASKS.radiology.steps.map((s) => s.id)).toEqual(['referral', 'device', 'schedule', 'move']);
+  });
+  it('every option of every step reaches the end, with a consequence in both languages', () => {
+    for (const id of ['pharmacy', 'lab', 'radiology'] as const) {
+      const opts = TASKS[id].steps.map((st) => st.options.map((o) => o.id));
+      const walk = (s: State, i: number): void => {
+        if (i === opts.length) { expect(isDone(s)).toBe(true); return; }
+        for (const o of opts[i]!) { const n = choose(s, o); expect(n).not.toBe(s); const c = lastConsequence(n)!; expect(c.ar.length).toBeGreaterThan(10); expect(c.en.length).toBeGreaterThan(10); walk(n, i + 1); }
+      };
+      walk(start(id), 0);
+    }
+  });
+  it('reset and undo restore the initial state in each', () => {
+    for (const id of ['pharmacy', 'lab', 'radiology'] as const) {
+      const done = finish(id); expect(reset(done)).toEqual(start(id)); expect(view(reset(done)).rows).toEqual([]);
+      expect(undo(done).picks.length).toBe(done.picks.length - 1);
+    }
+  });
+  it('pharmacy: stock is reserved at review and leaves only at handover; billed = collected + outstanding + refunded', () => {
+    const rev = view(run('pharmacy', ['go'])).rows; expect(rev.find((r) => r.label.en === 'Order status')!.value.en).toBe('Partly filled');
+    expect(view(run('pharmacy', ['go', 'go', 'pickup'])).money).toBeNull();
+    for (const route of ['pickup', 'delivery']) { const m = view(finish('pharmacy', { route })).money!; expect(m.billed).toBe(210); expect(m.billed).toBe(m.collected + m.outstanding + m.refunded); }
+  });
+  it('lab: status walks collected, received, awaiting approval, released; no report before the signatory approves', () => {
+    const st = (n: number) => view(run('lab', ['barcode', 'go', 'go', 'go', 'go'].slice(0, n))).rows[0]!.value.en;
+    expect([1, 2, 3, 4].map(st)).toEqual(['Collected', 'Received', 'Awaiting approval', 'Released']);
+    expect(view(run('lab', ['barcode', 'go', 'go'])).rows.some((r) => r.label.en === 'Report')).toBe(false);
+  });
+  it('radiology: the booking is unpaid until collected, and a breakdown moves it once', () => {
+    expect(view(run('radiology', ['go', 'room1'])).money).toBeNull();
+    const m = view(run('radiology', ['go', 'room1', 'go'])).money!; expect(m).toMatchObject({ billed: 400, collected: 0, outstanding: 400 });
+    expect(view(finish('radiology', { move: 'tomorrow' })).rows.find((r) => r.label.en === 'Booking')!.value.en).toBe('Moved to tomorrow 09:00');
+  });
+  it('is honest: no integration claim, no invented counts, and the lab states the missing read-receipt', () => {
+    expect(TASKS.lab.proof.en).toMatch(/read-receipt does not exist/);
+    for (const id of ['pharmacy', 'lab', 'radiology'] as const) { expect(TASKS[id].limits.en).toMatch(/does not show/); expect(TASKS[id].proof.en).toMatch(/Deep test/); }
+    expect(JSON.stringify([TASKS.pharmacy, TASKS.lab, TASKS.radiology].map((k) => [k.limits, k.proof, k.intro]))).not.toMatch(/guarantee|certified|100%|ضمان/i);
   });
 });
