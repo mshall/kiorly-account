@@ -167,40 +167,73 @@ export const TASK_IDS: TaskId[] = ['clinic', 'dental', 'nursing', 'pharmacy', 'l
 /** The whole state of a running task: the choices made so far, one per completed step. */
 export interface State { task: TaskId; picks: string[] }
 
+/** Drop picks that do not match the current sector's steps (sector switch must not leak another task's fixture). */
+export function validPicks(task: TaskId, picks: string[]): string[] {
+  const steps = TASKS[task].steps;
+  const out: string[] = [];
+  for (let i = 0; i < picks.length && i < steps.length; i++) {
+    const pick = picks[i]!;
+    if (!steps[i]!.options.some((o) => o.id === pick)) break;
+    out.push(pick);
+  }
+  return out;
+}
+
+export const normalize = (s: State): State => {
+  const picks = validPicks(s.task, s.picks);
+  return picks.length === s.picks.length ? s : { task: s.task, picks };
+};
+
 export const start = (task: TaskId): State => ({ task, picks: [] });
+/** Start another sector with an empty fixture (never carry picks across tasks). */
+export const switchTask = (task: TaskId): State => start(task);
 export const reset = (s: State): State => start(s.task);
-export const isDone = (s: State): boolean => s.picks.length >= TASKS[s.task].steps.length;
+export const isDone = (s: State): boolean => {
+  const { task, picks } = normalize(s);
+  return picks.length >= TASKS[task].steps.length;
+};
 /** Step still to do, or null when the task is finished. */
-export const current = (s: State): Step | null => TASKS[s.task].steps[s.picks.length] ?? null;
+export const current = (s: State): Step | null => {
+  const { task, picks } = normalize(s);
+  return TASKS[task].steps[picks.length] ?? null;
+};
 /** A choice that is not one of the current step's options (or any choice once done) leaves the state unchanged. */
 export function choose(s: State, optionId: string): State {
-  const step = current(s);
-  if (!step || !step.options.some((o) => o.id === optionId)) return s;
-  return { task: s.task, picks: [...s.picks, optionId] };
+  const base = normalize(s);
+  const step = TASKS[base.task].steps[base.picks.length] ?? null;
+  if (!step || !step.options.some((o) => o.id === optionId)) return base;
+  return { task: base.task, picks: [...base.picks, optionId] };
 }
 /** Step back one choice; at the start there is nothing to undo. */
-export const undo = (s: State): State => (s.picks.length ? { task: s.task, picks: s.picks.slice(0, -1) } : s);
+export const undo = (s: State): State => {
+  const norm = normalize(s);
+  return norm.picks.length ? { task: norm.task, picks: norm.picks.slice(0, -1) } : norm;
+};
 /** What the last choice changed, or null before the first choice. */
 export function lastConsequence(s: State): L10n | null {
-  if (!s.picks.length) return null;
-  const i = s.picks.length - 1;
-  return TASKS[s.task].steps[i]!.consequence(s.picks[i]!);
+  const { task, picks } = normalize(s);
+  if (!picks.length) return null;
+  const i = picks.length - 1;
+  return TASKS[task].steps[i]!.consequence(picks[i]!);
 }
 export const view = (s: State): { rows: Row[]; money: Money | null; receipt: Receipt | null; done: boolean; progress: [number, number] } => {
-  const task = TASKS[s.task];
+  const norm = normalize(s);
+  const task = TASKS[norm.task];
+  const picks = norm.picks;
+  const done = picks.length >= task.steps.length;
   return {
-    rows: task.rows(s.picks),
-    money: task.money?.(s.picks) ?? null,
-    receipt: isDone(s) ? (task.receipt?.(s.picks) ?? null) : null,
-    done: isDone(s),
-    progress: [s.picks.length, task.steps.length],
+    rows: task.rows(picks),
+    money: task.money?.(picks) ?? null,
+    receipt: done ? (task.receipt?.(picks) ?? null) : null,
+    done,
+    progress: [picks.length, task.steps.length],
   };
 };
 
 /** Interface strings shared by the page (server) and the client script. */
 export const GUIDED_UI = {
   title: t('جرّب يوما واحدا في دقيقة', 'Try one working day in a minute'),
-  lead: t('اختر قطاعا واتبع الخطوات على عيادة وهمية. لا يُرسل شيء ولا يُنشأ سجل، وإعادة تحميل الصفحة تعيد كل شيء إلى البداية.', 'Pick a sector and follow the steps on a fictitious facility. Nothing is sent, no record is created, and reloading the page resets everything.'),
+  lead: t('اختر قطاعا واتبع الخطوات على منشأة وهمية. لا يُرسل شيء ولا يُنشأ سجل، وإعادة تحميل الصفحة تعيد كل شيء إلى البداية.', 'Pick a sector and follow the steps on a fictitious facility. Nothing is sent, no record is created, and reloading the page resets everything.'),
   preview: t('معاينة محاكاة تعمل في متصفحك. ليست اختبار تكامل على الخدمات الحقيقية، والبيانات والمبالغ وهمية.', 'A simulated preview that runs in your browser. It is not an integration test on the real services; people and amounts are fictitious.'),
   about: t('حوالي', 'About'), seconds: t('ثانية', 'seconds'),
   step: t('الخطوة', 'Step'), of: t('من', 'of'),

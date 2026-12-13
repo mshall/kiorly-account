@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { GUIDED_UI, TASKS, TASK_IDS, choose, current, isDone, lastConsequence, reset, start, undo, view, type State } from '../src/guided';
+import { GUIDED_UI, TASKS, TASK_IDS, choose, current, isDone, lastConsequence, normalize, reset, start, switchTask, undo, validPicks, view, type State } from '../src/guided';
 import { renderGuided } from '../src/guided-ui';
 import { guidedBody } from '../src/guided-page';
 import { renderPages, sitemapXml } from '../src/render';
@@ -40,6 +40,15 @@ describe('guided sandbox (T21): pure state machine', () => {
   it('clinic capacity drops by one once the appointment is added and undo restores it', () => {
     const added = view(run('clinic', ['go'])).rows[0]!.value.en; const none = view(start('clinic')).rows[0]!.value.en;
     expect(none).toBe('7 of 8'); expect(added).toBe('6 of 8'); expect(view(undo(run('clinic', ['go']))).rows[0]!.value.en).toBe('7 of 8');
+  });
+  it('clinic golden path: capacity 7→6, queue 3, split close 500 with 300+200 outstanding', () => {
+    const booked = view(run('clinic', ['go']));
+    expect(booked.rows[0]!.value.en).toBe('6 of 8');
+    const queued = view(run('clinic', ['go', 'go']));
+    expect(queued.rows[1]!.value.en).toBe('Waiting, number 3');
+    const closed = view(run('clinic', ['go', 'go', 'go', 'split']));
+    expect(closed.money).toMatchObject({ billed: 500, collected: 300, outstanding: 200 });
+    expect(closed.rows.find((r) => r.label.en === 'Invoice')!.value.en).toContain('200 outstanding');
   });
   it('dental: the plan total stays 3000, paid 1000, remaining 2000 whichever tooth and next-visit path', () => {
     for (const tooth of ['16', '26', '36']) for (const next of ['week', 'lab']) { const m = view(finish('dental', { tooth, next })).money!; expect(m).toMatchObject({ billed: 3000, collected: 1000, outstanding: 2000 }); }
@@ -113,6 +122,49 @@ describe('guided sandbox K2: pharmacy, laboratory, radiology', () => {
     expect(TASKS.lab.proof.en).toMatch(/read-receipt does not exist/);
     for (const id of ['pharmacy', 'lab', 'radiology'] as const) { expect(TASKS[id].limits.en).toMatch(/does not show/); expect(TASKS[id].proof.en).toMatch(/Deep test/); }
     expect(JSON.stringify([TASKS.pharmacy, TASKS.lab, TASKS.radiology].map((k) => [k.limits, k.proof, k.intro]))).not.toMatch(/guarantee|certified|100%|ضمان/i);
+  });
+});
+
+/** One default path per sector (12.1 P1) and sector-switch fixture hygiene. */
+const PATH_PICKS: Record<State['task'], Record<string, string>> = {
+  clinic: { close: 'split' },
+  dental: { tooth: '26', next: 'week' },
+  nursing: { assign: 'a' },
+  pharmacy: { route: 'pickup' },
+  lab: { find: 'barcode' },
+  radiology: { device: 'room1', move: 'other' },
+};
+
+describe('guided sandbox P1 (12.1): one path per sector, reset, no fixture leak', () => {
+  it('each of the six sectors completes on its named path and labels fictitious IDs', () => {
+    for (const id of TASK_IDS) {
+      const done = finish(id, PATH_PICKS[id]);
+      expect(isDone(done)).toBe(true);
+      expect(view(done).progress).toEqual([TASKS[id].steps.length, TASKS[id].steps.length]);
+      const body = JSON.stringify([TASKS[id].intro, view(done).rows]);
+      expect(body).toMatch(/fictitious|وهمي|تجريب/i);
+    }
+    expect(TASKS.lab.intro.en).toContain('SYN-1042');
+    expect(view(finish('clinic', PATH_PICKS.clinic)).receipt!.id).toBe('SYN-RCPT-5001');
+  });
+  it('reset after finish returns the same empty fixture as start', () => {
+    for (const id of TASK_IDS) {
+      const done = finish(id, PATH_PICKS[id]);
+      expect(reset(done)).toEqual(start(id));
+      expect(view(reset(done))).toEqual(view(start(id)));
+    }
+  });
+  it('switchTask and parallel states never leak picks across sectors', () => {
+    const clinicMid = run('clinic', ['go', 'go', 'go', 'split']);
+    const dentalFresh = switchTask('dental');
+    const pharmacyFresh = start('pharmacy');
+    expect(view(dentalFresh).rows).toEqual([]);
+    expect(view(pharmacyFresh).rows).toEqual([]);
+    expect(view(clinicMid).money).toMatchObject({ billed: 500, collected: 300, outstanding: 200 });
+    expect(validPicks('dental', clinicMid.picks)).toEqual([]);
+    const corrupted = normalize({ task: 'dental', picks: clinicMid.picks });
+    expect(corrupted).toEqual(start('dental'));
+    expect(view(corrupted).rows).toEqual([]);
   });
 });
 
