@@ -22,7 +22,7 @@ import { CALC, COMMON, CONNECTED, FAQ, FLOWS, FOOT, HERO, JOIN, MODES, MODULES, 
 import { renderSectorRoiForm } from './sector-calc-render';
 
 export { esc };
-export interface Assets { css: string; js: string; scenesJs: string; langJs: string; bootJs: string; /** guided sandbox script, loaded only by /try/ */ guidedJs?: string; faviconSvg?: string; favicon32?: string }
+export interface Assets { css: string; js: string; scenesJs: string; langJs: string; bootJs: string; /** guided sandbox script, loaded only by /try/ */ guidedJs?: string; /** sector ROI + plan cost calculators, loaded only on /pricing/ */ calcJs?: string; faviconSvg?: string; favicon32?: string }
 export interface OutFile { path: string; body: string }
 export const SECTIONS = ['verticals', 'modules', 'solutions', 'connected', 'intelligence', 'assistant', 'anatomy', 'how', 'audience', 'platform', 'workflows', 'security', 'plans', 'faq', 'join'] as const;
 
@@ -270,9 +270,10 @@ const breadcrumbNav = (cfg: SiteConfig, l: Lang, slug: string, title: string): s
   return `<nav class="crumbs" aria-label="${l === 'ar' ? 'مسار التنقل' : 'Breadcrumb'}"><ol>${c.map((x, i) => (i === c.length - 1 ? `<li aria-current="page">${esc(x.name)}</li>` : `<li><a href="${x.url.replace(cfg.origin, '')}">${esc(x.name)}</a></li>`)).join('')}</ol></nav>`;
 };
 
-function shell(cfg: SiteConfig, l: Lang, title: string, description: string, a: Assets, main: string, opts: { noindex?: boolean; script?: boolean; bodyClass?: string; base?: string; slug?: string; faqs?: { q: string; a: string }[]; product?: string } = {}): string {
+function shell(cfg: SiteConfig, l: Lang, title: string, description: string, a: Assets, main: string, opts: { noindex?: boolean; script?: boolean; bodyClass?: string; base?: string; slug?: string; faqs?: { q: string; a: string }[]; product?: string; calcScript?: boolean } = {}): string {
   const product = opts.product ?? 'business';
-  return `<!doctype html><html lang="${l}" dir="${dir(l)}" data-kiorly-product="${product}"><head>${head(cfg, l, title, description, a, opts.noindex, false, opts.slug, opts.faqs)}</head><body class="${l}${opts.bodyClass ? ` ${opts.bodyClass}` : ''}">${sprite()}${header(cfg, l, opts.base, opts.slug, product)}<main id="main" tabindex="-1">${opts.slug ? breadcrumbNav(cfg, l, opts.slug, title) : ''}${main}</main>${footer(cfg, l, opts.base, product)}${opts.script === false ? '' : `<script src="${a.js}" defer></script><script src="${a.scenesJs}" defer></script>${opts.slug === 'try/' && a.guidedJs ? `<script src="${a.guidedJs}" defer></script>` : ''}`}</body></html>`;
+  const extra = `${opts.slug === 'try/' && a.guidedJs ? `<script src="${a.guidedJs}" defer></script>` : ''}${opts.calcScript && a.calcJs ? `<script src="${a.calcJs}" defer></script>` : ''}`;
+  return `<!doctype html><html lang="${l}" dir="${dir(l)}" data-kiorly-product="${product}"><head>${head(cfg, l, title, description, a, opts.noindex, false, opts.slug, opts.faqs)}</head><body class="${l}${opts.bodyClass ? ` ${opts.bodyClass}` : ''}">${sprite()}${header(cfg, l, opts.base, opts.slug, product)}<main id="main" tabindex="-1">${opts.slug ? breadcrumbNav(cfg, l, opts.slug, title) : ''}${main}</main>${footer(cfg, l, opts.base, product)}${opts.script === false ? '' : `<script src="${a.js}" defer></script><script src="${a.scenesJs}" defer></script>${extra}`}</body></html>`;
 }
 
 function home(cfg: SiteConfig, l: Lang, a: Assets): string {
@@ -314,7 +315,7 @@ const PRODUCT_BRAND: Record<string, string> = { clinic: 'clinic', pharmacy: 'pha
 function subPages(cfg: SiteConfig, l: Lang, a: Assets): OutFile[] {
   const opts = (slug: string, faqs: { q: string; a: string }[]) => ({ slug, faqs, base: urlPath(l) });
   const list: OutFile = { path: `${l}/products/index.html`, body: shell(cfg, l, `${PAGE_L.productsTitle[l]}`, PAGE_L.productsLead[l], a, productsBody(l), opts('products/', [])) };
-  return [list, ...PRODUCTS.map((p) => ({ path: `${l}/${p.slug}/index.html`, body: shell(cfg, l, p.copy[l].title, p.copy[l].description, a, productBody(cfg, l, p), { ...opts(`${p.slug}/`, p.copy[l].faq.map(([q, x]) => ({ q, a: x }))), product: PRODUCT_BRAND[p.id] }) })), ...[...SOLUTIONS, ...PLATFORM_PAGES].map((p) => ({ path: `${l}/${p.slug}/index.html`, body: shell(cfg, l, p.copy[l].title, p.copy[l].description, a, solutionBody(l, p), opts(`${p.slug}/`, p.copy[l].faq.map(([q, x]) => ({ q, a: x })))) })), ...CONVERSION.map((p) => ({ path: `${l}/${p.slug}/index.html`, body: shell(cfg, l, p.title[l], p.lead[l], a, conversionBody(cfg, l, p.slug), opts(`${p.slug}/`, [])) })),
+  return [list, ...PRODUCTS.map((p) => ({ path: `${l}/${p.slug}/index.html`, body: shell(cfg, l, p.copy[l].title, p.copy[l].description, a, productBody(cfg, l, p), { ...opts(`${p.slug}/`, p.copy[l].faq.map(([q, x]) => ({ q, a: x }))), product: PRODUCT_BRAND[p.id] }) })), ...[...SOLUTIONS, ...PLATFORM_PAGES].map((p) => ({ path: `${l}/${p.slug}/index.html`, body: shell(cfg, l, p.copy[l].title, p.copy[l].description, a, solutionBody(l, p), opts(`${p.slug}/`, p.copy[l].faq.map(([q, x]) => ({ q, a: x })))) })), ...CONVERSION.map((p) => ({ path: `${l}/${p.slug}/index.html`, body: shell(cfg, l, p.title[l], p.lead[l], a, conversionBody(cfg, l, p.slug), { ...opts(`${p.slug}/`, []), calcScript: p.slug === 'pricing' }) })),
     // honest holding pages: reachable from the footer and the join form, never indexed, never in the sitemap
     ...LEGAL.map((p) => ({ path: `${l}/${p.slug}/index.html`, body: shell(cfg, l, `${p.title[l]} | ${BRAND[l]}`, p.lead[l], a, legalBody(l, p, cfg.contactEmail), { ...opts(`${p.slug}/`, []), noindex: true }) }))];
 }
