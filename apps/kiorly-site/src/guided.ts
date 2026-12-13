@@ -34,6 +34,11 @@ export interface Task {
   rows: (picks: string[]) => Row[];
   /** Billed, collected, outstanding (fictitious EGP) when the task has a money view. */
   money?: (picks: string[]) => Money | null;
+  /**
+   * Fictitious receipt shown once the task is done (T25). Only after every step including «اعرض الإيصال»
+   * so the visitor never mistakes the money strip for a receipt document.
+   */
+  receipt?: (picks: string[]) => Receipt | null;
   /** What the real product adds that this preview cannot show. */
   limits: L10n;
   /** Where the real, authenticated acceptance test for this sector is described. */
@@ -41,6 +46,29 @@ export interface Task {
 }
 export interface Row { label: L10n; value: L10n; tone: Tone }
 export interface Money { billed: number; collected: number; outstanding: number; refunded: number }
+/** One labelled receipt line; every field is fictitious and marked as such in the UI. */
+export interface Receipt {
+  id: string;
+  facility: L10n;
+  patient: L10n;
+  service: L10n;
+  currency: L10n;
+  total: number;
+  collected: number;
+  remaining: number;
+  method: L10n;
+  date: L10n;
+  status: L10n;
+}
+/** Join form module/type for preserving the sector on «اطلب تجربة كاملة». */
+export const TASK_JOIN: Record<TaskId, { module: string; type: string; product: string }> = {
+  clinic: { module: 'CLINIC', type: 'CLINIC', product: 'clinic' },
+  dental: { module: 'DENTAL', type: 'DENTAL_PRACTICE', product: 'dental' },
+  nursing: { module: 'NURSE', type: 'NURSE', product: 'nurse' },
+  pharmacy: { module: 'PHARMACY', type: 'PHARMACY', product: 'pharmacy' },
+  lab: { module: 'LAB', type: 'LAB', product: 'lab' },
+  radiology: { module: 'RADIOLOGY', type: 'RADIOLOGY_CENTRE', product: 'radiology' },
+};
 
 const yes = (id: string, ar: string, en: string): Option => ({ id, label: t(ar, en) });
 
@@ -64,6 +92,24 @@ const clinic: Task = {
     return rows;
   },
   money: (p) => (p.length < 4 ? null : p[3] === 'split' ? { billed: CLINIC_FEE, collected: 300, outstanding: 200, refunded: 0 } : { billed: CLINIC_FEE, collected: CLINIC_FEE, outstanding: 0, refunded: 0 }),
+  // Receipt appears only after the fifth pick («اعرض الإيصال»). Cash vs split change method/status; the id stays fixed so a double click cannot invent a second receipt.
+  receipt: (p) => {
+    if (p.length < 5) return null;
+    const split = p[3] === 'split';
+    return {
+      id: 'SYN-RCPT-5001',
+      facility: t('عيادة تجريبية — فرع المعادي', 'Demo Clinic — Maadi branch'),
+      patient: t('مريض وهمي أ', 'Fictitious patient A'),
+      service: t('كشف ومتابعة', 'Consultation and follow-up'),
+      currency: t('الجنيه المصري (EGP)', 'Egyptian pound (EGP)'),
+      total: CLINIC_FEE,
+      collected: split ? 300 : CLINIC_FEE,
+      remaining: split ? 200 : 0,
+      method: split ? t('نقدا جزئيا', 'Partial cash') : t('نقدا كاملا', 'Cash in full'),
+      date: t('اليوم · 10:45 (توقيت القاهرة)', 'Today · 10:45 (Cairo time)'),
+      status: split ? t('مدفوع جزئيا — وهمي', 'Partly paid — fictitious') : t('مسدد — وهمي', 'Paid — fictitious'),
+    };
+  },
   limits: t('لا يُظهر هذا المعاينة تنافس مريض حضوري وطلب عبر الإنترنت وتغيير جدول على نفس السعة، ولا مطابقة حصة الطبيب مع إقفال اليوم. هذه تُختبر على الخدمات الحقيقية.', 'This preview does not show a walk-in, an online request and a schedule change competing for the same capacity, nor the doctor share reconciled with the day close. Those are tested on the real services.'),
   proof: t('الاختبار العميق: مريض حضوري وطلب إلكتروني وتغيير جدول على سعة واحدة، تحصيل مقسّم، حصة الطبيب مقابل إقفال اليوم، وإعادة فتح تصحيح بسبب وسجل.', 'Deep test: a walk-in, an online request and a schedule change on one capacity, a split collection, the doctor share against the day close, and a correction reopened with a reason and history.'),
 };
@@ -140,9 +186,15 @@ export function lastConsequence(s: State): L10n | null {
   const i = s.picks.length - 1;
   return TASKS[s.task].steps[i]!.consequence(s.picks[i]!);
 }
-export const view = (s: State): { rows: Row[]; money: Money | null; done: boolean; progress: [number, number] } => {
+export const view = (s: State): { rows: Row[]; money: Money | null; receipt: Receipt | null; done: boolean; progress: [number, number] } => {
   const task = TASKS[s.task];
-  return { rows: task.rows(s.picks), money: task.money?.(s.picks) ?? null, done: isDone(s), progress: [s.picks.length, task.steps.length] };
+  return {
+    rows: task.rows(s.picks),
+    money: task.money?.(s.picks) ?? null,
+    receipt: isDone(s) ? (task.receipt?.(s.picks) ?? null) : null,
+    done: isDone(s),
+    progress: [s.picks.length, task.steps.length],
+  };
 };
 
 /** Interface strings shared by the page (server) and the client script. */
@@ -155,8 +207,23 @@ export const GUIDED_UI = {
   undo: t('تراجع خطوة', 'Undo a step'), reset: t('ابدأ من جديد', 'Start again'),
   workspace: t('ما تغيّر الآن', 'What changed'), empty: t('لا شيء بعد. ابدأ بالخطوة الأولى.', 'Nothing yet. Start with the first step.'),
   billed: t('المفوتر', 'Billed'), collected: t('المحصّل', 'Collected'), outstanding: t('المستحق', 'Outstanding'), refunded: t('المردود', 'Refunded'), egp: t('ج.م', 'EGP'),
-  doneTitle: t('انتهيت. هذه الخطوة التالية:', 'Done. Here is the next step:'),
-  next: t('اطلب عرضا على نظامك الحقيقي', 'Request a demo on a real tenant'),
+  doneTitle: t('انتهيت من تجربة يوم عمل داخل كيورلي', 'You finished a one-day Kiorly work trial'),
+  next: t('اطلب تجربة كاملة', 'Request a full trial'),
+  exploreOther: t('استكشف منتجًا آخر', 'Explore another product'),
+  retry: t('أعد التجربة', 'Retry the trial'),
+  receiptTitle: t('إيصال وهمي', 'Fictitious receipt'),
+  receiptNote: t('كل الحقول أدناه وهمية لأغراض العرض فقط. لا تُنشأ دفعة حقيقية.', 'Every field below is fictitious for demonstration only. No real payment is created.'),
+  receiptId: t('رقم الإيصال', 'Receipt ID'),
+  receiptFacility: t('المنشأة', 'Facility'),
+  receiptPatient: t('المريض', 'Patient'),
+  receiptService: t('الخدمة', 'Service'),
+  receiptCurrency: t('العملة', 'Currency'),
+  receiptTotal: t('الإجمالي', 'Total'),
+  receiptCollected: t('المحصّل', 'Collected'),
+  receiptRemaining: t('المتبقي', 'Remaining'),
+  receiptMethod: t('طريقة الدفع', 'Payment method'),
+  receiptDate: t('التاريخ', 'Date'),
+  receiptStatus: t('الحالة', 'Status'),
   limits: t('ما لا تُظهره المعاينة', 'What the preview does not show'), proof: t('ما نختبره على الخدمات الحقيقية', 'What we test on the real services'),
   noscript: t('الخطوات (تحتاج الصفحة إلى جافاسكربت لتفاعل المعاينة):', 'The steps (the preview needs JavaScript to be interactive):'),
 };
