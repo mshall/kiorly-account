@@ -1,7 +1,6 @@
 import type { EmailVerification } from './email.js';
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import type Provider from 'oidc-provider';
-import { decodeJwt, jwtVerify, importJWK, type JWK } from 'jose';
 import type { RegistrationResponseJSON } from '@simplewebauthn/server';
 import type { Pool } from './db.js';
 import type { Accounts } from './accounts.js';
@@ -28,6 +27,7 @@ import type { IdpControlPlane } from './idp-control-plane.js';
 import type { DurableIdpPersistence } from '@kiorly/idp-provider';
 import { HttpError } from './services.js';
 import { checkingProduct } from './workspace-check.js';
+import { acceptPassportBearerToken, CoexistenceTokenError } from './coexistence-token-auth.js';
 
 export interface Services { guardian: Guardianship; linking: AccountLinking; orgs: Orgs; totp: Totp; mfaPolicy: MfaPolicy; signinLimits: SigninLimits; federation: Federation; scim: Scim; email: EmailVerification }
 
@@ -51,14 +51,35 @@ async function authenticate(d: ApiDeps, req: IncomingMessage): Promise<Caller | 
   const m = h.match(/^Bearer (.+)$/i);
   if (!m) return undefined;
   try {
-    const pub = await importJWK(d.key.publicJwk as JWK, 'RS256');
-    await jwtVerify(m[1], pub, { issuer: d.issuer, audience: d.audience, algorithms: ['RS256'], currentDate: new Date(d.now() * 1000) });
-    // JWT access tokens are not persisted by oidc-provider, so "still valid" = the login session bound to this
-    // token's (client_id, sid) still exists. Revoking the session therefore invalidates API access at once.
-    const claims = decodeJwt(m[1]) as { jti?: string; sid?: string; client_id?: string; sub?: string; act?: unknown; acr?: string; amr?: string[]; auth_time?: number; scope?: string; kx_orgs?: unknown };
-    const { jti, sid, client_id: clientId, sub } = claims;
+    // FINAL-GAP-02 / CLOSE-013: multi-provider verifier is the sole crypto + trust gate.
+    // On CoexistenceTokenError we must NOT fall back to a weaker jwtVerify — reject immediately.
+    const accepted = await acceptPassportBearerToken(
+      {
+        issuer: d.issuer,
+        audience: d.audience,
+        key: d.key,
+        accounts: d.accounts,
+        deployment: d.ctx.deployment,
+        idpControlPlane: d.idpControlPlane,
+        idpPersistence: d.idpPersistence,
+        now: d.now,
+      },
+      m[1],
+    );
+    const claims = accepted.claims as {
+      jti?: string; sid?: string; client_id?: string; sub?: string; act?: unknown;
+      acr?: string; amr?: string[]; auth_time?: number; scope?: string; kx_orgs?: unknown;
+    };
+    const jti = claims.jti;
+    const sid = claims.sid;
+    const clientId = claims.client_id;
+    const sub = accepted.canonicalSub;
     if (!jti || !sid || !clientId || !sub) return undefined;
     if (claims.act) return undefined; // guardian acting-as tokens are for products, never for the account self-service API
+
+    // Passport-native session/grant revocation (still required after coexistence crypto checks).
+    // External provider tokens without a local Session row are refused here until cutover wiring lands —
+    // Cognito remains default; live coexistence is NOT activated by this change.
     const r = await d.pool.query(
       `SELECT uid, payload->'authorizations'->$2->>'grantId' AS grant_id FROM oidc_payloads WHERE model='Session' AND expires_at > now()
          AND payload->>'accountId'=$1 AND payload->'authorizations'->$2->>'sid'=$3`, [sub, clientId, sid]);
@@ -71,7 +92,8 @@ async function authenticate(d: ApiDeps, req: IncomingMessage): Promise<Caller | 
       if (!g.rows[0]) return undefined;
     }
     return { sub, sessionUid: r.rows[0].uid as string, jti, sid, clientId, acr: claims.acr, amr: claims.amr, authTime: claims.auth_time, scope: claims.scope, orgs: claims.kx_orgs };
-  } catch {
+  } catch (e) {
+    if (e instanceof CoexistenceTokenError) return undefined;
     return undefined;
   }
 }
