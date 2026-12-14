@@ -6,3 +6,4 @@ export * from './execute.js';
 export * from './evidence.js';
 export * from './drill-store.js';
 export * from './isolation.js';
+export * from './probes.js';

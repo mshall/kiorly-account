@@ -85,6 +85,7 @@ export async function handleIdpV1(d: ApiDeps, caller: Caller, req: IncomingMessa
   if (s.length === 5 && s[3] === 'recovery' && s[4] === 'config' && m === 'GET') return ok(200, await cp.recoveryConfig(actor));
   if (s.length === 5 && s[3] === 'recovery' && s[4] === 'validate' && m === 'POST') return ok(200, await cp.validateRecovery(actor));
   if (s.length === 5 && s[3] === 'recovery' && s[4] === 'preflight' && m === 'POST') return ok(200, await cp.recoveryPreflight(actor, await json(req)));
+  if (s.length === 5 && s[3] === 'recovery' && s[4] === 'probes' && m === 'POST') return ok(200, await cp.recoveryProbes(actor));
   if (s.length === 5 && s[3] === 'recovery' && s[4] === 'drill' && m === 'POST') {
     return ok(200, await cp.recoveryDrill(actor, session, await json(req)));
   }
