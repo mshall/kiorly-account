@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeAll, afterAll } from 'vitest';
+import { describe, it, expect, beforeAll, afterAll, beforeEach } from 'vitest';
 import { startHarness, opsLogin, login, call, seedOps, type Harness } from './helpers.js';
 
 describe('IdP control plane /api/v1/idp/*', () => {
@@ -6,6 +6,12 @@ describe('IdP control plane /api/v1/idp/*', () => {
 
   beforeAll(async () => { h = await startHarness(); });
   afterAll(async () => { await h.stop(); });
+
+  // Multiple opsLogin() calls in one harness exhaust OTP phone/IP send limits (429).
+  beforeEach(async () => {
+    h.clock.totpOffset += 30;
+    await fetch(`${h.issuer}/dev/reset-rate-limits`, { method: 'POST' });
+  });
 
   it('health is reachable without steward role when using passport client bearer', async () => {
     const { tokens } = await opsLogin(h);
