@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { continuousRecoveredUnitsHundredths } from '../src/calc-parse';
+import { continuousRecoveredHoursHundredths, continuousRecoveredUnitsHundredths } from '../src/calc-parse';
 import { computeRoi, minorOf } from '../src/roi';
 import { computeSectorRoi, SECTOR_PRESETS } from '../src/sector-roi';
 
@@ -101,5 +101,48 @@ describe('T26: sector-specific calculator math', () => {
     expect(keys).toContain('visitRecovered');
     expect(keys).toContain('travelSaved');
     expect(r.timeOrOpsSaving).toBeGreaterThan(0);
+  });
+
+  it('radiology: 180h × 30% idle × 15% recovery × EGP 1500 → continuous 8.1h / EGP 12,150 (never 0.54)', () => {
+    expect(continuousRecoveredHoursHundredths(180, 3000, 1500)).toBe(810);
+    const r = computeSectorRoi({
+      sector: 'radiology',
+      deviceHoursMonth: '180', idlePct: '30', revenuePerHour: '1500', utilizationRecoveryPct: '15',
+      subscription: '',
+    });
+    if (!r.ok) throw new Error(JSON.stringify(r));
+    expect(r.recoveredRevenue).toBe(1_215_000);
+    const idle = r.lines.find((x) => x.key === 'idleHours');
+    const recoveredH = r.lines.find((x) => x.key === 'recoveredHours');
+    const scheduledH = r.lines.find((x) => x.key === 'recoveredHoursScheduled');
+    const scheduledM = r.lines.find((x) => x.key === 'recoveredScheduled');
+    expect(idle?.unit).toBe('hours');
+    expect(idle?.minor).toBe(5400); // 54.00 h — must not render as EGP 0.54
+    expect(recoveredH?.unit).toBe('hours');
+    expect(recoveredH?.minor).toBe(810); // 8.10 h
+    expect(scheduledH?.minor).toBe(800); // 8 whole hours
+    expect(scheduledM?.minor).toBe(1_200_000); // EGP 12,000 when whole slots only
+    expect(r.recoveredRevenue).not.toBe(54);
+    expect(r.recoveredRevenue).not.toBe(5400);
+  });
+
+  it('radiology: zero idle / invalid percent / free (0) revenue stay typed', () => {
+    const zero = computeSectorRoi({
+      sector: 'radiology', deviceHoursMonth: '180', idlePct: '0', revenuePerHour: '1500', utilizationRecoveryPct: '15',
+    });
+    if (!zero.ok) throw new Error();
+    expect(zero.recoveredRevenue).toBe(0);
+    const bad = computeSectorRoi({
+      sector: 'radiology', deviceHoursMonth: '180', idlePct: '101', revenuePerHour: '1500', utilizationRecoveryPct: '15',
+    });
+    expect(bad.ok).toBe(false);
+    const free = computeSectorRoi({
+      sector: 'radiology', deviceHoursMonth: '180', idlePct: '30', revenuePerHour: '0', utilizationRecoveryPct: '15',
+    });
+    if (!free.ok) throw new Error();
+    expect(free.recoveredRevenue).toBe(0);
+    const hoursLine = free.lines.find((x) => x.key === 'recoveredHours');
+    expect(hoursLine?.unit).toBe('hours');
+    expect(hoursLine?.minor).toBe(810);
   });
 });

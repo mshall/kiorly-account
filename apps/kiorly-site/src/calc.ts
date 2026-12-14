@@ -112,8 +112,15 @@ export function mountCalculators(root: HTMLElement, o: { lang: Lang; currency?: 
         }
         out.dataset.state = 'invalid'; out.innerHTML = `<p class="err" role="alert">${g('fix', l)}</p>`; return;
       }
-      const row = (label: string, v: number, key: string, neg = false) => `<tr data-line="${key}"><th scope="row">${escHtml(label)}</th><td><bdi>${money(neg ? -v : v, 2)}</bdi></td></tr>`;
-      const detail = r.lines.filter((x) => sector !== 'nurse' || !NURSE_DETAIL_SKIP.has(x.key)).map((x) => row(lineLabel(x.key, l), x.minor, x.key)).join('');
+      const hoursLabel = (hundredths: number) => {
+        const whole = Math.trunc(hundredths / 100);
+        const frac = Math.abs(hundredths % 100);
+        const body = frac === 0 ? String(whole) : `${whole}.${String(frac).padStart(2, '0').replace(/0$/, '')}`;
+        return l === 'ar' ? `${body} س` : `${body} h`;
+      };
+      const row = (label: string, v: number, key: string, neg = false, unit: 'money' | 'hours' = 'money') =>
+        `<tr data-line="${key}" data-unit="${unit}"><th scope="row">${escHtml(label)}</th><td><bdi>${unit === 'hours' ? hoursLabel(v) : money(neg ? -v : v, 2)}</bdi></td></tr>`;
+      const detail = r.lines.filter((x) => sector !== 'nurse' || !NURSE_DETAIL_SKIP.has(x.key)).map((x) => row(lineLabel(x.key, l), x.minor, x.key, false, x.unit ?? 'money')).join('');
       const breakEven = r.breakEvenReason === 'zero-contribution' ? `<p class="muted" data-break-even>${g('breakEvenZero', l)}</p>`
         : r.breakEvenReason === 'no-incremental-cost' ? `<p class="muted" data-break-even>${g('breakEvenNoCost', l)}</p>`
           : r.breakEvenRecoveredUnits !== null ? `<tr data-line="breakEven"><th scope="row">${g('breakEven', l)}</th><td><bdi>${r.breakEvenRecoveredUnits}</bdi></td></tr>` : '';
