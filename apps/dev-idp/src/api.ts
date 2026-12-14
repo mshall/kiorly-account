@@ -30,6 +30,7 @@ import { HttpError } from './services.js';
 import { checkingProduct } from './workspace-check.js';
 import { authenticateCoexistenceBearer } from './coexistence-auth.js';
 import type { KeycloakPhoneOtpBridge } from './keycloak-phone-otp-bridge.js';
+import { revokeCoexistenceSid, revokeCoexistenceSubject } from './session-revocation.js';
 
 export interface Services { guardian: Guardianship; linking: AccountLinking; orgs: Orgs; totp: Totp; mfaPolicy: MfaPolicy; signinLimits: SigninLimits; federation: Federation; scim: Scim; email: EmailVerification }
 
@@ -48,6 +49,8 @@ export interface ApiDeps {
 export interface Caller {
   sub: string; sessionUid?: string; jti: string; sid: string; clientId: string;
   acr?: string; amr?: string[]; authTime?: number; scope?: string; orgs?: unknown;
+  /** External coexistence only: true when the token carried no real sid (not session proof). */
+  sessionProofAbsent?: boolean;
 }
 
 /** Passport-native access tokens: local JWKS + live session/grant (revocation). */
@@ -115,8 +118,10 @@ export async function revokeSession(d: ApiDeps, sessionUid: string, sub: string)
   const session = await d.provider.Session.findByUid(sessionUid);
   if (!session || session.accountId !== sub) return undefined;
   const deliveries: LogoutDelivery[] = [];
+  const revokedSids: string[] = [];
   for (const clientId of Object.keys(session.authorizations ?? {})) {
     const sid = session.sidFor(clientId);
+    if (sid) revokedSids.push(sid);
     await revokeGrant(d.pool, session.grantIdFor(clientId));
     const r = await d.dispatcher.send(clientId, 'session.revoked', sub, sid);
     if (r) deliveries.push(r);
@@ -124,6 +129,10 @@ export async function revokeSession(d: ApiDeps, sessionUid: string, sub: string)
   d.suppressedSessions.add(sessionUid);
   await session.destroy();
   await d.pool.query(`DELETE FROM session_meta WHERE session_uid=$1`, [sessionUid]);
+  // FINAL-R9-01: denylist sids so coexistence bearers cannot outlive Passport revoke.
+  for (const sid of revokedSids) {
+    await revokeCoexistenceSid(d.pool, sid, 'passport_session_revoked', { canonicalSub: sub });
+  }
   await d.audit.record('session.revoked', sub, { session: sessionUid.slice(0, 6), deliveries: deliveries.map((x) => ({ client: x.clientId, ok: x.ok })) });
   return deliveries;
 }
@@ -210,6 +219,15 @@ export async function deleteAccount(d: ApiDeps, sub: string): Promise<{ deliveri
     if (r) deliveries.push(r);
   }
   await d.accounts.tombstone(sub);
+  // FINAL-R9-01: subject-level coexistence denylist + suspend canonical identity/bindings.
+  await revokeCoexistenceSubject(d.pool, sub, 'account_deleted');
+  if (d.idpPersistence) {
+    await d.pool.query(`UPDATE idp_canonical_identities SET status = 'suspended', updated_at = now() WHERE sub = $1`, [sub]);
+    const bindings = await d.idpPersistence.registry.listBindings(sub);
+    for (const b of bindings) {
+      await d.idpPersistence.registry.setBindingStatus(b.issuer, b.subject, 'suspended');
+    }
+  }
   await d.audit.record('subject.deleted', sub, { deliveries: deliveries.map((x) => ({ client: x.clientId, ok: x.ok })) });
   return { deliveries };
 }
