@@ -21,11 +21,25 @@ export const SCREENS = {
   title: { ar: 'شاشات حقيقية من كيورلي كلينيك', en: 'Real screens from Kiorly Clinic' },
   lead: { ar: 'مأخوذة من المنتج نفسه ببيانات عيادة تجريبية خيالية. لا يظهر فيها أي مريض حقيقي.', en: 'Taken from the product itself, filled with a fictional demo clinic. No real patient appears.' },
 } as const;
+/**
+ * ONE enrollment availability model (R13). The block is always in exactly one of two states and every sentence belongs to a state, so "you can complete it online" and
+ * "online is not open yet" can never be on screen together. `closed` is the server-rendered default and the fallback for any flag failure; the platform's public flag
+ * (APPLY_FLAG) switches the block to `open` in the browser.
+ */
+export type EnrollmentState = 'closed' | 'open';
 export const APPLY = {
   title: { ar: 'بعد إرسال طلبك', en: 'After you send your request' },
-  lead: { ar: 'يمكنك استكمال طلب الانضمام: يُحفظ كمسودة وأنت تكتبه، وترفع المستندات المطلوبة، وتتابع حالة المراجعة.', en: 'You can complete your application: it is saved as a draft while you write it, you upload the documents asked for, and you follow the review.' },
-  closed: { ar: 'استكمال الطلب عبر الإنترنت لم يُفتح بعد. سيتواصل معك فريقنا.', en: 'Completing the application online is not open yet. Our team will contact you.' },
-  open: { ar: 'استكمل طلبك', en: 'Complete your application' },
+  states: {
+    closed: {
+      status: { ar: 'الاستكمال عبر الإنترنت: لم يُفتح بعد', en: 'Completing online: not open yet' },
+      lead: { ar: 'بعد إرسال طلبك يراجعه فريقنا ويتواصل معك لاستكمال الانضمام. المسودة المحفوظة ورفع المستندات ومتابعة حالة المراجعة عبر الإنترنت لم تُفتح بعد.', en: 'After you send your request, our team reviews it and contacts you to finish joining. A saved draft, document upload and review tracking online are not open yet.' },
+    },
+    open: {
+      status: { ar: 'الاستكمال عبر الإنترنت: مفتوح', en: 'Completing online: open' },
+      lead: { ar: 'يمكنك استكمال طلب الانضمام بنفسك: يُحفظ كمسودة وأنت تكتبه، وترفع المستندات المطلوبة، وتتابع حالة المراجعة.', en: 'You can complete your application yourself: it is saved as a draft while you write it, you upload the documents asked for, and you follow the review.' },
+      action: { ar: 'استكمل طلبك', en: 'Complete your application' },
+    },
+  },
 } as const;
 export const APPLY_FLAG = 'kiorex.provider_applicant_portal';
 
@@ -38,5 +52,6 @@ export function screens(l: Lang): string {
 export function applyBlock(cfg: SiteConfig, l: Lang): string {
   const flags = cfg.plansEndpoint ? new URL('flags/effective?market=EG', cfg.plansEndpoint).href.replace('/public/flags', '/flags') : '';
   const data = flags ? ` data-apply-flags="${esc(flags)}" data-apply-flag="${APPLY_FLAG}"` : '';
-  return `<div class="note-box apply-next reveal"${data}><h3>${esc(APPLY.title[l])}</h3><p>${esc(APPLY.lead[l])}</p><p data-apply-closed>${esc(APPLY.closed[l])}</p><p data-apply-open hidden><a class="btn" href="${cfg.homeUrl}/${l}/apply">${esc(APPLY.open[l])}</a></p></div>`;
+  const c = APPLY.states.closed, o = APPLY.states.open;
+  return `<div class="note-box apply-next reveal" data-enrollment="closed"${data}><h3>${esc(APPLY.title[l])}</h3><div data-apply-closed><p class="apply-status"><strong>${esc(c.status[l])}</strong></p><p>${esc(c.lead[l])}</p></div><div data-apply-open hidden><p class="apply-status"><strong>${esc(o.status[l])}</strong></p><p>${esc(o.lead[l])}</p><p><a class="btn" href="${cfg.homeUrl}/${l}/apply">${esc(o.action[l])}</a></p></div></div>`;
 }
