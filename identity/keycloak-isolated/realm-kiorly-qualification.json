@@ -1,0 +1,16 @@
+{
+  "realm": "kiorly-qualification",
+  "enabled": true,
+  "clients": [
+    {
+      "clientId": "idp-migration-admin",
+      "enabled": true,
+      "protocol": "openid-connect",
+      "publicClient": false,
+      "serviceAccountsEnabled": true,
+      "secret": "local-qualification-only-change-me",
+      "directAccessGrantsEnabled": false
+    }
+  ],
+  "users": []
+}

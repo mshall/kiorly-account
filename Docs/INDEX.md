@@ -11,6 +11,8 @@ Start with the [README](../README.md), then pick a document.
 | [IDP_SCORECARD.md](IDP_SCORECARD.md) | Managed IdP comparison; historical scores (see MULTI_PROVIDER_IDENTITY for current dual-support decision) |
 | [MULTI_PROVIDER_IDENTITY.md](MULTI_PROVIDER_IDENTITY.md) | Wave 1 Cognito+Keycloak abstraction: modes, capability matrix, no forced cutover |
 | [IDP_MIGRATION_ENGINE.md](IDP_MIGRATION_ENGINE.md) | IDP-08 bidirectional Cognito↔Keycloak migration engine (synthetic / FIXTURE_TESTED) |
+| [IDP_CONTROL_PLANE_API.md](IDP_CONTROL_PLANE_API.md) | Passport `/api/v1/idp/*` S2S control plane (CLOSE-009/010) |
+| [IDP_REGIONAL_QUALIFICATION.md](IDP_REGIONAL_QUALIFICATION.md) | Isolated Keycloak/Cognito qualification packaging (CLOSE-016) |
 | [IDENTITY.md](IDENTITY.md) | Optional-by-default two-step verification, the ops console policy (roles, organisation type, organisation, maker-checker), what a real owner sees, Pharmacy and Lab interplay |
 | [IDENTITY.md](IDENTITY.md) | SCIM 2.0 provisioning per organisation |
 | [TESTING.md](TESTING.md) | Toolchain/dependency versions, breaking changes handled, pinned items, how to verify |

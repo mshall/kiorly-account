@@ -23,6 +23,9 @@ Evidence labels: **BUILT** (contracts + unit tests in `@kiorly/idp-provider`). *
 | Migration engine (IDP-08) | `packages/idp-provider/src/migration/` — see [IDP_MIGRATION_ENGINE.md](IDP_MIGRATION_ENGINE.md) |
 | Durable persistence (FINAL-002..010) | `packages/idp-provider/src/persistence/` + `apps/dev-idp/prisma/` |
 | Isolated Admin APIs (synthetic) | `packages/idp-provider/src/adapters/admin/` |
+| Control-plane S2S API | `apps/dev-idp/src/idp-control-plane.ts` — [IDP_CONTROL_PLANE_API.md](IDP_CONTROL_PLANE_API.md) |
+| Coexistence token verification | `packages/idp-provider/src/token-verification.ts` |
+| Regional / Keycloak qualification (docs) | [IDP_REGIONAL_QUALIFICATION.md](IDP_REGIONAL_QUALIFICATION.md) |
 
 ## Operating modes
 
@@ -49,7 +52,7 @@ Do not cite either column as full parity.
 
 ## What Wave 1 + IDP-08 do **not** deliver
 
-- **IDP-05** Control Center / Passport UI for provider ops.
+- **IDP-05** full Marketplace Control Center wiring (Passport APIs are BUILT; Marketplace must consume them — see IDP_CONTROL_PLANE_API.md).
 - Live migration of real users, production IdP activation, or transparent password/MFA transfer (**BLOCKED_FOUNDER** / not claimed).
 - **K01–K20** Keycloak acceptance cases from packaging work — remain NOT RUN / BLOCKED until a non-cutover Keycloak track is approved separately.
 - Live DNS, tofu apply, or production issuer changes.

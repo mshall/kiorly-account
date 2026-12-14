@@ -1,25 +1,17 @@
 export * from './types.js';
 export * from './synthetic-guard.js';
 export * from './cognito-admin.js';
+export * from './cognito-sdk-admin.js';
 export * from './keycloak-admin.js';
 
-import type { IdpBackendKind } from '../../types.js';
-import {
-  createCognitoIsolatedAdminClient,
-  type CognitoIsolatedAdminOptions,
-} from './cognito-admin.js';
-import {
-  createKeycloakIsolatedAdminClient,
-  type KeycloakIsolatedAdminOptions,
-} from './keycloak-admin.js';
+import { createCognitoSdkAdminClient, type CognitoSdkAdminOptions } from './cognito-sdk-admin.js';
+import { createKeycloakIsolatedAdminClient, type KeycloakIsolatedAdminOptions } from './keycloak-admin.js';
 import type { IsolatedAdminClient } from './types.js';
 
+/** Official-API admin clients: Cognito through AWS SDK v3 (SigV4, IAM role), Keycloak through the Admin REST API (client_credentials). */
 export function createIsolatedAdminClient(
-  kind: IdpBackendKind,
-  opts: CognitoIsolatedAdminOptions | KeycloakIsolatedAdminOptions,
+  opts: ({ kind: 'cognito' } & CognitoSdkAdminOptions) | ({ kind: 'keycloak' } & KeycloakIsolatedAdminOptions),
 ): IsolatedAdminClient {
-  if (kind === 'cognito') {
-    return createCognitoIsolatedAdminClient(opts as CognitoIsolatedAdminOptions);
-  }
-  return createKeycloakIsolatedAdminClient(opts as KeycloakIsolatedAdminOptions);
+  if (opts.kind === 'cognito') return createCognitoSdkAdminClient(opts);
+  return createKeycloakIsolatedAdminClient(opts);
 }

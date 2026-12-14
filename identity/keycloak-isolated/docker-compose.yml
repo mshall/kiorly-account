@@ -1,0 +1,12 @@
+services:
+  keycloak:
+    image: quay.io/keycloak/keycloak:26.0.7
+    command: start-dev --import-realm
+    environment:
+      KC_HEALTH_ENABLED: "true"
+      KEYCLOAK_ADMIN: admin
+      KEYCLOAK_ADMIN_PASSWORD: admin-local-only
+    volumes:
+      - ./realm-kiorly-qualification.json:/opt/keycloak/data/import/realm-kiorly-qualification.json:ro
+    ports:
+      - "127.0.0.1:18080:8080"

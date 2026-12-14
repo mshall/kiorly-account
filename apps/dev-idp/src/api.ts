@@ -23,6 +23,9 @@ import type { Federation } from './federation.js';
 import type { Scim } from './scim.js';
 import type { Ctx } from './services.js';
 import { handleExtended, errorResponse } from './routes.js';
+import { handleIdpV1 } from './idp-routes.js';
+import type { IdpControlPlane } from './idp-control-plane.js';
+import type { DurableIdpPersistence } from '@kiorly/idp-provider';
 import { HttpError } from './services.js';
 import { checkingProduct } from './workspace-check.js';
 
@@ -34,6 +37,8 @@ export interface ApiDeps {
   suppressedSessions: Set<string>;
   cfg: IdpConfig; svc: Services; ctx: Ctx; trustProxy: boolean; now: () => number;
   stats: requestStats.ApiStats;
+  idpPersistence?: DurableIdpPersistence;
+  idpControlPlane?: IdpControlPlane;
 }
 
 export interface Caller {
@@ -198,6 +203,7 @@ export async function handleApi(d: ApiDeps, req: IncomingMessage, res: ServerRes
   const caller = await authenticate(d, req);
   if (!caller) return send(res, 401, { error: 'invalid_token' }, { 'www-authenticate': 'Bearer error="invalid_token"' });
   try {
+    if (await handleIdpV1(d, caller, req, res, url)) return;
     if (await handleExtended(d, caller, req, res, url)) return;
   } catch (e) {
     return errorResponse(res, e);

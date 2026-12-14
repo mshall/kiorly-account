@@ -7,5 +7,9 @@
   "types": "src/index.ts",
   "exports": {
     ".": "./src/index.ts"
+  },
+  "dependencies": {
+    "@aws-sdk/client-cognito-identity-provider": "^3.1173.0",
+    "jose": "^6.1.0"
   }
 }

@@ -52,6 +52,10 @@ export interface ConnectedApp { client_id: string; name: string; scopes: string[
 export interface StepUpResult { access_token: string; expires_in: number; acr: string; amr: string[] }
 export interface FederatedIdentity { upstream_id: string; upstream_sub: string; email: string | null; display_name: string | null; linked_at: string }
 
+export interface IdpHealth { evidence: string; realUserMigrationGate: string; operatingMode: string; cognitoForcedCutover: boolean }
+export interface IdpSummary { operatingMode: string; me: { sub: string; roles: string[] } }
+export interface IdpModes { mode: string; scope?: { kind: string; key: string } }
+
 export interface Api {
   account(): Promise<Account>;
   updateProfile(p: { name?: string; locale?: 'ar' | 'en' }): Promise<{ name: string | null; locale: 'ar' | 'en' }>;
@@ -121,6 +125,9 @@ export interface Api {
   stepUpTotp(code: string): Promise<StepUpResult>;
   stepUpPasskeyOptions(): Promise<unknown>;
   stepUpPasskey(response: unknown): Promise<StepUpResult>;
+  idpHealth(): Promise<IdpHealth>;
+  idpSummary(): Promise<IdpSummary>;
+  idpModes(): Promise<IdpModes>;
 }
 
 /** Thin typed client over the dev-IdP /api. 401 -> one refresh attempt, then the session is treated as ended. */
@@ -216,5 +223,8 @@ export function createApi(baseUrl: string, auth: AuthLike, doFetch: typeof fetch
     stepUpTotp: (code) => call('POST', '/api/step-up', { method: 'totp', code }),
     stepUpPasskeyOptions: () => call('POST', '/api/step-up/passkey/options', {}),
     stepUpPasskey: (response) => call('POST', '/api/step-up', { method: 'passkey', response }),
+    idpHealth: () => call('GET', '/api/v1/idp/health'),
+    idpSummary: () => call('GET', '/api/v1/idp/summary'),
+    idpModes: () => call('GET', '/api/v1/idp/modes'),
   };
 }
