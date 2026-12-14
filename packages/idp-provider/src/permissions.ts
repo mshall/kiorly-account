@@ -23,6 +23,8 @@ export const IDENTITY_PROVIDER_PERMISSIONS = {
   HEALTH_READ: 'identity.provider.health.read',
   /** Manage issuer+subject bindings to canonical Passport identities. */
   BINDING_MANAGE: 'identity.provider.binding.manage',
+  /** Run recovery preflight / drills / administrative recovery (FINAL-GAP-07 / IDP-10 / IDP-L). */
+  RECOVERY: 'identity.provider.recovery',
 } as const;
 
 export type IdentityProviderPermission =

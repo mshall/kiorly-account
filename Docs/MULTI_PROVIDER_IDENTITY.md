@@ -27,6 +27,7 @@ Evidence labels: **BUILT** (contracts + unit tests in `@kiorly/idp-provider`). *
 | Coexistence token verification | `packages/idp-provider/src/token-verification.ts` + `verifyCoexistenceToken` / `buildCoexistenceVerifier` in `coexistence-verifier-factory.ts` |
 | Live Passport bearer wiring (FINAL-GAP-02 / CLOSE-013) | `apps/dev-idp/src/coexistence-auth.ts` + `authenticate()` in `apps/dev-idp/src/api.ts` — **BUILT** / **FIXTURE_TESTED**; Cognito default; Keycloak cutover still OFF |
 | Keycloak phone OTP parity (FINAL-GAP-08) | `@kiorly/otp-sender` `KeycloakPhoneOtpEngine` + `apps/dev-idp/src/keycloak-phone-otp-bridge.ts` + `identity/keycloak/spi/` — **BUILT** / **FIXTURE_TESTED**; bridge OFF by default; synthetic delivery; Cognito default |
+| Admin lockout prevention / recovery (FINAL-GAP-07 / IDP-10 / IDP-L / CLOSE-014) | `packages/idp-provider/src/recovery/` + control-plane recovery routes — **BUILT** / **FIXTURE_TESTED**; see [IDP_ADMIN_RECOVERY.md](IDP_ADMIN_RECOVERY.md). Cognito default; cutover OFF; no live real-user migration |
 | Regional / Keycloak qualification (docs) | [IDP_REGIONAL_QUALIFICATION.md](IDP_REGIONAL_QUALIFICATION.md) |
 
 ## Operating modes
