@@ -94,11 +94,15 @@ export function mountCalculators(root: HTMLElement, o: { lang: Lang; currency?: 
   if (roi) {
     const out = roi.querySelector<HTMLElement>('[data-roi-out]')!; const field = (n: string) => roi.elements.namedItem(n) as HTMLInputElement;
     const touchedSub = { v: false }; field('subscription').addEventListener('input', () => { touchedSub.v = true; });
+    let roiValidate = false;
+    const enableRoiValidate = () => { roiValidate = true; };
+    roi.addEventListener('blur', (e) => { if ((e.target as HTMLElement).closest('[data-roi]') === roi && e.target instanceof HTMLInputElement) enableRoiValidate(); }, true);
     const run = () => {
       const input = readForm(roi, sector);
       const r = computeSectorRoi(input);
       for (const el of roi.querySelectorAll<HTMLInputElement>('input:not([type=hidden])')) { el.removeAttribute('aria-invalid'); roi.querySelector(`#roi-e-${el.name}`)?.remove(); }
       if (!r.ok) {
+        if (!roiValidate) { out.dataset.state = 'idle'; out.innerHTML = `<p class="muted">${escHtml(g('roiIdle', l))}</p>`; return; }
         for (const [k, code] of Object.entries(r.errors)) {
           const panel = roi.querySelector(`[data-sector-panel="${sector}"]`);
           const el = (panel?.querySelector<HTMLInputElement>(`[name="${k}"]`) ?? roi.elements.namedItem(k)) as HTMLInputElement | null;
@@ -109,7 +113,7 @@ export function mountCalculators(root: HTMLElement, o: { lang: Lang; currency?: 
         out.dataset.state = 'invalid'; out.innerHTML = `<p class="err" role="alert">${g('fix', l)}</p>`; return;
       }
       const row = (label: string, v: number, key: string, neg = false) => `<tr data-line="${key}"><th scope="row">${escHtml(label)}</th><td><bdi>${money(neg ? -v : v, 2)}</bdi></td></tr>`;
-      const detail = r.lines.map((x) => row(lineLabel(x.key, l), x.minor, x.key)).join('');
+      const detail = r.lines.filter((x) => sector !== 'nurse' || !NURSE_DETAIL_SKIP.has(x.key)).map((x) => row(lineLabel(x.key, l), x.minor, x.key)).join('');
       const breakEven = r.breakEvenReason === 'zero-contribution' ? `<p class="muted" data-break-even>${g('breakEvenZero', l)}</p>`
         : r.breakEvenReason === 'no-incremental-cost' ? `<p class="muted" data-break-even>${g('breakEvenNoCost', l)}</p>`
           : r.breakEvenRecoveredUnits !== null ? `<tr data-line="breakEven"><th scope="row">${g('breakEven', l)}</th><td><bdi>${r.breakEvenRecoveredUnits}</bdi></td></tr>` : '';
@@ -125,12 +129,15 @@ export function mountCalculators(root: HTMLElement, o: { lang: Lang; currency?: 
     };
     for (const b of roi.querySelectorAll<HTMLButtonElement>('[data-scenario]')) {
       b.addEventListener('click', () => {
+        enableRoiValidate();
         const tier = b.dataset.scenario as ScenarioTier; const preset = SECTOR_PRESETS[sector][tier];
         for (const [k, v] of Object.entries(preset)) { const el = roi.elements.namedItem(k) as HTMLInputElement | null; if (el) el.value = v; }
         run();
       });
     }
-    roi.addEventListener('input', run); roi.addEventListener('submit', (e) => { e.preventDefault(); run(); }); run();
+    roi.addEventListener('input', run);
+    roi.addEventListener('submit', (e) => { e.preventDefault(); enableRoiValidate(); run(); });
+    run();
     document.addEventListener('kx-plan-chosen', (e) => {
       const d = (e as CustomEvent<ChosenPlan | null>).detail; if (touchedSub.v) return;
       const p = d?.price; const ann = p?.interval === 'ANNUAL';
@@ -151,11 +158,17 @@ export function mountCalculators(root: HTMLElement, o: { lang: Lang; currency?: 
   if (cost) {
     const out = cost.querySelector<HTMLElement>('[data-cost-out]')!; let chosen: ChosenPlan | null = null;
     const quoteOnly = () => root.dataset.quoteOnly === '1';
+    let quoteValidate = false;
+    const enableQuoteValidate = () => { quoteValidate = true; };
+    cost.addEventListener('blur', (e) => {
+      if (e.target instanceof HTMLInputElement && e.target.closest('[data-cost-quote]')) enableQuoteValidate();
+    }, true);
     const runQuote = () => {
       const val = (n: string) => (cost.elements.namedItem(n) as HTMLInputElement | null)?.value ?? '';
       const r = computeMaxViable({ monthlyBenefit: val('monthlyBenefit'), monthlyAddOns: val('monthlyAddOns'), monthlyFee: val('monthlyFee'), setup: val('setup') });
       for (const el of cost.querySelectorAll<HTMLInputElement>('[data-cost-quote] input')) { el.removeAttribute('aria-invalid'); cost.querySelector(`#cost-e-${el.name}`)?.remove(); }
       if (!r.ok) {
+        if (!quoteValidate) { out.dataset.state = 'idle'; out.innerHTML = `<p class="muted">${escHtml(g('quoteIdle', l))}</p>`; return; }
         for (const [k, code] of Object.entries(r.errors)) {
           const el = cost.elements.namedItem(k) as HTMLInputElement | null; if (!el) continue;
           el.setAttribute('aria-invalid', 'true');
@@ -191,13 +204,14 @@ export function mountCalculators(root: HTMLElement, o: { lang: Lang; currency?: 
         + `${p.interval === 'ANNUAL' ? `<tr data-line="effective"><th scope="row">${g('effectiveMonthly', l)}</th><td><bdi>${money(r.effectiveMonthlyMinor, e, r.currency)}</bdi></td></tr>` : ''}</tbody></table>`
         + `${r.notice ? `<p class="muted" data-unpriced>${g('extraUnpriced', l)}</p>` : ''}<p class="muted">${g('quoteLead', l)}</p><ul class="quote-items">${items}</ul>`;
     };
-    cost.addEventListener('input', run); cost.addEventListener('submit', (ev) => { ev.preventDefault(); run(); });
-    cost.querySelector('[data-run-max-viable]')?.addEventListener('click', () => { setQuoteMode(root, true); runQuote(); cost.querySelector<HTMLInputElement>('[name="monthlyBenefit"]')?.focus(); });
+    cost.addEventListener('input', run);
+    cost.addEventListener('submit', (ev) => { ev.preventDefault(); enableQuoteValidate(); run(); });
+    cost.querySelector('[data-run-max-viable]')?.addEventListener('click', () => { setQuoteMode(root, true); enableQuoteValidate(); runQuote(); cost.querySelector<HTMLInputElement>('[name="monthlyBenefit"]')?.focus(); });
     document.addEventListener('kx-plan-chosen', (e) => { chosen = (e as CustomEvent<ChosenPlan | null>).detail; run(); });
     document.addEventListener('click', (e) => {
       const a = (e.target as Element | null)?.closest<HTMLElement>('[data-enter-cost],[data-max-viable]'); if (!a) return;
       setQuoteMode(root, true);
-      if (a.hasAttribute('data-max-viable')) { runQuote(); cost.querySelector<HTMLInputElement>('[name="monthlyBenefit"]')?.focus(); }
+      if (a.hasAttribute('data-max-viable')) { enableQuoteValidate(); runQuote(); cost.querySelector<HTMLInputElement>('[name="monthlyBenefit"]')?.focus(); }
       else roi?.querySelector<HTMLInputElement>('[name="subscription"]')?.focus();
     });
     run();
@@ -205,3 +219,6 @@ export function mountCalculators(root: HTMLElement, o: { lang: Lang; currency?: 
 }
 
 const escHtml = (s: string): string => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
+
+/** Nurse ROI: summary rows already show recovered revenue and travel savings. */
+const NURSE_DETAIL_SKIP = new Set(['visitRecovered', 'recovered', 'travelSaved']);
