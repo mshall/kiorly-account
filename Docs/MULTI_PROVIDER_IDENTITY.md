@@ -25,7 +25,8 @@ Evidence labels: **BUILT** (contracts + unit tests in `@kiorly/idp-provider`). *
 | Isolated Admin APIs (synthetic) | `packages/idp-provider/src/adapters/admin/` |
 | Control-plane S2S API | `apps/dev-idp/src/idp-control-plane.ts` — [IDP_CONTROL_PLANE_API.md](IDP_CONTROL_PLANE_API.md) |
 | Coexistence token verification | `packages/idp-provider/src/token-verification.ts` + `verifyCoexistenceToken` / `buildCoexistenceVerifier` in `coexistence-verifier-factory.ts` |
-| Live Passport bearer wiring (FINAL-GAP-02 / CLOSE-013) | `apps/dev-idp/src/coexistence-auth.ts` + `authenticate()` in `apps/dev-idp/src/api.ts` — **BUILT** / **FIXTURE_TESTED**; Cognito default; Keycloak cutover still OFF |
+| Effective config precedence (FINAL-SEC-02) | `packages/idp-provider/src/effective-config.ts` — bootstrap → env → market → region → population → client → approved durable revision → emergency (narrow-only). Cache invalidation on activate/mode change. Fail closed. |
+| Live Passport bearer wiring (FINAL-GAP-02 / CLOSE-013 / FINAL-SEC-02/03) | `apps/dev-idp/src/coexistence-auth.ts` + `authenticate()` in `apps/dev-idp/src/api.ts` — **BUILT** / **FIXTURE_TESTED**; Cognito default; Keycloak cutover still OFF; durable ACTIVE revisions govern runtime; no synthesized provider session ids |
 | Keycloak phone OTP (FINAL-SEC-04 authoritative) | Passport-mediated: `KeycloakPhoneOtpEngine` + `KeycloakPhoneOtpCompletion` + `PassportPhoneOtpSpiClient` + bridge `/complete` + isolated E2E journey — **BUILT** / **FIXTURE_TESTED** / **LOCAL_ISOLATED_RUN**; Java stubs are NOT runtime auth; bridge OFF by default; synthetic delivery; Cognito default; live messaging + prod KC infra **BLOCKED_FOUNDER** |
 | Admin lockout prevention / recovery (FINAL-GAP-07 / FINAL-SEC-01 / IDP-10 / IDP-L / CLOSE-014) | `packages/idp-provider/src/recovery/` + control-plane recovery routes — **BUILT** / **FIXTURE_TESTED**; server-derived readiness + durable drill evidence + infra attestation (no client trust booleans). See [IDP_ADMIN_RECOVERY.md](IDP_ADMIN_RECOVERY.md). Cognito default; cutover OFF; no live real-user migration |
 | Regional / Keycloak qualification (docs) | [IDP_REGIONAL_QUALIFICATION.md](IDP_REGIONAL_QUALIFICATION.md) |
@@ -37,6 +38,29 @@ Evidence labels: **BUILT** (contracts + unit tests in `@kiorly/idp-provider`). *
 - Default keeps **Cognito continuation**.
 - Invalid jumps (e.g. `COGNITO_ONLY` → `KEYCLOAK_ONLY`) are **rejected**.
 - **No silent failover** on auth failure in any mode.
+
+## Effective configuration precedence (FINAL-SEC-02)
+
+Authentication runtime resolves config in this order (later overrides earlier; **emergency may only narrow**):
+
+1. **bootstrap** — static `config/idp.json` / `MultiProviderIdpConfig`
+2. **env** — environment scope (`local` / `test` / …)
+3. **market** — market scope when set
+4. **region** — optional region filter
+5. **population** — consumer / workforce / privileged
+6. **client** — optional client-scoped audience narrowing
+7. **approved durable revision** — Passport DB `idp_provider_configs` in `ACTIVE` / `PAUSED` (governs issuer, audiences, client binding, enablement for that provider)
+8. **emergency restrictions** — break-glass / pause / allow-list intersection only
+
+Static bootstrap may fill gaps when no ACTIVE revision exists. It must **not** silently override an approved effective revision. Validation failure **fails closed** (no less-restrictive fallback). `EffectiveConfigCache` is generation-keyed and invalidated on config activation and mode transitions.
+
+## Token validation + session bounds (FINAL-SEC-03)
+
+- Cognito and Keycloak claim semantics are enforced **separately** (`token_use` vs `typ` / `azp`).
+- Resource **audience** (`aud`) and OAuth **client** (`client_id` / `azp`) are **not interchangeable**.
+- ID tokens cannot be used as access tokens.
+- Access tokens are bound by short-lived `iat` max age; missing `sid` is **not** synthesized as proof of an active provider session.
+- External role/admin claims are stripped and must not authorize Kiorly admin — Passport + domain SoR only.
 
 ## Capability matrix (honest)
 
@@ -65,4 +89,7 @@ Do not cite either column as full parity.
 ```bash
 npm run typecheck
 npx vitest run packages/idp-provider
+npx vitest run apps/dev-idp/test/coexistence-token-auth.test.ts
 ```
+
+Evidence: **BUILT** / **FIXTURE_TESTED** for FINAL-SEC-02 and FINAL-SEC-03 unit suites. Cognito remains default; Keycloak cutover OFF; no live real-user migration.

@@ -23,5 +23,6 @@ export * from './security/secrets.js';
 export * from './security/ssrf.js';
 export * from './token-verification.js';
 export * from './coexistence-verifier-factory.js';
+export * from './effective-config.js';
 export * from './recovery/index.js';
 export * from './journeys/index.js';

@@ -77,7 +77,11 @@ describe('coexistence token auth on live Passport API (FINAL-GAP-02)', () => {
     const claims: Record<string, unknown> = {};
     if (opts.client_id) claims.client_id = opts.client_id;
     if (opts.token_use) claims.token_use = opts.token_use;
-    let jwt = new SignJWT(claims).setProtectedHeader({ alg: 'RS256', kid: 'gap02' }).setIssuer(opts.iss).setSubject(opts.sub ?? 'synth-user-1');
+    let jwt = new SignJWT(claims)
+      .setProtectedHeader({ alg: 'RS256', kid: 'gap02' })
+      .setIssuer(opts.iss)
+      .setSubject(opts.sub ?? 'synth-user-1')
+      .setIssuedAt();
     if (opts.aud !== undefined) jwt = jwt.setAudience(opts.aud);
     return jwt.setExpirationTime(opts.exp ?? '1h').sign(privateKey);
   }
@@ -169,6 +173,7 @@ describe('coexistence token auth on live Passport API (FINAL-GAP-02)', () => {
       .setIssuer(SYN_COGNITO)
       .setSubject('synth-user-1')
       .setAudience('kiorex-api')
+      .setIssuedAt()
       .setExpirationTime('1h')
       .sign(other);
     expect((await call(h, token, 'GET', '/api/sessions')).status).toBe(401);

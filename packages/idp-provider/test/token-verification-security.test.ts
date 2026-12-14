@@ -42,9 +42,13 @@ async function mint(
   claims: Record<string, unknown>,
   opts: { iss: string; sub: string; aud?: string | string[]; exp?: string | number; alg?: string },
 ) {
-  let jwt = new SignJWT(claims).setProtectedHeader({ alg: opts.alg ?? 'RS256' }).setIssuer(opts.iss).setSubject(opts.sub);
+  let jwt = new SignJWT(claims)
+    .setProtectedHeader({ alg: opts.alg ?? 'RS256' })
+    .setIssuer(opts.iss)
+    .setSubject(opts.sub)
+    .setIssuedAt();
   if (opts.aud !== undefined) jwt = jwt.setAudience(opts.aud);
-  return jwt.setExpirationTime(opts.exp ?? '2h').sign(privateKey);
+  return jwt.setExpirationTime(opts.exp ?? '1h').sign(privateKey);
 }
 
 function bind(registry: CanonicalIdentityRegistry, issuer: string, subject: string, provider: 'cognito' | 'keycloak') {
@@ -73,8 +77,9 @@ describe('CoexistenceTokenVerifier security matrix (FINAL-GAP-02)', () => {
     const registry = new CanonicalIdentityRegistry();
     bind(registry, COGNITO_ISS, 'u1', 'cognito');
     const token = await mint(privateKey, { client_id: 'evil-client', token_use: 'access' }, { iss: COGNITO_ISS, sub: 'u1', aud: 'evil-aud' });
+    // FINAL-SEC-03: client_id and aud are separate — wrong client fails closed as CLIENT_REJECTED.
     await expect(verifier('COEXISTENCE', [entry(COGNITO_ISS, 'cognito', publicKey)], registry).verify(token)).rejects.toMatchObject({
-      code: 'AUDIENCE_REJECTED',
+      code: 'CLIENT_REJECTED',
     });
   });
 
