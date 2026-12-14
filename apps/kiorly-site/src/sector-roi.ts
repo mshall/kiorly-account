@@ -3,9 +3,13 @@
  *
  * Recovered revenue, contribution (after variable cost on that recovery only) and cash net (after subscription) are separate lines.
  * Scheduled or baseline capacity value is never added into net cash. Admin or operating time saved is its own optional line.
+ *
+ * Clinic contribution per recovered visit: use the continuous average visit count (appointments × days × absence × recovery)
+ * before multiplying by contribution per visit; e.g. 20×24×10%×20% = 9.6 visits × EGP 350 → EGP 3,360. Recovered-revenue
+ * money lines still round half-up at each percentage step; only the per-visit contribution path uses the average.
  */
 import type { ProductId } from './plans';
-import { bpOf, half, monthlySubMinor, needBp, needInt, needMinor, optMinor, type ParseError } from './calc-parse';
+import { bpOf, continuousRecoveredUnitsHundredths, half, monthlySubMinor, needBp, needInt, needMinor, optMinor, type ParseError } from './calc-parse';
 import { simulateSectorException } from './sector-exception';
 
 export type SectorId = ProductId;
@@ -83,9 +87,16 @@ export type SectorRoiOutcome = SectorRoiOk | { ok: false; errors: Partial<Record
 
 const LIMITS = { appts: 1000, days: 31, count: 50_000 } as const;
 
-function variableCostOn(recovered: number, variableCostBp: number | null, contributionPerUnit: number | null, units: number): { contribution: number; perUnit: number } {
+function variableCostOn(
+  recovered: number,
+  variableCostBp: number | null,
+  contributionPerUnit: number | null,
+  units: number,
+  unitsHundredths?: number,
+): { contribution: number; perUnit: number } {
   if (contributionPerUnit !== null && contributionPerUnit > 0) {
-    return { contribution: contributionPerUnit * units, perUnit: contributionPerUnit };
+    const u = unitsHundredths ?? units * 100;
+    return { contribution: Math.round((u * contributionPerUnit) / 100), perUnit: contributionPerUnit };
   }
   const bp = variableCostBp ?? 0;
   const contribution = recovered - half(recovered * bp, 10_000);
@@ -113,10 +124,11 @@ function finish(
   extraRaw: string | undefined,
   errors: Record<string, ParseError>,
   lines: Array<{ key: string; minor: number }>,
+  unitsHundredths?: number,
 ): SectorRoiOutcome {
   const contribPerParsed = contributionPerUnitRaw?.trim() ? needMinor('contributionPerUnit', contributionPerUnitRaw, errors) : null;
   if (Object.keys(errors).length) return { ok: false, errors };
-  const { contribution, perUnit } = variableCostOn(recovered, variableCostBp, contribPerParsed, units);
+  const { contribution, perUnit } = variableCostOn(recovered, variableCostBp, contribPerParsed, units, unitsHundredths);
   const { monthly: sub, entered } = monthlySubMinor(subscription, subscriptionAnnual, errors);
   const extra = optMinor('extraCharges', extraRaw, errors);
   if (Object.keys(errors).length) return { ok: false, errors };
@@ -162,6 +174,7 @@ export function computeSectorRoi(input: SectorRoiFields, opts: { subscriptionAnn
       const atRisk = half(scheduled * absence!, 10_000);
       const recovered = half(atRisk * recovery!, 10_000);
       const visitsAtRisk = half(appts! * days! * absence!, 10_000);
+      const unitsHundredths = continuousRecoveredUnitsHundredths(appts!, days!, absence!, recovery!);
       const units = half(visitsAtRisk * recovery!, 10_000);
       const labor = half(hours * hourly, 100);
       const lines = [
@@ -172,7 +185,7 @@ export function computeSectorRoi(input: SectorRoiFields, opts: { subscriptionAnn
       if (labor) lines.push({ key: 'labor', minor: labor });
       const extra = overlayException('clinic', atRisk, input.exceptionPct, errors, lines);
       return finish('clinic', recovered + extra, units, shared.variableCostBp, shared.contributionPerUnit, labor,
-        shared.subscription, shared.subscriptionAnnual, shared.extra, errors, lines);
+        shared.subscription, shared.subscriptionAnnual, shared.extra, errors, lines, unitsHundredths);
     }
     case 'dental': {
       const cases = needInt('unfinishedCases', input.unfinishedCases, LIMITS.count, errors);
@@ -292,7 +305,6 @@ export function computeSectorRoi(input: SectorRoiFields, opts: { subscriptionAnn
         { key: 'travelPool', minor: travelPool },
       ];
       if (travelSaved) lines.push({ key: 'travelSaved', minor: travelSaved });
-      lines.push({ key: 'recovered', minor: recovered });
       const extraTravel = overlayException('nurse', travelPool, input.exceptionPct, errors, lines);
       return finish('nurse', recovered, units, shared.variableCostBp, shared.contributionPerUnit, travelSaved + extraTravel,
         shared.subscription, shared.subscriptionAnnual, shared.extra, errors, lines);

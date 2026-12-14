@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { continuousRecoveredUnitsHundredths } from '../src/calc-parse';
 import { computeRoi, minorOf } from '../src/roi';
 import { computeSectorRoi, SECTOR_PRESETS } from '../src/sector-roi';
 
@@ -82,8 +83,23 @@ describe('T26: sector-specific calculator math', () => {
     });
     if (!r.ok) throw new Error();
     expect(r.recoveredRevenue).toBe(480_000);
-    expect(r.contribution).toBe(r.contributionPerRecoveredUnit * 10);
+    expect(continuousRecoveredUnitsHundredths(20, 24, 1000, 2000)).toBe(960);
+    expect(r.contribution).toBe(336_000);
     expect(r.netCash).toBe(r.contribution);
     expect(r.netCash).toBeLessThan(r.recoveredRevenue);
+  });
+
+  it('nurse scenario keeps visit recovery and travel savings in separate summary lines (no duplicate recovered row)', () => {
+    const r = computeSectorRoi({
+      sector: 'nurse',
+      visitsMonth: '150', cancellationPct: '12', avgVisitFee: '400', cancellationRecoveryPct: '20',
+      cancellationsMonth: '18', travelCostPerCancel: '100', travelRecoveryPct: '25', subscription: '',
+    });
+    if (!r.ok) throw new Error();
+    const keys = r.lines.map((x) => x.key);
+    expect(keys).not.toContain('recovered');
+    expect(keys).toContain('visitRecovered');
+    expect(keys).toContain('travelSaved');
+    expect(r.timeOrOpsSaving).toBeGreaterThan(0);
   });
 });

@@ -17,6 +17,14 @@ export function intOf(raw: string, max: number): number | null { const t = digit
 /** Non-negative integer rounding half up. */
 export const half = (n: number, d: number): number => Math.floor((n * 2 + d) / (2 * d));
 
+/**
+ * Clinic-style recovered visit count as a continuous average (units ×100, e.g. 960 = 9.6 visits).
+ * Money lines still half-up per step; contribution per visit uses this average, rounded only in display.
+ */
+export function continuousRecoveredUnitsHundredths(appts: number, days: number, absenceBp: number, recoveryBp: number): number {
+  return Math.round((appts * days * absenceBp * recoveryBp) / 10_000 / 10_000 * 100);
+}
+
 export type ParseError = 'required' | 'invalid' | 'range';
 
 export function optMinor(f: string, raw: string | undefined, errors: Record<string, ParseError>): number {
