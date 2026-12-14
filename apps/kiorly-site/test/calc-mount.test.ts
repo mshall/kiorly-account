@@ -26,11 +26,11 @@ describe('calculator mount: deferred validation on load', () => {
     const quote = root.querySelector('[data-cost-quote]') as HTMLElement;
     quote.hidden = false;
     root.querySelector<HTMLFormElement>('[data-cost]')!.dispatchEvent(new Event('input'));
-    expect(root.querySelector('[data-cost-out]')!.dataset.state).toBe('idle');
+    expect(root.querySelector<HTMLElement>('[data-cost-out]')!.dataset.state).toBe('idle');
     expect(root.querySelector('[name="monthlyBenefit"]')!.getAttribute('aria-invalid')).toBeNull();
     root.querySelector<HTMLInputElement>('[name="monthlyBenefit"]')!.dispatchEvent(new Event('blur', { bubbles: true }));
     root.querySelector<HTMLFormElement>('[data-cost]')!.dispatchEvent(new Event('input'));
-    expect(root.querySelector('[data-cost-out]')!.dataset.state).toBe('invalid');
+    expect(root.querySelector<HTMLElement>('[data-cost-out]')!.dataset.state).toBe('invalid');
     expect(root.querySelector('[name="monthlyBenefit"]')!.getAttribute('aria-invalid')).toBe('true');
   });
 
@@ -38,7 +38,7 @@ describe('calculator mount: deferred validation on load', () => {
     const root = host();
     mountCalculators(root, { lang: 'en' });
     document.dispatchEvent(new CustomEvent('kx-sector-roi', { detail: { product: 'nurse', published: false } }));
-    expect(root.querySelector('[data-roi-out]')!.dataset.state).toBe('ok');
+    expect(root.querySelector<HTMLElement>('[data-roi-out]')!.dataset.state).toBe('ok');
     expect(root.querySelector('[data-roi] [aria-invalid="true"]')).toBeNull();
   });
 });
