@@ -88,7 +88,11 @@ const KEYCLOAK: Record<IdpCapability, Omit<CapabilityEntry, 'capability'>> = {
   },
   health_checks: { support: 'native', notes: 'Health + realm discovery' },
   capability_discovery: { support: 'native', notes: 'This matrix' },
-  phone_otp_custom_auth: { support: 'partial', notes: 'Requires custom authenticator SPI + same OTP channel contract; not out of the box' },
+  phone_otp_custom_auth: {
+    support: 'compensating',
+    notes:
+      'FINAL-GAP-08: Passport-mediated KeycloakPhoneOtpEngine + thin HTTP SPI contract (KA-02 parity). Synthetic delivery default; Messaging Hub flag-gated. Not native Keycloak OTP. Cognito remains default operating mode.',
+  },
   admin_user_export: { support: 'native', notes: 'Admin export / realm partial export' },
   scim_inbound: { support: 'partial', notes: 'Possible via extensions; Passport SCIM remains product-org scoped' },
 };
@@ -129,6 +133,9 @@ export function assertCapabilityParityIsNotClaimed(): void {
   const keycloakOtp = getCapability('keycloak', 'phone_otp_custom_auth').support;
   if (cognitoOtp === keycloakOtp && keycloakOtp === 'native') {
     throw new Error('Matrix incorrectly claims Keycloak native phone OTP without SPI');
+  }
+  if (keycloakOtp === 'native') {
+    throw new Error('Keycloak phone OTP must stay compensating (Passport-mediated), not native');
   }
 }
 

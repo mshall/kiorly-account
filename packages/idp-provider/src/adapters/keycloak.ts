@@ -1,7 +1,7 @@
 /**
  * Self-hosted Keycloak adapter (IDP-01).
  * Strong protocol coverage (sessions, native back-channel logout).
- * Phone OTP / WhatsApp is partial — needs custom authenticator SPI (not pretended native).
+ * Phone OTP: compensating via Passport-mediated engine + thin HTTP SPI (FINAL-GAP-08) — not native Keycloak OTP.
  * Does NOT force Keycloak as default; registration only. Cutover is a separate approved mode change.
  */
 import { BaseIdpAdapter, type AdapterEndpoints } from './base.js';
@@ -93,17 +93,40 @@ export class KeycloakAdapter extends BaseIdpAdapter {
   }
 
   /**
-   * Phone OTP is partial on Keycloak until the custom authenticator SPI ships.
-   * Calling this surfaces the honest gap instead of pretending Cognito parity.
+   * Phone OTP is Passport-mediated (compensating), not native Keycloak.
+   * Thin SPI may call Passport; Cognito remains the default consumer path.
    */
   assertPhoneOtpRequiresSpi(): void {
     const support = getCapability('keycloak', 'phone_otp_custom_auth').support;
     if (support === 'native') {
-      throw new Error('Keycloak matrix must not claim native phone OTP without SPI');
+      throw new Error('Keycloak matrix must not claim native phone OTP');
     }
     if (!['partial', 'compensating', 'unsupported'].includes(support)) {
       throw new UnsupportedIdpCapabilityError('keycloak', 'phone_otp_custom_auth');
     }
+  }
+
+  /**
+   * FINAL-GAP-08 packaging pointer — engine lives in `@kiorly/otp-sender`.
+   * Never activates Keycloak consumer traffic by itself.
+   */
+  phoneOtpBridge(): {
+    mode: 'passport_mediated';
+    activatedByDefault: false;
+    deliveryDefault: 'synthetic';
+    messagingHubFlag: 'account.otp_via_hub';
+    privilegedMfaWeakened: false;
+    enginePackage: '@kiorly/otp-sender';
+  } {
+    this.assertPhoneOtpRequiresSpi();
+    return {
+      mode: 'passport_mediated',
+      activatedByDefault: false,
+      deliveryDefault: 'synthetic',
+      messagingHubFlag: 'account.otp_via_hub',
+      privilegedMfaWeakened: false,
+      enginePackage: '@kiorly/otp-sender',
+    };
   }
 }
 

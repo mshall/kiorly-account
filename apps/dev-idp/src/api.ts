@@ -29,6 +29,7 @@ import { getAuthRoutingPolicy, type DurableIdpPersistence } from '@kiorly/idp-pr
 import { HttpError } from './services.js';
 import { checkingProduct } from './workspace-check.js';
 import { authenticateCoexistenceBearer } from './coexistence-auth.js';
+import type { KeycloakPhoneOtpBridge } from './keycloak-phone-otp-bridge.js';
 
 export interface Services { guardian: Guardianship; linking: AccountLinking; orgs: Orgs; totp: Totp; mfaPolicy: MfaPolicy; signinLimits: SigninLimits; federation: Federation; scim: Scim; email: EmailVerification }
 
@@ -40,6 +41,8 @@ export interface ApiDeps {
   stats: requestStats.ApiStats;
   idpPersistence?: DurableIdpPersistence;
   idpControlPlane?: IdpControlPlane;
+  /** FINAL-GAP-08: Keycloak phone OTP SPI → Passport bridge (OFF by default). */
+  keycloakPhoneOtpBridge?: KeycloakPhoneOtpBridge;
 }
 
 export interface Caller {
@@ -214,6 +217,10 @@ export async function deleteAccount(d: ApiDeps, sub: string): Promise<{ deliveri
 export async function handleApi(d: ApiDeps, req: IncomingMessage, res: ServerResponse, url: URL): Promise<void> {
   const p = url.pathname;
   const method = req.method ?? 'GET';
+  // FINAL-GAP-08: Keycloak SPI → Passport phone OTP (service key, not end-user bearer). Off unless bridge activated.
+  if (d.keycloakPhoneOtpBridge && p.startsWith('/api/v1/idp/keycloak/phone-otp')) {
+    if (await d.keycloakPhoneOtpBridge.handle(req, res, p)) return;
+  }
   // Product servers, before the person's own token is looked for: they authenticate with their product key.
   if (p === '/api/workspaces/context/check' && method === 'POST') {
     const product = checkingProduct(req);

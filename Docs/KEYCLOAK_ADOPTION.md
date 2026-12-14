@@ -75,6 +75,10 @@ Kept: tofu identity module, OTP Lambda triggers, seed scripts, MFA privileged po
 
 `kiorly-consumer`, `kiorly-workforce`, `kiorly-privileged`. No realm per facility. Privileged TOTP required; passkeys do not replace it.
 
-## OTP
+## OTP (FINAL-GAP-08)
 
-KA-02 numbers unchanged in `config/idp.json`. Delivery: Messaging Hub WhatsApp then SMS; Egypt must not take a new AWS messaging dependency. SPI against 26.8.2 is **not compiled** in this drop (K04 NOT RUN).
+KA-02 numbers unchanged in `config/idp.json`. Delivery: Messaging Hub WhatsApp then SMS when `account.otp_via_hub` is on; Egypt must not take a new AWS messaging dependency.
+
+**Passport-mediated Keycloak phone OTP (BUILT / FIXTURE_TESTED):** `@kiorly/otp-sender` `KeycloakPhoneOtpEngine` + Passport bridge `/api/v1/idp/keycloak/phone-otp/*` + thin HTTP SPI contract under `identity/keycloak/spi/`. Controls: Egypt phone normalization (+20), request/verify, TTL, single-use, resend cooldown, attempt limits, phone/IP rate limits, lockout, enumeration-safe responses, HMAC session, recovery/ownership proofs, explicit canonical linking (no auto-link by phone), AR/EN errors, audit without OTP values. Synthetic delivery is the default; live messaging stays gated. Bridge is **OFF** unless `KEYCLOAK_PHONE_OTP_BRIDGE=1`. Privileged/workforce realms are refused (MFA not weakened). Cognito remains the default consumer path.
+
+Java SPI against 26.8.2 is **not compiled** in this drop (K04 live OTP still NOT RUN). Capability matrix: Keycloak `phone_otp_custom_auth` = **compensating** (not native).

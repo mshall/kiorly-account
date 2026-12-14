@@ -20,7 +20,7 @@ describe('IDP-01 provider capability matrix', () => {
     expect(getCapability('cognito', 'backchannel_logout_native').support).toBe('unsupported');
     expect(getCapability('keycloak', 'backchannel_logout_native').support).toBe('native');
     expect(getCapability('cognito', 'phone_otp_custom_auth').support).toBe('native');
-    expect(getCapability('keycloak', 'phone_otp_custom_auth').support).toBe('partial');
+    expect(getCapability('keycloak', 'phone_otp_custom_auth').support).toBe('compensating');
     expect(() => assertCapabilityParityIsNotClaimed()).not.toThrow();
   });
 
@@ -39,5 +39,11 @@ describe('IDP-01 provider capability matrix', () => {
     expect(keycloak.discoverCapabilities()).toEqual(getCapabilities('keycloak'));
     cognito.assertNoNativeBackchannelLogout();
     keycloak.assertPhoneOtpRequiresSpi();
+    expect(keycloak.phoneOtpBridge()).toMatchObject({
+      mode: 'passport_mediated',
+      activatedByDefault: false,
+      deliveryDefault: 'synthetic',
+      privilegedMfaWeakened: false,
+    });
   });
 });
