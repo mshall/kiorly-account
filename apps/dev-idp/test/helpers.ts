@@ -57,7 +57,23 @@ export async function startHarness(opts: { passkeys?: boolean; providerSso?: boo
     now: () => Math.floor(Date.now() / 1000) + clock.offset,
     totpNow: () => Math.floor(Date.now() / 1000) + clock.totpOffset,
   };
-  const idp = await createApp({ runtime, cfg, otpChannel: channel, env: { ...(opts.env ?? {}) }, quiet: true, now: clock.now, totpNow: clock.totpNow });
+  // R9-02: harnesses are explicit synthetic-isolated rehearsals (env label alone is insufficient).
+  // Merge process.env so DATABASE_URL / KX_* from CI remain available; isolation flags win by default.
+  const idp = await createApp({
+    runtime,
+    cfg,
+    otpChannel: channel,
+    env: {
+      ...process.env,
+      KX_IDP_ISOLATED_ENV: '1',
+      KX_IDP_SYNTHETIC_DATASET: '1',
+      KX_IDP_ISOLATION_VERIFIED: '1',
+      ...(opts.env ?? {}),
+    },
+    quiet: true,
+    now: clock.now,
+    totpNow: clock.totpNow,
+  });
   return {
     idp, issuer, channel, received, receiverFails, clock,
     stop: async () => {

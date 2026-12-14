@@ -8,5 +8,6 @@ export * from './keycloak-phone-otp.js';
 export * from './keycloak-spi-contract.js';
 export * from './keycloak-otp-spi-client.js';
 export * from './keycloak-phone-otp-complete.js';
+export * from './keycloak-phone-otp-durable-store.js';
 export * from './providers/index.js';
 export * from './real-channels.js';

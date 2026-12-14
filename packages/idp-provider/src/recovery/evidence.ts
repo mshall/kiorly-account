@@ -148,24 +148,73 @@ export function deriveReadinessFromServerFacts(facts: ServerReadinessFacts): Der
   };
 }
 
-/** Durable recovery drill evidence binding (FINAL-SEC-01). */
+/** Durable recovery drill evidence binding (FINAL-SEC-01 / R9-03). */
 export interface RecoveryDrillEvidenceRecord {
   drillId: string;
   at: string;
+  /** Bound expiry — drills older than this (or past maxDrillAge) are not readiness evidence. */
+  expiresAt: string;
   environment: string;
   market: string;
   population: string;
   providerMode: string;
+  /** Mode transition the drill was exercised for (e.g. COGNITO_ONLY→COEXISTENCE). */
+  transitionFrom: string | null;
+  transitionTo: string | null;
   configVersion: string | null;
   configDigest: string | null;
+  /** Admin recovery policy version at drill time. */
+  policyVersion: string | null;
   principalSub: string;
   authenticator: RecoveryAuthenticatorKind | null;
+  /** Auth method label used for the drill (server-derived). */
+  authMethod: string | null;
   steps: readonly string[];
   result: 'pass' | 'fail';
   auditRef: string;
   isolatedEnv: boolean;
   syntheticOnly: true;
   liveCutoverClaimed: false;
+}
+
+/** Material security facts a drill must still match to remain valid readiness evidence. */
+export interface DrillEvidenceBindingContext {
+  environment: string;
+  market: string;
+  population: string;
+  providerMode: string;
+  configDigest: string | null;
+  policyVersion: string | null;
+  now?: Date;
+}
+
+/**
+ * A historical drill timestamp alone is never readiness evidence.
+ * Require durable binding to env/market/population/mode/digest/policy and non-expiry.
+ */
+export function isDrillEvidenceValidForReadiness(
+  evidence: RecoveryDrillEvidenceRecord | null | undefined,
+  ctx: DrillEvidenceBindingContext,
+): boolean {
+  if (!evidence || evidence.result !== 'pass') return false;
+  if (!evidence.isolatedEnv || evidence.syntheticOnly !== true || evidence.liveCutoverClaimed !== false) {
+    return false;
+  }
+  const now = ctx.now ?? new Date();
+  if (Date.parse(evidence.expiresAt) <= now.getTime()) return false;
+  if (evidence.environment !== ctx.environment) return false;
+  if (evidence.market !== ctx.market) return false;
+  if (evidence.population !== ctx.population) return false;
+  if (evidence.providerMode !== ctx.providerMode) return false;
+  if (ctx.policyVersion != null && evidence.policyVersion != null && evidence.policyVersion !== ctx.policyVersion) {
+    return false;
+  }
+  // Material config change invalidates prior drill evidence.
+  if (ctx.configDigest != null && evidence.configDigest != null && evidence.configDigest !== ctx.configDigest) {
+    return false;
+  }
+  if (ctx.configDigest != null && evidence.configDigest == null) return false;
+  return true;
 }
 
 export interface InfraConsoleAttestationRecord {

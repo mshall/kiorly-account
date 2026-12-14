@@ -6,7 +6,7 @@ import type Provider from 'oidc-provider';
 import { createOtpChannelFromEnv, genericStatusBody, HttpMessagingTransport, isRealOtp, LogChannel, providerEnv, signedWebhookHeaders, type OtpChannel } from '@kiorly/otp-sender';
 import { DeliveryStatus } from './delivery.js';
 import { loadIdpConfig, loadSeedUsers, BRAND_FILES, brandBytes, REPO_ROOT, type IdpConfig, type RuntimeOptions, type SeedUser } from './config.js';
-import { createPassportIdpPersistence } from '@kiorly/idp-provider';
+import { assertRecoveryEnvSafeAtStartup, createPassportIdpPersistence } from '@kiorly/idp-provider';
 import { createPool, migrate, type Pool } from './db.js';
 import { IdpControlPlane } from './idp-control-plane.js';
 import { Accounts } from './accounts.js';
@@ -134,7 +134,13 @@ export async function createApp(o: CreateAppOptions): Promise<DevIdp> {
   const dispatcher = new LogoutDispatcher(rt.issuer, key, cfg, o.fetchImpl);
   const events = new Events(pool);
   const hooks: Ctx['hooks'] = { revokeSessions: async () => undefined };
-  const ctx: Ctx = { pool, cfg, accounts, audit, events, notifier, key, issuer: rt.issuer, dispatcher, now, hooks, deployment: deploymentFromEnv(env, rt.issuer) };
+  const deployment = deploymentFromEnv(env, rt.issuer);
+  // R9-02: refuse synthetic isolation flags / deterministic attestation secrets in shared envs.
+  assertRecoveryEnvSafeAtStartup({
+    deploymentEnvironment: deployment.environment,
+    processEnv: env,
+  });
+  const ctx: Ctx = { pool, cfg, accounts, audit, events, notifier, key, issuer: rt.issuer, dispatcher, now, hooks, deployment };
   const serviceKeys = new Map<string, string>();
   try {
     const raw = (env.KX_IDP_SERVICE_KEYS ?? '').trim();
@@ -146,7 +152,7 @@ export async function createApp(o: CreateAppOptions): Promise<DevIdp> {
     if (!o.quiet) console.warn('[idp] KX_IDP_SERVICE_KEYS is not valid JSON; S2S attestation disabled');
   }
   const allowInsecureLoopback = rt.nodeEnv !== 'production' && rt.publicMode !== true;
-  const idpControlPlane = new IdpControlPlane(ctx, idpPersistence, serviceKeys, allowInsecureLoopback);
+  const idpControlPlane = new IdpControlPlane(ctx, idpPersistence, serviceKeys, allowInsecureLoopback, env);
   const orgs = new Orgs(ctx);
   const provider = createProvider({ cfg, pool, accounts, key, issuer: rt.issuer, cookieKeys: rt.cookieKeys, orgClaims: (sub) => orgs.claimsFor(sub) });
   provider.proxy = rt.trustProxy;
@@ -197,11 +203,89 @@ export async function createApp(o: CreateAppOptions): Promise<DevIdp> {
   provider.on('server_error', (_ctx, err) => { if (!o.quiet) console.error('[dev-idp] server_error', err); });
 
   const stats = new requestStats.ApiStats();
-  // FINAL-GAP-08: Passport-mediated Keycloak phone OTP bridge (OFF unless KEYCLOAK_PHONE_OTP_BRIDGE=1).
+  // FINAL-GAP-08 / R9-04: Passport-mediated Keycloak phone OTP bridge (OFF unless KEYCLOAK_PHONE_OTP_BRIDGE=1).
+  // Completes via authoritative Passport account / binding resolution — never client-supplied ownership of subjects.
   const keycloakPhoneOtpBridge = new KeycloakPhoneOtpBridge({
     audit,
     trustProxy: rt.trustProxy,
-    activated: process.env.KEYCLOAK_PHONE_OTP_BRIDGE === '1',
+    activated: env.KEYCLOAK_PHONE_OTP_BRIDGE === '1',
+    sessionSecret: env.KEYCLOAK_PHONE_OTP_SESSION_SECRET,
+    spiKey: env.KEYCLOAK_PHONE_OTP_SPI_KEY,
+    processEnv: env,
+    db: pool,
+    resolveCanonicalIdentity: async ({ phone, clientCanonicalSub, clientKeycloakSubject }) => {
+      const account = await accounts.findByPhone(phone);
+      if (clientCanonicalSub && account && clientCanonicalSub !== account.sub) {
+        return {
+          ok: false as const,
+          reason: 'canonical_sub_mismatch' as const,
+          message: {
+            en: 'Client-supplied canonical subject does not match Passport SoR for this phone.',
+            ar: 'معرّف الهوية المُرسل من العميل لا يطابق سجل جواز السفر لهذا الهاتف.',
+          },
+        };
+      }
+      if (clientCanonicalSub && !account) {
+        return {
+          ok: false as const,
+          reason: 'client_canonical_untrusted' as const,
+          message: {
+            en: 'Client-supplied canonical subject is not accepted as ownership proof.',
+            ar: 'معرّف الهوية المُرسل من العميل غير مقبول كإثبات ملكية.',
+          },
+        };
+      }
+      let canonicalSub = account?.sub;
+      if (!canonicalSub) {
+        // Synthetic / first-seen consumer path: mint server-side only (never from client body).
+        const created = await accounts.create(phone, 'en', null);
+        canonicalSub = created.sub;
+      }
+      const issuer =
+        env.KEYCLOAK_ISOLATED_ISSUER?.trim() || 'http://127.0.0.1:8088/realms/kiorly-consumer';
+      const existing = await idpPersistence.registry.listBindings(canonicalSub);
+      const kc = existing.find((b) => b.provider === 'keycloak' && b.status === 'active' && b.issuer === issuer);
+      if (clientKeycloakSubject && kc && clientKeycloakSubject !== kc.subject) {
+        return {
+          ok: false as const,
+          reason: 'keycloak_subject_mismatch' as const,
+          message: {
+            en: 'Client-supplied Keycloak subject does not match Passport binding.',
+            ar: 'معرّف Keycloak المُرسل من العميل لا يطابق الربط في جواز السفر.',
+          },
+        };
+      }
+      if (clientKeycloakSubject && !kc) {
+        return {
+          ok: false as const,
+          reason: 'client_keycloak_subject_untrusted' as const,
+          message: {
+            en: 'Client-supplied Keycloak subject is not accepted as ownership proof.',
+            ar: 'معرّف Keycloak المُرسل من العميل غير مقبول كإثبات ملكية.',
+          },
+        };
+      }
+      const keycloakSubject = kc?.subject ?? `kc-otp-${canonicalSub.slice(0, 8)}`;
+      if (!kc) {
+        const existingIdentity = await idpPersistence.registry.get(canonicalSub);
+        if (!existingIdentity) {
+          await idpPersistence.registry.createIdentity({ sub: canonicalSub });
+        }
+        await idpPersistence.registry.linkBinding(canonicalSub, {
+          issuer,
+          subject: keycloakSubject,
+          provider: 'keycloak',
+          status: 'active',
+        });
+      }
+      return {
+        ok: true as const,
+        canonicalSub,
+        keycloakSubject,
+        keycloakIssuer: issuer,
+        source: account ? ('passport_account' as const) : ('server_minted' as const),
+      };
+    },
   });
   const apiDeps: ApiDeps = {
     provider, pool, accounts, dispatcher, passkeys, audit, key, issuer: rt.issuer,
