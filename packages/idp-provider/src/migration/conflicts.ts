@@ -2,21 +2,27 @@
  * Migration conflict detection (IDP-08).
  * Soft-signal collisions are reported; they never auto-link (IDP-02).
  */
-import type { CanonicalIdentityRegistry } from '../identity-mapping.js';
-import type { IdpBackendKind } from '../types.js';
+import type { IdentityRegistryPort } from '../persistence/ports.js';
+import type { CanonicalIdentity, CanonicalSubjectId, IdpBackendKind } from '../types.js';
 import type { MigrationAccountSnapshot, MigrationConflict } from './types.js';
+
+/** Sync or async registry lookup used by conflict scan. */
+export type RegistryLookup = Pick<IdentityRegistryPort, 'get' | 'findByBinding'> | {
+  get(sub: CanonicalSubjectId): CanonicalIdentity | null;
+  findByBinding(issuer: string, subject: string): CanonicalIdentity | null;
+};
 
 export interface ConflictScanInput {
   account: MigrationAccountSnapshot;
   sourceProvider: IdpBackendKind;
   targetProvider: IdpBackendKind;
   targetIssuer: string;
-  registry: CanonicalIdentityRegistry;
+  registry: RegistryLookup;
   /** Other synthetic accounts in the same batch (soft-signal scan). */
   cohort?: MigrationAccountSnapshot[];
 }
 
-export function detectConflicts(input: ConflictScanInput): MigrationConflict[] {
+export async function detectConflicts(input: ConflictScanInput): Promise<MigrationConflict[]> {
   const { account, sourceProvider, targetProvider, targetIssuer, registry, cohort = [] } = input;
   const conflicts: MigrationConflict[] = [];
 
@@ -24,7 +30,7 @@ export function detectConflicts(input: ConflictScanInput): MigrationConflict[] {
     conflicts.push({
       code: 'REAL_USER_REFUSED',
       canonicalSub: account.canonicalSub,
-      detail: 'Engine refuses real-user migration; synthetic accounts only until founder unlock.',
+      detail: 'Engine refuses real-user migration; synthetic accounts only until founder unlock (BLOCKED_FOUNDER).',
     });
   }
 
@@ -52,7 +58,7 @@ export function detectConflicts(input: ConflictScanInput): MigrationConflict[] {
     });
   }
 
-  const identity = registry.get(account.canonicalSub);
+  const identity = await Promise.resolve(registry.get(account.canonicalSub));
   if (identity) {
     const alreadyOnTarget = identity.bindings.some(
       (b) => b.provider === targetProvider && b.status === 'active',
@@ -67,7 +73,9 @@ export function detectConflicts(input: ConflictScanInput): MigrationConflict[] {
   }
 
   if (account.targetSubjectHint) {
-    const existing = registry.findByBinding(targetIssuer, account.targetSubjectHint);
+    const existing = await Promise.resolve(
+      registry.findByBinding(targetIssuer, account.targetSubjectHint),
+    );
     if (existing && existing.sub !== account.canonicalSub) {
       conflicts.push({
         code: 'TARGET_BINDING_EXISTS',

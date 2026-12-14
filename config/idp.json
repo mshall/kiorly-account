@@ -386,9 +386,23 @@
   },
   "flags": { "account.passkeys": true, "account.provider_sso": true, "account.otp_via_hub": false },
   "multiProvider": {
-    "$comment": "IDP-01/03/04 Wave 1: Cognito + Keycloak officially supported; default keeps Cognito continuation. Secrets are references only. Parsed by @kiorly/idp-provider (stripped by current IdpConfig zod schema — does not break Cognito clients). No forced Keycloak cutover. See Docs/MULTI_PROVIDER_IDENTITY.md.",
+    "$comment": "IDP-01/03/04 + FINAL-002..010: Cognito + Keycloak officially supported; default keeps Cognito continuation. Secrets are references only. Parsed by @kiorly/idp-provider (stripped by current IdpConfig zod schema — does not break Cognito clients). No forced Keycloak cutover. Account #64 packaging is harvest-only. See Docs/MULTI_PROVIDER_IDENTITY.md and Docs/IDP_MIGRATION_ENGINE.md.",
     "schemaVersion": 1,
     "defaultOperatingMode": "COGNITO_ONLY",
+    "persistence": {
+      "$comment": "FINAL-002..010: replace process-local Maps with Passport DB tables (prisma migration + db.ts DDL).",
+      "backend": "passport_db",
+      "prismaMigration": "apps/dev-idp/prisma/migrations/20261214060000_idp_operational_identity",
+      "realUserMigrationGate": "BLOCKED_FOUNDER",
+      "allowRealUsers": false
+    },
+    "isolatedEnvAdminApis": {
+      "$comment": "Real Cognito/Keycloak Admin HTTP paths for synthetic identities only when isolatedEnv is true. Never production cutover.",
+      "enabled": false,
+      "syntheticOnly": true,
+      "cognitoAdminTokenRef": "env:KX_COGNITO_ADMIN_TOKEN",
+      "keycloakAdminTokenRef": "env:KX_KEYCLOAK_ADMIN_TOKEN"
+    },
     "globalTrustedIssuers": {
       "issuers": ["http://localhost:4400", "https://account.staging.kiorex.com", "https://account.kiorex.com"],
       "audiences": ["kiorex-api"]

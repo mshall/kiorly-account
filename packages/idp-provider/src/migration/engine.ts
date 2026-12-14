@@ -1,13 +1,14 @@
 /**
- * Bidirectional Cognito ↔ Keycloak migration engine (IDP-08).
+ * Bidirectional Cognito ↔ Keycloak migration engine (IDP-08 / FINAL-006..010).
  *
  * - Dry run, eligibility, conflict detection, identity mapping
- * - Batch / checkpoint / idempotency / resume
+ * - Batch / checkpoint / idempotency / resume (durable via injected stores)
  * - Error isolation, reconciliation, progress, audit
  * - Preserve canonical Kiorly identity
  * - No plaintext passwords; no hash/MFA secret export
  * - Re-enrollment when credentials cannot transfer
- * - Async job scaffold; refuses real users
+ * - Synthetic accounts only; real-user path BLOCKED_FOUNDER
+ * - Optional isolated-env Admin API provisioning for synthetic subjects
  *
  * Preserves MAPR (Account #59) as the trusted role-migration approval path —
  * this engine does not rebuild Control Center MigrationApproval.
@@ -16,6 +17,22 @@ import { createHash } from 'node:crypto';
 import { CanonicalIdentityRegistry } from '../identity-mapping.js';
 import type { IdpBackendKind, IdpOperatingMode } from '../types.js';
 import type { MultiProviderIdpConfig } from '../config.js';
+import type { IsolatedAdminClient } from '../adapters/admin/types.js';
+import { REAL_USER_MIGRATION_GATE } from '../adapters/admin/synthetic-guard.js';
+import type { IdentityLifecycleStore } from '../lifecycle/store.js';
+import { MemoryIdentityLifecycleStore } from '../lifecycle/store.js';
+import {
+  AsyncMemoryIdentityRegistry,
+  AsyncMemoryMigrationAudit,
+  AsyncMemoryMigrationJobStore,
+  AsyncMemoryReenrollStore,
+  AsyncMemoryRollbackStore,
+  type IdentityRegistryPort,
+  type MigrationAuditPort,
+  type MigrationJobStorePort,
+  type ReenrollStorePort,
+  type RollbackStorePort,
+} from '../persistence/ports.js';
 import { MigrationAuditLog } from './audit.js';
 import {
   claimsTransparentPasswordMigration,
@@ -35,13 +52,20 @@ import type {
 } from './types.js';
 
 export interface MigrationEngineOptions {
-  registry?: CanonicalIdentityRegistry;
-  jobs?: MigrationJobStore;
-  audit?: MigrationAuditLog;
-  reenroll?: ReenrollWorkflowStore;
-  rollback?: RollbackSnapshotStore;
+  /** Async registry port (Passport DB or memory wrapper). */
+  registry?: IdentityRegistryPort | CanonicalIdentityRegistry;
+  jobs?: MigrationJobStorePort | MigrationJobStore;
+  audit?: MigrationAuditPort | MigrationAuditLog;
+  reenroll?: ReenrollStorePort | ReenrollWorkflowStore;
+  rollback?: RollbackStorePort | RollbackSnapshotStore;
+  lifecycle?: IdentityLifecycleStore;
   /** Target issuer URLs keyed by provider (from config; never hardcoded prod hosts). */
   targetIssuers: Record<IdpBackendKind, string>;
+  /**
+   * Optional Admin API client for synthetic provision in isolated env.
+   * Never used for real users.
+   */
+  targetAdminClient?: IsolatedAdminClient;
 }
 
 function itemIdempotencyKey(
@@ -54,32 +78,69 @@ function itemIdempotencyKey(
     .digest('hex');
 }
 
+function asRegistry(value?: IdentityRegistryPort | CanonicalIdentityRegistry): IdentityRegistryPort {
+  if (!value) return new AsyncMemoryIdentityRegistry(new CanonicalIdentityRegistry());
+  if (value instanceof CanonicalIdentityRegistry) return new AsyncMemoryIdentityRegistry(value);
+  return value;
+}
+
+function asJobs(value?: MigrationJobStorePort | MigrationJobStore): MigrationJobStorePort {
+  if (!value) return new AsyncMemoryMigrationJobStore(new MigrationJobStore());
+  if (value instanceof MigrationJobStore) return new AsyncMemoryMigrationJobStore(value);
+  return value;
+}
+
+function asAudit(value?: MigrationAuditPort | MigrationAuditLog): MigrationAuditPort {
+  if (!value) return new AsyncMemoryMigrationAudit(new MigrationAuditLog());
+  if (value instanceof MigrationAuditLog) return new AsyncMemoryMigrationAudit(value);
+  return value;
+}
+
+function asReenroll(value?: ReenrollStorePort | ReenrollWorkflowStore): ReenrollStorePort {
+  if (!value) return new AsyncMemoryReenrollStore(new ReenrollWorkflowStore());
+  if (value instanceof ReenrollWorkflowStore) return new AsyncMemoryReenrollStore(value);
+  return value;
+}
+
+function asRollback(value?: RollbackStorePort | RollbackSnapshotStore): RollbackStorePort {
+  if (!value) return new AsyncMemoryRollbackStore(new RollbackSnapshotStore());
+  if (value instanceof RollbackSnapshotStore) return new AsyncMemoryRollbackStore(value);
+  return value;
+}
+
 export class MigrationEngine {
-  readonly registry: CanonicalIdentityRegistry;
-  readonly jobs: MigrationJobStore;
-  readonly audit: MigrationAuditLog;
-  readonly reenroll: ReenrollWorkflowStore;
-  readonly rollback: RollbackSnapshotStore;
+  readonly registry: IdentityRegistryPort;
+  readonly jobs: MigrationJobStorePort;
+  readonly audit: MigrationAuditPort;
+  readonly reenroll: ReenrollStorePort;
+  readonly rollback: RollbackStorePort;
+  readonly lifecycle: IdentityLifecycleStore;
   readonly targetIssuers: Record<IdpBackendKind, string>;
+  readonly targetAdminClient?: IsolatedAdminClient;
 
   constructor(opts: MigrationEngineOptions) {
-    this.registry = opts.registry ?? new CanonicalIdentityRegistry();
-    this.jobs = opts.jobs ?? new MigrationJobStore();
-    this.audit = opts.audit ?? new MigrationAuditLog();
-    this.reenroll = opts.reenroll ?? new ReenrollWorkflowStore();
-    this.rollback = opts.rollback ?? new RollbackSnapshotStore();
+    this.registry = asRegistry(opts.registry);
+    this.jobs = asJobs(opts.jobs);
+    this.audit = asAudit(opts.audit);
+    this.reenroll = asReenroll(opts.reenroll);
+    this.rollback = asRollback(opts.rollback);
+    this.lifecycle = opts.lifecycle ?? new MemoryIdentityLifecycleStore();
     this.targetIssuers = { ...opts.targetIssuers };
+    this.targetAdminClient = opts.targetAdminClient;
+    if (this.targetAdminClient && this.targetAdminClient.isolatedEnv !== true) {
+      throw new Error('targetAdminClient must declare isolatedEnv: true');
+    }
   }
 
-  createJob(opts: {
+  async createJob(opts: {
     sourceProvider: IdpBackendKind;
     targetProvider: IdpBackendKind;
     dryRun?: boolean;
     batchSize?: number;
     maprApprovalId?: string;
     accounts?: MigrationAccountSnapshot[];
-  }): MigrationJob {
-    const job = this.jobs.create({
+  }): Promise<MigrationJob> {
+    const job = await this.jobs.create({
       sourceProvider: opts.sourceProvider,
       targetProvider: opts.targetProvider,
       dryRun: opts.dryRun,
@@ -87,7 +148,7 @@ export class MigrationEngine {
       maprApprovalId: opts.maprApprovalId,
       totalItems: opts.accounts?.length ?? 0,
     });
-    this.audit.append(job.id, 'job.created', {
+    await this.audit.append(job.id, 'job.created', {
       direction: job.direction,
       dryRun: job.dryRun,
       maprApprovalId: opts.maprApprovalId ?? null,
@@ -100,14 +161,13 @@ export class MigrationEngine {
    * Dry-run: eligibility + conflicts + compatibility summary.
    * Never mutates bindings or creates target subjects.
    */
-  dryRun(
-    jobId: string,
-    accounts: MigrationAccountSnapshot[],
-  ): DryRunReport {
-    const job = this.requireJob(jobId);
+  async dryRun(jobId: string, accounts: MigrationAccountSnapshot[]): Promise<DryRunReport> {
+    const job = await this.requireJob(jobId);
     for (const a of accounts) {
       if (a.isRealUser) {
-        throw new Error('Refusing dry-run that includes real users (synthetic accounts only)');
+        throw new Error(
+          `Refusing dry-run that includes real users (synthetic accounts only; ${REAL_USER_MIGRATION_GATE})`,
+        );
       }
       if (a.sourceProvider !== job.sourceProvider) {
         throw new Error(`Account ${a.canonicalSub} sourceProvider mismatch with job`);
@@ -115,7 +175,7 @@ export class MigrationEngine {
     }
 
     const targetIssuer = this.targetIssuers[job.targetProvider];
-    const eligibility = assessCohortEligibility(
+    const eligibility = await assessCohortEligibility(
       accounts,
       job.targetProvider,
       targetIssuer,
@@ -125,7 +185,7 @@ export class MigrationEngine {
     const blocked = [...eligibility.values()].filter((e) => !e.eligible);
     const conflicts = [...eligibility.values()].flatMap((e) => e.conflicts);
 
-    this.jobs.update(jobId, (j) => {
+    await this.jobs.update(jobId, (j) => {
       j.status = 'dry_run';
       j.dryRun = true;
       j.progress = computeProgress({
@@ -138,7 +198,7 @@ export class MigrationEngine {
       });
     });
 
-    this.audit.append(jobId, 'job.dry_run', {
+    await this.audit.append(jobId, 'job.dry_run', {
       total: accounts.length,
       eligible: eligible.length,
       blocked: blocked.length,
@@ -156,24 +216,21 @@ export class MigrationEngine {
     };
   }
 
-  /**
-   * Record IDP-11 rollback planning snapshot before apply batches.
-   */
-  recordRollbackSnapshot(
+  async recordRollbackSnapshot(
     jobId: string,
     previousOperatingMode: IdpOperatingMode,
     config?: MultiProviderIdpConfig,
-  ): MigrationJob {
-    const snapshot = this.rollback.recordForJob({
+  ): Promise<MigrationJob> {
+    const snapshot = await this.rollback.recordForJob({
       jobId,
       previousOperatingMode,
       config,
       previousTrustedIssuers: config?.globalTrustedIssuers.issuers,
     });
-    const job = this.jobs.update(jobId, (j) => {
+    const job = await this.jobs.update(jobId, (j) => {
       j.rollbackSnapshotId = snapshot.snapshotId;
     });
-    this.audit.append(jobId, 'rollback.snapshot_recorded', {
+    await this.audit.append(jobId, 'rollback.snapshot_recorded', {
       snapshotId: snapshot.snapshotId,
       previousOperatingMode: snapshot.previousOperatingMode,
       previousPrimaryProvider: snapshot.previousPrimaryProvider,
@@ -187,12 +244,12 @@ export class MigrationEngine {
    * Apply a batch with checkpoint / idempotency / resume.
    * Errors are isolated per account — one failure does not abort the cohort.
    */
-  runBatch(
+  async runBatch(
     jobId: string,
     accounts: MigrationAccountSnapshot[],
     opts?: { startCursor?: number; now?: Date },
-  ): MigrationJob {
-    const job = this.requireJob(jobId);
+  ): Promise<MigrationJob> {
+    const job = await this.requireJob(jobId);
     if (job.allowRealUsers !== false) {
       throw new Error('allowRealUsers must remain false');
     }
@@ -206,12 +263,18 @@ export class MigrationEngine {
       throw new Error(`Invalid resume cursor ${cursor}`);
     }
 
-    this.jobs.setStatus(jobId, 'running', now);
-    this.audit.append(jobId, cursor === 0 ? 'job.started' : 'job.resumed', {
-      cursor,
-      total: accounts.length,
-      batchSize: job.batchSize,
-    }, undefined, now);
+    await this.jobs.setStatus(jobId, 'running', now);
+    await this.audit.append(
+      jobId,
+      cursor === 0 ? 'job.started' : 'job.resumed',
+      {
+        cursor,
+        total: accounts.length,
+        batchSize: job.batchSize,
+      },
+      undefined,
+      now,
+    );
 
     const done = new Set(job.checkpoint.completedCanonicalSubs);
     const failed = new Set(job.checkpoint.failedCanonicalSubs);
@@ -223,9 +286,8 @@ export class MigrationEngine {
       const account = accounts[i]!;
       const key = itemIdempotencyKey(jobId, account.canonicalSub, job.direction);
 
-      // Idempotency: skip if already processed in a prior batch.
       if (done.has(account.canonicalSub) || existingKeys.has(key)) {
-        this.audit.append(
+        await this.audit.append(
           jobId,
           'item.skipped',
           { reason: 'Idempotent skip — already processed', idempotencyKey: key },
@@ -236,16 +298,28 @@ export class MigrationEngine {
       }
 
       try {
-        const result = this.migrateOne(job, account, key, now);
+        const result = await this.migrateOne(job, account, key, now);
         newItems.push(result);
         if (result.status === 'failed') {
           failed.add(account.canonicalSub);
-          this.audit.append(jobId, 'item.failed', { reason: result.reasons[0] ?? 'failed' }, account.canonicalSub, now);
+          await this.audit.append(
+            jobId,
+            'item.failed',
+            { reason: result.reasons[0] ?? 'failed' },
+            account.canonicalSub,
+            now,
+          );
         } else if (result.status === 'skipped') {
-          this.audit.append(jobId, 'item.skipped', { reason: result.reasons[0] ?? 'skipped' }, account.canonicalSub, now);
+          await this.audit.append(
+            jobId,
+            'item.skipped',
+            { reason: result.reasons[0] ?? 'skipped' },
+            account.canonicalSub,
+            now,
+          );
         } else if (result.status === 'reenroll_pending') {
           done.add(account.canonicalSub);
-          this.audit.append(
+          await this.audit.append(
             jobId,
             'item.reenroll_required',
             { workflowId: result.reenrollWorkflowId ?? null },
@@ -254,10 +328,15 @@ export class MigrationEngine {
           );
         } else {
           done.add(account.canonicalSub);
-          this.audit.append(jobId, 'item.migrated', { targetSubject: result.targetSubject ?? null }, account.canonicalSub, now);
+          await this.audit.append(
+            jobId,
+            'item.migrated',
+            { targetSubject: result.targetSubject ?? null },
+            account.canonicalSub,
+            now,
+          );
         }
       } catch (err) {
-        // Error isolation — continue cohort.
         const message = err instanceof Error ? err.message : String(err);
         newItems.push({
           canonicalSub: account.canonicalSub,
@@ -267,19 +346,29 @@ export class MigrationEngine {
           errorIsolated: true,
         });
         failed.add(account.canonicalSub);
-        this.audit.append(jobId, 'item.failed', { reason: message, isolated: true }, account.canonicalSub, now);
+        await this.audit.append(
+          jobId,
+          'item.failed',
+          { reason: message, isolated: true },
+          account.canonicalSub,
+          now,
+        );
       }
     }
 
     cursor = end;
-    const allItems = [...job.items, ...newItems.filter((n) => !existingKeys.has(n.idempotencyKey))];
+    const latest = await this.requireJob(jobId);
+    const allItems = [
+      ...latest.items,
+      ...newItems.filter((n) => !existingKeys.has(n.idempotencyKey)),
+    ];
     const migrated = allItems.filter((i) => i.status === 'migrated').length;
     const reenrollPending = allItems.filter((i) => i.status === 'reenroll_pending').length;
     const skipped = allItems.filter((i) => i.status === 'skipped').length;
     const failedCount = allItems.filter((i) => i.status === 'failed').length;
     const processed = Math.max(done.size + failed.size, cursor);
 
-    const updated = this.jobs.update(
+    const updated = await this.jobs.update(
       jobId,
       (j) => {
         j.checkpoint = {
@@ -300,13 +389,13 @@ export class MigrationEngine {
         if (cursor >= accounts.length) {
           j.status = failedCount > 0 && migrated + reenrollPending === 0 ? 'failed' : 'completed';
         } else {
-          j.status = 'paused'; // await next batch / resume
+          j.status = 'paused';
         }
       },
       now,
     );
 
-    this.audit.append(
+    await this.audit.append(
       jobId,
       'job.checkpoint',
       {
@@ -319,34 +408,44 @@ export class MigrationEngine {
     );
 
     if (updated.status === 'completed') {
-      this.audit.append(jobId, 'job.completed', { percent: 100 }, undefined, now);
+      await this.audit.append(jobId, 'job.completed', { percent: 100 }, undefined, now);
     } else if (updated.status === 'failed') {
-      this.audit.append(jobId, 'job.failed', { failed: failedCount }, undefined, now);
+      await this.audit.append(jobId, 'job.failed', { failed: failedCount }, undefined, now);
     } else {
-      this.audit.append(jobId, 'job.paused', { cursor: updated.checkpoint.cursor }, undefined, now);
+      await this.audit.append(
+        jobId,
+        'job.paused',
+        { cursor: updated.checkpoint.cursor },
+        undefined,
+        now,
+      );
     }
 
     return updated;
   }
 
-  /** Resume from last checkpoint. */
-  resume(jobId: string, accounts: MigrationAccountSnapshot[], now?: Date): MigrationJob {
-    const job = this.requireJob(jobId);
+  async resume(
+    jobId: string,
+    accounts: MigrationAccountSnapshot[],
+    now?: Date,
+  ): Promise<MigrationJob> {
+    const job = await this.requireJob(jobId);
     if (job.status === 'completed' || job.status === 'cancelled') {
       throw new Error(`Cannot resume terminal job ${jobId} (${job.status})`);
     }
     return this.runBatch(jobId, accounts, { startCursor: job.checkpoint.cursor, now });
   }
 
-  /**
-   * Reconciliation: mark a re-enrolled account as reconciled after workflow completes.
-   */
-  reconcileAfterReenroll(jobId: string, canonicalSub: string, now = new Date()): MigrationJob {
-    const wf = this.reenroll.getByCanonicalSub(canonicalSub);
+  async reconcileAfterReenroll(
+    jobId: string,
+    canonicalSub: string,
+    now = new Date(),
+  ): Promise<MigrationJob> {
+    const wf = await this.reenroll.getByCanonicalSub(canonicalSub);
     if (!wf || wf.status !== 'completed') {
       throw new Error(`Re-enrollment not completed for ${canonicalSub}`);
     }
-    const job = this.jobs.update(
+    const job = await this.jobs.update(
       jobId,
       (j) => {
         const item = j.items.find((i) => i.canonicalSub === canonicalSub);
@@ -355,7 +454,9 @@ export class MigrationEngine {
           item.reasons = [...item.reasons, 'Reconciled after verified re-enrollment'];
         }
         const reenrollPending = j.items.filter((i) => i.status === 'reenroll_pending').length;
-        const migrated = j.items.filter((i) => i.status === 'migrated' || i.status === 'reconciled').length;
+        const migrated = j.items.filter(
+          (i) => i.status === 'migrated' || i.status === 'reconciled',
+        ).length;
         j.progress = computeProgress({
           ...j.progress,
           reenrollPending,
@@ -364,7 +465,7 @@ export class MigrationEngine {
       },
       now,
     );
-    this.audit.append(jobId, 'item.reconciled', { workflowId: wf.id }, canonicalSub, now);
+    await this.audit.append(jobId, 'item.reconciled', { workflowId: wf.id }, canonicalSub, now);
     return job;
   }
 
@@ -372,30 +473,30 @@ export class MigrationEngine {
     return summarizeCompatibility(`${source}->${target}`);
   }
 
-  rollbackPlan(jobId: string) {
-    const snapshot = this.rollback.getByJob(jobId);
+  async rollbackPlan(jobId: string) {
+    const snapshot = await this.rollback.getByJob(jobId);
     if (!snapshot) throw new Error(`No rollback snapshot for job ${jobId}`);
     return planRollbackFromSnapshot(snapshot);
   }
 
-  private migrateOne(
+  private async migrateOne(
     job: MigrationJob,
     account: MigrationAccountSnapshot,
     idempotencyKey: string,
     now: Date,
-  ): MigrationItemResult {
+  ): Promise<MigrationItemResult> {
     if (account.isRealUser) {
       return {
         canonicalSub: account.canonicalSub,
         status: 'failed',
         idempotencyKey,
-        reasons: ['Real user migration is blocked (BLOCKED_FOUNDER)'],
+        reasons: [`Real user migration is blocked (${REAL_USER_MIGRATION_GATE})`],
         errorIsolated: true,
       };
     }
 
     const targetIssuer = this.targetIssuers[job.targetProvider];
-    const eligibility = assessAccountEligibility({
+    const eligibility = await assessAccountEligibility({
       account,
       targetProvider: job.targetProvider,
       targetIssuer,
@@ -412,15 +513,17 @@ export class MigrationEngine {
       };
     }
 
-    // Ensure canonical identity exists; preserve sub.
-    let identity = this.registry.get(account.canonicalSub);
+    let identity = await this.registry.get(account.canonicalSub);
     if (!identity) {
-      identity = this.registry.createIdentity({ sub: account.canonicalSub });
+      identity = await this.registry.createIdentity({ sub: account.canonicalSub });
     }
 
-    // Link source binding if missing.
-    if (!identity.bindings.some((b) => b.issuer === account.sourceIssuer && b.subject === account.sourceSubject)) {
-      this.registry.linkBinding(account.canonicalSub, {
+    if (
+      !identity.bindings.some(
+        (b) => b.issuer === account.sourceIssuer && b.subject === account.sourceSubject,
+      )
+    ) {
+      await this.registry.linkBinding(account.canonicalSub, {
         issuer: account.sourceIssuer,
         subject: account.sourceSubject,
         provider: account.sourceProvider,
@@ -428,9 +531,36 @@ export class MigrationEngine {
       });
     }
 
-    // Provision synthetic target subject — never copy secrets.
-    const targetSubject = account.targetSubjectHint?.trim() || `synth-${job.targetProvider}-${account.canonicalSub}`;
-    this.registry.linkBinding(account.canonicalSub, {
+    let targetSubject =
+      account.targetSubjectHint?.trim() || `synth-${job.targetProvider}-${account.canonicalSub}`;
+
+    if (this.targetAdminClient) {
+      if (this.targetAdminClient.provider !== job.targetProvider) {
+        throw new Error(
+          `targetAdminClient provider ${this.targetAdminClient.provider} != job target ${job.targetProvider}`,
+        );
+      }
+      const provisioned = await this.targetAdminClient.provisionSynthetic({
+        canonicalSub: account.canonicalSub,
+        providerSubjectHint: targetSubject,
+        email: account.email,
+        phone: account.phone,
+        displayName: account.displayName,
+        isRealUser: false,
+      });
+      targetSubject = provisioned.providerSubject;
+      await this.lifecycle.apply({
+        canonicalSub: account.canonicalSub,
+        provider: job.targetProvider,
+        providerSubject: targetSubject,
+        action: 'activate',
+        isRealUser: false,
+        detail: { via: 'migration_engine', httpStatus: provisioned.httpStatus },
+        now,
+      });
+    }
+
+    await this.registry.linkBinding(account.canonicalSub, {
       issuer: targetIssuer,
       subject: targetSubject,
       provider: job.targetProvider,
@@ -438,7 +568,7 @@ export class MigrationEngine {
     });
 
     if (eligibility.requiredReenroll.length > 0) {
-      const workflow = this.reenroll.create({
+      const workflow = await this.reenroll.create({
         canonicalSub: account.canonicalSub,
         targetProvider: job.targetProvider,
         methods: eligibility.requiredReenroll,
@@ -465,8 +595,8 @@ export class MigrationEngine {
     };
   }
 
-  private requireJob(jobId: string): MigrationJob {
-    const job = this.jobs.get(jobId);
+  private async requireJob(jobId: string): Promise<MigrationJob> {
+    const job = await this.jobs.get(jobId);
     if (!job) throw new Error(`Unknown migration job ${jobId}`);
     return job;
   }

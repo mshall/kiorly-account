@@ -1,0 +1,141 @@
+// Passport IdP operational identity tables (FINAL-002..010 / IDP-02/08).
+// Additive only. Cognito remains default; no Keycloak cutover.
+// Runtime DDL is also applied by apps/dev-idp/src/db.ts migrate() so local
+// Passport boot does not require `prisma migrate` for these tables.
+// Secrets never appear in these models — secret refs live in config/idp.json.
+
+generator client {
+  provider = "prisma-client-js"
+  // Optional generate path; Passport continues to use pg Pool for queries.
+  output   = "../src/generated/idp-prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+/// Canonical Passport identity (provider-independent). Aligns with accounts.sub.
+model IdpCanonicalIdentity {
+  sub       String   @id
+  status    String   @default("active")
+  market    String?
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  bindings ProviderIdentityBinding[]
+  lifecycleEvents IdpLifecycleEvent[]
+
+  @@map("idp_canonical_identities")
+}
+
+/// External IdP binding uniqueness: (issuer, provider_subject) → canonical_sub.
+model ProviderIdentityBinding {
+  issuer          String
+  providerSubject String   @map("provider_subject")
+  provider        String
+  canonicalSub    String   @map("canonical_sub")
+  status          String   @default("active")
+  linkedAt        DateTime @default(now()) @map("linked_at")
+
+  identity IdpCanonicalIdentity @relation(fields: [canonicalSub], references: [sub], onDelete: Restrict)
+
+  @@id([issuer, providerSubject])
+  @@index([canonicalSub], map: "provider_identity_bindings_sub")
+  @@map("provider_identity_bindings")
+}
+
+/// Durable activate / suspend / recover lifecycle (replaces process-local Maps).
+model IdpLifecycleEvent {
+  id             String   @id
+  canonicalSub   String   @map("canonical_sub")
+  provider       String
+  providerSubject String  @map("provider_subject")
+  action         String
+  previousStatus String?  @map("previous_status")
+  nextStatus     String   @map("next_status")
+  syntheticOnly  Boolean  @default(true) @map("synthetic_only")
+  detail         Json     @default("{}")
+  at             DateTime @default(now())
+
+  identity IdpCanonicalIdentity @relation(fields: [canonicalSub], references: [sub], onDelete: Restrict)
+
+  @@index([canonicalSub, at], map: "idp_lifecycle_events_sub_at")
+  @@map("idp_lifecycle_events")
+}
+
+/// Current lifecycle status per provider subject (durable).
+model IdpLifecycleState {
+  provider        String
+  providerSubject String   @map("provider_subject")
+  canonicalSub    String   @map("canonical_sub")
+  status          String   @default("active")
+  updatedAt       DateTime @updatedAt @map("updated_at")
+
+  @@id([provider, providerSubject])
+  @@index([canonicalSub], map: "idp_lifecycle_state_sub")
+  @@map("idp_lifecycle_state")
+}
+
+/// IDP-08 migration job (checkpoint / resume / idempotency).
+model IdpMigrationJob {
+  id                 String   @id
+  direction          String
+  sourceProvider     String   @map("source_provider")
+  targetProvider     String   @map("target_provider")
+  status             String
+  dryRun             Boolean  @default(false) @map("dry_run")
+  allowRealUsers     Boolean  @default(false) @map("allow_real_users")
+  batchSize          Int      @default(50) @map("batch_size")
+  checkpoint         Json
+  progress           Json
+  maprApprovalId     String?  @map("mapr_approval_id")
+  rollbackSnapshotId String?  @map("rollback_snapshot_id")
+  items              Json     @default("[]")
+  createdAt          DateTime @default(now()) @map("created_at")
+  updatedAt          DateTime @updatedAt @map("updated_at")
+
+  auditEvents IdpMigrationAuditEvent[]
+  @@map("idp_migration_jobs")
+}
+
+model IdpMigrationAuditEvent {
+  seq          BigInt   @id @default(autoincrement())
+  at           DateTime @default(now())
+  jobId        String   @map("job_id")
+  type         String
+  canonicalSub String?  @map("canonical_sub")
+  detail       Json     @default("{}")
+
+  job IdpMigrationJob @relation(fields: [jobId], references: [id], onDelete: Cascade)
+
+  @@index([jobId, seq], map: "idp_migration_audit_job_seq")
+  @@map("idp_migration_audit_events")
+}
+
+model IdpReenrollWorkflow {
+  id                 String   @id
+  canonicalSub       String   @map("canonical_sub")
+  targetProvider     String   @map("target_provider")
+  methods            Json
+  ownershipVerified  Boolean  @default(false) @map("ownership_verified")
+  status             String
+  createdAt          DateTime @default(now()) @map("created_at")
+  expiresAt          DateTime @map("expires_at")
+
+  @@index([canonicalSub], map: "idp_reenroll_workflows_sub")
+  @@map("idp_reenroll_workflows")
+}
+
+model IdpRollbackSnapshot {
+  snapshotId                   String   @id @map("snapshot_id")
+  recordedAt                   DateTime @map("recorded_at")
+  previousOperatingMode        String   @map("previous_operating_mode")
+  previousPrimaryProvider      String   @map("previous_primary_provider")
+  previousConfigSchemaVersion  Int      @map("previous_config_schema_version")
+  previousTrustedIssuers       Json     @map("previous_trusted_issuers")
+  jobId                        String   @unique @map("job_id")
+  liveCutoverClaimed           Boolean  @default(false) @map("live_cutover_claimed")
+
+  @@map("idp_rollback_snapshots")
+}

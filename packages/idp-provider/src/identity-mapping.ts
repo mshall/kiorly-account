@@ -1,24 +1,13 @@
 /**
- * Canonical identity mapping sketch (IDP-02).
+ * Canonical identity mapping (IDP-02 / FINAL-002).
  *
- * Passport `accounts.sub` is the provider-independent identity.
+ * Passport `accounts.sub` / `idp_canonical_identities.sub` is the provider-independent identity.
  * External bindings are unique by (issuer, subject). No auto-link by email/phone/name alone.
  *
- * Existing related storage:
- * - `accounts.sub` — canonical subject
- * - `federated_identities (upstream_id, upstream_sub)` — KA-11 enterprise SSO links
- *
- * Follow-up (additive migration, not applied in Wave 1 runtime):
- *   CREATE TABLE IF NOT EXISTS provider_identity_bindings (
- *     issuer text NOT NULL,
- *     provider_subject text NOT NULL,
- *     provider text NOT NULL CHECK (provider IN ('cognito','keycloak')),
- *     canonical_sub text NOT NULL REFERENCES accounts(sub),
- *     status text NOT NULL DEFAULT 'active',
- *     linked_at timestamptz NOT NULL DEFAULT now(),
- *     PRIMARY KEY (issuer, provider_subject)
- *   );
- * Until that migration ships, this module is the contract + in-memory registry for tests/tools.
+ * Storage:
+ * - In-memory Maps here — unit tests / offline sketches
+ * - Passport DB: `provider_identity_bindings` + `idp_canonical_identities`
+ *   (apps/dev-idp/prisma + IDP_OPERATIONAL_IDENTITY_DDL). Use PassportDbIdentityRegistry.
  */
 import { randomUUID } from 'node:crypto';
 import type {
@@ -56,7 +45,7 @@ export function bindingKey(issuer: string, subject: string): string {
   return `${issuer}\0${subject}`;
 }
 
-/** In-memory registry used by unit tests and CLI sketches until DB migration lands. */
+/** In-memory registry (tests). Production wiring uses PassportDbIdentityRegistry. */
 export class CanonicalIdentityRegistry {
   private readonly identities = new Map<CanonicalSubjectId, CanonicalIdentity>();
   private readonly byBinding = new Map<string, CanonicalSubjectId>();
@@ -138,17 +127,18 @@ function cloneIdentity(identity: CanonicalIdentity): CanonicalIdentity {
   };
 }
 
-/** Schema comment exported for docs / migration authors. */
+/** Schema pointer — applied via Prisma migration + Passport db.ts migrate(). */
 export const PROVIDER_IDENTITY_BINDINGS_MIGRATION_SKETCH = `
--- IDP-02 follow-up (additive only; do not drop federated_identities):
+-- FINAL-002 / IDP-02 (additive; do not drop federated_identities):
+-- Applied: apps/dev-idp/prisma/migrations/20261214060000_idp_operational_identity
+-- Runtime: IDP_OPERATIONAL_IDENTITY_DDL via apps/dev-idp migrate()
 CREATE TABLE IF NOT EXISTS provider_identity_bindings (
   issuer text NOT NULL,
   provider_subject text NOT NULL,
   provider text NOT NULL CHECK (provider IN ('cognito','keycloak')),
-  canonical_sub text NOT NULL REFERENCES accounts(sub),
+  canonical_sub text NOT NULL,
   status text NOT NULL DEFAULT 'active',
   linked_at timestamptz NOT NULL DEFAULT now(),
   PRIMARY KEY (issuer, provider_subject)
 );
-CREATE INDEX IF NOT EXISTS provider_identity_bindings_sub ON provider_identity_bindings (canonical_sub);
 `.trim();

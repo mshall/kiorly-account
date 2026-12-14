@@ -1,21 +1,22 @@
 /**
  * Migration eligibility assessment (IDP-08).
  */
-import type { CanonicalIdentityRegistry } from '../identity-mapping.js';
 import type { CanonicalSubjectId, IdpBackendKind, MigrationEligibility } from '../types.js';
 import { isSupportedMigrationDirection } from './compatibility-matrix.js';
-import { detectConflicts } from './conflicts.js';
+import { detectConflicts, type RegistryLookup } from './conflicts.js';
 import type { EligibilityResult, MigrationAccountSnapshot } from './types.js';
 
 export interface AssessEligibilityInput {
   account: MigrationAccountSnapshot;
   targetProvider: IdpBackendKind;
   targetIssuer: string;
-  registry: CanonicalIdentityRegistry;
+  registry: RegistryLookup;
   cohort?: MigrationAccountSnapshot[];
 }
 
-export function assessAccountEligibility(input: AssessEligibilityInput): EligibilityResult {
+export async function assessAccountEligibility(
+  input: AssessEligibilityInput,
+): Promise<EligibilityResult> {
   const { account, targetProvider, targetIssuer, registry, cohort } = input;
   const sourceProvider = account.sourceProvider;
   const reasons: string[] = [];
@@ -34,7 +35,7 @@ export function assessAccountEligibility(input: AssessEligibilityInput): Eligibi
     };
   }
 
-  const conflicts = detectConflicts({
+  const conflicts = await detectConflicts({
     account,
     sourceProvider,
     targetProvider,
@@ -85,7 +86,6 @@ export function assessAccountEligibility(input: AssessEligibilityInput): Eligibi
     };
   }
 
-  // Credentials that cannot transfer → re-enrollment path.
   if (account.hasPassword) {
     requiredReenroll.push('password');
     reasons.push('Password hash is not transferable; verified ownership + password re-enrollment required.');
@@ -104,7 +104,6 @@ export function assessAccountEligibility(input: AssessEligibilityInput): Eligibi
   }
 
   if (conflicts.some((c) => c.code === 'SOFT_SIGNAL_COLLISION' || c.code === 'CANONICAL_ALREADY_DUAL_HOMED')) {
-    // Dual-homed / soft collision: still report; dual-home is informational for dry-run.
     for (const c of conflicts) reasons.push(c.detail);
   }
 
@@ -147,17 +146,23 @@ export function toAdapterMigrationEligibility(
   };
 }
 
-export function assessCohortEligibility(
+export async function assessCohortEligibility(
   accounts: MigrationAccountSnapshot[],
   targetProvider: IdpBackendKind,
   targetIssuer: string,
-  registry: CanonicalIdentityRegistry,
-): Map<CanonicalSubjectId, EligibilityResult> {
+  registry: RegistryLookup,
+): Promise<Map<CanonicalSubjectId, EligibilityResult>> {
   const out = new Map<CanonicalSubjectId, EligibilityResult>();
   for (const account of accounts) {
     out.set(
       account.canonicalSub,
-      assessAccountEligibility({ account, targetProvider, targetIssuer, registry, cohort: accounts }),
+      await assessAccountEligibility({
+        account,
+        targetProvider,
+        targetIssuer,
+        registry,
+        cohort: accounts,
+      }),
     );
   }
   return out;

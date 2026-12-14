@@ -16,3 +16,5 @@ export * from './identity-mapping.js';
 export * from './token-validation.js';
 export * from './adapters/index.js';
 export * from './migration/index.js';
+export * from './lifecycle/index.js';
+export * from './persistence/index.js';

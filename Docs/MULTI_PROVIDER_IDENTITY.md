@@ -18,9 +18,11 @@ Evidence labels: **BUILT** (contracts + unit tests in `@kiorly/idp-provider`). *
 | Capability matrix | `packages/idp-provider/src/capabilities.ts` + tests |
 | Operating modes (IDP-04) | `packages/idp-provider/src/modes.ts` |
 | Config model (IDP-03) | `packages/idp-provider/src/config.ts` + `config/idp.json` → `multiProvider` |
-| Canonical mapping sketch (IDP-02) | `packages/idp-provider/src/identity-mapping.ts` |
+| Canonical mapping (IDP-02) | `packages/idp-provider/src/identity-mapping.ts` + Passport `provider_identity_bindings` |
 | Permissions (IDP-06) | `packages/idp-provider/src/permissions.ts` |
 | Migration engine (IDP-08) | `packages/idp-provider/src/migration/` — see [IDP_MIGRATION_ENGINE.md](IDP_MIGRATION_ENGINE.md) |
+| Durable persistence (FINAL-002..010) | `packages/idp-provider/src/persistence/` + `apps/dev-idp/prisma/` |
+| Isolated Admin APIs (synthetic) | `packages/idp-provider/src/adapters/admin/` |
 
 ## Operating modes
 
