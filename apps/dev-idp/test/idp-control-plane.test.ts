@@ -118,4 +118,49 @@ describe('IdP control plane /api/v1/idp/*', () => {
     const evidenceBlob = JSON.stringify(evidence.json);
     expect(evidenceBlob).not.toMatch(/"password"\s*:|"otp"\s*:|"refreshToken"\s*:|"recoveryCode"\s*:/i);
   });
+
+  it('FINAL-GAP-07: recovery config, drill, and administrative recovery after failed synthetic transition', async () => {
+    const { tokens } = await opsLogin(h);
+    const cfg = await call(h, tokens.access_token, 'GET', '/api/v1/idp/recovery/config');
+    expect(cfg.status).toBe(200);
+    expect(cfg.json).toMatchObject({
+      evidence: 'BUILT',
+      keycloakCutover: 'off',
+      liveRealUserMigration: false,
+      cognitoDefaultPreserved: true,
+    });
+    expect(cfg.json.outOfBandBoundary?.kind).toBe('authorized_infrastructure_management');
+
+    const validated = await call(h, tokens.access_token, 'POST', '/api/v1/idp/recovery/validate', {});
+    expect(validated.status).toBe(200);
+    expect(validated.json.ok).toBe(true);
+
+    const drill = await call(h, tokens.access_token, 'POST', '/api/v1/idp/recovery/drill', {});
+    expect(drill.status).toBe(200);
+    expect(drill.json.ok).toBe(true);
+    expect(drill.json.liveCutoverClaimed).toBe(false);
+
+    const preflightBlocked = await call(h, tokens.access_token, 'POST', '/api/v1/idp/recovery/preflight', {
+      from: 'COGNITO_ONLY',
+      to: 'COEXISTENCE',
+      previousConfigRecoverable: false,
+    });
+    expect(preflightBlocked.status).toBe(200);
+    expect(preflightBlocked.json.ok).toBe(false);
+    expect(preflightBlocked.json.blockedCodes).toContain('PREVIOUS_CONFIG_NOT_RECOVERABLE');
+
+    const recovered = await call(h, tokens.access_token, 'POST', '/api/v1/idp/recovery/execute', {
+      failedMode: 'MIGRATION_IN_PROGRESS',
+      restoreMode: 'ROLLBACK_IN_PROGRESS',
+      assertedAuthenticator: 'infra_console_session',
+      reason: 'isolated synthetic transition failed',
+    });
+    expect(recovered.status).toBe(200);
+    expect(recovered.json).toMatchObject({
+      ok: true,
+      to: 'ROLLBACK_IN_PROGRESS',
+      liveCutoverClaimed: false,
+      outOfBandBoundary: 'authorized_infrastructure_management',
+    });
+  });
 });

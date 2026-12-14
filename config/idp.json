@@ -1160,6 +1160,39 @@
       "cognitoAdminTokenRef": "env:KX_COGNITO_ADMIN_TOKEN",
       "keycloakAdminTokenRef": "env:KX_KEYCLOAK_ADMIN_TOKEN"
     },
+    "adminRecovery": {
+      "$comment": "FINAL-GAP-07 / IDP-10 / IDP-L: administrative lockout prevention. Recovery principals use independent strong auth; not a permanent IdP backdoor. Out-of-band boundary = authorized infrastructure management. Cognito default; Keycloak cutover OFF; no live real-user migration.",
+      "policyVersion": "idp-admin-recovery-v1",
+      "cognitoDefaultPreserved": true,
+      "keycloakCutover": "off",
+      "liveRealUserMigration": false,
+      "minLivePrincipals": 2,
+      "maxDrillAgeDays": 30,
+      "lastSuccessfulDrillAt": null,
+      "outOfBandBoundary": {
+        "kind": "authorized_infrastructure_management",
+        "channels": ["opentofu_state", "cloud_console_break_glass", "passport_db_restore"],
+        "permanentBackdoorForbidden": true
+      },
+      "principals": [
+        {
+          "passportSub": "01RECOVERYPRINCIPAL000000001",
+          "label": "platform-owner-recovery-a",
+          "authenticators": ["hardware_webauthn", "totp_privileged"],
+          "roles": ["platform_owner"],
+          "expiresAt": null,
+          "approvalRef": "IDPAPR-01HZYXWVSRQPNMKJHGFEDCBAT0"
+        },
+        {
+          "passportSub": "01RECOVERYPRINCIPAL000000002",
+          "label": "steward-recovery-b",
+          "authenticators": ["infra_console_session", "totp_privileged"],
+          "roles": ["identity_provider_steward", "platform_owner"],
+          "expiresAt": null,
+          "approvalRef": "IDPAPR-01HZYXWVSRQPNMKJHGFEDCBAT1"
+        }
+      ]
+    },
     "globalTrustedIssuers": {
       "issuers": [
         "http://localhost:4400",

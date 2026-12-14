@@ -16,10 +16,11 @@ export type IdpApprovalKind =
   | 'mode_transition'
   | 'migration_execute'
   | 'migration_rollback'
-  | 'break_glass_review';
+  | 'break_glass_review'
+  | 'admin_recovery';
 
 export const IDP_APPROVAL_KINDS: readonly IdpApprovalKind[] = [
-  'config_activation', 'config_rollback', 'mode_transition', 'migration_execute', 'migration_rollback', 'break_glass_review',
+  'config_activation', 'config_rollback', 'mode_transition', 'migration_execute', 'migration_rollback', 'break_glass_review', 'admin_recovery',
 ];
 
 export const IDP_APPROVAL_POLICY = {
@@ -41,6 +42,7 @@ export const IDP_APPROVAL_PERMISSION: Record<IdpApprovalKind, IdentityProviderPe
   migration_execute: IDENTITY_PROVIDER_PERMISSIONS.MIGRATE_APPLY,
   migration_rollback: IDENTITY_PROVIDER_PERMISSIONS.ROLLBACK,
   break_glass_review: IDENTITY_PROVIDER_PERMISSIONS.ROLLBACK,
+  admin_recovery: IDENTITY_PROVIDER_PERMISSIONS.RECOVERY,
 };
 
 export const IDP_APPROVAL_ID_PATTERN = /^IDPAPR-[0-9A-HJKMNP-TV-Z]{26}$/;

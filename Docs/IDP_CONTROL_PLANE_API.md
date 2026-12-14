@@ -20,7 +20,7 @@ Base path: `/api/v1/idp/*`
 | Config lifecycle | `GET …/configs`, `POST …/configs/drafts`, `PATCH …/configs/{id}/draft`, `POST …/validate`, `…/connectivity`, `…/activate` |
 | Approvals | `GET|POST …/approvals`, `GET …/approvals/{id}`, `POST …/approvals/{id}/approve` |
 | Synthetic migration | `POST …/cohorts/synthetic`, `GET|POST …/migration/jobs`, `GET …/migration/jobs/{id}`, `POST …/migration/jobs/{id}/preview|execute|resume|retry|reconcile|rollback`, `GET …/migration/jobs/{id}/history|evidence`, `GET …/migration/readiness` |
-| Recovery | `POST …/modes/transition-execute`, `POST …/recovery/break-glass` |
+| Recovery (FINAL-GAP-07 / IDP-10 / IDP-L) | `POST …/modes/transition-execute` (gated by recovery preflight), `GET …/recovery/config`, `POST …/recovery/validate\|preflight\|drill\|execute`, `POST …/recovery/break-glass` — see [IDP_ADMIN_RECOVERY.md](IDP_ADMIN_RECOVERY.md) |
 
 Responses never include passwords, OTP secrets, signing keys, refresh tokens or recovery codes. Real-user migration remains `BLOCKED_FOUNDER`. There is no immediate switch toggle.
 

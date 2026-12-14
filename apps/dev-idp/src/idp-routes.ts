@@ -79,6 +79,11 @@ export async function handleIdpV1(d: ApiDeps, caller: Caller, req: IncomingMessa
   if (s.length === 7 && s[3] === 'migration' && s[4] === 'jobs' && s[6] === 'evidence' && m === 'GET') return ok(200, await cp.migrationEvidenceExport(actor, s[5]!));
   if (s.length === 5 && s[3] === 'modes' && s[4] === 'transition-execute' && m === 'POST') return ok(200, await cp.transitionModeExecute(actor, await json(req)));
   if (s.length === 5 && s[3] === 'recovery' && s[4] === 'break-glass' && m === 'POST') return ok(200, await cp.breakGlass(actor, await json(req)));
+  if (s.length === 5 && s[3] === 'recovery' && s[4] === 'config' && m === 'GET') return ok(200, cp.recoveryConfig(actor));
+  if (s.length === 5 && s[3] === 'recovery' && s[4] === 'validate' && m === 'POST') return ok(200, cp.validateRecovery(actor));
+  if (s.length === 5 && s[3] === 'recovery' && s[4] === 'preflight' && m === 'POST') return ok(200, await cp.recoveryPreflight(actor, await json(req)));
+  if (s.length === 5 && s[3] === 'recovery' && s[4] === 'drill' && m === 'POST') return ok(200, await cp.recoveryDrill(actor, await json(req)));
+  if (s.length === 5 && s[3] === 'recovery' && s[4] === 'execute' && m === 'POST') return ok(200, await cp.administrativeRecovery(actor, await json(req)));
   if (s.length === 4 && s[3] === 'audit' && m === 'GET') return ok(200, cp.auditRecent(actor));
 
   throw new HttpError(404, 'not_found');
