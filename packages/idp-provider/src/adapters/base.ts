@@ -182,10 +182,15 @@ export abstract class BaseIdpAdapter implements IdpProviderAdapter {
 
   async assessMigrationEligibility(canonicalSub: CanonicalSubjectId): Promise<MigrationEligibility> {
     this.requireCapability('migration_eligibility');
+    // Adapters expose the contract hook; the IDP-08 MigrationEngine owns dry-run /
+    // conflict / re-enroll assessment against synthetic snapshots. Without a cohort
+    // context the adapter reports "needs engine" rather than claiming eligibility.
     return {
       canonicalSub,
       eligible: false,
-      reasons: ['Wave 1: migration engine (IDP-08) not implemented; eligibility stub only'],
+      reasons: [
+        'Use MigrationEngine.dryRun / assessAccountEligibility with a synthetic snapshot; adapter alone does not migrate users',
+      ],
       sourceProvider: this.kind,
       targetProvider: this.kind === 'cognito' ? 'keycloak' : 'cognito',
     };

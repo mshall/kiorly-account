@@ -51,7 +51,10 @@ const COGNITO: Record<IdpCapability, Omit<CapabilityEntry, 'capability'>> = {
   mfa_verify: { support: 'native', notes: 'CUSTOM_AUTH / MFA challenge' },
   step_up: { support: 'compensating', notes: 'Passport step-up API + Cognito MFA; not a single Cognito step-up grant' },
   federation_external_mapping: { support: 'partial', notes: 'Cognito IdP federation + Passport federated_identities / provider bindings' },
-  migration_eligibility: { support: 'compensating', notes: 'Passport-owned eligibility; Cognito export attributes only (no password hashes needed for OTP users)' },
+  migration_eligibility: {
+    support: 'compensating',
+    notes: 'Passport-owned via IDP-08 MigrationEngine; Cognito attributes only — password hashes not exportable; no transparent migration',
+  },
   health_checks: { support: 'native', notes: 'DescribeUserPool / discovery GET' },
   capability_discovery: { support: 'native', notes: 'This matrix' },
   phone_otp_custom_auth: { support: 'native', notes: 'CUSTOM_AUTH Lambda + @kiorly/otp-sender (KA-02)' },
@@ -79,7 +82,10 @@ const KEYCLOAK: Record<IdpCapability, Omit<CapabilityEntry, 'capability'>> = {
   mfa_verify: { support: 'native', notes: 'Built-in authenticators' },
   step_up: { support: 'native', notes: 'ACR / loa + authentication flows' },
   federation_external_mapping: { support: 'native', notes: 'Identity brokering; Passport still owns canonical sub' },
-  migration_eligibility: { support: 'compensating', notes: 'Passport-owned; Keycloak import tools are operator-run (IDP-08)' },
+  migration_eligibility: {
+    support: 'compensating',
+    notes: 'Passport-owned via IDP-08 MigrationEngine (synthetic dry-run / re-enroll); no transparent password migration',
+  },
   health_checks: { support: 'native', notes: 'Health + realm discovery' },
   capability_discovery: { support: 'native', notes: 'This matrix' },
   phone_otp_custom_auth: { support: 'partial', notes: 'Requires custom authenticator SPI + same OTP channel contract; not out of the box' },

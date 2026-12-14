@@ -20,6 +20,7 @@ Evidence labels: **BUILT** (contracts + unit tests in `@kiorly/idp-provider`). *
 | Config model (IDP-03) | `packages/idp-provider/src/config.ts` + `config/idp.json` → `multiProvider` |
 | Canonical mapping sketch (IDP-02) | `packages/idp-provider/src/identity-mapping.ts` |
 | Permissions (IDP-06) | `packages/idp-provider/src/permissions.ts` |
+| Migration engine (IDP-08) | `packages/idp-provider/src/migration/` — see [IDP_MIGRATION_ENGINE.md](IDP_MIGRATION_ENGINE.md) |
 
 ## Operating modes
 
@@ -40,14 +41,14 @@ Do not cite either column as full parity.
 ## Rollback notes
 
 1. Stay on / return to `COGNITO_ONLY` or `COEXISTENCE` via allowed transitions only.
-2. `ROLLBACK_IN_PROGRESS` keeps Cognito primary; drain Keycloak cohorts explicitly (IDP-08 engine — not Wave 1).
+2. `ROLLBACK_IN_PROGRESS` keeps Cognito primary; drain Keycloak cohorts explicitly via IDP-08 job + IDP-11 rollback snapshots (planning only; no live cutover claim).
 3. Never delete Cognito user pools as part of an incomplete migration.
 4. Trusted issuer allow-lists must be narrowed carefully so already-issued Cognito tokens keep validating during rollback.
 
-## What Wave 1 does **not** deliver
+## What Wave 1 + IDP-08 do **not** deliver
 
 - **IDP-05** Control Center / Passport UI for provider ops.
-- **IDP-08** migration engine (rehearsal, dual-write, cutover jobs).
+- Live migration of real users, production IdP activation, or transparent password/MFA transfer (**BLOCKED_FOUNDER** / not claimed).
 - **K01–K20** Keycloak acceptance cases from packaging work — remain NOT RUN / BLOCKED until a non-cutover Keycloak track is approved separately.
 - Live DNS, tofu apply, or production issuer changes.
 
