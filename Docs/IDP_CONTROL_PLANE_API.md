@@ -16,10 +16,13 @@ Base path: `/api/v1/idp/*`
 | Area | Methods |
 |---|---|
 | Health / summary / capabilities / modes | `GET …/health`, `summary`, `capabilities`, `modes` |
+| Provider management (FINAL-GAP-09) | `GET …/provider-management` — active provider/scope, mode, config versions, issuer/client (secret refs), capability differences, MFA policy summary, migration readiness, pending approvals, previous config, recovery |
 | Config lifecycle | `GET …/configs`, `POST …/configs/drafts`, `PATCH …/configs/{id}/draft`, `POST …/validate`, `…/connectivity`, `…/activate` |
 | Approvals | `GET|POST …/approvals`, `GET …/approvals/{id}`, `POST …/approvals/{id}/approve` |
-| Synthetic migration | `POST …/cohorts/synthetic`, `POST …/migration/jobs`, `POST …/migration/jobs/{id}/preview|execute|rollback` |
+| Synthetic migration | `POST …/cohorts/synthetic`, `GET|POST …/migration/jobs`, `GET …/migration/jobs/{id}`, `POST …/migration/jobs/{id}/preview|execute|resume|retry|reconcile|rollback`, `GET …/migration/jobs/{id}/history|evidence`, `GET …/migration/readiness` |
 | Recovery | `POST …/modes/transition-execute`, `POST …/recovery/break-glass` |
+
+Responses never include passwords, OTP secrets, signing keys, refresh tokens or recovery codes. Real-user migration remains `BLOCKED_FOUNDER`. There is no immediate switch toggle.
 
 Client bodies must **not** include maker/checker/approval/role fields (`CLIENT_SUPPLIED_TRUST_FIELD`).
 
