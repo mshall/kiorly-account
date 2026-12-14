@@ -15,6 +15,7 @@ import { OpsLinksPage } from './pages/OpsLinks';
 import { OpsMfaPage } from './pages/OpsMfa';
 import { OpsLimitsPage } from './pages/OpsLimits';
 import { OpsKiorlyRolesPage } from './pages/OpsKiorlyRoles';
+import { OpsIdpPage } from './pages/OpsIdp';
 import { OrgsPage } from './pages/Orgs';
 import { PrivacyPage } from './pages/Privacy';
 import { AppsPage } from './pages/Apps';
@@ -56,6 +57,7 @@ const NAV: Array<{ to: string; key: TKey; ops?: boolean }> = [
   { to: '/account', key: 'nav.home' }, { to: '/account/security', key: 'nav.security' }, { to: '/account/family', key: 'nav.family' },
   { to: '/account/linked', key: 'nav.linked' }, { to: '/account/orgs', key: 'nav.orgs' }, { to: '/account/workspaces', key: 'nav.workspaces' }, { to: '/account/privacy', key: 'nav.privacy' },
   { to: '/account/apps', key: 'nav.apps' }, { to: '/account/ops/links', key: 'nav.ops', ops: true }, { to: '/account/ops/mfa', key: 'nav.mfa', ops: true }, { to: '/account/ops/limits', key: 'nav.limits', ops: true }, { to: '/account/ops/kiorly-roles', key: 'nav.kiorlyRoles', ops: true },
+  { to: '/account/ops/idp', key: 'nav.idp', ops: true },
 ];
 
 function Shell({ children }: { children: ReactNode }) {
@@ -103,6 +105,7 @@ function Routes() {
     case '/account/ops/mfa': return <OpsMfaPage />;
     case '/account/ops/limits': return <OpsLimitsPage />;
     case '/account/ops/kiorly-roles': return <OpsKiorlyRolesPage />;
+    case '/account/ops/idp': return <OpsIdpPage />;
     default: return <div className="card hero-card kx-404"><div className="hero"><span aria-hidden="true"><PulseLine size={24} label="" /></span><h1>404</h1><p className="lead">{t('app.notFound')}</p><Link to="/account" className="btn btn-primary">{t('nav.home')}</Link></div></div>;
   }
 }

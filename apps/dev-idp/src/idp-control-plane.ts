@@ -1,0 +1,537 @@
+/**
+ * Passport IdP control plane (CLOSE-009/010): system of record for provider configs, modes, approvals, synthetic migration.
+ */
+import { randomUUID, timingSafeEqual } from 'node:crypto';
+import { readFileSync } from 'node:fs';
+import path from 'node:path';
+import { ulid } from 'ulid';
+import {
+  type DurableIdpPersistence,
+  IDP_APPROVAL_KINDS,
+  IDP_APPROVAL_POLICY,
+  MigrationEngine,
+  assertModeTransition,
+  checkIdpApprovalForExecution,
+  discoveryUrlFor,
+  findClientTrustFields,
+  getAuthRoutingPolicy,
+  hasIdentityProviderPermission,
+  IDENTITY_PROVIDER_PERMISSIONS,
+  isFounderOnlyIdpEnvironment,
+  isValidConfigTransition,
+  parseMultiProviderConfig,
+  payloadDigest,
+  REAL_USER_MIGRATION_GATE,
+  safeFetchJson,
+  summarizeCompatibility,
+  planRollbackFromSnapshot,
+  validateProviderDraft,
+  type IdpApprovalKind,
+  type IdpOperatingMode,
+  type ProviderConfigBody,
+} from '@kiorly/idp-provider';
+import type { Account } from './accounts.js';
+import { REPO_ROOT } from './config.js';
+import { HttpError, nowDate, type Ctx, type Deployment } from './services.js';
+import type { Pool } from './db.js';
+
+export const IDP_SERVICE_KEY_HEADER = 'x-kiorly-idp-service';
+export const IDP_SERVICE_SECRET_HEADER = 'x-kiorly-idp-service-key';
+
+export type IdpScope = { kind: 'environment' | 'market' | 'population'; key: string };
+
+const CONFIG_ID_RE = /^IDPCFG-[0-9A-HJKMNP-TV-Z]{26}$/;
+const APPROVAL_ID_RE = /^IDPAPR-[0-9A-HJKMNP-TV-Z]{26}$/;
+const COHORT_ID_RE = /^IDPCOH-[0-9A-HJKMNP-TV-Z]{26}$/;
+const DIGEST_RE = /^[0-9a-f]{64}$/;
+
+function defaultScope(dep: Deployment): IdpScope {
+  return { kind: 'environment', key: dep.environment };
+}
+
+function loadMultiProvider() {
+  const raw = JSON.parse(readFileSync(path.join(REPO_ROOT, 'config/idp.json'), 'utf8')) as { multiProvider?: unknown };
+  return parseMultiProviderConfig(raw.multiProvider ?? { schemaVersion: 1, defaultOperatingMode: 'COGNITO_ONLY', scopes: [] });
+}
+
+function configDigest(body: ProviderConfigBody): string {
+  return payloadDigest(body);
+}
+
+function newId(prefix: string): string {
+  return `${prefix}-${ulid()}`;
+}
+
+function refuseTrust(body: unknown): void {
+  const fields = findClientTrustFields(body);
+  if (fields.length) throw new HttpError(400, 'CLIENT_SUPPLIED_TRUST_FIELD', { fields });
+}
+
+function requirePerm(actor: Account, perm: (typeof IDENTITY_PROVIDER_PERMISSIONS)[keyof typeof IDENTITY_PROVIDER_PERMISSIONS]): void {
+  if (!hasIdentityProviderPermission({ roles: actor.roles }, perm)) throw new HttpError(403, 'IDP_PERMISSION_DENIED', { permission: perm });
+}
+
+export class IdpControlPlane {
+  private readonly mp = loadMultiProvider();
+  private engine: MigrationEngine | null = null;
+
+  constructor(
+    private readonly c: Ctx,
+    readonly persistence: DurableIdpPersistence,
+    private readonly serviceKeys: ReadonlyMap<string, string>,
+    private readonly allowInsecureLoopback: boolean,
+  ) {}
+
+  private pool(): Pool {
+    return this.c.pool;
+  }
+
+  private scope(): IdpScope {
+    return defaultScope(this.c.deployment);
+  }
+
+  private outboundHosts(): string[] {
+    const raw = (process.env.KX_IDP_OUTBOUND_ALLOW_HOSTS ?? 'localhost,127.0.0.1,[::1]').split(',').map((h) => h.trim()).filter(Boolean);
+    return raw;
+  }
+
+  private migrationEngine(): MigrationEngine {
+    if (this.engine) return this.engine;
+    const mp = this.mp;
+    const scope = this.scope();
+    const prov = mp.scopes.find((s) => s.scope === scope.kind && s.key === scope.key);
+    const issuers = { cognito: prov?.providers.find((p) => p.kind === 'cognito')?.issuer ?? 'http://localhost:4400', keycloak: prov?.providers.find((p) => p.kind === 'keycloak')?.issuer ?? 'http://127.0.0.1:8088/realms/kiorly-consumer' };
+    this.engine = new MigrationEngine({
+      registry: this.persistence.registry,
+      jobs: this.persistence.jobs,
+      audit: this.persistence.audit,
+      reenroll: this.persistence.reenroll,
+      rollback: this.persistence.rollback,
+      lifecycle: this.persistence.lifecycle,
+      targetIssuers: issuers,
+    });
+    return this.engine;
+  }
+
+  assertServiceAttestation(req: { headers: Record<string, string | string[] | undefined> }, clientId: string): void {
+    if (!this.serviceKeys.size) return;
+    if (clientId === 'kiorex-passport-web') return;
+    const svc = String(req.headers[IDP_SERVICE_KEY_HEADER] ?? '');
+    const key = String(req.headers[IDP_SERVICE_SECRET_HEADER] ?? '');
+    const expect = this.serviceKeys.get(svc);
+    if (!expect) throw new HttpError(403, 'IDP_SERVICE_ATTESTATION_REQUIRED');
+    const a = Buffer.from(expect);
+    const b = Buffer.from(key);
+    if (a.length !== b.length || !timingSafeEqual(a, b)) throw new HttpError(403, 'IDP_SERVICE_ATTESTATION_INVALID');
+  }
+
+  async ensureModeRow(): Promise<IdpOperatingMode> {
+    const sc = this.scope();
+    const r = await this.pool().query<{ mode: string }>(`SELECT mode FROM idp_operating_modes WHERE scope_kind=$1 AND scope_key=$2`, [sc.kind, sc.key]);
+    if (r.rows[0]?.mode) return r.rows[0].mode as IdpOperatingMode;
+    const mode = this.mp.defaultOperatingMode;
+    await this.pool().query(
+      `INSERT INTO idp_operating_modes (scope_kind, scope_key, mode, updated_by) VALUES ($1,$2,$3,'system') ON CONFLICT DO NOTHING`,
+      [sc.kind, sc.key, mode],
+    );
+    return mode;
+  }
+
+  async health() {
+    const mode = await this.ensureModeRow();
+    const sc = this.scope();
+    const configs = await this.pool().query(`SELECT provider, state, revision FROM idp_provider_configs WHERE scope_kind=$1 AND scope_key=$2 ORDER BY provider, revision DESC`, [sc.kind, sc.key]);
+    return {
+      evidence: 'BUILT',
+      persistence: 'passport_db',
+      realUserMigrationGate: REAL_USER_MIGRATION_GATE,
+      allowRealUsers: false,
+      cognitoForcedCutover: false,
+      scope: sc,
+      operatingMode: mode,
+      routing: getAuthRoutingPolicy(mode),
+      providerRevisions: configs.rows,
+      approvalsPolicy: IDP_APPROVAL_POLICY.version,
+    };
+  }
+
+  async summary(actor: Account) {
+    requirePerm(actor, IDENTITY_PROVIDER_PERMISSIONS.VIEW);
+    const mode = await this.ensureModeRow();
+    return {
+      operatingMode: mode,
+      compatibility: summarizeCompatibility('cognito->keycloak'),
+      capabilities: summarizeCompatibility('keycloak->cognito'),
+      approvalKinds: IDP_APPROVAL_KINDS,
+      me: { sub: actor.sub, roles: actor.roles },
+    };
+  }
+
+  capabilities(actor: Account) {
+    requirePerm(actor, IDENTITY_PROVIDER_PERMISSIONS.VIEW);
+    const roles = actor.roles;
+    const h = (p: (typeof IDENTITY_PROVIDER_PERMISSIONS)[keyof typeof IDENTITY_PROVIDER_PERMISSIONS]) => hasIdentityProviderPermission({ roles }, p);
+    return {
+      view: h(IDENTITY_PROVIDER_PERMISSIONS.VIEW),
+      configure: h(IDENTITY_PROVIDER_PERMISSIONS.CONFIGURE),
+      modeTransition: h(IDENTITY_PROVIDER_PERMISSIONS.MODE_TRANSITION),
+      migratePlan: h(IDENTITY_PROVIDER_PERMISSIONS.MIGRATE_PLAN),
+      migrateApply: h(IDENTITY_PROVIDER_PERMISSIONS.MIGRATE_APPLY),
+      rollback: h(IDENTITY_PROVIDER_PERMISSIONS.ROLLBACK),
+      healthRead: h(IDENTITY_PROVIDER_PERMISSIONS.HEALTH_READ),
+      bindingManage: h(IDENTITY_PROVIDER_PERMISSIONS.BINDING_MANAGE),
+    };
+  }
+
+  async listConfigs(actor: Account) {
+    requirePerm(actor, IDENTITY_PROVIDER_PERMISSIONS.VIEW);
+    const sc = this.scope();
+    const rows = await this.pool().query(
+      `SELECT id, provider, revision, state, config_digest AS "configDigest", maker_sub AS "makerSub", checker_sub AS "checkerSub", updated_at AS "updatedAt"
+       FROM idp_provider_configs WHERE scope_kind=$1 AND scope_key=$2 ORDER BY provider, revision DESC`,
+      [sc.kind, sc.key],
+    );
+    return { configs: rows.rows };
+  }
+
+  async createDraft(actor: Account, body: Record<string, unknown>) {
+    refuseTrust(body);
+    requirePerm(actor, IDENTITY_PROVIDER_PERMISSIONS.CONFIGURE);
+    const raw = body.config;
+    const v = validateProviderDraft(raw, { allowInsecureLoopback: this.allowInsecureLoopback });
+    if (!v.ok || !v.config) throw new HttpError(400, 'CONFIG_INVALID', { errors: v.errors, warnings: v.warnings });
+    const sc = this.scope();
+    const rev = await this.pool().query<{ n: number }>(
+      `SELECT COALESCE(MAX(revision),0)+1 AS n FROM idp_provider_configs WHERE scope_kind=$1 AND scope_key=$2 AND provider=$3`,
+      [sc.kind, sc.key, v.config.kind],
+    );
+    const revision = Number(rev.rows[0]?.n ?? 1);
+    const id = newId('IDPCFG');
+    const digest = configDigest(v.config);
+    await this.pool().query(
+      `INSERT INTO idp_provider_configs (id, scope_kind, scope_key, provider, revision, state, config, config_digest, maker_sub)
+       VALUES ($1,$2,$3,$4,$5,'DRAFT',$6,$7,$8)`,
+      [id, sc.kind, sc.key, v.config.kind, revision, v.config, digest, actor.sub],
+    );
+    await this.c.audit.record('idp.config.draft_created', actor.sub, { id, provider: v.config.kind, revision });
+    return { id, provider: v.config.kind, revision, state: 'DRAFT', configDigest: digest, warnings: v.warnings };
+  }
+
+  async patchDraft(actor: Account, id: string, body: Record<string, unknown>) {
+    refuseTrust(body);
+    requirePerm(actor, IDENTITY_PROVIDER_PERMISSIONS.CONFIGURE);
+    if (!CONFIG_ID_RE.test(id)) throw new HttpError(404, 'CONFIG_UNKNOWN');
+    const row = await this.getConfigRow(id, true);
+    if (!['DRAFT', 'VALIDATED'].includes(row.state)) throw new HttpError(409, 'CONFIG_NOT_EDITABLE');
+    const v = validateProviderDraft(body.config ?? row.config, { allowInsecureLoopback: this.allowInsecureLoopback });
+    if (!v.ok || !v.config) throw new HttpError(400, 'CONFIG_INVALID', { errors: v.errors });
+    const digest = configDigest(v.config);
+    const nextState = row.state === 'VALIDATED' ? 'DRAFT' : row.state;
+    await this.pool().query(
+      `UPDATE idp_provider_configs SET config=$2, config_digest=$3, state=$4, maker_sub=$5, updated_at=now() WHERE id=$1`,
+      [id, v.config, digest, nextState, actor.sub],
+    );
+    return { id, state: nextState, configDigest: digest };
+  }
+
+  private async getConfigRow(id: string, lock = false) {
+    const q = `SELECT id, scope_kind, scope_key, provider, revision, state, config, config_digest, maker_sub, checker_sub FROM idp_provider_configs WHERE id=$1`;
+    const client = lock ? await this.pool().connect() : null;
+    try {
+      const res = client ? await client.query(q + ' FOR UPDATE', [id]) : await this.pool().query(q, [id]);
+      const row = res.rows[0] as { id: string; scope_kind: string; scope_key: string; provider: string; revision: number; state: string; config: ProviderConfigBody; config_digest: string; maker_sub: string | null; checker_sub: string | null } | undefined;
+      if (!row) throw new HttpError(404, 'CONFIG_UNKNOWN');
+      return row;
+    } finally {
+      if (client) client.release();
+    }
+  }
+
+  async validateConfig(actor: Account, id: string) {
+    requirePerm(actor, IDENTITY_PROVIDER_PERMISSIONS.CONFIGURE);
+    const row = await this.getConfigRow(id);
+    const v = validateProviderDraft(row.config, { allowInsecureLoopback: this.allowInsecureLoopback });
+    if (!v.ok) throw new HttpError(400, 'CONFIG_INVALID', { errors: v.errors });
+    if (!isValidConfigTransition(row.state as 'DRAFT', 'VALIDATED')) throw new HttpError(409, 'CONFIG_STATE_INVALID');
+    await this.pool().query(`UPDATE idp_provider_configs SET state='VALIDATED', updated_at=now() WHERE id=$1`, [id]);
+    return { id, state: 'VALIDATED', configDigest: row.config_digest, warnings: v.warnings };
+  }
+
+  async connectivity(actor: Account, id: string) {
+    requirePerm(actor, IDENTITY_PROVIDER_PERMISSIONS.HEALTH_READ);
+    const row = await this.getConfigRow(id);
+    const url = discoveryUrlFor(row.config);
+    const policy = { allowHttp: this.allowInsecureLoopback, allowPrivateHosts: this.outboundHosts() };
+    const { status, json } = await safeFetchJson<{ issuer?: string }>(url, policy);
+    const issuerOk = json && json.issuer === row.config.issuer;
+    const connectivity = { status, issuerOk, checkedAt: new Date().toISOString() };
+    await this.pool().query(`UPDATE idp_provider_configs SET connectivity=$2::jsonb, updated_at=now() WHERE id=$1`, [id, connectivity]);
+    if (!issuerOk) throw new HttpError(502, 'CONNECTIVITY_ISSUER_MISMATCH', { connectivity });
+    return { id, connectivity };
+  }
+
+  async requestApproval(actor: Account, kind: IdpApprovalKind, subjectRef: string, payload: unknown) {
+    refuseTrust(payload as Record<string, unknown>);
+    const perm = kind === 'migration_execute' ? IDENTITY_PROVIDER_PERMISSIONS.MIGRATE_APPLY : kind === 'mode_transition' ? IDENTITY_PROVIDER_PERMISSIONS.MODE_TRANSITION : IDENTITY_PROVIDER_PERMISSIONS.CONFIGURE;
+    requirePerm(actor, perm);
+    const digest = payloadDigest(payload);
+    const id = newId('IDPAPR');
+    const exp = new Date(this.c.now() * 1000 + IDP_APPROVAL_POLICY.ttlSeconds * 1000);
+    await this.pool().query(
+      `INSERT INTO idp_change_approvals (id, kind, subject_ref, payload_digest, requested_by, target_environment, identity_realm, policy_version, expires_at)
+       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9)`,
+      [id, kind, subjectRef, digest, actor.sub, this.c.deployment.environment, this.c.deployment.identityRealm, IDP_APPROVAL_POLICY.version, exp],
+    );
+    await this.c.audit.record('idp.approval.requested', actor.sub, { id, kind, subjectRef, payloadDigest: digest });
+    return { id, kind, subjectRef, payloadDigest: digest, status: 'pending', expiresAt: exp.toISOString() };
+  }
+
+  async approve(actor: Account, id: string, body: Record<string, unknown>) {
+    refuseTrust(body);
+    if (!APPROVAL_ID_RE.test(id)) throw new HttpError(404, 'APPROVAL_UNKNOWN');
+    const digest = typeof body.payloadDigest === 'string' ? body.payloadDigest.trim() : '';
+    if (!DIGEST_RE.test(digest)) throw new HttpError(400, 'PAYLOAD_DIGEST_REQUIRED');
+    if (!hasIdentityProviderPermission({ roles: actor.roles }, IDENTITY_PROVIDER_PERMISSIONS.CONFIGURE) && !hasIdentityProviderPermission({ roles: actor.roles }, IDENTITY_PROVIDER_PERMISSIONS.ROLLBACK)) {
+      throw new HttpError(403, 'APPROVER_UNAUTHORIZED');
+    }
+    const client = await this.pool().connect();
+    try {
+      await client.query('BEGIN');
+      const res = await client.query(`SELECT * FROM idp_change_approvals WHERE id=$1 FOR UPDATE`, [id]);
+      const rec = res.rows[0];
+      if (!rec) throw new HttpError(404, 'APPROVAL_UNKNOWN');
+      if (rec.requested_by === actor.sub) throw new HttpError(403, 'SELF_APPROVAL_FORBIDDEN');
+      if (rec.status !== 'pending') throw new HttpError(409, 'APPROVAL_NOT_PENDING');
+      if (rec.payload_digest !== digest) throw new HttpError(409, 'PAYLOAD_CHANGED_SINCE_APPROVAL');
+      await client.query(`UPDATE idp_change_approvals SET status='approved', approved_by=$2, decided_at=$3 WHERE id=$1`, [id, actor.sub, nowDate(this.c)]);
+      await client.query('COMMIT');
+    } catch (e) {
+      await client.query('ROLLBACK').catch(() => undefined);
+      throw e;
+    } finally {
+      client.release();
+    }
+    await this.c.audit.record('idp.approval.approved', actor.sub, { id, payloadDigest: digest });
+    return this.getApproval(id);
+  }
+
+  async getApproval(id: string) {
+    const res = await this.pool().query(`SELECT id, kind, subject_ref AS "subjectRef", payload_digest AS "payloadDigest", requested_by AS "requestedBy", approved_by AS "approvedBy", status, execution_status AS "executionStatus", expires_at AS "expiresAt" FROM idp_change_approvals WHERE id=$1`, [id]);
+    if (!res.rows[0]) throw new HttpError(404, 'APPROVAL_UNKNOWN');
+    return res.rows[0];
+  }
+
+  async listApprovals(actor: Account) {
+    requirePerm(actor, IDENTITY_PROVIDER_PERMISSIONS.VIEW);
+    const res = await this.pool().query(
+      `SELECT id, kind, subject_ref AS "subjectRef", status, execution_status AS "executionStatus", expires_at AS "expiresAt" FROM idp_change_approvals ORDER BY created_at DESC LIMIT 100`,
+    );
+    return { approvals: res.rows, policy: IDP_APPROVAL_POLICY };
+  }
+
+  private async loadApprovalForExecution(id: string, kind: IdpApprovalKind, subjectRef: string, digest: string) {
+    const res = await this.pool().query(`SELECT * FROM idp_change_approvals WHERE id=$1`, [id]);
+    const row = res.rows[0];
+    if (!row) throw new HttpError(404, 'APPROVAL_UNKNOWN');
+    const rec = {
+      id: row.id as string,
+      kind: row.kind as IdpApprovalKind,
+      subjectRef: row.subject_ref as string,
+      payloadDigest: row.payload_digest as string,
+      requestedBy: row.requested_by as string,
+      approvedBy: row.approved_by as string | null,
+      status: row.status as 'pending' | 'approved' | 'rejected' | 'revoked',
+      executionStatus: row.execution_status as 'not_executed' | 'executed',
+      targetEnvironment: row.target_environment,
+      identityRealm: row.identity_realm,
+      policyVersion: row.policy_version,
+      expiresAt: new Date(row.expires_at),
+    };
+    const check = checkIdpApprovalForExecution(rec, { kind, subjectRef, currentPayloadDigest: digest, environment: this.c.deployment.environment, identityRealm: this.c.deployment.identityRealm, now: nowDate(this.c) });
+    if (!check.ok) throw new HttpError(check.status, check.code, { detail: check.message });
+    return row;
+  }
+
+  async activateConfig(actor: Account, id: string, body: Record<string, unknown>) {
+    refuseTrust(body);
+    requirePerm(actor, IDENTITY_PROVIDER_PERMISSIONS.CONFIGURE);
+    const approvalId = String(body.approvalId ?? '');
+    const row = await this.getConfigRow(id);
+    const subjectRef = `config:${id}`;
+    const digest = payloadDigest({ action: 'activate', configId: id, configDigest: row.config_digest });
+    await this.loadApprovalForExecution(approvalId, 'config_activation', subjectRef, digest);
+    await this.pool().query(`UPDATE idp_provider_configs SET state='SUPERSEDED', updated_at=now() WHERE scope_kind=$1 AND scope_key=$2 AND provider=$3 AND state IN ('ACTIVE','PAUSED')`, [row.scope_kind, row.scope_key, row.provider]);
+    await this.pool().query(`UPDATE idp_provider_configs SET state='ACTIVE', checker_sub=$2, updated_at=now() WHERE id=$1`, [id, actor.sub]);
+    const consumed = await this.pool().query(
+      `UPDATE idp_change_approvals SET execution_status='executed', executed_at=$2 WHERE id=$1 AND execution_status='not_executed'`,
+      [approvalId, nowDate(this.c)],
+    );
+    if (consumed.rowCount !== 1) throw new HttpError(409, 'APPROVAL_CONSUMED');
+    await this.c.audit.record('idp.config.activated', actor.sub, { id, approvalId });
+    return { id, state: 'ACTIVE' };
+  }
+
+  async createSyntheticCohort(actor: Account, body: Record<string, unknown>) {
+    refuseTrust(body);
+    requirePerm(actor, IDENTITY_PROVIDER_PERMISSIONS.MIGRATE_PLAN);
+    const source = body.sourceProvider === 'keycloak' ? 'keycloak' : 'cognito';
+    const count = Math.min(50, Math.max(1, Number(body.count ?? 3)));
+    const id = newId('IDPCOH');
+    const mp = this.mp;
+    const prov = mp.scopes.find((s) => s.scope === 'environment' && s.key === this.c.deployment.environment) ?? mp.scopes[0];
+    const issuer = prov?.providers.find((p) => p.kind === source)?.issuer ?? (source === 'cognito' ? 'http://localhost:4400' : 'http://127.0.0.1:8088/realms/kiorly-consumer');
+    await this.pool().query(`INSERT INTO idp_synthetic_cohorts (id, label, source_provider, created_by) VALUES ($1,$2,$3,$4)`, [id, String(body.label ?? 'synthetic-rehearsal'), source, actor.sub]);
+    const accounts: Array<{ canonicalSub: string; sourceSubject: string }> = [];
+    for (let i = 0; i < count; i++) {
+      const canonicalSub = `synth-${randomUUID()}`;
+      const sourceSubject = `synth-${source}-${i + 1}-${canonicalSub.slice(0, 8)}`;
+      await this.persistence.registry.createIdentity({ sub: canonicalSub });
+      await this.persistence.registry.linkBinding(canonicalSub, { issuer, subject: sourceSubject, provider: source, status: 'active' });
+      await this.pool().query(
+        `INSERT INTO idp_synthetic_cohort_accounts (cohort_id, canonical_sub, source_issuer, source_subject) VALUES ($1,$2,$3,$4)`,
+        [id, canonicalSub, issuer, sourceSubject],
+      );
+      accounts.push({ canonicalSub, sourceSubject });
+    }
+    return { id, sourceProvider: source, count: accounts.length, accounts };
+  }
+
+  async createMigrationJob(actor: Account, body: Record<string, unknown>) {
+    refuseTrust(body);
+    requirePerm(actor, IDENTITY_PROVIDER_PERMISSIONS.MIGRATE_PLAN);
+    const cohortId = String(body.cohortId ?? '');
+    if (!COHORT_ID_RE.test(cohortId)) throw new HttpError(400, 'COHORT_REQUIRED');
+    const direction = body.direction === 'keycloak_to_cognito' ? 'keycloak_to_cognito' : 'cognito_to_keycloak';
+    const source = direction === 'cognito_to_keycloak' ? 'cognito' : 'keycloak';
+    const target = direction === 'cognito_to_keycloak' ? 'keycloak' : 'cognito';
+    const job = await this.migrationEngine().createJob({ sourceProvider: source, targetProvider: target, batchSize: Number(body.batchSize ?? 25) });
+    await this.pool().query(`INSERT INTO idp_migration_job_links (job_id, cohort_id) VALUES ($1,$2) ON CONFLICT DO NOTHING`, [job.id, cohortId]);
+    return { jobId: job.id, direction, status: job.status };
+  }
+
+  async migrationPreview(actor: Account, jobId: string) {
+    requirePerm(actor, IDENTITY_PROVIDER_PERMISSIONS.MIGRATE_PLAN);
+    const accounts = await this.cohortSnapshotsForJob(jobId);
+    const report = await this.migrationEngine().dryRun(jobId, accounts);
+    return report;
+  }
+
+  private async cohortSnapshotsForJob(jobId: string) {
+    const link = await this.pool().query<{ cohort_id: string }>(`SELECT cohort_id FROM idp_migration_job_links WHERE job_id=$1`, [jobId]);
+    const cohortId = link.rows[0]?.cohort_id;
+    if (!cohortId) throw new HttpError(400, 'JOB_COHORT_MISSING');
+    const rows = await this.pool().query<{ canonical_sub: string; source_issuer: string; source_subject: string; profile: Record<string, unknown> }>(
+      `SELECT canonical_sub, source_issuer, source_subject, profile FROM idp_synthetic_cohort_accounts WHERE cohort_id=$1`,
+      [cohortId],
+    );
+    const job = await this.persistence.jobs.get(jobId);
+    if (!job) throw new HttpError(404, 'JOB_UNKNOWN');
+    return rows.rows.map((r) => ({
+      canonicalSub: r.canonical_sub,
+      kind: 'passwordless_phone' as const,
+      sourceProvider: job.sourceProvider,
+      sourceIssuer: r.source_issuer,
+      sourceSubject: r.source_subject,
+      hasPassword: false,
+      hasTotp: false,
+      hasPasskey: false,
+      isRealUser: false,
+    }));
+  }
+
+  async migrationExecute(actor: Account, jobId: string, body: Record<string, unknown>) {
+    refuseTrust(body);
+    requirePerm(actor, IDENTITY_PROVIDER_PERMISSIONS.MIGRATE_APPLY);
+    if (isFounderOnlyIdpEnvironment(this.c.deployment.environment)) {
+      throw new HttpError(403, 'FOUNDER_ENVIRONMENT_BLOCKED', { detail: 'synthetic migration execute is refused in founder-only environments' });
+    }
+    const approvalId = String(body.approvalId ?? '');
+    const digest = payloadDigest({ action: 'migration_execute', jobId });
+    await this.loadApprovalForExecution(approvalId, 'migration_execute', `job:${jobId}`, digest);
+    const accounts = await this.cohortSnapshotsForJob(jobId);
+    const job = await this.migrationEngine().runBatch(jobId, accounts);
+    const consumed = await this.pool().query(
+      `UPDATE idp_change_approvals SET execution_status='executed', executed_at=$2 WHERE id=$1 AND execution_status='not_executed'`,
+      [approvalId, nowDate(this.c)],
+    );
+    if (consumed.rowCount !== 1) throw new HttpError(409, 'APPROVAL_CONSUMED');
+    await this.pool().query(`UPDATE idp_migration_job_links SET approval_id=$2 WHERE job_id=$1`, [jobId, approvalId]);
+    await this.c.audit.record('idp.migration.batch_executed', actor.sub, { jobId, approvalId, status: job.status, progress: job.progress });
+    return job;
+  }
+
+  async migrationRollback(actor: Account, jobId: string, body: Record<string, unknown>) {
+    refuseTrust(body);
+    requirePerm(actor, IDENTITY_PROVIDER_PERMISSIONS.ROLLBACK);
+    const approvalId = String(body.approvalId ?? '');
+    const digest = payloadDigest({ action: 'migration_rollback', jobId });
+    await this.loadApprovalForExecution(approvalId, 'migration_rollback', `job:${jobId}`, digest);
+    const snap = await this.persistence.rollback.getByJob(jobId);
+    if (!snap) throw new HttpError(404, 'ROLLBACK_SNAPSHOT_MISSING');
+    const plan = planRollbackFromSnapshot(snap);
+    const job = await this.persistence.jobs.get(jobId);
+    if (job) {
+      const targetIssuer = this.migrationEngine().targetIssuers[job.targetProvider];
+      for (const item of job.items) {
+        if (item.targetSubject) {
+          await this.persistence.registry.setBindingStatus(targetIssuer, item.targetSubject, 'suspended');
+        }
+      }
+      await this.persistence.jobs.setStatus(jobId, 'cancelled');
+    }
+    await this.pool().query(`UPDATE idp_change_approvals SET execution_status='executed', executed_at=$2 WHERE id=$1`, [approvalId, nowDate(this.c)]);
+    await this.c.audit.record('idp.migration.rolled_back', actor.sub, { jobId, approvalId, mode: plan.toMode });
+    return { jobId, plan };
+  }
+
+  async modes(actor: Account) {
+    requirePerm(actor, IDENTITY_PROVIDER_PERMISSIONS.VIEW);
+    const mode = await this.ensureModeRow();
+    const sc = this.scope();
+    const row = await this.pool().query(`SELECT mode, previous_mode AS "previousMode", updated_at AS "updatedAt", break_glass AS "breakGlass" FROM idp_operating_modes WHERE scope_kind=$1 AND scope_key=$2`, [sc.kind, sc.key]);
+    return { scope: sc, ...(row.rows[0] ?? { mode }), routing: getAuthRoutingPolicy(mode) };
+  }
+
+  async transitionModeExecute(actor: Account, body: Record<string, unknown>) {
+    refuseTrust(body);
+    requirePerm(actor, IDENTITY_PROVIDER_PERMISSIONS.MODE_TRANSITION);
+    const to = String(body.to ?? '') as IdpOperatingMode;
+    const approvalId = String(body.approvalId ?? '');
+    const from = await this.ensureModeRow();
+    assertModeTransition(from, to);
+    const subjectRef = `mode:${this.scope().key}`;
+    const digest = payloadDigest({ action: 'mode_transition', from, to });
+    await this.loadApprovalForExecution(approvalId, 'mode_transition', subjectRef, digest);
+    if (isFounderOnlyIdpEnvironment(this.c.deployment.environment) && (to === 'KEYCLOAK_ONLY' || to === 'MIGRATION_IN_PROGRESS')) {
+      throw new HttpError(403, 'FOUNDER_ENVIRONMENT_MODE_BLOCKED');
+    }
+    const sc = this.scope();
+    await this.pool().query(
+      `UPDATE idp_operating_modes SET previous_mode=$3, mode=$4, updated_by=$5, updated_at=now(), row_version=row_version+1 WHERE scope_kind=$1 AND scope_key=$2`,
+      [sc.kind, sc.key, from, to, actor.sub],
+    );
+    await this.pool().query(`UPDATE idp_change_approvals SET execution_status='executed', executed_at=$2 WHERE id=$1`, [approvalId, nowDate(this.c)]);
+    await this.c.audit.record('idp.mode.transitioned', actor.sub, { from, to, approvalId });
+    return { from, to };
+  }
+
+  async breakGlass(actor: Account, body: Record<string, unknown>) {
+    refuseTrust(body);
+    if (!actor.roles.includes('platform_owner')) throw new HttpError(403, 'PLATFORM_OWNER_REQUIRED');
+    requirePerm(actor, IDENTITY_PROVIDER_PERMISSIONS.ROLLBACK);
+    const sc = this.scope();
+    const from = await this.ensureModeRow();
+    const to: IdpOperatingMode = from === 'COGNITO_ONLY' ? 'COGNITO_ONLY' : 'ROLLBACK_IN_PROGRESS';
+    if (from !== 'COGNITO_ONLY') {
+      assertModeTransition(from, to);
+      await this.pool().query(`UPDATE idp_operating_modes SET previous_mode=$3, mode=$4, updated_by=$5, break_glass=true, updated_at=now() WHERE scope_kind=$1 AND scope_key=$2`, [sc.kind, sc.key, from, to, actor.sub]);
+    }
+    await this.c.audit.record('idp.recovery.break_glass', actor.sub, { from, to, reason: String(body.reason ?? '').slice(0, 300) });
+    return { from, to, breakGlass: true };
+  }
+
+  auditRecent(actor: Account) {
+    requirePerm(actor, IDENTITY_PROVIDER_PERMISSIONS.VIEW);
+    return { note: 'Use Passport audit_events via ops console; idp.* types recorded on mutations' };
+  }
+}

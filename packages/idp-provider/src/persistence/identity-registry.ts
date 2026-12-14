@@ -153,6 +153,14 @@ export class PassportDbIdentityRegistry {
     );
     return res.rows.map(mapBinding);
   }
+
+  async setBindingStatus(issuer: string, subject: string, status: ExternalIdentityBinding['status']): Promise<boolean> {
+    const res = await this.db.query(
+      `UPDATE provider_identity_bindings SET status = $3 WHERE issuer = $1 AND provider_subject = $2`,
+      [issuer, subject, status],
+    );
+    return (res.rowCount ?? 0) > 0;
+  }
 }
 
 /** Sync-looking facade used by MigrationEngine when durability is memory-backed. */

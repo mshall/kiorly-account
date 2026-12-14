@@ -1,5 +1,5 @@
 import { commsClient } from '@kiorly/engines';
-import { IDP_OPERATIONAL_IDENTITY_DDL } from '@kiorly/idp-provider';
+import { IDP_CONTROL_PLANE_DDL, IDP_OPERATIONAL_IDENTITY_DDL } from '@kiorly/idp-provider';
 import pg from 'pg';
 
 export type Pool = pg.Pool;
@@ -236,6 +236,7 @@ export async function migrate(pool: Pool, schema: string): Promise<void> {
 
   // FINAL-002..010: Passport DB persistence for IdP registry / lifecycle / migration jobs (additive).
   await pool.query(IDP_OPERATIONAL_IDENTITY_DDL);
+  await pool.query(IDP_CONTROL_PLANE_DDL);
 }
 
 export async function dropSchema(pool: Pool, schema: string): Promise<void> {

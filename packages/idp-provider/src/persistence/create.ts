@@ -9,6 +9,7 @@ import {
   PassportDbReenrollStore,
   PassportDbRollbackStore,
 } from './migration-stores.js';
+import { ensureIdpControlPlaneSchema } from '../control-plane/sql.js';
 import { ensureIdpOperationalIdentitySchema, type SqlExecutor } from './sql.js';
 import type {
   IdentityRegistryPort,
@@ -35,6 +36,7 @@ export async function createPassportIdpPersistence(
 ): Promise<DurableIdpPersistence> {
   if (opts?.ensureSchema !== false) {
     await ensureIdpOperationalIdentitySchema(db);
+    await ensureIdpControlPlaneSchema(db);
   }
   return {
     db,

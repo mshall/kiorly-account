@@ -34,6 +34,8 @@ export interface IdentityRegistryPort {
   ): Promise<ExternalIdentityBinding>;
   rejectAutoLinkByAttributes(proposal: LinkProposal): never;
   listBindings(canonicalSub: CanonicalSubjectId): Promise<ExternalIdentityBinding[]>;
+  /** Change one binding's status (rollback suspends target bindings). False when the binding does not exist. */
+  setBindingStatus(issuer: string, subject: string, status: ExternalIdentityBinding['status']): Promise<boolean>;
 }
 
 export interface MigrationJobStorePort {
@@ -115,6 +117,9 @@ export class AsyncMemoryIdentityRegistry implements IdentityRegistryPort {
   }
   listBindings(canonicalSub: CanonicalSubjectId): Promise<ExternalIdentityBinding[]> {
     return Promise.resolve(this.inner.listBindings(canonicalSub));
+  }
+  setBindingStatus(issuer: string, subject: string, status: ExternalIdentityBinding['status']): Promise<boolean> {
+    return Promise.resolve(this.inner.setBindingStatus(issuer, subject, status));
   }
 }
 

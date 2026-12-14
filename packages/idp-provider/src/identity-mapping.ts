@@ -118,6 +118,15 @@ export class CanonicalIdentityRegistry {
   listBindings(canonicalSub: CanonicalSubjectId): ExternalIdentityBinding[] {
     return this.get(canonicalSub)?.bindings.slice() ?? [];
   }
+
+  setBindingStatus(issuer: string, subject: string, status: ExternalIdentityBinding['status']): boolean {
+    const sub = this.byBinding.get(bindingKey(issuer, subject));
+    const identity = sub ? this.identities.get(sub) : undefined;
+    const binding = identity?.bindings.find((b) => b.issuer === issuer && b.subject === subject);
+    if (!binding) return false;
+    binding.status = status;
+    return true;
+  }
 }
 
 function cloneIdentity(identity: CanonicalIdentity): CanonicalIdentity {

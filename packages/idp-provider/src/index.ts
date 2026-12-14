@@ -18,3 +18,7 @@ export * from './adapters/index.js';
 export * from './migration/index.js';
 export * from './lifecycle/index.js';
 export * from './persistence/index.js';
+export * from './control-plane/index.js';
+export * from './security/secrets.js';
+export * from './security/ssrf.js';
+export * from './token-verification.js';

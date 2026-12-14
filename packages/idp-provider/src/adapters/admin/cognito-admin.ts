@@ -1,6 +1,8 @@
 /**
- * Cognito Admin API paths for synthetic identities in isolated env (FINAL-006).
- * Shapes match AWS Cognito Identity Provider Admin* operations.
+ * Cognito Admin* request SHAPES for fixtures (FINAL-006).
+ *
+ * Not the AWS wire protocol: real Cognito requires SigV4-signed requests, which this bearer-token client does not produce.
+ * Runtime code uses `CognitoSdkAdminClient` (cognito-sdk-admin.ts, AWS SDK v3). Kept for payload-shape tests only.
  * Never sends passwords or MFA secrets.
  */
 import {

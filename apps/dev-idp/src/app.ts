@@ -6,7 +6,9 @@ import type Provider from 'oidc-provider';
 import { createOtpChannelFromEnv, genericStatusBody, HttpMessagingTransport, isRealOtp, LogChannel, providerEnv, signedWebhookHeaders, type OtpChannel } from '@kiorly/otp-sender';
 import { DeliveryStatus } from './delivery.js';
 import { loadIdpConfig, loadSeedUsers, BRAND_FILES, brandBytes, REPO_ROOT, type IdpConfig, type RuntimeOptions, type SeedUser } from './config.js';
+import { createPassportIdpPersistence } from '@kiorly/idp-provider';
 import { createPool, migrate, type Pool } from './db.js';
+import { IdpControlPlane } from './idp-control-plane.js';
 import { Accounts } from './accounts.js';
 import { Audit } from './audit.js';
 import { requestStats } from '@kiorly/engines';
@@ -102,6 +104,7 @@ export async function createApp(o: CreateAppOptions): Promise<DevIdp> {
   const testNumbers = rt.devOtpBypass === false ? [] : only.length ? seedNumbers.filter((n) => only.includes(n)) : seedNumbers;
   const pool = createPool(rt.databaseUrl, rt.schema);
   await migrate(pool, rt.schema);
+  const idpPersistence = await createPassportIdpPersistence(pool, { ensureSchema: false });
   const accounts = new Accounts(pool);
   await accounts.seed(seedUsers, { hosted: rt.publicMode === true });
   const audit = new Audit(pool);
@@ -128,6 +131,18 @@ export async function createApp(o: CreateAppOptions): Promise<DevIdp> {
   const events = new Events(pool);
   const hooks: Ctx['hooks'] = { revokeSessions: async () => undefined };
   const ctx: Ctx = { pool, cfg, accounts, audit, events, notifier, key, issuer: rt.issuer, dispatcher, now, hooks, deployment: deploymentFromEnv(env, rt.issuer) };
+  const serviceKeys = new Map<string, string>();
+  try {
+    const raw = (env.KX_IDP_SERVICE_KEYS ?? '').trim();
+    if (raw) {
+      const parsed = JSON.parse(raw) as Record<string, string>;
+      for (const [k, v] of Object.entries(parsed)) if (k && v) serviceKeys.set(k, v);
+    }
+  } catch {
+    if (!o.quiet) console.warn('[idp] KX_IDP_SERVICE_KEYS is not valid JSON; S2S attestation disabled');
+  }
+  const allowInsecureLoopback = rt.nodeEnv !== 'production' && rt.publicMode !== true;
+  const idpControlPlane = new IdpControlPlane(ctx, idpPersistence, serviceKeys, allowInsecureLoopback);
   const orgs = new Orgs(ctx);
   const provider = createProvider({ cfg, pool, accounts, key, issuer: rt.issuer, cookieKeys: rt.cookieKeys, orgClaims: (sub) => orgs.claimsFor(sub) });
   provider.proxy = rt.trustProxy;
@@ -180,7 +195,7 @@ export async function createApp(o: CreateAppOptions): Promise<DevIdp> {
   const apiDeps: ApiDeps = {
     provider, pool, accounts, dispatcher, passkeys, audit, key, issuer: rt.issuer,
     audience: cfg.defaultAudience, passkeysEnabled: rt.passkeysEnabled, suppressedSessions,
-    cfg, svc, ctx, trustProxy: rt.trustProxy, now, stats,
+    cfg, svc, ctx, trustProxy: rt.trustProxy, now, stats, idpPersistence, idpControlPlane,
   };
   hooks.revokeSessions = (sub) => revokeAllSessions(apiDeps, sub);
   const iDeps = { provider, accounts, otp, passkeys, audit, passkeysEnabled: rt.passkeysEnabled, trustProxy: rt.trustProxy, pool, cfg, totp, mfaPolicy, federation };
