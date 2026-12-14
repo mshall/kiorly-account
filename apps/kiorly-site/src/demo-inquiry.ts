@@ -9,7 +9,7 @@ import { esc } from './html';
 
 const t = <T,>(ar: T, en: T): L10n<T> => ({ ar, en });
 export const DEMO_TEXT = {
-  title: t('اطلب تجربة', 'Request a demo'), lead: t('اترك اسمك ورقمك ويتواصل معك فريقنا. لا تسجيل للمنشأة ولا مستندات في هذه الخطوة.', 'Leave your name and number and our team will contact you. No facility registration and no documents at this step.'),
+  title: t('اطلب تجربة', 'Request a trial'), lead: t('اترك اسمك ورقمك ويتواصل معك فريقنا. لا تسجيل للمنشأة ولا مستندات في هذه الخطوة.', 'Leave your name and number and our team will contact you. No facility registration and no documents at this step.'),
   name: t('اسمك', 'Your name'), phone: t('رقم الهاتف', 'Phone number'), consent: t('أوافق على أن تتواصل معي كيورلي بخصوص هذا الطلب.', 'I agree that Kiorly contacts me about this request.'),
   send: t('أرسل الطلب', 'Send request'), sending: t('جار الإرسال...', 'Sending...'), done: t('تم استلام طلبك. رقمك المرجعي:', 'We received your request. Your reference:'), failed: t('تعذر الإرسال. حاول مرة أخرى.', 'We could not send it. Please try again.'),
   errName: t('أدخل اسمك', 'Enter your name'), errPhone: t('أدخل رقم هاتف صحيحا', 'Enter a valid phone number'), errConsent: t('يجب الموافقة للمتابعة', 'You must agree to continue'),

@@ -107,7 +107,7 @@ function demoWorkspace(l: Lang): string {
 function hero(cfg: SiteConfig, l: Lang): string {
   return `<section class="hero" id="top" aria-labelledby="hero-h"><div class="hero-bg" aria-hidden="true"></div><div class="kxm-scene kxm-backdrop" data-scene="light" aria-hidden="true"></div><div class="wrap hero-grid">
 <div class="hero-copy"><p class="eyebrow pill">${esc(HERO.eyebrow[l])}</p><h1 id="hero-h">${esc(HERO.h1[l])}</h1><p class="lead">${esc(HERO.lead[l])}</p>
-<p class="row"><a class="btn big" href="#demo-request">${esc(HERO.cta[l])}${icon('arrow', 'ic rtl-flip')}</a><a class="btn ghost big" href="#workspace-demo">${esc(HERO.ctaSecondary[l])}</a><a class="btn ghost big" href="/${l}/try/">${esc(HERO.ctaTour[l])}</a><a class="text-link" href="#plans">${esc(DEMO.compare[l])}</a></p>
+<p class="row"><a class="btn big" href="#demo-request">${esc(HERO.cta[l])}${icon('arrow', 'ic rtl-flip')}</a><a class="btn ghost big" href="/${l}/try/">${esc(HERO.ctaSecondary[l])}</a><a class="text-link" href="#plans">${esc(DEMO.compare[l])}</a></p>
 </div>
 ${demoWorkspace(l)}</div></section>`;
 }

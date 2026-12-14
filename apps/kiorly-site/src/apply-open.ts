@@ -1,4 +1,4 @@
-/** Shows the "complete your application" link only when the platform's public flags say the applicant portal is on. Any failure keeps the "not open yet" text. */
+/** Switches the one enrollment block from its `closed` state to `open` only when the platform's public flags say the applicant portal is on. Any failure keeps `closed`. */
 export async function mountApply(box: HTMLElement, o: { endpoint: string; flag: string; fetchImpl?: typeof fetch }): Promise<boolean> {
   try {
     const res = await (o.fetchImpl ?? fetch)(o.endpoint, { headers: { accept: 'application/json' }, credentials: 'omit', referrerPolicy: 'no-referrer' });
@@ -8,5 +8,6 @@ export async function mountApply(box: HTMLElement, o: { endpoint: string; flag: 
   } catch { return false; }
   box.querySelector<HTMLElement>('[data-apply-open]')!.hidden = false;
   box.querySelector<HTMLElement>('[data-apply-closed]')!.hidden = true;
+  box.dataset.enrollment = 'open';
   return true;
 }
