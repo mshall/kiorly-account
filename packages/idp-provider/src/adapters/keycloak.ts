@@ -1,7 +1,8 @@
 /**
  * Self-hosted Keycloak adapter (IDP-01).
  * Strong protocol coverage (sessions, native back-channel logout).
- * Phone OTP: compensating via Passport-mediated engine + thin HTTP SPI (FINAL-GAP-08) — not native Keycloak OTP.
+ * Phone OTP: compensating via Passport-mediated engine (FINAL-SEC-04 authoritative) — not native Keycloak OTP.
+ * TypeScript SPI client is the supported SPI surface; Java stubs do not provide runtime auth.
  * Does NOT force Keycloak as default; registration only. Cutover is a separate approved mode change.
  */
 import { BaseIdpAdapter, type AdapterEndpoints } from './base.js';
@@ -94,7 +95,7 @@ export class KeycloakAdapter extends BaseIdpAdapter {
 
   /**
    * Phone OTP is Passport-mediated (compensating), not native Keycloak.
-   * Thin SPI may call Passport; Cognito remains the default consumer path.
+   * TypeScript SPI client may call Passport; Cognito remains the default consumer path.
    */
   assertPhoneOtpRequiresSpi(): void {
     const support = getCapability('keycloak', 'phone_otp_custom_auth').support;
@@ -107,25 +108,32 @@ export class KeycloakAdapter extends BaseIdpAdapter {
   }
 
   /**
-   * FINAL-GAP-08 packaging pointer — engine lives in `@kiorly/otp-sender`.
+   * FINAL-SEC-04 authoritative pointer — engine lives in `@kiorly/otp-sender`.
    * Never activates Keycloak consumer traffic by itself.
+   * javaSpiProvidesRuntimeAuth is always false in this drop.
    */
   phoneOtpBridge(): {
     mode: 'passport_mediated';
+    authoritativePath: 'passport_mediated';
     activatedByDefault: false;
     deliveryDefault: 'synthetic';
     messagingHubFlag: 'account.otp_via_hub';
     privilegedMfaWeakened: false;
     enginePackage: '@kiorly/otp-sender';
+    javaSpiProvidesRuntimeAuth: false;
+    typescriptSpiClient: true;
   } {
     this.assertPhoneOtpRequiresSpi();
     return {
       mode: 'passport_mediated',
+      authoritativePath: 'passport_mediated',
       activatedByDefault: false,
       deliveryDefault: 'synthetic',
       messagingHubFlag: 'account.otp_via_hub',
       privilegedMfaWeakened: false,
       enginePackage: '@kiorly/otp-sender',
+      javaSpiProvidesRuntimeAuth: false,
+      typescriptSpiClient: true,
     };
   }
 }

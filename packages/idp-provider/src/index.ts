@@ -24,3 +24,4 @@ export * from './security/ssrf.js';
 export * from './token-verification.js';
 export * from './coexistence-verifier-factory.js';
 export * from './recovery/index.js';
+export * from './journeys/index.js';

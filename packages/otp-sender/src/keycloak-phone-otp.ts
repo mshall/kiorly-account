@@ -1,10 +1,10 @@
 /**
- * Passport-mediated Keycloak phone OTP engine (FINAL-GAP-08 / KA-02).
+ * Passport-mediated Keycloak phone OTP engine (FINAL-SEC-04 authoritative / KA-02).
  *
- * Cognito parity surface without compiling a Java SPI in this drop:
- * Keycloak (or a thin HTTP authenticator SPI) calls Passport; Passport owns
- * challenge state, Messaging Hub / synthetic delivery, rate limits, and
- * ownership proofs for canonical linking.
+ * Cognito parity surface: TypeScript SPI client (or a future Keycloak JAR that
+ * calls the same HTTP contract) posts to Passport; Passport owns challenge
+ * state, Messaging Hub / synthetic delivery, rate limits, and ownership proofs.
+ * Uncompiled Java stubs do not provide runtime auth.
  *
  * Privileged / workforce MFA is NOT replaced — only allow-listed realms
  * (default: kiorly-consumer) may use passwordless phone OTP as primary factor.

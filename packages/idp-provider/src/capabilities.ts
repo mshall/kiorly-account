@@ -91,7 +91,7 @@ const KEYCLOAK: Record<IdpCapability, Omit<CapabilityEntry, 'capability'>> = {
   phone_otp_custom_auth: {
     support: 'compensating',
     notes:
-      'FINAL-GAP-08: Passport-mediated KeycloakPhoneOtpEngine + thin HTTP SPI contract (KA-02 parity). Synthetic delivery default; Messaging Hub flag-gated. Not native Keycloak OTP. Cognito remains default operating mode.',
+      'FINAL-SEC-04 authoritative path: Passport-mediated KeycloakPhoneOtpEngine + KeycloakPhoneOtpCompletion + TypeScript SPI client (KA-02 parity). Java Authenticator stubs are NOT runtime auth. Synthetic delivery default; Messaging Hub flag-gated. Cognito remains default operating mode.',
   },
   admin_user_export: { support: 'native', notes: 'Admin export / realm partial export' },
   scim_inbound: { support: 'partial', notes: 'Possible via extensions; Passport SCIM remains product-org scoped' },

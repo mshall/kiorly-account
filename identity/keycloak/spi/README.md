@@ -1,18 +1,34 @@
-# Keycloak phone OTP SPI (FINAL-GAP-08)
+# Keycloak phone OTP — Passport-mediated (FINAL-SEC-04)
 
-Evidence: **BUILT** (TypeScript contract + Passport bridge + unit/fixture tests). Java SPI **not compiled** in this drop (`KEYCLOAK_PHONE_OTP_SPI_PACKAGING.javaSpiCompiledInThisDrop = false`). Live OTP against a running Keycloak remains **NOT RUN** (K04).
+**Authoritative runtime path:** Passport-mediated phone OTP via `@kiorly/otp-sender`
+(`KeycloakPhoneOtpEngine` + `KeycloakPhoneOtpCompletion`) and Passport bridge
+`/api/v1/idp/keycloak/phone-otp/*`.
 
-## Design (Passport-mediated)
+**Supported SPI surface:** TypeScript `PassportPhoneOtpSpiClient` (HTTP contract
+`kiorly.passport.phone-otp.v1`). A future Keycloak Authenticator JAR may call the
+same contract; **uncompiled Java stubs do not provide runtime auth and are not
+shipped**.
+
+Evidence: **BUILT** / **FIXTURE_TESTED** / **LOCAL_ISOLATED_RUN** (synthetic delivery).
+Live messaging activation and production Keycloak infra remain **BLOCKED_FOUNDER**.
+Hosted Keycloak consumer OTP against a live issuer is still not claimed as PASS.
+
+## Design
 
 ```
-Keycloak auth flow
-  → thin HTTP Authenticator SPI (optional packaging)
-    → POST Passport /api/v1/idp/keycloak/phone-otp/{request|resend|verify}
-      → @kiorly/otp-sender KeycloakPhoneOtpEngine (KA-02)
-        → Synthetic channel (default) | Messaging Hub when account.otp_via_hub + allowLiveMessaging
+Keycloak auth flow (when activated) OR isolated TypeScript SPI client
+  → POST Passport /api/v1/idp/keycloak/phone-otp/{request|resend|verify|complete}
+    → KeycloakPhoneOtpEngine (KA-02) + KeycloakPhoneOtpCompletion
+      → Synthetic channel (default) | Messaging Hub when account.otp_via_hub + allowLiveMessaging
+    → verified ownership → canonical identity (explicit link only)
+    → Keycloak-backed auth assertion (isolated JWT) → Passport session → product access
 ```
 
-Passport owns: phone normalization (+20 Egypt), challenge TTL, single-use codes, resend cooldown, attempt limits, phone/IP rate limits, abuse lockout, enumeration-safe responses, HMAC session tokens, ownership proofs for explicit canonical linking, AR/EN errors, audit without OTP values.
+Passport owns: phone normalization (+20 Egypt; international E.164 accepted),
+challenge TTL, single-use codes, resend cooldown, attempt limits, phone/IP rate
+limits, abuse lockout, enumeration-safe responses, HMAC session tokens, ownership
+proofs, Passport session tickets, explicit canonical linking (no auto-link by phone),
+AR/EN errors, audit without OTP values.
 
 ## Cutover / activation
 
@@ -21,15 +37,29 @@ Passport owns: phone normalization (+20 Egypt), challenge TTL, single-use codes,
 | `multiProvider.defaultOperatingMode` | `COGNITO_ONLY` |
 | `KEYCLOAK_PHONE_OTP_BRIDGE` | unset / off |
 | Live messaging | synthetic only; hub flag separate |
+| Java Authenticator JAR | **not** runtime; not compiled in this repo |
 
-Do **not** activate Keycloak for shared-env consumers. Do **not** weaken `kiorly-workforce` / `kiorly-privileged` MFA — those realms are refused for passwordless phone OTP.
+Do **not** activate Keycloak for shared-env consumers. Do **not** weaken
+`kiorly-workforce` / `kiorly-privileged` MFA — those realms are refused for
+passwordless phone OTP.
 
 ## SPI HTTP contract
 
 Protocol id: `kiorly.passport.phone-otp.v1`  
 Header: `X-Kiorly-Keycloak-Otp-Key` (shared attestation; secret via env ref)  
-Paths: see `packages/otp-sender/src/keycloak-spi-contract.ts`.
+Paths: see `packages/otp-sender/src/keycloak-spi-contract.ts`
+(`request`, `resend`, `verify`, `ownership`, `complete`).
 
-## Java packaging note
+## Isolated evidence
 
-`authenticator/` holds a **stub** layout for a future Keycloak 26.8.2 Authenticator SPI that only HTTP-calls Passport. It is not built or shipped as a jar in this change. Prefer Passport mediation until an isolated Keycloak local-verify PASSes.
+```bash
+npm run test:k04-phone-otp
+# or:
+npx vitest run packages/idp-provider/test/keycloak-phone-otp-e2e.test.ts
+npx tsx scripts/k04-phone-otp-isolated.ts
+```
+
+Sample LOCAL_ISOLATED_RUN artifact (synthetic; no OTP values):
+`identity/keycloak/evidence/k04-phone-otp-isolated.LOCAL_ISOLATED_RUN.json`.
+
+Capability matrix: Keycloak `phone_otp_custom_auth` = **compensating** (Passport-mediated, not native).

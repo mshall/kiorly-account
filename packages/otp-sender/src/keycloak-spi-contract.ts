@@ -1,10 +1,16 @@
 /**
- * HTTP contract for a thin Keycloak authenticator SPI that delegates phone OTP
- * to Passport (FINAL-GAP-08). The Java SPI is packaging-only here — Passport owns
- * challenge state, delivery, and abuse controls via KeycloakPhoneOtpEngine.
+ * HTTP contract for Passport-mediated Keycloak phone OTP (FINAL-GAP-08 / FINAL-SEC-04).
  *
- * Do NOT compile or deploy the SPI against shared-env consumers while Cognito
- * remains the default operating mode.
+ * Authoritative path: Passport owns challenge state, delivery, abuse controls,
+ * ownership proofs, Passport session completion, and explicit Keycloak binding
+ * proposals via KeycloakPhoneOtpEngine + KeycloakPhoneOtpCompletion.
+ *
+ * Supported SPI surface: TypeScript `PassportPhoneOtpSpiClient` (and any future
+ * Keycloak Authenticator JAR that calls this same contract). Uncompiled Java
+ * stubs are NOT runtime auth and are not shipped.
+ *
+ * Do NOT activate against shared-env consumers while Cognito remains the default
+ * operating mode (`KEYCLOAK_PHONE_OTP_BRIDGE` stays off).
  */
 
 import type { OtpLocale } from './channels.js';
@@ -18,6 +24,8 @@ export const KEYCLOAK_PHONE_OTP_SPI_PATHS = {
   resend: '/api/v1/idp/keycloak/phone-otp/resend',
   verify: '/api/v1/idp/keycloak/phone-otp/verify',
   ownership: '/api/v1/idp/keycloak/phone-otp/ownership/verify',
+  /** FINAL-SEC-04: ownership → Passport session + explicit Keycloak binding + product access. */
+  complete: '/api/v1/idp/keycloak/phone-otp/complete',
 } as const;
 
 export interface SpiRequestBody {
@@ -57,14 +65,22 @@ export function isSpiProtocol(v: unknown): v is typeof KEYCLOAK_PHONE_OTP_SPI_PR
 }
 
 /**
- * SPI packaging checklist (K04 remains NOT RUN for live OTP until synthetic local-verify).
+ * Packaging / activation checklist (FINAL-SEC-04).
  * Cognito stays default; this does not activate Keycloak consumer traffic.
+ * Live messaging + production Keycloak infra remain BLOCKED_FOUNDER.
  */
 export const KEYCLOAK_PHONE_OTP_SPI_PACKAGING = {
+  /** Authoritative runtime path before Keycloak consumer activation. */
+  authoritativePath: 'passport_mediated' as const,
   keycloakVersionPin: '26.8.2',
   delivery: 'passport_mediated',
   messaging: 'synthetic_default_hub_flag_gated',
   privilegedMfaWeakeningForbidden: true,
   cognitoRemainsDefault: true,
+  /** Java Authenticator JAR is not the runtime path and is not compiled/shipped. */
   javaSpiCompiledInThisDrop: false,
+  javaSpiProvidesRuntimeAuth: false,
+  /** TypeScript SPI client + Passport bridge are the supported SPI surface. */
+  typescriptSpiClient: true,
+  completeJourneyEndpoint: true,
 } as const;

@@ -1,0 +1,354 @@
+{
+  "schemaVersion": 1,
+  "caseId": "K04",
+  "track": "IDP-B",
+  "updated": "2026-12-14T16:09:36.622Z",
+  "result": "PASS",
+  "evidenceLabel": "LOCAL_ISOLATED_RUN",
+  "authoritativePath": "passport_mediated",
+  "javaSpiProvidesRuntimeAuth": false,
+  "delivery": "synthetic",
+  "liveMessaging": "BLOCKED_FOUNDER",
+  "productionKeycloakInfra": "BLOCKED_FOUNDER",
+  "packaging": {
+    "authoritativePath": "passport_mediated",
+    "keycloakVersionPin": "26.8.2",
+    "delivery": "passport_mediated",
+    "messaging": "synthetic_default_hub_flag_gated",
+    "privilegedMfaWeakeningForbidden": true,
+    "cognitoRemainsDefault": true,
+    "javaSpiCompiledInThisDrop": false,
+    "javaSpiProvidesRuntimeAuth": false,
+    "typescriptSpiClient": true,
+    "completeJourneyEndpoint": true
+  },
+  "runs": [
+    {
+      "id": "eg-local",
+      "ok": true,
+      "phoneE164": "+201000000001",
+      "canonicalSub": "canonical-sub-sample-1",
+      "keycloakSubject": "kc-otp-sample-1",
+      "passportSessionSid": "passport-sid-sample-1",
+      "productClientId": "kiorly-home",
+      "steps": [
+        {
+          "step": "normalize",
+          "ok": true,
+          "detail": {
+            "e164": "+201000000001",
+            "countryCallingCode": "20"
+          }
+        },
+        {
+          "step": "otp_request",
+          "ok": true,
+          "detail": {
+            "challengeId": "challenge-sample-1",
+            "maskedPhone": "+201*******01",
+            "accountHint": "accepted"
+          }
+        },
+        {
+          "step": "delivery_approved",
+          "ok": true,
+          "detail": {
+            "channel": "synthetic",
+            "synthetic": true,
+            "liveMessaging": false
+          }
+        },
+        {
+          "step": "otp_verify",
+          "ok": true,
+          "detail": {
+            "phoneVerified": true,
+            "sessionConsumed": true
+          }
+        },
+        {
+          "step": "ownership",
+          "ok": true,
+          "detail": {
+            "phone": "+201000000001",
+            "realm": "kiorly-consumer",
+            "challengeId": "challenge-sample-1"
+          }
+        },
+        {
+          "step": "canonical_identity",
+          "ok": true,
+          "detail": {
+            "canonicalSub": "canonical-sub-sample-1",
+            "binding": {
+              "issuer": "http://127.0.0.1:8088/realms/kiorly-consumer",
+              "subject": "kc-otp-sample-1"
+            },
+            "autoLinkForbidden": true
+          }
+        },
+        {
+          "step": "keycloak_backed_auth",
+          "ok": true,
+          "detail": {
+            "issuer": "http://127.0.0.1:8088/realms/kiorly-consumer",
+            "subject": "kc-otp-38af1e6a",
+            "amr": [
+              "otp"
+            ],
+            "bridgeMode": "passport_mediated",
+            "activatedByDefault": false
+          }
+        },
+        {
+          "step": "passport_session",
+          "ok": true,
+          "detail": {
+            "sid": "passport-sid-sample-1",
+            "amr": [
+              "otp"
+            ],
+            "acr": "urn:kiorly:acr:phone_otp",
+            "clientId": "kiorly-home"
+          }
+        },
+        {
+          "step": "product_access",
+          "ok": true,
+          "detail": {
+            "clientId": "kiorly-home",
+            "audience": "kiorex-api",
+            "scopes": [
+              "openid",
+              "profile",
+              "phone"
+            ]
+          }
+        }
+      ],
+      "blockedFounder": [
+        "live_messaging_activation",
+        "production_keycloak_infra_approval"
+      ],
+      "summary": "Passport-mediated Keycloak phone OTP E2E isolated run PASS (synthetic delivery; live messaging + prod KC infra BLOCKED_FOUNDER)"
+    },
+    {
+      "id": "eg-e164",
+      "ok": true,
+      "phoneE164": "+201000000002",
+      "canonicalSub": "canonical-sub-sample-2",
+      "keycloakSubject": "kc-otp-sample-2",
+      "passportSessionSid": "passport-sid-sample-2",
+      "productClientId": "kiorly-home",
+      "steps": [
+        {
+          "step": "normalize",
+          "ok": true,
+          "detail": {
+            "e164": "+201000000002",
+            "countryCallingCode": "20"
+          }
+        },
+        {
+          "step": "otp_request",
+          "ok": true,
+          "detail": {
+            "challengeId": "challenge-sample-2",
+            "maskedPhone": "+201*******02",
+            "accountHint": "accepted"
+          }
+        },
+        {
+          "step": "delivery_approved",
+          "ok": true,
+          "detail": {
+            "channel": "synthetic",
+            "synthetic": true,
+            "liveMessaging": false
+          }
+        },
+        {
+          "step": "otp_verify",
+          "ok": true,
+          "detail": {
+            "phoneVerified": true,
+            "sessionConsumed": true
+          }
+        },
+        {
+          "step": "ownership",
+          "ok": true,
+          "detail": {
+            "phone": "+201000000002",
+            "realm": "kiorly-consumer",
+            "challengeId": "challenge-sample-2"
+          }
+        },
+        {
+          "step": "canonical_identity",
+          "ok": true,
+          "detail": {
+            "canonicalSub": "canonical-sub-sample-2",
+            "binding": {
+              "issuer": "http://127.0.0.1:8088/realms/kiorly-consumer",
+              "subject": "kc-otp-sample-2"
+            },
+            "autoLinkForbidden": true
+          }
+        },
+        {
+          "step": "keycloak_backed_auth",
+          "ok": true,
+          "detail": {
+            "issuer": "http://127.0.0.1:8088/realms/kiorly-consumer",
+            "subject": "kc-otp-5a8c3cab",
+            "amr": [
+              "otp"
+            ],
+            "bridgeMode": "passport_mediated",
+            "activatedByDefault": false
+          }
+        },
+        {
+          "step": "passport_session",
+          "ok": true,
+          "detail": {
+            "sid": "passport-sid-sample-2",
+            "amr": [
+              "otp"
+            ],
+            "acr": "urn:kiorly:acr:phone_otp",
+            "clientId": "kiorly-home"
+          }
+        },
+        {
+          "step": "product_access",
+          "ok": true,
+          "detail": {
+            "clientId": "kiorly-home",
+            "audience": "kiorex-api",
+            "scopes": [
+              "openid",
+              "profile",
+              "phone"
+            ]
+          }
+        }
+      ],
+      "blockedFounder": [
+        "live_messaging_activation",
+        "production_keycloak_infra_approval"
+      ],
+      "summary": "Passport-mediated Keycloak phone OTP E2E isolated run PASS (synthetic delivery; live messaging + prod KC infra BLOCKED_FOUNDER)"
+    },
+    {
+      "id": "ae-e164",
+      "ok": true,
+      "phoneE164": "+971501234567",
+      "canonicalSub": "canonical-sub-sample-3",
+      "keycloakSubject": "kc-otp-sample-3",
+      "passportSessionSid": "passport-sid-sample-3",
+      "productClientId": "kiorly-home",
+      "steps": [
+        {
+          "step": "normalize",
+          "ok": true,
+          "detail": {
+            "e164": "+971501234567",
+            "countryCallingCode": "971"
+          }
+        },
+        {
+          "step": "otp_request",
+          "ok": true,
+          "detail": {
+            "challengeId": "challenge-sample-3",
+            "maskedPhone": "+971*******67",
+            "accountHint": "accepted"
+          }
+        },
+        {
+          "step": "delivery_approved",
+          "ok": true,
+          "detail": {
+            "channel": "synthetic",
+            "synthetic": true,
+            "liveMessaging": false
+          }
+        },
+        {
+          "step": "otp_verify",
+          "ok": true,
+          "detail": {
+            "phoneVerified": true,
+            "sessionConsumed": true
+          }
+        },
+        {
+          "step": "ownership",
+          "ok": true,
+          "detail": {
+            "phone": "+971501234567",
+            "realm": "kiorly-consumer",
+            "challengeId": "challenge-sample-3"
+          }
+        },
+        {
+          "step": "canonical_identity",
+          "ok": true,
+          "detail": {
+            "canonicalSub": "canonical-sub-sample-3",
+            "binding": {
+              "issuer": "http://127.0.0.1:8088/realms/kiorly-consumer",
+              "subject": "kc-otp-sample-3"
+            },
+            "autoLinkForbidden": true
+          }
+        },
+        {
+          "step": "keycloak_backed_auth",
+          "ok": true,
+          "detail": {
+            "issuer": "http://127.0.0.1:8088/realms/kiorly-consumer",
+            "subject": "kc-otp-14345238",
+            "amr": [
+              "otp"
+            ],
+            "bridgeMode": "passport_mediated",
+            "activatedByDefault": false
+          }
+        },
+        {
+          "step": "passport_session",
+          "ok": true,
+          "detail": {
+            "sid": "passport-sid-sample-3",
+            "amr": [
+              "otp"
+            ],
+            "acr": "urn:kiorly:acr:phone_otp",
+            "clientId": "kiorly-home"
+          }
+        },
+        {
+          "step": "product_access",
+          "ok": true,
+          "detail": {
+            "clientId": "kiorly-home",
+            "audience": "kiorex-api",
+            "scopes": [
+              "openid",
+              "profile",
+              "phone"
+            ]
+          }
+        }
+      ],
+      "blockedFounder": [
+        "live_messaging_activation",
+        "production_keycloak_infra_approval"
+      ],
+      "summary": "Passport-mediated Keycloak phone OTP E2E isolated run PASS (synthetic delivery; live messaging + prod KC infra BLOCKED_FOUNDER)"
+    }
+  ]
+}

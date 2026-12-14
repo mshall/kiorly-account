@@ -28,6 +28,7 @@
     "identity:promote": "tsx scripts/identity-promote.ts",
     "identity:clients": "tsx scripts/emit-client-coverage.ts",
     "test:identity": "node --import tsx --test test/identity-verify.node.test.ts test/identity-placement.node.test.ts test/kiorex-aliases.node.test.ts test/identity-k-suite.node.test.ts",
+    "test:k04-phone-otp": "vitest run packages/otp-sender/test/keycloak-phone-otp.test.ts apps/dev-idp/test/keycloak-phone-otp-bridge.test.ts packages/idp-provider/test/keycloak-phone-otp-e2e.test.ts && tsx scripts/k04-phone-otp-isolated.ts",
     "client-overrides:emit": "tsx scripts/emit-client-overrides.ts"
   },
   "devDependencies": {
