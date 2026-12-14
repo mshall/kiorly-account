@@ -24,7 +24,8 @@ Evidence labels: **BUILT** (contracts + unit tests in `@kiorly/idp-provider`). *
 | Durable persistence (FINAL-002..010) | `packages/idp-provider/src/persistence/` + `apps/dev-idp/prisma/` |
 | Isolated Admin APIs (synthetic) | `packages/idp-provider/src/adapters/admin/` |
 | Control-plane S2S API | `apps/dev-idp/src/idp-control-plane.ts` — [IDP_CONTROL_PLANE_API.md](IDP_CONTROL_PLANE_API.md) |
-| Coexistence token verification | `packages/idp-provider/src/token-verification.ts` |
+| Coexistence token verification | `packages/idp-provider/src/token-verification.ts` + `verifyCoexistenceToken` / `buildCoexistenceVerifier` in `coexistence-verifier-factory.ts` |
+| Live Passport bearer wiring (FINAL-GAP-02 / CLOSE-013) | `apps/dev-idp/src/coexistence-auth.ts` + `authenticate()` in `apps/dev-idp/src/api.ts` — **BUILT** / **FIXTURE_TESTED**; Cognito default; Keycloak cutover still OFF |
 | Regional / Keycloak qualification (docs) | [IDP_REGIONAL_QUALIFICATION.md](IDP_REGIONAL_QUALIFICATION.md) |
 
 ## Operating modes

@@ -25,9 +25,10 @@ import type { Ctx } from './services.js';
 import { handleExtended, errorResponse } from './routes.js';
 import { handleIdpV1 } from './idp-routes.js';
 import type { IdpControlPlane } from './idp-control-plane.js';
-import type { DurableIdpPersistence } from '@kiorly/idp-provider';
+import { getAuthRoutingPolicy, type DurableIdpPersistence } from '@kiorly/idp-provider';
 import { HttpError } from './services.js';
 import { checkingProduct } from './workspace-check.js';
+import { authenticateCoexistenceBearer } from './coexistence-auth.js';
 
 export interface Services { guardian: Guardianship; linking: AccountLinking; orgs: Orgs; totp: Totp; mfaPolicy: MfaPolicy; signinLimits: SigninLimits; federation: Federation; scim: Scim; email: EmailVerification }
 
@@ -46,16 +47,21 @@ export interface Caller {
   acr?: string; amr?: string[]; authTime?: number; scope?: string; orgs?: unknown;
 }
 
-async function authenticate(d: ApiDeps, req: IncomingMessage): Promise<Caller | undefined> {
-  const h = String(req.headers.authorization ?? '');
-  const m = h.match(/^Bearer (.+)$/i);
-  if (!m) return undefined;
+/** Passport-native access tokens: local JWKS + live session/grant (revocation). */
+async function authenticatePassportIssued(d: ApiDeps, token: string): Promise<Caller | undefined> {
   try {
+    // Operating-mode gate: Passport stand-in is Cognito-shaped. Refuse when Cognito is not routable.
+    if (d.idpControlPlane) {
+      const mode = await d.idpControlPlane.ensureModeRow();
+      const routing = getAuthRoutingPolicy(mode);
+      const cognitoOk = routing.primary === 'cognito' || (routing.dualHomedAllowed && routing.secondary === 'cognito');
+      if (!cognitoOk) return undefined;
+    }
     const pub = await importJWK(d.key.publicJwk as JWK, 'RS256');
-    await jwtVerify(m[1], pub, { issuer: d.issuer, audience: d.audience, algorithms: ['RS256'], currentDate: new Date(d.now() * 1000) });
+    await jwtVerify(token, pub, { issuer: d.issuer, audience: d.audience, algorithms: ['RS256'], currentDate: new Date(d.now() * 1000) });
     // JWT access tokens are not persisted by oidc-provider, so "still valid" = the login session bound to this
     // token's (client_id, sid) still exists. Revoking the session therefore invalidates API access at once.
-    const claims = decodeJwt(m[1]) as { jti?: string; sid?: string; client_id?: string; sub?: string; act?: unknown; acr?: string; amr?: string[]; auth_time?: number; scope?: string; kx_orgs?: unknown };
+    const claims = decodeJwt(token) as { jti?: string; sid?: string; client_id?: string; sub?: string; act?: unknown; acr?: string; amr?: string[]; auth_time?: number; scope?: string; kx_orgs?: unknown };
     const { jti, sid, client_id: clientId, sub } = claims;
     if (!jti || !sid || !clientId || !sub) return undefined;
     if (claims.act) return undefined; // guardian acting-as tokens are for products, never for the account self-service API
@@ -74,6 +80,27 @@ async function authenticate(d: ApiDeps, req: IncomingMessage): Promise<Caller | 
   } catch {
     return undefined;
   }
+}
+
+/**
+ * Live OIDC bearer acceptance (FINAL-GAP-02):
+ * - iss === Passport issuer → Passport session path (Cognito stand-in / Cognito continuation)
+ * - otherwise → `verifyCoexistenceToken` (no insecure fallback to another provider on failure)
+ */
+async function authenticate(d: ApiDeps, req: IncomingMessage): Promise<Caller | undefined> {
+  const h = String(req.headers.authorization ?? '');
+  const m = h.match(/^Bearer (.+)$/i);
+  if (!m) return undefined;
+  const token = m[1]!;
+  let iss: unknown;
+  try {
+    iss = decodeJwt(token).iss;
+  } catch {
+    return undefined;
+  }
+  if (iss === d.issuer) return authenticatePassportIssued(d, token);
+  // External issuer: coexistence verifier only. Do not fall back to Passport JWKS.
+  return authenticateCoexistenceBearer(d, token);
 }
 
 async function revokeGrant(pool: Pool, grantId?: string): Promise<void> {
