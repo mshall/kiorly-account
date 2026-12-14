@@ -18,6 +18,11 @@ import { createHash } from 'node:crypto';
 import { ulid } from 'ulid';
 import type { Account } from './accounts.js';
 import { HttpError, nowDate, type Ctx, type Deployment } from './services.js';
+import {
+  computeWorkforceAssignmentsDigest,
+  proposeDraftsFromHeldRoles,
+  WorkforceAssignments,
+} from './workforce-assignments.js';
 
 const PRODUCT_SUPERS = new Set(['marketplace_super_admin', 'business_super_admin']);
 const BREAK_GLASS = new Set(['platform_owner', 'super_admin']);
@@ -249,6 +254,8 @@ export type MigrationApprovalRow = {
   revoked_by: string | null;
   revocation_reason: string | null;
   audit_refs: string[];
+  /** FINAL-GAP-04: digest of Passport-materialised structured seats after execution (optional before). */
+  structured_assignments_digest?: string | null;
 };
 
 type Check = { ok: true } | { ok: false; status: number; code: string; message: string };
@@ -313,6 +320,7 @@ export function viewApproval(r: MigrationApprovalRow, now?: Date) {
     revokedBy: r.revoked_by,
     revocationReason: r.revocation_reason,
     auditRefs: r.audit_refs,
+    structuredAssignmentsDigest: r.structured_assignments_digest ?? null,
   };
 }
 
@@ -357,7 +365,38 @@ export class ControlCenterMigration {
   async get(id: string) {
     const r = MIGRATION_APPROVAL_ID_PATTERN.test(id) ? await this.row(this.c.pool, id) : undefined;
     if (!r) throw new HttpError(404, 'APPROVAL_UNKNOWN');
-    return viewApproval(r, nowDate(this.c));
+    const view = viewApproval(r, nowDate(this.c));
+    if (r.execution_status !== 'executed') return view;
+    // FINAL-GAP-04: after execution, expose Passport SoR structured seats for marketplace projection.
+    const workforce = new WorkforceAssignments(this.c);
+    const rows = await workforce.listForApproval(id);
+    return {
+      ...view,
+      authority: 'PASSPORT' as const,
+      structuredAssignments: rows.map((a) => ({
+        id: a.id,
+        passportSub: a.passportSub,
+        role: a.role,
+        productScope: a.productScope,
+        countries: a.countries,
+        verticals: a.verticals,
+        organizations: a.organizations,
+        tenants: a.tenants,
+        facilities: a.facilities,
+        branches: a.branches,
+        resources: a.resources,
+        permissions: a.permissionRefs,
+        permissionRefs: a.permissionRefs,
+        status: a.status,
+        effectiveFrom: a.effectiveFrom?.toISOString() ?? null,
+        effectiveUntil: a.effectiveUntil?.toISOString() ?? null,
+        approvalRef: a.approvalRef,
+        assignmentVersion: a.assignmentVersion,
+        grantedBy: a.grantedBy,
+        source: a.source,
+        policyVersion: a.policyVersion,
+      })),
+    };
   }
 
   /** Maker: snapshot current assignments, diffs and digest into a pending record bound to this environment and realm. */
@@ -459,6 +498,7 @@ export class ControlCenterMigration {
     approvalId: string;
     migrationRequestId: string;
     mappingsDigest: string;
+    structuredAssignmentsDigest: string | null;
     applied: number;
     skipped: number;
     results: ApplyResult[];
@@ -505,21 +545,41 @@ export class ControlCenterMigration {
       }
       if (drift.length) throw new HttpError(409, 'CURRENT_ASSIGNMENTS_CHANGED', { detail: 'current roles differ from the approved fromRoles; file a new request', drift });
 
+      const workforce = new WorkforceAssignments(this.c);
+      const structuredWritten = [];
       for (const m of rec.mappings) {
         const roles = current.get(m.passportSub)!;
         if (sameSet(roles, m.toRoles)) {
           results.push({ passportSub: m.passportSub, status: 'skipped', previous: roles, next: roles });
+          // Still refresh structured SoR so projection consumers see Passport authority.
+          const drafts = proposeDraftsFromHeldRoles(m.passportSub, m.toRoles, {
+            source: 'mapr_apply',
+            approvalRef: rec.id,
+            grantedBy: actor.sub,
+          });
+          const { written } = await workforce.replaceActiveForSubject(client, m.passportSub, drafts, actor.sub);
+          structuredWritten.push(...written);
           continue;
         }
         await client.query(`UPDATE accounts SET roles = $2::jsonb WHERE sub = $1`, [m.passportSub, JSON.stringify(m.toRoles)]);
+        const drafts = proposeDraftsFromHeldRoles(m.passportSub, m.toRoles, {
+          source: 'mapr_apply',
+          approvalRef: rec.id,
+          grantedBy: actor.sub,
+        });
+        const { written } = await workforce.replaceActiveForSubject(client, m.passportSub, drafts, actor.sub);
+        structuredWritten.push(...written);
         results.push({ passportSub: m.passportSub, status: 'applied', previous: roles, next: m.toRoles });
       }
+      const structuredDigest = computeWorkforceAssignmentsDigest(structuredWritten);
       const consumed = await client.query(
-        `UPDATE migration_approvals SET execution_status = 'executed', executed_at = $2, executed_by = $3
+        `UPDATE migration_approvals SET execution_status = 'executed', executed_at = $2, executed_by = $3,
+           structured_assignments_digest = $4
           WHERE id = $1 AND approval_status = 'approved' AND execution_status = 'not_executed' AND expires_at > $2`,
-        [rec.id, now, actor.sub]);
+        [rec.id, now, actor.sub, structuredDigest]);
       if (consumed.rowCount !== 1) throw new HttpError(409, 'APPROVAL_CONSUMED');
       await client.query('COMMIT');
+      rec.structured_assignments_digest = structuredDigest;
     } catch (e) {
       await client.query('ROLLBACK').catch(() => undefined);
       if (e instanceof HttpError) await this.refused(actor, e.code, { approvalId: plan.approvalId, mappingsDigest: plan.mappingsDigest });
@@ -539,9 +599,18 @@ export class ControlCenterMigration {
     refs.push(await this.c.audit.recordRef('control_center.migration.apply_batch', actor.sub, {
       approvalId: rec.id, migrationRequestId: rec.migration_request_id, mappingsDigest: rec.mappings_digest, requestedBy: rec.requested_by, approvedBy: rec.approved_by,
       environment: rec.target_environment, applied, skipped, count: rec.mappings.length,
+      structuredAssignmentsDigest: rec.structured_assignments_digest ?? null,
     }));
     await this.addAuditRefs(rec.id, refs);
 
-    return { approvalId: rec.id, migrationRequestId: rec.migration_request_id, mappingsDigest: rec.mappings_digest, applied, skipped, results };
+    return {
+      approvalId: rec.id,
+      migrationRequestId: rec.migration_request_id,
+      mappingsDigest: rec.mappings_digest,
+      structuredAssignmentsDigest: rec.structured_assignments_digest ?? null,
+      applied,
+      skipped,
+      results,
+    };
   }
 }

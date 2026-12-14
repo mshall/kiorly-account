@@ -32,13 +32,30 @@ export interface SeatDefinition {
   countries?: readonly string[];
 }
 
-/** Claim shape expected by Marketplace `parseRoleAssignmentClaims` / `scoped-role-assignments.ts`. */
+/**
+ * Claim shape expected by Marketplace `parseRoleAssignmentClaims` / `scoped-role-assignments.ts`.
+ * FINAL-GAP-04: durable Passport SoR may attach id / permissionRefs / org-facility dims /
+ * effectivity / approvalRef / assignmentVersion. Flat-role catalog minting is bootstrap only.
+ */
 export interface RoleAssignmentClaim {
   role: string;
   productScope: SeatProductScope | typeof SCOPE_WILDCARD;
   countries: string[];
   verticals: string[];
-  status: 'ACTIVE';
+  status: 'ACTIVE' | 'SUPERSEDED' | 'REVOKED' | 'EXPIRED' | 'PENDING';
+  id?: string;
+  organizations?: string[];
+  tenants?: string[];
+  facilities?: string[];
+  branches?: string[];
+  resources?: string[];
+  permissionRefs?: string[];
+  effectiveFrom?: string | null;
+  effectiveUntil?: string | null;
+  approvalRef?: string | null;
+  assignmentVersion?: number;
+  grantedBy?: string | null;
+  source?: string;
 }
 
 export const SEAT_CATALOG: ReadonlyArray<SeatDefinition> = [
@@ -99,10 +116,11 @@ export function productScopeForSeatRole(role: string): SeatProductScope | typeof
 }
 
 /**
- * Mint structured `kx_role_assignments` for token claims from flat Passport roles + seat catalog.
- * One atomic assignment per held seat role (role × product × countries × vertical *) — never a
- * Cartesian product across seats. Returns undefined when no Control Center seat role is present
- * so products keep the legacy flat `kx_roles` path.
+ * Catalog proposal helper (bootstrap / dry-run only).
+ * FINAL-GAP-04: do **not** treat this as the live authorization SoR — durable rows in
+ * `workforce_role_assignments` are authoritative. Token minting reads the store via
+ * `WorkforceAssignments.claimsForToken`. One atomic tuple per held seat role — never a
+ * Cartesian product across seats.
  */
 export function roleAssignmentsForRoles(roles: readonly string[]): RoleAssignmentClaim[] | undefined {
   const held = new Set(roles);
@@ -118,14 +136,25 @@ export function roleAssignmentsForRoles(roles: readonly string[]): RoleAssignmen
         productScope: productScopeForSeatRole(role),
         countries,
         verticals: [SCOPE_WILDCARD],
+        organizations: [SCOPE_WILDCARD],
+        tenants: [SCOPE_WILDCARD],
+        facilities: [SCOPE_WILDCARD],
+        branches: [SCOPE_WILDCARD],
+        resources: [SCOPE_WILDCARD],
+        permissionRefs: [`role:${role}`, `seat:${productScopeForSeatRole(role)}`],
         status: 'ACTIVE',
+        source: 'catalog_proposal',
       });
     }
   }
   return out.length ? out : undefined;
 }
 
-/** Attach claim onto a claims bag when assignments exist (mutates + returns the bag). */
+/**
+ * @deprecated FINAL-GAP-04 — sync catalog mint is bootstrap-only. Prefer
+ * `WorkforceAssignments.claimsForToken` + `applyWorkforceAssignmentClaims`.
+ * Kept for pure unit tests of catalog shape.
+ */
 export function applyRoleAssignmentsClaim(
   claims: Record<string, unknown>,
   roles: readonly string[],
@@ -246,15 +275,34 @@ export class ControlCenterSeats {
       const others = await this.c.pool.query(`SELECT count(*)::int AS n FROM accounts WHERE status='active' AND roles ? 'platform_owner' AND sub <> $1`, [target.sub]);
       if (!others.rows[0]?.n) throw new HttpError(409, 'last_platform_owner');
     }
-    await this.c.pool.query(`UPDATE accounts SET roles = $2::jsonb WHERE sub = $1`, [target.sub, JSON.stringify(plan.roles)]);
-    await this.c.pool.query(`DELETE FROM totp_credentials WHERE sub = $1`, [target.sub]);
-    const emailCleared = seatEmailToClear(target.email);
-    if (emailCleared) await this.c.pool.query(`UPDATE accounts SET email = NULL, email_verified = false WHERE sub = $1 AND lower(email) = $2`, [target.sub, emailCleared]);
+    const { proposeDraftsFromHeldRoles, WorkforceAssignments } = await import('./workforce-assignments.js');
+    const workforce = new WorkforceAssignments(this.c);
+    const emailToClear = seatEmailToClear(target.email);
+    const client = await this.c.pool.connect();
+    try {
+      await client.query('BEGIN');
+      await client.query(`UPDATE accounts SET roles = $2::jsonb WHERE sub = $1`, [target.sub, JSON.stringify(plan.roles)]);
+      await client.query(`DELETE FROM totp_credentials WHERE sub = $1`, [target.sub]);
+      if (emailToClear) await client.query(`UPDATE accounts SET email = NULL, email_verified = false WHERE sub = $1 AND lower(email) = $2`, [target.sub, emailToClear]);
+      // FINAL-GAP-04: revoke durable structured seats (Passport SoR) — projection consumers must not keep expanded perms.
+      await workforce.revokeAllForSubject(client, target.sub, actor.sub, `seat_offboard:${note.slice(0, 80)}`);
+      const remaining = proposeDraftsFromHeldRoles(target.sub, plan.roles, {
+        source: 'seat_offboard',
+        grantedBy: actor.sub,
+      });
+      if (remaining.length) await workforce.replaceActiveForSubject(client, target.sub, remaining, actor.sub);
+      await client.query('COMMIT');
+    } catch (e) {
+      await client.query('ROLLBACK').catch(() => undefined);
+      throw e;
+    } finally {
+      client.release();
+    }
     await this.c.hooks.revokeSessions(target.sub);
     await this.c.audit.record('control_center.seat.offboarded', actor.sub, {
-      target: target.sub, removed: plan.removed, previous: target.roles, next: plan.roles, email_cleared: !!emailCleared, note,
+      target: target.sub, removed: plan.removed, previous: target.roles, next: plan.roles, email_cleared: !!emailToClear, note,
     });
-    return { sub: target.sub, removed: plan.removed, roles: plan.roles, email_cleared: !!emailCleared };
+    return { sub: target.sub, removed: plan.removed, roles: plan.roles, email_cleared: !!emailToClear };
   }
 
   async reassign(actor: Account, input: Record<string, unknown>): Promise<{
@@ -301,6 +349,35 @@ export class ControlCenterSeats {
       `UPDATE accounts SET roles = $2::jsonb, email = $3, email_verified = true WHERE sub = $1`,
       [target.sub, JSON.stringify(plan.roles), seat.seatEmail],
     );
+    // FINAL-GAP-04: materialise structured SoR for the new holder; strip structured seats from previous holders.
+    {
+      const { proposeDraftsFromHeldRoles, WorkforceAssignments } = await import('./workforce-assignments.js');
+      const workforce = new WorkforceAssignments(this.c);
+      const drafts = proposeDraftsFromHeldRoles(target.sub, plan.roles, {
+        source: 'seat_reassign',
+        grantedBy: actor.sub,
+      });
+      const client = await this.c.pool.connect();
+      try {
+        await client.query('BEGIN');
+        await workforce.replaceActiveForSubject(client, target.sub, drafts, actor.sub);
+        for (const prevSub of fromSubs) {
+          const prev = await this.c.accounts.findBySub(prevSub);
+          const nextRoles = prev?.roles ?? ['patient'];
+          const prevDrafts = proposeDraftsFromHeldRoles(prevSub, nextRoles, {
+            source: 'seat_reassign',
+            grantedBy: actor.sub,
+          });
+          await workforce.replaceActiveForSubject(client, prevSub, prevDrafts, actor.sub);
+        }
+        await client.query('COMMIT');
+      } catch (e) {
+        await client.query('ROLLBACK').catch(() => undefined);
+        throw e;
+      } finally {
+        client.release();
+      }
+    }
     await this.c.hooks.revokeSessions(target.sub);
     await this.c.audit.record('control_center.seat.reassigned', actor.sub, {
       seat: seat.seatEmail, from: fromSubs, to: target.sub, roles: seat.roles, previous: target.roles, next: plan.roles, note,

@@ -7,7 +7,7 @@ import type { Pool } from './db.js';
 import { makePgAdapter } from './adapter.js';
 import { logoutPage, loggedOutPage, type Lang } from './views.js';
 import { mfaGatedRoles } from './mfa-policy.js';
-import { applyRoleAssignmentsClaim } from './control-center-seats.js';
+import { applyWorkforceAssignmentClaims, WorkforceAssignments } from './workforce-assignments.js';
 
 /** Resource indicators must be absolute URIs (RFC 8707); the access-token `aud` claim is the friendly name `kiorex-api`. */
 export const RESOURCE_INDICATOR = 'urn:kiorex:api';
@@ -75,6 +75,7 @@ export interface ProviderDeps {
 
 export function createProvider(deps: ProviderDeps): Provider {
   const { cfg, pool, accounts, key, issuer, orgClaims } = deps;
+  const workforce = new WorkforceAssignments({ pool });
   const L = cfg.tokenLifetimes;
   const claims: Record<string, string[]> = {};
   for (const s of cfg.scopes) claims[s.name] = s.claims;
@@ -116,7 +117,18 @@ export function createProvider(deps: ProviderDeps): Provider {
       if (!a) return undefined;
       // ID token and userinfo: identity claims, plus the organisation hints (kx_orgs with product types) when scope kx_org was granted, so a product that
       // verifies only the ID token (Kiorly Radiology and Dental, staff app) sees them too; oidc-provider still filters every claim by the granted scopes
-      return { accountId: a.sub, claims: async (_use: string, scope: string) => ({ ...identityClaims(a), ...(orgClaims && String(scope ?? '').split(' ').includes('kx_org') ? { kx_orgs: await orgClaims(a.sub) } : {}) }) as never };
+      return {
+        accountId: a.sub,
+        claims: async (_use: string, scope: string) => {
+          const base = { ...identityClaims(a) } as Record<string, unknown>;
+          // FINAL-GAP-04: structured seats from Passport SoR (not flat-role derivation).
+          applyWorkforceAssignmentClaims(base, await workforce.claimsForToken(a.sub, a.roles));
+          if (orgClaims && String(scope ?? '').split(' ').includes('kx_org')) {
+            base.kx_orgs = await orgClaims(a.sub);
+          }
+          return base as never;
+        },
+      };
     },
     extraTokenClaims: async (_ctx, token) => {
       // G-XP-01: a service token says how it was granted; the Radiology partner API (contracts 1.35.0) accepts only client-credentials tokens
@@ -142,8 +154,9 @@ export function createProvider(deps: ProviderDeps): Provider {
       // MFA-required roles only travel in a token whose session passed the second factor (refresh after a role was added mid-session)
       const gate = mfaGatedRoles(a.roles, (cfg.mfaPolicy as { requiredForRoles: string[] }).requiredForRoles, out.acr, cfg.stepUp.acr.mfa);
       if (gate.withheld.length) { out.kx_roles = gate.roles; out.kx_mfa_required = true; }
-      // R-06: keep kx_role_assignments aligned with the roles that actually travel (after MFA gate)
-      applyRoleAssignmentsClaim(out, Array.isArray(out.kx_roles) ? (out.kx_roles as string[]) : gate.roles);
+      // FINAL-GAP-04 / R-06: structured seats from Passport SoR, filtered to roles that travel after MFA gate
+      const traveling = Array.isArray(out.kx_roles) ? (out.kx_roles as string[]) : gate.roles;
+      applyWorkforceAssignmentClaims(out, await workforce.claimsForToken(a.sub, traveling));
       // KA-09: membership hints only when the client asked for scope kx_org (no clinical data, ADR-013)
       const scope = String((token as { scope?: string }).scope ?? '');
       if (orgClaims && scope.split(' ').includes('kx_org')) out.kx_orgs = await orgClaims(accountId);
