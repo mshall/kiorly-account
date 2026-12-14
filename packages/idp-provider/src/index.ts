@@ -15,3 +15,4 @@ export * from './permissions.js';
 export * from './identity-mapping.js';
 export * from './token-validation.js';
 export * from './adapters/index.js';
+export * from './migration/index.js';

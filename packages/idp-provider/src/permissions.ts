@@ -13,11 +13,11 @@ export const IDENTITY_PROVIDER_PERMISSIONS = {
   CONFIGURE: 'identity.provider.configure',
   /** Propose/apply operating-mode transitions (IDP-04). */
   MODE_TRANSITION: 'identity.provider.mode.transition',
-  /** Plan migrations (dry-run / eligibility) — IDP-08 engine later. */
+  /** Plan migrations (dry-run / eligibility) — IDP-08 MigrationEngine. */
   MIGRATE_PLAN: 'identity.provider.migrate.plan',
-  /** Apply migrations — founder-gated; never implied by product super-admin. */
+  /** Apply migrations — founder-gated; never implied by product super-admin. Synthetic only until founder unlock. */
   MIGRATE_APPLY: 'identity.provider.migrate.apply',
-  /** Execute rollback mode transitions / cohort rewind. */
+  /** Execute rollback mode transitions / cohort rewind (IDP-11 planning hooks + IDP-04 modes). */
   ROLLBACK: 'identity.provider.rollback',
   /** Read provider health endpoints. */
   HEALTH_READ: 'identity.provider.health.read',
