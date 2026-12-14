@@ -22,3 +22,4 @@ export * from './control-plane/index.js';
 export * from './security/secrets.js';
 export * from './security/ssrf.js';
 export * from './token-verification.js';
+export * from './coexistence-verifier-factory.js';

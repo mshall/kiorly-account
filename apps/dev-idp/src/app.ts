@@ -57,6 +57,9 @@ export interface DevIdp {
   audit: Audit;
   /** E50: this process's per-route request statistics (engines requestStats). */
   stats: requestStats.ApiStats;
+  /** FINAL-GAP-02 / CLOSE-013: durable IdP persistence (bindings for coexistence verifier). */
+  idpPersistence: Awaited<ReturnType<typeof createPassportIdpPersistence>>;
+  idpControlPlane: IdpControlPlane;
   close(): Promise<void>;
 }
 
@@ -302,6 +305,7 @@ export async function createApp(o: CreateAppOptions): Promise<DevIdp> {
 
   return {
     server, provider, pool, issuer: rt.issuer, port, otpChannel, otp, inbox, events, upstream: [...upstreams.values()][0], ctx, testNumbers, seedUsers, key, audit, stats,
+    idpPersistence, idpControlPlane,
     close: async () => {
       clearInterval(purge);
       for (const u of upstreams.values()) await u.stop();
