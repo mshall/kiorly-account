@@ -5,6 +5,7 @@ import { KeycloakAdapter, createKeycloakAdapter, type KeycloakAdapterOptions } f
 
 export { CognitoAdapter, createCognitoAdapter, type CognitoAdapterOptions };
 export { KeycloakAdapter, createKeycloakAdapter, type KeycloakAdapterOptions };
+export * from './admin/index.js';
 
 export function createIdpAdapter(
   kind: IdpBackendKind,
