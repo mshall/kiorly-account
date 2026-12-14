@@ -48,6 +48,7 @@ export async function handleIdpV1(d: ApiDeps, caller: Caller, req: IncomingMessa
 
   if (s.length === 4 && s[3] === 'health' && m === 'GET') return ok(200, await cp.health());
   if (s.length === 4 && s[3] === 'summary' && m === 'GET') return ok(200, await cp.summary(actor));
+  if (s.length === 4 && s[3] === 'provider-management' && m === 'GET') return ok(200, await cp.providerManagement(actor));
   if (s.length === 4 && s[3] === 'capabilities' && m === 'GET') return ok(200, cp.capabilities(actor));
   if (s.length === 4 && s[3] === 'modes' && m === 'GET') return ok(200, await cp.modes(actor));
   if (s.length === 4 && s[3] === 'configs' && m === 'GET') return ok(200, await cp.listConfigs(actor));
@@ -64,10 +65,18 @@ export async function handleIdpV1(d: ApiDeps, caller: Caller, req: IncomingMessa
   if (s.length === 5 && s[3] === 'approvals' && m === 'GET') return ok(200, await cp.getApproval(s[4]!));
   if (s.length === 6 && s[3] === 'approvals' && s[5] === 'approve' && m === 'POST') return ok(200, await cp.approve(actor, s[4]!, await json(req)));
   if (s.length === 5 && s[3] === 'cohorts' && s[4] === 'synthetic' && m === 'POST') return ok(201, await cp.createSyntheticCohort(actor, await json(req)));
+  if (s.length === 5 && s[3] === 'migration' && s[4] === 'readiness' && m === 'GET') return ok(200, await cp.migrationReadiness(actor));
+  if (s.length === 5 && s[3] === 'migration' && s[4] === 'jobs' && m === 'GET') return ok(200, await cp.listMigrationJobs(actor));
   if (s.length === 5 && s[3] === 'migration' && s[4] === 'jobs' && m === 'POST') return ok(201, await cp.createMigrationJob(actor, await json(req)));
+  if (s.length === 6 && s[3] === 'migration' && s[4] === 'jobs' && m === 'GET') return ok(200, await cp.getMigrationJob(actor, s[5]!));
   if (s.length === 7 && s[3] === 'migration' && s[4] === 'jobs' && s[6] === 'preview' && m === 'POST') return ok(200, await cp.migrationPreview(actor, s[5]!));
   if (s.length === 7 && s[3] === 'migration' && s[4] === 'jobs' && s[6] === 'execute' && m === 'POST') return ok(200, await cp.migrationExecute(actor, s[5]!, await json(req)));
+  if (s.length === 7 && s[3] === 'migration' && s[4] === 'jobs' && s[6] === 'resume' && m === 'POST') return ok(200, await cp.migrationResume(actor, s[5]!, await json(req)));
+  if (s.length === 7 && s[3] === 'migration' && s[4] === 'jobs' && s[6] === 'retry' && m === 'POST') return ok(200, await cp.migrationRetry(actor, s[5]!, await json(req)));
+  if (s.length === 7 && s[3] === 'migration' && s[4] === 'jobs' && s[6] === 'reconcile' && m === 'POST') return ok(200, await cp.migrationReconcile(actor, s[5]!, await json(req)));
   if (s.length === 7 && s[3] === 'migration' && s[4] === 'jobs' && s[6] === 'rollback' && m === 'POST') return ok(200, await cp.migrationRollback(actor, s[5]!, await json(req)));
+  if (s.length === 7 && s[3] === 'migration' && s[4] === 'jobs' && s[6] === 'history' && m === 'GET') return ok(200, await cp.migrationHistory(actor, s[5]!));
+  if (s.length === 7 && s[3] === 'migration' && s[4] === 'jobs' && s[6] === 'evidence' && m === 'GET') return ok(200, await cp.migrationEvidenceExport(actor, s[5]!));
   if (s.length === 5 && s[3] === 'modes' && s[4] === 'transition-execute' && m === 'POST') return ok(200, await cp.transitionModeExecute(actor, await json(req)));
   if (s.length === 5 && s[3] === 'recovery' && s[4] === 'break-glass' && m === 'POST') return ok(200, await cp.breakGlass(actor, await json(req)));
   if (s.length === 4 && s[3] === 'audit' && m === 'GET') return ok(200, cp.auditRecent(actor));

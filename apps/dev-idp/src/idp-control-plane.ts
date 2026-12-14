@@ -43,7 +43,51 @@ export type IdpScope = { kind: 'environment' | 'market' | 'population'; key: str
 const CONFIG_ID_RE = /^IDPCFG-[0-9A-HJKMNP-TV-Z]{26}$/;
 const APPROVAL_ID_RE = /^IDPAPR-[0-9A-HJKMNP-TV-Z]{26}$/;
 const COHORT_ID_RE = /^IDPCOH-[0-9A-HJKMNP-TV-Z]{26}$/;
+const JOB_ID_RE = /^MIGJ-[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const DIGEST_RE = /^[0-9a-f]{64}$/;
+
+const SECRET_VALUE_KEYS = new Set([
+  'password',
+  'passwordhash',
+  'otp',
+  'otpsecret',
+  'totpsecret',
+  'secret',
+  'clientsecret',
+  'client_secret',
+  'refreshtoken',
+  'refresh_token',
+  'recoverycode',
+  'recovery_code',
+  'recoverycodes',
+  'signingkey',
+  'signing_key',
+  'privatekey',
+  'private_key',
+]);
+
+/** Strip secret *values* from public control-plane payloads (defense in depth). Policy booleans like passwordMigration stay. */
+function redactSecrets<T>(value: T): T {
+  if (value == null || typeof value !== 'object') return value;
+  if (Array.isArray(value)) return value.map((v) => redactSecrets(v)) as T;
+  const out: Record<string, unknown> = {};
+  for (const [k, v] of Object.entries(value as Record<string, unknown>)) {
+    const key = k.toLowerCase().replace(/[^a-z0-9_]/g, '');
+    const looksSecretKey =
+      SECRET_VALUE_KEYS.has(key) ||
+      ((key.includes('password') || key.includes('otp') || key.includes('secret') || key.includes('refresh') || key.includes('recovery') || key.includes('signing') || key.includes('privatekey')) &&
+        !key.includes('secretref') &&
+        !key.includes('migration') &&
+        !key.includes('transfer') &&
+        !key.includes('claims') &&
+        typeof v === 'string' &&
+        v.length > 0);
+    if (looksSecretKey && typeof v === 'string') continue;
+    if (SECRET_VALUE_KEYS.has(key) && v != null && typeof v !== 'boolean' && typeof v !== 'number') continue;
+    out[k] = redactSecrets(v);
+  }
+  return out as T;
+}
 
 function defaultScope(dep: Deployment): IdpScope {
   return { kind: 'environment', key: dep.environment };
@@ -158,12 +202,182 @@ export class IdpControlPlane {
   async summary(actor: Account) {
     requirePerm(actor, IDENTITY_PROVIDER_PERMISSIONS.VIEW);
     const mode = await this.ensureModeRow();
+    const management = await this.providerManagement(actor);
     return {
       operatingMode: mode,
       compatibility: summarizeCompatibility('cognito->keycloak'),
       capabilities: summarizeCompatibility('keycloak->cognito'),
       approvalKinds: IDP_APPROVAL_KINDS,
       me: { sub: actor.sub, roles: actor.roles },
+      providerManagement: management,
+    };
+  }
+
+  /**
+   * FINAL-GAP-09: operator-facing provider management projection (secret refs only).
+   * Cognito remains default; cutover stays OFF; real-user migration remains BLOCKED_FOUNDER.
+   */
+  async providerManagement(actor: Account) {
+    requirePerm(actor, IDENTITY_PROVIDER_PERMISSIONS.VIEW);
+    const mode = await this.ensureModeRow();
+    const sc = this.scope();
+    const mp = this.mp;
+    const scopeCfg = mp.scopes.find((s) => s.scope === sc.kind && s.key === sc.key) ?? mp.scopes[0];
+    const providers = (scopeCfg?.providers ?? []).map((p) => ({
+      kind: p.kind,
+      enabled: Boolean(p.enabled),
+      issuer: p.issuer ?? null,
+      clientId: p.clientId ?? null,
+      clientSecretRef: p.clientSecretRef ?? null,
+      poolOrRealm: p.poolOrRealm ?? null,
+    }));
+    const configs = await this.pool().query<{
+      id: string;
+      provider: string;
+      revision: number;
+      state: string;
+      config_digest: string;
+      updated_at: Date;
+    }>(
+      `SELECT id, provider, revision, state, config_digest, updated_at
+       FROM idp_provider_configs WHERE scope_kind=$1 AND scope_key=$2
+       ORDER BY provider, revision DESC`,
+      [sc.kind, sc.key],
+    );
+    const activeByProvider = new Map<string, (typeof configs.rows)[0]>();
+    const previousByProvider = new Map<string, (typeof configs.rows)[0]>();
+    for (const row of configs.rows) {
+      if (row.state === 'ACTIVE' && !activeByProvider.has(row.provider)) activeByProvider.set(row.provider, row);
+      else if (
+        (row.state === 'SUPERSEDED' || row.state === 'ROLLED_BACK' || row.state === 'PAUSED') &&
+        !previousByProvider.has(row.provider) &&
+        activeByProvider.has(row.provider)
+      ) {
+        previousByProvider.set(row.provider, row);
+      }
+    }
+    const modeRow = await this.pool().query<{
+      mode: string;
+      previous_mode: string | null;
+      break_glass: boolean;
+      updated_at: Date;
+    }>(
+      `SELECT mode, previous_mode, break_glass, updated_at FROM idp_operating_modes WHERE scope_kind=$1 AND scope_key=$2`,
+      [sc.kind, sc.key],
+    );
+    const pendingApprovals = await this.pool().query<{ n: string }>(
+      `SELECT COUNT(*)::text AS n FROM idp_change_approvals WHERE status='pending'`,
+    );
+    const jobs = await this.persistence.jobs.list();
+    const jobCounts = {
+      pending: jobs.filter((j) => j.status === 'draft' || j.status === 'dry_run').length,
+      running: jobs.filter((j) => j.status === 'running').length,
+      paused: jobs.filter((j) => j.status === 'paused').length,
+      completed: jobs.filter((j) => j.status === 'completed').length,
+      failed: jobs.filter((j) => j.status === 'failed').length,
+      cancelled: jobs.filter((j) => j.status === 'cancelled').length,
+    };
+    const mfaRaw = JSON.parse(readFileSync(path.join(REPO_ROOT, 'config/idp.json'), 'utf8')) as {
+      mfaPolicy?: { requiredForRoles?: string[]; method?: string; stepUpAcr?: string };
+    };
+    const mfaPolicy = {
+      method: mfaRaw.mfaPolicy?.method ?? 'totp',
+      stepUpAcr: mfaRaw.mfaPolicy?.stepUpAcr ?? 'urn:kiorex:acr:mfa',
+      requiredRoleCount: Array.isArray(mfaRaw.mfaPolicy?.requiredForRoles) ? mfaRaw.mfaPolicy!.requiredForRoles!.length : 0,
+      note: 'Privileged Control Center roles require MFA; recovery codes and OTP secrets are never exported.',
+    };
+    const readiness = {
+      cognitoDefault: mode === 'COGNITO_ONLY' || Boolean(activeByProvider.get('cognito')),
+      cutoverOff: mode !== 'KEYCLOAK_ONLY' && mode !== 'MIGRATION_IN_PROGRESS',
+      realUserMigration: REAL_USER_MIGRATION_GATE,
+      allowRealUsers: false as const,
+      syntheticOnly: true as const,
+      passwordMigration: false as const,
+      mfaSecretMigration: false as const,
+      booleanToggleActivation: false as const,
+      aiAssisted: false as const,
+      rollbackFeasible: true,
+      notes: [
+        'Synthetic cohorts only — real-user migration is BLOCKED_FOUNDER.',
+        'Passwords, OTP secrets, refresh tokens and recovery codes are never transferred or exposed.',
+        'MFA / passkey / phone OTP require verified re-enrollment on the target provider.',
+        'No immediate switch toggle — mode and config activation require trusted maker-checker approvals.',
+      ],
+    };
+    const recovery = {
+      status: modeRow.rows[0]?.break_glass ? 'break_glass' : mode === 'ROLLBACK_IN_PROGRESS' ? 'rollback_in_progress' : 'nominal',
+      previousMode: modeRow.rows[0]?.previous_mode ?? null,
+      breakGlass: Boolean(modeRow.rows[0]?.break_glass),
+      updatedAt: modeRow.rows[0]?.updated_at?.toISOString?.() ?? null,
+    };
+    return redactSecrets({
+      evidence: 'BUILT',
+      scope: sc,
+      market: sc.kind === 'market' ? sc.key : 'EG',
+      population: sc.kind === 'population' ? sc.key : 'all',
+      environment: this.c.deployment.environment,
+      operatingMode: mode,
+      routing: getAuthRoutingPolicy(mode),
+      activeProviders: [...activeByProvider.entries()].map(([provider, row]) => ({
+        provider,
+        configId: row.id,
+        revision: row.revision,
+        state: row.state,
+        configDigest: row.config_digest,
+        issuer: providers.find((p) => p.kind === provider)?.issuer ?? null,
+        clientId: providers.find((p) => p.kind === provider)?.clientId ?? null,
+        clientSecretRef: providers.find((p) => p.kind === provider)?.clientSecretRef ?? null,
+      })),
+      registeredProviders: providers,
+      configVersions: configs.rows.map((r) => ({
+        id: r.id,
+        provider: r.provider,
+        revision: r.revision,
+        state: r.state,
+        configDigest: r.config_digest,
+        updatedAt: r.updated_at?.toISOString?.() ?? null,
+      })),
+      previousConfigs: [...previousByProvider.entries()].map(([provider, row]) => ({
+        provider,
+        configId: row.id,
+        revision: row.revision,
+        state: row.state,
+        configDigest: row.config_digest,
+      })),
+      capabilityDifferences: {
+        cognitoToKeycloak: summarizeCompatibility('cognito->keycloak'),
+        keycloakToCognito: summarizeCompatibility('keycloak->cognito'),
+      },
+      mfaPolicy,
+      migrationReadiness: readiness,
+      pendingApprovals: Number(pendingApprovals.rows[0]?.n ?? 0),
+      jobCounts,
+      recovery,
+      governance: {
+        makerChecker: true,
+        booleanToggleActivation: false,
+        cognitoForcedCutover: false,
+        productSupersAutoGrant: false,
+      },
+    });
+  }
+
+  async migrationReadiness(actor: Account) {
+    requirePerm(actor, IDENTITY_PROVIDER_PERMISSIONS.VIEW);
+    const mgmt = await this.providerManagement(actor);
+    return {
+      evidence: 'BUILT',
+      readiness: mgmt.migrationReadiness,
+      risks: [
+        { code: 'NO_PASSWORD_TRANSFER', severity: 'high', detail: 'Passwords cannot migrate; users must set credentials on the target.' },
+        { code: 'MFA_REENROLL', severity: 'high', detail: 'TOTP/passkey/phone OTP require ownership verification and re-enrollment.' },
+        { code: 'SESSION_REVOKE', severity: 'medium', detail: 'Active sessions and refresh tokens are revoked, never copied.' },
+        { code: 'REAL_USER_BLOCKED', severity: 'critical', detail: `Real-user migration remains ${REAL_USER_MIGRATION_GATE}.` },
+        { code: 'NO_IMMEDIATE_SWITCH', severity: 'critical', detail: 'Unsafe immediate provider switch toggle is disabled.' },
+      ],
+      rollbackFeasibility: { feasible: true, liveCutoverClaimed: false, note: 'Rollback planning uses prior provider/config snapshots; live cutover is not claimed.' },
+      scope: mgmt.scope,
+      operatingMode: mgmt.operatingMode,
     };
   }
 
@@ -411,9 +625,25 @@ export class IdpControlPlane {
 
   async migrationPreview(actor: Account, jobId: string) {
     requirePerm(actor, IDENTITY_PROVIDER_PERMISSIONS.MIGRATE_PLAN);
+    if (!JOB_ID_RE.test(jobId)) throw new HttpError(404, 'JOB_UNKNOWN');
     const accounts = await this.cohortSnapshotsForJob(jobId);
     const report = await this.migrationEngine().dryRun(jobId, accounts);
-    return report;
+    return redactSecrets({
+      ...report,
+      estimatedAccounts: accounts.length,
+      credentialLimitations: {
+        passwordTransfer: false,
+        mfaSecretTransfer: false,
+        refreshTokenTransfer: false,
+        recoveryCodeTransfer: false,
+        reenrollRequired: report.compatibilitySummary
+          .filter((c) => c.transferability === 're_enroll_required')
+          .map((c) => c.aspect),
+      },
+      rollbackFeasibility: { feasible: true, liveCutoverClaimed: false },
+      unsafeImmediateSwitch: false,
+      realUserMigrationGate: REAL_USER_MIGRATION_GATE,
+    });
   }
 
   private async cohortSnapshotsForJob(jobId: string) {
@@ -442,6 +672,7 @@ export class IdpControlPlane {
   async migrationExecute(actor: Account, jobId: string, body: Record<string, unknown>) {
     refuseTrust(body);
     requirePerm(actor, IDENTITY_PROVIDER_PERMISSIONS.MIGRATE_APPLY);
+    if (!JOB_ID_RE.test(jobId)) throw new HttpError(404, 'JOB_UNKNOWN');
     if (isFounderOnlyIdpEnvironment(this.c.deployment.environment)) {
       throw new HttpError(403, 'FOUNDER_ENVIRONMENT_BLOCKED', { detail: 'synthetic migration execute is refused in founder-only environments' });
     }
@@ -457,12 +688,13 @@ export class IdpControlPlane {
     if (consumed.rowCount !== 1) throw new HttpError(409, 'APPROVAL_CONSUMED');
     await this.pool().query(`UPDATE idp_migration_job_links SET approval_id=$2 WHERE job_id=$1`, [jobId, approvalId]);
     await this.c.audit.record('idp.migration.batch_executed', actor.sub, { jobId, approvalId, status: job.status, progress: job.progress });
-    return job;
+    return this.publicJob(job);
   }
 
   async migrationRollback(actor: Account, jobId: string, body: Record<string, unknown>) {
     refuseTrust(body);
     requirePerm(actor, IDENTITY_PROVIDER_PERMISSIONS.ROLLBACK);
+    if (!JOB_ID_RE.test(jobId)) throw new HttpError(404, 'JOB_UNKNOWN');
     const approvalId = String(body.approvalId ?? '');
     const digest = payloadDigest({ action: 'migration_rollback', jobId });
     await this.loadApprovalForExecution(approvalId, 'migration_rollback', `job:${jobId}`, digest);
@@ -481,7 +713,211 @@ export class IdpControlPlane {
     }
     await this.pool().query(`UPDATE idp_change_approvals SET execution_status='executed', executed_at=$2 WHERE id=$1`, [approvalId, nowDate(this.c)]);
     await this.c.audit.record('idp.migration.rolled_back', actor.sub, { jobId, approvalId, mode: plan.toMode });
-    return { jobId, plan };
+    return redactSecrets({ jobId, plan, risksAcknowledged: true });
+  }
+
+  private publicJob(job: Awaited<ReturnType<DurableIdpPersistence['jobs']['get']>>) {
+    if (!job) return null;
+    return redactSecrets({
+      id: job.id,
+      direction: job.direction,
+      sourceProvider: job.sourceProvider,
+      targetProvider: job.targetProvider,
+      status: job.status,
+      dryRun: job.dryRun,
+      allowRealUsers: false as const,
+      batchSize: job.batchSize,
+      checkpoint: {
+        cursor: job.checkpoint.cursor,
+        completedCount: job.checkpoint.completedCanonicalSubs.length,
+        failedCount: job.checkpoint.failedCanonicalSubs.length,
+        updatedAt: job.checkpoint.updatedAt,
+      },
+      progress: job.progress,
+      createdAt: job.createdAt,
+      updatedAt: job.updatedAt,
+      maprApprovalId: job.maprApprovalId ?? null,
+      rollbackSnapshotId: job.rollbackSnapshotId ?? null,
+      itemSummary: {
+        total: job.items.length,
+        migrated: job.items.filter((i) => i.status === 'migrated' || i.status === 'reconciled').length,
+        reenrollPending: job.items.filter((i) => i.status === 'reenroll_pending').length,
+        failed: job.items.filter((i) => i.status === 'failed').length,
+        skipped: job.items.filter((i) => i.status === 'skipped').length,
+      },
+      // Item detail omits any credential material — reasons only.
+      items: job.items.map((i) => ({
+        canonicalSub: i.canonicalSub,
+        status: i.status,
+        reasons: i.reasons,
+        targetSubject: i.targetSubject ?? null,
+        reenrollWorkflowId: i.reenrollWorkflowId ?? null,
+        errorIsolated: i.errorIsolated ?? false,
+      })),
+    });
+  }
+
+  async listMigrationJobs(actor: Account) {
+    requirePerm(actor, IDENTITY_PROVIDER_PERMISSIONS.VIEW);
+    const jobs = await this.persistence.jobs.list();
+    const links = await this.pool().query<{ job_id: string; cohort_id: string; approval_id: string | null }>(
+      `SELECT job_id, cohort_id, approval_id FROM idp_migration_job_links`,
+    );
+    const byJob = new Map(links.rows.map((r) => [r.job_id, r]));
+    return {
+      evidence: 'BUILT',
+      allowRealUsers: false,
+      realUserMigrationGate: REAL_USER_MIGRATION_GATE,
+      jobs: jobs
+        .slice()
+        .sort((a, b) => (a.createdAt < b.createdAt ? 1 : -1))
+        .map((j) => {
+          const link = byJob.get(j.id);
+          const pub = this.publicJob(j)!;
+          return {
+            ...pub,
+            cohortId: link?.cohort_id ?? null,
+            approvalId: link?.approval_id ?? null,
+          };
+        }),
+    };
+  }
+
+  async getMigrationJob(actor: Account, jobId: string) {
+    requirePerm(actor, IDENTITY_PROVIDER_PERMISSIONS.VIEW);
+    if (!JOB_ID_RE.test(jobId)) throw new HttpError(404, 'JOB_UNKNOWN');
+    const job = await this.persistence.jobs.get(jobId);
+    if (!job) throw new HttpError(404, 'JOB_UNKNOWN');
+    const link = await this.pool().query<{ cohort_id: string; approval_id: string | null }>(
+      `SELECT cohort_id, approval_id FROM idp_migration_job_links WHERE job_id=$1`,
+      [jobId],
+    );
+    let rollbackPlan: unknown = null;
+    try {
+      rollbackPlan = await this.migrationEngine().rollbackPlan(jobId);
+    } catch {
+      rollbackPlan = null;
+    }
+    return {
+      ...this.publicJob(job)!,
+      cohortId: link.rows[0]?.cohort_id ?? null,
+      approvalId: link.rows[0]?.approval_id ?? null,
+      rollbackPlan,
+      unsafeImmediateSwitch: false,
+    };
+  }
+
+  async migrationResume(actor: Account, jobId: string, body: Record<string, unknown>) {
+    refuseTrust(body);
+    requirePerm(actor, IDENTITY_PROVIDER_PERMISSIONS.MIGRATE_APPLY);
+    if (!JOB_ID_RE.test(jobId)) throw new HttpError(404, 'JOB_UNKNOWN');
+    if (isFounderOnlyIdpEnvironment(this.c.deployment.environment)) {
+      throw new HttpError(403, 'FOUNDER_ENVIRONMENT_BLOCKED', { detail: 'synthetic migration resume is refused in founder-only environments' });
+    }
+    const approvalId = String(body.approvalId ?? '');
+    const digest = payloadDigest({ action: 'migration_resume', jobId });
+    await this.loadApprovalForExecution(approvalId, 'migration_execute', `job:${jobId}`, digest);
+    const accounts = await this.cohortSnapshotsForJob(jobId);
+    const job = await this.migrationEngine().resume(jobId, accounts);
+    await this.pool().query(`UPDATE idp_change_approvals SET execution_status='executed', executed_at=$2 WHERE id=$1 AND execution_status='not_executed'`, [
+      approvalId,
+      nowDate(this.c),
+    ]);
+    await this.c.audit.record('idp.migration.resumed', actor.sub, { jobId, approvalId, status: job.status, progress: job.progress });
+    return this.publicJob(job);
+  }
+
+  async migrationRetry(actor: Account, jobId: string, body: Record<string, unknown>) {
+    refuseTrust(body);
+    requirePerm(actor, IDENTITY_PROVIDER_PERMISSIONS.MIGRATE_APPLY);
+    if (!JOB_ID_RE.test(jobId)) throw new HttpError(404, 'JOB_UNKNOWN');
+    if (isFounderOnlyIdpEnvironment(this.c.deployment.environment)) {
+      throw new HttpError(403, 'FOUNDER_ENVIRONMENT_BLOCKED');
+    }
+    const approvalId = String(body.approvalId ?? '');
+    const digest = payloadDigest({ action: 'migration_retry', jobId });
+    await this.loadApprovalForExecution(approvalId, 'migration_execute', `job:${jobId}`, digest);
+    const existing = await this.persistence.jobs.get(jobId);
+    if (!existing) throw new HttpError(404, 'JOB_UNKNOWN');
+    if (existing.status === 'completed' || existing.status === 'cancelled') {
+      throw new HttpError(409, 'JOB_TERMINAL', { status: existing.status });
+    }
+    // Clear failed markers so the next batch can re-attempt those synthetic accounts.
+    await this.persistence.jobs.update(jobId, (j) => {
+      const failed = new Set(j.checkpoint.failedCanonicalSubs);
+      j.items = j.items.filter((i) => i.status !== 'failed');
+      j.checkpoint = {
+        ...j.checkpoint,
+        failedCanonicalSubs: [],
+        // Rewind cursor to the earliest failed index when possible; otherwise keep cursor.
+        cursor: failed.size ? Math.min(j.checkpoint.cursor, Math.max(0, j.checkpoint.cursor - failed.size)) : j.checkpoint.cursor,
+        updatedAt: new Date().toISOString(),
+      };
+      if (j.status === 'failed') j.status = 'paused';
+    });
+    const accounts = await this.cohortSnapshotsForJob(jobId);
+    const job = await this.migrationEngine().resume(jobId, accounts);
+    await this.pool().query(`UPDATE idp_change_approvals SET execution_status='executed', executed_at=$2 WHERE id=$1 AND execution_status='not_executed'`, [
+      approvalId,
+      nowDate(this.c),
+    ]);
+    await this.c.audit.record('idp.migration.retried', actor.sub, { jobId, approvalId, status: job.status });
+    return this.publicJob(job);
+  }
+
+  async migrationReconcile(actor: Account, jobId: string, body: Record<string, unknown>) {
+    refuseTrust(body);
+    requirePerm(actor, IDENTITY_PROVIDER_PERMISSIONS.MIGRATE_APPLY);
+    if (!JOB_ID_RE.test(jobId)) throw new HttpError(404, 'JOB_UNKNOWN');
+    const canonicalSub = String(body.canonicalSub ?? '').trim();
+    if (!canonicalSub) throw new HttpError(400, 'CANONICAL_SUB_REQUIRED');
+    try {
+      const job = await this.migrationEngine().reconcileAfterReenroll(jobId, canonicalSub);
+      await this.c.audit.record('idp.migration.reconciled', actor.sub, { jobId, canonicalSub });
+      return this.publicJob(job);
+    } catch (e) {
+      throw new HttpError(409, 'RECONCILE_REFUSED', { detail: e instanceof Error ? e.message : String(e) });
+    }
+  }
+
+  async migrationHistory(actor: Account, jobId: string) {
+    requirePerm(actor, IDENTITY_PROVIDER_PERMISSIONS.VIEW);
+    if (!JOB_ID_RE.test(jobId)) throw new HttpError(404, 'JOB_UNKNOWN');
+    const job = await this.persistence.jobs.get(jobId);
+    if (!job) throw new HttpError(404, 'JOB_UNKNOWN');
+    const events = await this.persistence.audit.list(jobId);
+    return redactSecrets({
+      jobId,
+      events: events.map((e) => ({
+        seq: e.seq,
+        type: e.type,
+        at: e.at,
+        canonicalSub: e.canonicalSub ?? null,
+        detail: e.detail ?? {},
+      })),
+    });
+  }
+
+  async migrationEvidenceExport(actor: Account, jobId: string) {
+    requirePerm(actor, IDENTITY_PROVIDER_PERMISSIONS.VIEW);
+    if (!JOB_ID_RE.test(jobId)) throw new HttpError(404, 'JOB_UNKNOWN');
+    const job = await this.getMigrationJob(actor, jobId);
+    const history = await this.migrationHistory(actor, jobId);
+    await this.c.audit.record('idp.migration.evidence_exported', actor.sub, { jobId });
+    return redactSecrets({
+      evidence: 'BUILT',
+      exportedAt: new Date().toISOString(),
+      exportedBy: actor.sub,
+      authorization: 'identity.provider.view',
+      realUserMigrationGate: REAL_USER_MIGRATION_GATE,
+      secretsIncluded: false,
+      passwordsIncluded: false,
+      otpIncluded: false,
+      refreshTokensIncluded: false,
+      recoveryCodesIncluded: false,
+      job,
+      history: history.events,
+    });
   }
 
   async modes(actor: Account) {

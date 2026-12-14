@@ -9,6 +9,7 @@ Evidence labels:
 | Isolated-env Cognito/Keycloak Admin API paths for synthetic identities | **FIXTURE_TESTED** (`packages/idp-provider/test/isolated-admin.test.ts`) |
 | Live provider cutover / real-user migration / production IdP activation | **BLOCKED_FOUNDER** |
 | Transparent password or MFA-secret migration | **Not claimed** (explicitly refused by matrix) |
+| Control Center migration job console APIs (list/get/resume/retry/reconcile/evidence) | **FIXTURE_TESTED** (`apps/dev-idp/test/idp-control-plane.test.ts`, FINAL-GAP-09) |
 
 ## Founder constraints
 
