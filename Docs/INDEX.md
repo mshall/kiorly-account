@@ -8,7 +8,8 @@ Start with the [README](../README.md), then pick a document.
 | [IDENTITY_VERIFY.md](IDENTITY_VERIFY.md) | V5 P0 identity verification: required-case manifest, evidence, placement, retired Kiorex aliases |
 | [CLIENT_COVERAGE.md](CLIENT_COVERAGE.md) | Generated OIDC client × environment inventory (not verify evidence) |
 | [IDENTITY.md](IDENTITY.md) | KX-04 requirement trace (KA-01 to KA-14) with tests and prod path |
-| [IDP_SCORECARD.md](IDP_SCORECARD.md) | Managed IdP comparison; vendor decision NEEDS_HUMAN |
+| [IDP_SCORECARD.md](IDP_SCORECARD.md) | Managed IdP comparison; historical scores (see MULTI_PROVIDER_IDENTITY for current dual-support decision) |
+| [MULTI_PROVIDER_IDENTITY.md](MULTI_PROVIDER_IDENTITY.md) | Wave 1 Cognito+Keycloak abstraction: modes, capability matrix, no forced cutover |
 | [IDENTITY.md](IDENTITY.md) | Optional-by-default two-step verification, the ops console policy (roles, organisation type, organisation, maker-checker), what a real owner sees, Pharmacy and Lab interplay |
 | [IDENTITY.md](IDENTITY.md) | SCIM 2.0 provisioning per organisation |
 | [TESTING.md](TESTING.md) | Toolchain/dependency versions, breaking changes handled, pinned items, how to verify |

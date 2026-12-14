@@ -1,0 +1,17 @@
+/**
+ * @kiorly/idp-provider — Wave 1 multi-provider IdP abstraction for Kiorly Passport.
+ *
+ * Officially supports AWS Cognito and self-hosted Keycloak.
+ * Default operating mode keeps Cognito continuation (COGNITO_ONLY).
+ * No forced migration; no silent failover; Passport remains the branded governance layer.
+ */
+
+export * from './types.js';
+export * from './contracts.js';
+export * from './capabilities.js';
+export * from './modes.js';
+export * from './config.js';
+export * from './permissions.js';
+export * from './identity-mapping.js';
+export * from './token-validation.js';
+export * from './adapters/index.js';
