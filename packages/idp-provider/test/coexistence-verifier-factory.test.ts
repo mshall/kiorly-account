@@ -65,6 +65,7 @@ describe('buildCoexistenceVerifier / verifyCoexistenceToken', () => {
       .setIssuer(issuer)
       .setSubject('upstream-1')
       .setAudience('kiorex-api')
+      .setIssuedAt()
       .setExpirationTime('1h')
       .sign(privateKey);
     const out = await verifyCoexistenceToken(

@@ -21,7 +21,8 @@ describe('CoexistenceTokenVerifier (CLOSE-013)', () => {
       .setIssuer(issuer)
       .setSubject('synth-cognito-1')
       .setAudience('kiorex-api')
-      .setExpirationTime('2h')
+      .setIssuedAt()
+      .setExpirationTime('1h')
       .sign(privateKey);
     const verifier = new CoexistenceTokenVerifier({
       mode: 'COEXISTENCE',

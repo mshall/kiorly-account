@@ -38,7 +38,9 @@ import {
   createDrillEvidenceRecord,
   PassportDbRecoveryDrillStore,
   PassportDbInfraAttestationStore,
+  sharedEffectiveConfigCache,
   type AdminRecoveryConfig,
+  type DurableProviderRevision,
   type IdpApprovalKind,
   type IdpOperatingMode,
   type ProviderConfigBody,
@@ -410,6 +412,68 @@ export class IdpControlPlane {
       [sc.kind, sc.key, mode],
     );
     return mode;
+  }
+
+  /**
+   * FINAL-SEC-02: ACTIVE/PAUSED durable revisions that must govern auth runtime
+   * (not only control-plane listings / mode state).
+   */
+  async listRuntimeProviderRevisions(): Promise<DurableProviderRevision[]> {
+    const sc = this.scope();
+    const res = await this.pool().query<{
+      id: string;
+      provider: string;
+      revision: number;
+      state: string;
+      scope_kind: string;
+      scope_key: string;
+      config: ProviderConfigBody;
+      config_digest: string;
+    }>(
+      `SELECT id, provider, revision, state, scope_kind, scope_key, config, config_digest
+       FROM idp_provider_configs
+       WHERE scope_kind=$1 AND scope_key=$2 AND state IN ('ACTIVE','PAUSED')
+       ORDER BY provider, revision DESC`,
+      [sc.kind, sc.key],
+    );
+    return res.rows.map((row) => ({
+      id: row.id,
+      provider: row.provider as DurableProviderRevision['provider'],
+      revision: row.revision,
+      state: row.state as DurableProviderRevision['state'],
+      scopeKind: row.scope_kind as DurableProviderRevision['scopeKind'],
+      scopeKey: row.scope_key,
+      config: row.config,
+      configDigest: row.config_digest,
+    }));
+  }
+
+  /** Invalidate effective-config cache after activation / pause / rollback / mode change. */
+  invalidateEffectiveConfigCache(reason: string): number {
+    return sharedEffectiveConfigCache.invalidate(reason);
+  }
+
+  /** Bootstrap multi-provider config (static). Prefer listRuntimeProviderRevisions + resolveEffectiveConfig at auth time. */
+  bootstrapMultiProviderConfig() {
+    return this.mp;
+  }
+
+  async breakGlassModeFlags(): Promise<{ breakGlass: boolean; pausedProviders: Array<'cognito' | 'keycloak'> }> {
+    const sc = this.scope();
+    const r = await this.pool().query<{ break_glass: boolean }>(
+      `SELECT break_glass FROM idp_operating_modes WHERE scope_kind=$1 AND scope_key=$2`,
+      [sc.kind, sc.key],
+    );
+    const paused = await this.pool().query<{ provider: string }>(
+      `SELECT provider FROM idp_provider_configs WHERE scope_kind=$1 AND scope_key=$2 AND state='PAUSED'`,
+      [sc.kind, sc.key],
+    );
+    return {
+      breakGlass: Boolean(r.rows[0]?.break_glass),
+      pausedProviders: paused.rows
+        .map((x) => x.provider)
+        .filter((p): p is 'cognito' | 'keycloak' => p === 'cognito' || p === 'keycloak'),
+    };
   }
 
   async health() {
@@ -813,6 +877,7 @@ export class IdpControlPlane {
       [approvalId, nowDate(this.c)],
     );
     if (consumed.rowCount !== 1) throw new HttpError(409, 'APPROVAL_CONSUMED');
+    this.invalidateEffectiveConfigCache(`config_activated:${id}`);
     await this.c.audit.record('idp.config.activated', actor.sub, { id, approvalId });
     return { id, state: 'ACTIVE' };
   }
@@ -1207,6 +1272,7 @@ export class IdpControlPlane {
           );
     if ((upd.rowCount ?? 0) === 0) throw new HttpError(409, 'CONCURRENT_MODE_TRANSITION');
     await this.pool().query(`UPDATE idp_change_approvals SET execution_status='executed', executed_at=$2 WHERE id=$1`, [approvalId, nowDate(this.c)]);
+    this.invalidateEffectiveConfigCache(`mode_transition:${from}->${to}`);
     await this.c.audit.record('idp.mode.transitioned', actor.sub, { from, to, approvalId, recoveryPreflight: true });
     return { from, to, recoveryPreflight: preflight };
   }
@@ -1297,6 +1363,7 @@ export class IdpControlPlane {
         [sc.kind, sc.key, from, to, actor.sub, from],
       );
       if ((upd.rowCount ?? 0) === 0) throw new HttpError(409, 'CONCURRENT_MODE_TRANSITION');
+      this.invalidateEffectiveConfigCache(`break_glass:${from}->${to}`);
     }
     await this.c.audit.record('idp.recovery.break_glass', actor.sub, {
       from,
@@ -1453,6 +1520,7 @@ export class IdpControlPlane {
         [sc.kind, sc.key, failedMode, restoreMode, actor.sub, currentMode, rowVersion],
       );
       if ((upd.rowCount ?? 0) === 0) throw new HttpError(409, 'CONCURRENT_MODE_TRANSITION');
+      this.invalidateEffectiveConfigCache(`admin_recovery:${failedMode}->${restoreMode}`);
     }
     // After recovery, revoke sessions for the acting principal as a session-invalidation proof path.
     if (typeof this.c.hooks?.revokeSessions === 'function') {
