@@ -6,5 +6,7 @@ export * from './i18n-errors.js';
 export * from './synthetic-channel.js';
 export * from './keycloak-phone-otp.js';
 export * from './keycloak-spi-contract.js';
+export * from './keycloak-otp-spi-client.js';
+export * from './keycloak-phone-otp-complete.js';
 export * from './providers/index.js';
 export * from './real-channels.js';

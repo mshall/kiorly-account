@@ -41,9 +41,12 @@ describe('IDP-01 provider capability matrix', () => {
     keycloak.assertPhoneOtpRequiresSpi();
     expect(keycloak.phoneOtpBridge()).toMatchObject({
       mode: 'passport_mediated',
+      authoritativePath: 'passport_mediated',
       activatedByDefault: false,
       deliveryDefault: 'synthetic',
       privilegedMfaWeakened: false,
+      javaSpiProvidesRuntimeAuth: false,
+      typescriptSpiClient: true,
     });
   });
 });

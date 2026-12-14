@@ -380,10 +380,14 @@ describe('KeycloakPhoneOtpEngine (Passport-mediated, Cognito KA-02 parity)', () 
 });
 
 describe('SPI packaging contract', () => {
-  it('documents Passport-mediated SPI without activating Keycloak cutover', () => {
+  it('documents Passport-mediated as authoritative (Java stubs are not runtime auth)', () => {
     expect(isSpiProtocol(KEYCLOAK_PHONE_OTP_SPI_PROTOCOL)).toBe(true);
+    expect(KEYCLOAK_PHONE_OTP_SPI_PACKAGING.authoritativePath).toBe('passport_mediated');
     expect(KEYCLOAK_PHONE_OTP_SPI_PACKAGING.cognitoRemainsDefault).toBe(true);
     expect(KEYCLOAK_PHONE_OTP_SPI_PACKAGING.javaSpiCompiledInThisDrop).toBe(false);
+    expect(KEYCLOAK_PHONE_OTP_SPI_PACKAGING.javaSpiProvidesRuntimeAuth).toBe(false);
+    expect(KEYCLOAK_PHONE_OTP_SPI_PACKAGING.typescriptSpiClient).toBe(true);
+    expect(KEYCLOAK_PHONE_OTP_SPI_PACKAGING.completeJourneyEndpoint).toBe(true);
     expect(KEYCLOAK_PHONE_OTP_SPI_PACKAGING.privilegedMfaWeakeningForbidden).toBe(true);
     expect(KEYCLOAK_PHONE_OTP_SPI_PACKAGING.messaging).toBe('synthetic_default_hub_flag_gated');
   });

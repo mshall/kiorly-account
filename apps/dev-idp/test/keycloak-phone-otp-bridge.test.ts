@@ -3,6 +3,7 @@ import { createServer } from 'node:http';
 import {
   KEYCLOAK_PHONE_OTP_SPI_PROTOCOL,
   KEYCLOAK_PHONE_OTP_SPI_PATHS,
+  PassportPhoneOtpSpiClient,
 } from '@kiorly/otp-sender';
 import { KeycloakPhoneOtpBridge } from '../src/keycloak-phone-otp-bridge.js';
 
@@ -120,6 +121,58 @@ describe('Keycloak phone OTP Passport bridge (FINAL-GAP-08)', () => {
       });
       expect(priv.status).toBe(403);
       expect(priv.json.reason).toBe('realm_not_allowed');
+    });
+  });
+
+  it('SPI client completes ownership → Passport session → product access', async () => {
+    await withBridge(true, async (base, bridge, audit) => {
+      const client = new PassportPhoneOtpSpiClient({
+        passportBaseUrl: base,
+        spiKey: 'test-spi-key',
+      });
+      const req = await client.request({
+        phone: '01000000001',
+        ip: '203.0.113.9',
+        locale: 'en',
+        realm: 'kiorly-consumer',
+      });
+      expect(req.status).toBe(200);
+      expect(req.body.ok).toBe(true);
+      const challengeId = String(req.body.challengeId);
+      const session = req.body.session as { token: string };
+      const code = bridge.channel.lastCodeFor('+201000000001')!;
+      const verify = await client.verify({ challengeId, sessionToken: session.token, code });
+      expect(verify.status).toBe(200);
+      expect(verify.body.ok).toBe(true);
+      const ownership = verify.body.ownership as {
+        phone: string;
+        phoneVerified: true;
+        verifiedAt: string;
+        proofToken: string;
+        realm: string;
+        challengeId: string;
+      };
+      const complete = await client.complete({
+        ownership,
+        clientId: 'kiorly-home',
+        canonicalSub: 'passport-sub-sec04',
+      });
+      expect(complete.status).toBe(200);
+      expect(complete.body.ok).toBe(true);
+      expect(complete.body.authoritativePath).toBe('passport_mediated');
+      expect(complete.body.canonicalSub).toBe('passport-sub-sec04');
+      const sessionOut = complete.body.passportSession as { sid: string; ticket: string };
+      expect(sessionOut.sid).toBeTruthy();
+      expect(bridge.completion.verifyPassportSessionTicket(sessionOut.ticket, sessionOut.sid)).toBe(true);
+      const access = complete.body.productAccess as { authorized: boolean; clientId: string };
+      expect(access.authorized).toBe(true);
+      expect(access.clientId).toBe('kiorly-home');
+      const binding = complete.body.keycloakBinding as { autoLinkForbidden: boolean; mode: string };
+      expect(binding.autoLinkForbidden).toBe(true);
+      expect(binding.mode).toBe('explicit');
+      const blob = JSON.stringify(audit.rows);
+      expect(blob).not.toContain(code);
+      expect(blob).not.toContain(sessionOut.ticket);
     });
   });
 });

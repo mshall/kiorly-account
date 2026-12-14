@@ -10,7 +10,7 @@ Start with the [README](../README.md), then pick a document.
 | [IDENTITY.md](IDENTITY.md) | KX-04 requirement trace (KA-01 to KA-14) with tests and prod path |
 | [IDP_SCORECARD.md](IDP_SCORECARD.md) | Managed IdP comparison; historical scores (see MULTI_PROVIDER_IDENTITY for current dual-support decision) |
 | [MULTI_PROVIDER_IDENTITY.md](MULTI_PROVIDER_IDENTITY.md) | Wave 1 Cognito+Keycloak abstraction: modes, capability matrix, no forced cutover |
-| [KEYCLOAK_ADOPTION.md](KEYCLOAK_ADOPTION.md) | Self-hosted Keycloak packaging; FINAL-GAP-08 Passport-mediated phone OTP (bridge OFF by default) |
+| [KEYCLOAK_ADOPTION.md](KEYCLOAK_ADOPTION.md) | Self-hosted Keycloak packaging; FINAL-SEC-04 Passport-mediated phone OTP authoritative path (bridge OFF by default) |
 | [IDP_MIGRATION_ENGINE.md](IDP_MIGRATION_ENGINE.md) | IDP-08 bidirectional Cognito↔Keycloak migration engine (synthetic / FIXTURE_TESTED) |
 | [IDP_CONTROL_PLANE_API.md](IDP_CONTROL_PLANE_API.md) | Passport `/api/v1/idp/*` S2S control plane (CLOSE-009/010) |
 | [WORKFORCE_ASSIGNMENTS.md](WORKFORCE_ASSIGNMENTS.md) | FINAL-GAP-04 / CLOSE-008: Passport SoR for structured workforce seats; marketplace projection is not authz |

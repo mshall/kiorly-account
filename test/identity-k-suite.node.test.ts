@@ -49,7 +49,9 @@ describe('identity K01–K20 fixture map', () => {
     assert.equal(k03?.localStatus, 'LOCAL_FIXTURE_MAPPED');
     assert.ok(k03?.mappedTests.some((p) => p.includes('flow.test.ts')));
     assert.equal(k04?.localStatus, 'LOCAL_FIXTURE_MAPPED');
-    assert.match(k04?.reason ?? '', /Real OTP send is forbidden/);
+    assert.match(k04?.reason ?? '', /Real OTP|live messaging forbidden/i);
+    assert.ok(k04?.mappedTests.some((p) => p.includes('keycloak-phone-otp-e2e.test.ts')));
+    assert.ok(k04?.mappedTests.some((p) => p.includes('k04-phone-otp-isolated.ts')));
     assert.equal(k05?.localStatus, 'LOCAL_FIXTURE_MAPPED');
     assert.ok(k05?.mappedTests.some((p) => p.includes('ka03-passkey')));
     assert.equal(k15?.mappedTests.includes('test/identity-placement.node.test.ts'), true);

@@ -26,7 +26,7 @@ Evidence labels: **BUILT** (contracts + unit tests in `@kiorly/idp-provider`). *
 | Control-plane S2S API | `apps/dev-idp/src/idp-control-plane.ts` — [IDP_CONTROL_PLANE_API.md](IDP_CONTROL_PLANE_API.md) |
 | Coexistence token verification | `packages/idp-provider/src/token-verification.ts` + `verifyCoexistenceToken` / `buildCoexistenceVerifier` in `coexistence-verifier-factory.ts` |
 | Live Passport bearer wiring (FINAL-GAP-02 / CLOSE-013) | `apps/dev-idp/src/coexistence-auth.ts` + `authenticate()` in `apps/dev-idp/src/api.ts` — **BUILT** / **FIXTURE_TESTED**; Cognito default; Keycloak cutover still OFF |
-| Keycloak phone OTP parity (FINAL-GAP-08) | `@kiorly/otp-sender` `KeycloakPhoneOtpEngine` + `apps/dev-idp/src/keycloak-phone-otp-bridge.ts` + `identity/keycloak/spi/` — **BUILT** / **FIXTURE_TESTED**; bridge OFF by default; synthetic delivery; Cognito default |
+| Keycloak phone OTP (FINAL-SEC-04 authoritative) | Passport-mediated: `KeycloakPhoneOtpEngine` + `KeycloakPhoneOtpCompletion` + `PassportPhoneOtpSpiClient` + bridge `/complete` + isolated E2E journey — **BUILT** / **FIXTURE_TESTED** / **LOCAL_ISOLATED_RUN**; Java stubs are NOT runtime auth; bridge OFF by default; synthetic delivery; Cognito default; live messaging + prod KC infra **BLOCKED_FOUNDER** |
 | Admin lockout prevention / recovery (FINAL-GAP-07 / IDP-10 / IDP-L / CLOSE-014) | `packages/idp-provider/src/recovery/` + control-plane recovery routes — **BUILT** / **FIXTURE_TESTED**; see [IDP_ADMIN_RECOVERY.md](IDP_ADMIN_RECOVERY.md). Cognito default; cutover OFF; no live real-user migration |
 | Regional / Keycloak qualification (docs) | [IDP_REGIONAL_QUALIFICATION.md](IDP_REGIONAL_QUALIFICATION.md) |
 
@@ -42,7 +42,7 @@ Evidence labels: **BUILT** (contracts + unit tests in `@kiorly/idp-provider`). *
 
 Cognito is **native** for phone OTP custom auth; **unsupported** for native OIDC back-channel logout (Passport compensates via `@kiorly/backchannel`).
 
-Keycloak is **native** for sessions / back-channel logout; **compensating** for phone OTP via Passport-mediated `KeycloakPhoneOtpEngine` + thin HTTP SPI (FINAL-GAP-08) — not native Keycloak OTP. Synthetic delivery default; Cognito remains operating default.
+Keycloak is **native** for sessions / back-channel logout; **compensating** for phone OTP via Passport-mediated `KeycloakPhoneOtpEngine` + TypeScript SPI client (FINAL-SEC-04 authoritative) — not native Keycloak OTP; Java stubs do not provide runtime auth. Synthetic delivery default; Cognito remains operating default.
 
 Do not cite either column as full parity.
 

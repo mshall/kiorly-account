@@ -40,8 +40,15 @@
       "scope": "OTP",
       "localStatus": "LOCAL_FIXTURE_MAPPED",
       "awsTestStatus": "UNVERIFIED",
-      "mappedTests": ["apps/dev-idp/test/otp-via-hub.test.ts", "packages/otp-sender/test/otp-sender.test.ts"],
-      "reason": "Hub HMAC + outbox fixtures only. Real OTP send is forbidden."
+      "mappedTests": [
+        "apps/dev-idp/test/otp-via-hub.test.ts",
+        "packages/otp-sender/test/otp-sender.test.ts",
+        "packages/otp-sender/test/keycloak-phone-otp.test.ts",
+        "apps/dev-idp/test/keycloak-phone-otp-bridge.test.ts",
+        "packages/idp-provider/test/keycloak-phone-otp-e2e.test.ts",
+        "scripts/k04-phone-otp-isolated.ts"
+      ],
+      "reason": "FINAL-SEC-04 Passport-mediated Keycloak phone OTP fixtures + isolated synthetic runner. Real OTP / live messaging forbidden; production Keycloak infra BLOCKED_FOUNDER. Mapping is not AWS TEST PASS."
     },
     {
       "id": "K05",
