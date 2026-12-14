@@ -1,0 +1,23 @@
+{
+  "checkedAt": "2026-12-13",
+  "sources": [
+    "https://www.keycloak.org/downloads",
+    "https://www.keycloak.org/server/containers",
+    "https://www.keycloak.org/server/configuration-production"
+  ],
+  "keycloak": {
+    "version": "26.8.2",
+    "image": "quay.io/keycloak/keycloak",
+    "tag": "26.8.2",
+    "digest": "sha256:2f69c797e8847caf7410718b62199bc5ee33e64c071b2a43cc8625f161cee05f",
+    "digestSource": "HEAD quay.io/v2/keycloak/keycloak/manifests/26.8.2 docker-content-digest 2026-12-13",
+    "license": "Apache-2.0"
+  },
+  "postgresql": {
+    "major": 16,
+    "image": "postgres:16-alpine"
+  },
+  "jdkForExtensions": "21",
+  "upgradePolicy": "Pin a current stable 26.x; never latest. Re-pull digest before TEST deploy. Schema upgrades are restore-to-rollback unless upstream documents otherwise.",
+  "startModeShared": "start (production), never start-dev"
+}

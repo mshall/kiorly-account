@@ -1,0 +1,43 @@
+{
+  "realm": "kiorly-consumer",
+  "enabled": true,
+  "displayName": "Kiorly Passport",
+  "loginTheme": "keycloak.v2",
+  "internationalizationEnabled": true,
+  "supportedLocales": ["ar", "en"],
+  "defaultLocale": "ar",
+  "sslRequired": "external",
+  "accessTokenLifespan": 900,
+  "accessCodeLifespan": 60,
+  "ssoSessionIdleTimeout": 1800,
+  "ssoSessionMaxLifespan": 2592000,
+  "offlineSessionMaxLifespan": 2592000,
+  "revokeRefreshToken": true,
+  "refreshTokenMaxReuse": 0,
+  "registrationAllowed": false,
+  "resetPasswordAllowed": false,
+  "loginWithEmailAllowed": false,
+  "duplicateEmailsAllowed": false,
+  "attributes": {
+    "kiorly.purpose": "patient-passwordless",
+    "kiorly.passwordsAllowedForPatients": "false"
+  },
+  "clients": [
+    {
+      "clientId": "kiorex-web",
+      "name": "Kiorly patient web",
+      "publicClient": true,
+      "protocol": "openid-connect",
+      "standardFlowEnabled": true,
+      "implicitFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "serviceAccountsEnabled": false,
+      "redirectUris": ["http://localhost:5180/auth/callback"],
+      "webOrigins": ["http://localhost:5180"],
+      "attributes": {
+        "pkce.code.challenge.method": "S256",
+        "post.logout.redirect.uris": "http://localhost:5180/"
+      }
+    }
+  ]
+}
