@@ -312,7 +312,7 @@ export class IdpControlPlane {
     const active = await this.pool().query<{ n: string; digests: string | null; clients: string | null }>(
       `SELECT COUNT(*)::text AS n,
               string_agg(config_digest, ',') AS digests,
-              string_agg(COALESCE(body->>'clients','[]'), ',') AS clients
+              string_agg(COALESCE(config->'clients','[]'::jsonb)::text, ',') AS clients
          FROM idp_provider_configs WHERE scope_kind=$1 AND scope_key=$2 AND state IN ('ACTIVE','PAUSED')
           AND config_digest IS NOT NULL AND length(config_digest) > 0`,
       [sc.kind, sc.key],
