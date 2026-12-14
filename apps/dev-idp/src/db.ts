@@ -2,6 +2,7 @@ import { commsClient } from '@kiorly/engines';
 import { IDP_CONTROL_PLANE_WITH_RECOVERY_DDL, IDP_OPERATIONAL_IDENTITY_DDL } from '@kiorly/idp-provider';
 import pg from 'pg';
 import { WORKFORCE_ROLE_ASSIGNMENTS_DDL } from './workforce-assignments.js';
+import { COEXISTENCE_REVOCATION_DDL } from './session-revocation.js';
 
 export type Pool = pg.Pool;
 
@@ -243,6 +244,9 @@ export async function migrate(pool: Pool, schema: string): Promise<void> {
 
   // FINAL-GAP-04 / CLOSE-008: Passport authoritative structured workforce assignments (additive).
   await pool.query(WORKFORCE_ROLE_ASSIGNMENTS_DDL);
+
+  // FINAL-R9-01: coexistence token / session / subject denylist (additive).
+  await pool.query(COEXISTENCE_REVOCATION_DDL);
 }
 
 export async function dropSchema(pool: Pool, schema: string): Promise<void> {

@@ -299,6 +299,9 @@ export class ControlCenterSeats {
       client.release();
     }
     await this.c.hooks.revokeSessions(target.sub);
+    // FINAL-R9-01: subject-level coexistence denylist so external tokens die with offboard.
+    const { revokeCoexistenceSubject } = await import('./session-revocation.js');
+    await revokeCoexistenceSubject(this.c.pool, target.sub, `seat_offboard:${note.slice(0, 80)}`);
     await this.c.audit.record('control_center.seat.offboarded', actor.sub, {
       target: target.sub, removed: plan.removed, previous: target.roles, next: plan.roles, email_cleared: !!emailToClear, note,
     });

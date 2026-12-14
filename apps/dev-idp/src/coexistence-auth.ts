@@ -1,6 +1,6 @@
 /**
  * Live Passport API bearer path for multi-provider tokens
- * (CLOSE-013 / FINAL-GAP-02 / FINAL-SEC-02 / FINAL-SEC-03).
+ * (CLOSE-013 / FINAL-GAP-02 / FINAL-SEC-02 / FINAL-SEC-03 / FINAL-R9-01).
  *
  * Passport-issued tokens (iss === this issuer) keep the oidc-provider session/grant path.
  * External Cognito/Keycloak tokens go through `verifyCoexistenceToken` — trusted issuer,
@@ -11,9 +11,10 @@
  * `resolveEffectiveConfig` (bootstrap → env/market/region/population/client → durable →
  * emergency). Static config may bootstrap; it must not silently override ACTIVE revisions.
  *
- * FINAL-SEC-03: do not synthesize sid/jti as proof of an active provider session. Bound by
- * short-lived access tokens (+ optional revocation / assignment-version hooks). External
- * admin/role claims never authorize Kiorly permissions.
+ * FINAL-SEC-03 / FINAL-R9-01: do not synthesize sid/jti as proof of an active provider session.
+ * Bound by short-lived access tokens + wired SessionRevocationLookup (denylist / lifecycle /
+ * account suspension / assignment-version). External admin/role claims never authorize
+ * Kiorly permissions.
  *
  * Default config keeps Cognito continuation; Keycloak stays disabled until an operator enables it.
  */
@@ -36,6 +37,8 @@ import {
 } from '@kiorly/idp-provider';
 import { REPO_ROOT } from './config.js';
 import type { Deployment } from './services.js';
+import type { Accounts } from './accounts.js';
+import { createPassportSessionRevocationLookup } from './session-revocation.js';
 
 export type CoexistenceCaller = {
   sub: string;
@@ -54,7 +57,7 @@ export type CoexistenceCaller = {
 
 export type CoexistenceAuthDeps = {
   now: () => number;
-  ctx: { deployment: Deployment };
+  ctx: { deployment: Deployment; accounts?: Accounts; pool?: import('./db.js').Pool };
   idpPersistence?: DurableIdpPersistence;
   idpControlPlane?: {
     ensureModeRow(): Promise<IdpOperatingMode>;
@@ -151,6 +154,17 @@ export async function authenticateCoexistenceBearer(
   try {
     const mode = await d.idpControlPlane.ensureModeRow();
     const effective = await resolveRuntimeEffectiveConfig(d);
+    // FINAL-R9-01: wire real SessionRevocationLookup — denylist, lifecycle, account, assignment.
+    const pool = d.ctx.pool;
+    const sessions =
+      pool &&
+      createPassportSessionRevocationLookup({
+        pool,
+        accounts: d.ctx.accounts,
+        lifecycle: d.idpPersistence.lifecycle,
+        now: () => new Date(d.now() * 1000),
+      });
+
     const verified: VerifiedCoexistenceToken = await verifyCoexistenceToken(
       token,
       {
@@ -165,6 +179,7 @@ export async function authenticateCoexistenceBearer(
         now: () => new Date(d.now() * 1000),
         // Short-lived access tokens are the primary revocation bound when sid is absent.
         maxAccessTokenAgeSeconds: Number(process.env.KX_COEXISTENCE_MAX_ACCESS_AGE ?? 3600),
+        ...(sessions ? { sessions } : {}),
       },
       { tokenUse: 'access' },
     );

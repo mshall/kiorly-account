@@ -140,6 +140,29 @@ model IdpRollbackSnapshot {
   @@map("idp_rollback_snapshots")
 }
 
+/// FINAL-R9-01: denylist for external coexistence jti / sid / subject / issuer+subject.
+/// Immediate reject on next verify; complements short-lived access-token max age.
+model IdpCoexistenceRevocation {
+  id              String    @id
+  kind            String
+  issuer          String?
+  provider        String?
+  jti             String?
+  sid             String?
+  canonicalSub    String?   @map("canonical_sub")
+  providerSubject String?   @map("provider_subject")
+  reason          String?
+  revokedAt       DateTime  @default(now()) @map("revoked_at")
+  notBefore       DateTime  @default(now()) @map("not_before")
+  expiresAt       DateTime? @map("expires_at")
+
+  @@index([jti], map: "idp_coexistence_revocations_jti")
+  @@index([sid], map: "idp_coexistence_revocations_sid")
+  @@index([canonicalSub, notBefore], map: "idp_coexistence_revocations_sub")
+  @@index([issuer, providerSubject], map: "idp_coexistence_revocations_issuer_sub")
+  @@map("idp_coexistence_revocations")
+}
+
 /// FINAL-GAP-04 / CLOSE-008: Passport SoR for structured workforce role assignments.
 /// Marketplace ControlCenterSeatAssignment rows are a derived projection only.
 model WorkforceRoleAssignment {
