@@ -21,6 +21,7 @@ import { handleInteraction } from './interactions.js';
 import { handleApi, revokeAllSessions, type ApiDeps } from './api.js';
 import { DevInbox, Notifier, TeeChannel } from './notify.js';
 import { COMMS_OTP_FLAG, HubOtpChannel, hubOtpConfigFromEnv } from './comms-otp.js';
+import { KeycloakPhoneOtpBridge } from './keycloak-phone-otp-bridge.js';
 import { Events } from './events.js';
 import { Totp } from './totp.js';
 import { MfaPolicy } from './mfa-policy.js';
@@ -195,10 +196,17 @@ export async function createApp(o: CreateAppOptions): Promise<DevIdp> {
   provider.on('server_error', (_ctx, err) => { if (!o.quiet) console.error('[dev-idp] server_error', err); });
 
   const stats = new requestStats.ApiStats();
+  // FINAL-GAP-08: Passport-mediated Keycloak phone OTP bridge (OFF unless KEYCLOAK_PHONE_OTP_BRIDGE=1).
+  const keycloakPhoneOtpBridge = new KeycloakPhoneOtpBridge({
+    audit,
+    trustProxy: rt.trustProxy,
+    activated: process.env.KEYCLOAK_PHONE_OTP_BRIDGE === '1',
+  });
   const apiDeps: ApiDeps = {
     provider, pool, accounts, dispatcher, passkeys, audit, key, issuer: rt.issuer,
     audience: cfg.defaultAudience, passkeysEnabled: rt.passkeysEnabled, suppressedSessions,
     cfg, svc, ctx, trustProxy: rt.trustProxy, now, stats, idpPersistence, idpControlPlane,
+    keycloakPhoneOtpBridge,
   };
   hooks.revokeSessions = (sub) => revokeAllSessions(apiDeps, sub);
   const iDeps = { provider, accounts, otp, passkeys, audit, passkeysEnabled: rt.passkeysEnabled, trustProxy: rt.trustProxy, pool, cfg, totp, mfaPolicy, federation };

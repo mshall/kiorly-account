@@ -7,7 +7,7 @@
     { "id": "K01", "result": "NOT RUN", "scope": "local bootstrap twice", "justification": "Docker not confirmed in this agent VM at packaging time." },
     { "id": "K02", "result": "PASS", "scope": "client registry", "justification": "14 clients in config/idp.json; PASS here had no runner evidence." },
     { "id": "K03", "result": "NOT RUN", "scope": "OIDC", "justification": "Requires running Keycloak." },
-    { "id": "K04", "result": "NOT RUN", "scope": "OTP", "justification": "No real OTP in this programme." },
+    { "id": "K04", "result": "NOT RUN", "scope": "OTP", "justification": "FINAL-GAP-08 Passport-mediated engine + SPI contract BUILT/FIXTURE_TESTED (synthetic only). Live Keycloak OTP still NOT RUN; Java SPI not compiled." },
     { "id": "K05", "result": "NOT RUN", "scope": "passkeys" },
     { "id": "K06", "result": "NOT RUN", "scope": "privileged MFA" },
     { "id": "K07", "result": "NOT RUN", "scope": "linking boundaries" },

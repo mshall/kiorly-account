@@ -26,6 +26,7 @@ Evidence labels: **BUILT** (contracts + unit tests in `@kiorly/idp-provider`). *
 | Control-plane S2S API | `apps/dev-idp/src/idp-control-plane.ts` — [IDP_CONTROL_PLANE_API.md](IDP_CONTROL_PLANE_API.md) |
 | Coexistence token verification | `packages/idp-provider/src/token-verification.ts` + `verifyCoexistenceToken` / `buildCoexistenceVerifier` in `coexistence-verifier-factory.ts` |
 | Live Passport bearer wiring (FINAL-GAP-02 / CLOSE-013) | `apps/dev-idp/src/coexistence-auth.ts` + `authenticate()` in `apps/dev-idp/src/api.ts` — **BUILT** / **FIXTURE_TESTED**; Cognito default; Keycloak cutover still OFF |
+| Keycloak phone OTP parity (FINAL-GAP-08) | `@kiorly/otp-sender` `KeycloakPhoneOtpEngine` + `apps/dev-idp/src/keycloak-phone-otp-bridge.ts` + `identity/keycloak/spi/` — **BUILT** / **FIXTURE_TESTED**; bridge OFF by default; synthetic delivery; Cognito default |
 | Regional / Keycloak qualification (docs) | [IDP_REGIONAL_QUALIFICATION.md](IDP_REGIONAL_QUALIFICATION.md) |
 
 ## Operating modes
@@ -40,7 +41,7 @@ Evidence labels: **BUILT** (contracts + unit tests in `@kiorly/idp-provider`). *
 
 Cognito is **native** for phone OTP custom auth; **unsupported** for native OIDC back-channel logout (Passport compensates via `@kiorly/backchannel`).
 
-Keycloak is **native** for sessions / back-channel logout; **partial** for phone OTP until a custom authenticator SPI exists.
+Keycloak is **native** for sessions / back-channel logout; **compensating** for phone OTP via Passport-mediated `KeycloakPhoneOtpEngine` + thin HTTP SPI (FINAL-GAP-08) — not native Keycloak OTP. Synthetic delivery default; Cognito remains operating default.
 
 Do not cite either column as full parity.
 

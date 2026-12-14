@@ -180,6 +180,8 @@ const en = {
   'err.last_owner': 'An organisation needs at least one owner.', 'err.invalid_edition': 'Choose Kiorly Clinic or Kiorly Nurse.', 'err.invalid_legal_name': 'Enter the legal name (up to 120 characters).', 'err.invalid_country': 'Enter a 2-letter country code, for example EG.', 'err.invalid_role_hint': 'Choose a role.',
   'err.only_owner_can_invite_owner': 'Only an owner can invite an owner.', 'err.only_owner_can_change_owner': 'Only an owner can change an owner.', 'err.only_owner_can_remove_owner': 'Only an owner can remove an owner.',
   'err.cannot_revoke_current_app': 'This is the app you are using. Sign out instead.', 'err.app_not_found': 'That app no longer has access.', 'err.not_found': 'We could not find that.', 'err.membership_not_found': 'That member was not found.', 'err.not_enrolled': 'The authenticator app is not on.', 'err.invalid_product_ref': 'That product reference is not allowed.', 'err.org_not_found': 'We could not find that organisation.', 'err.workspace_not_found': 'You no longer have that workspace.', 'err.workspace_context_not_found': 'Choose your workspace again.', 'err.workspace_context_stale': 'Your access changed. Choose your workspace again.',
+  'err.invalid_spi_key': 'This sign-in request could not be authorised. Start again from the app.',
+  'err.invalid_protocol': 'This sign-in request is not supported. Update the app or try again later.',
   // MFA policy (ops)
   'nav.kiorlyRoles': 'Kiorly roles',
   'nav.idp': 'Identity providers',
@@ -528,6 +530,8 @@ const ar: Record<Key, string> = {
   'err.last_owner': 'تحتاج المؤسسة إلى مالك واحد على الأقل.', 'err.invalid_edition': 'اختر كيورلي كلينك أو كيورلي نيرس.', 'err.invalid_legal_name': 'أدخل الاسم القانوني (حتى 120 حرفًا).', 'err.invalid_country': 'أدخل رمز دولة من حرفين، مثال: EG.', 'err.invalid_role_hint': 'اختر دورًا.',
   'err.only_owner_can_invite_owner': 'المالك وحده يمكنه دعوة مالك.', 'err.only_owner_can_change_owner': 'المالك وحده يمكنه تغيير مالك.', 'err.only_owner_can_remove_owner': 'المالك وحده يمكنه إزالة مالك.',
   'err.cannot_revoke_current_app': 'هذا هو التطبيق الذي تستخدمه. سجّل الخروج بدلًا من ذلك.', 'err.app_not_found': 'هذا التطبيق لم تعد له صلاحية.', 'err.not_found': 'لم نجد ما طلبته.', 'err.membership_not_found': 'لم نجد هذا العضو.', 'err.not_enrolled': 'تطبيق المصادقة غير مفعّل.', 'err.invalid_product_ref': 'مرجع المنتج هذا غير مسموح.', 'err.org_not_found': 'لم نجد هذه المؤسسة.', 'err.workspace_not_found': 'لم تعد لديك مساحة العمل هذه.', 'err.workspace_context_not_found': 'اختر مساحة العمل مرة أخرى.', 'err.workspace_context_stale': 'تغيّرت صلاحياتك. اختر مساحة العمل مرة أخرى.',
+  'err.invalid_spi_key': 'تعذّر تفويض طلب تسجيل الدخول هذا. ابدأ من جديد من التطبيق.',
+  'err.invalid_protocol': 'طلب تسجيل الدخول هذا غير مدعوم. حدّث التطبيق أو حاول لاحقًا.',
   // MFA policy (ops)
   'nav.kiorlyRoles': 'أدوار كيورلي',
   'nav.idp': 'موفّرو الهوية',
