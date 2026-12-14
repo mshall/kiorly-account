@@ -364,11 +364,11 @@ export class IdpControlPlane {
     const bindings = await this.pool().query<{
       canonical_sub: string;
       issuer: string;
-      subject: string;
+      provider_subject: string;
       provider: string;
       status: string;
     }>(
-      `SELECT canonical_sub, issuer, subject, provider, status FROM provider_identity_bindings`,
+      `SELECT canonical_sub, issuer, provider_subject, provider, status FROM provider_identity_bindings`,
     );
 
     let rollbackSnapshots: RollbackConfigSnapshot[] = [];
@@ -482,7 +482,7 @@ export class IdpControlPlane {
       bindings: bindings.rows.map((r) => ({
         canonicalSub: r.canonical_sub,
         issuer: r.issuer,
-        subject: r.subject,
+        subject: r.provider_subject,
         provider: r.provider,
         status: r.status,
       })),
