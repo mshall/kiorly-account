@@ -27,11 +27,15 @@ Control Center shell is **ENABLED** for test/pilot/prod (`CONTROL_CENTER_ENABLED
   from the main pool **fail** step-up (fail closed). The MFA path for staff on Cognito is the privileged pool
   (`infra/tofu/modules/aws/identity-privileged`, `mfa_configuration = ON`), which is behind `privileged_pool_enabled` (default `false`).
 
+## Structured workforce assignments (FINAL-GAP-04 / CLOSE-008)
+
+Passport owns durable structured seats in `workforce_role_assignments` (see [WORKFORCE_ASSIGNMENTS.md](WORKFORCE_ASSIGNMENTS.md)). Token claim `kx_role_assignments` is minted from that SoR after MFA gating — not from a live flat-role Cartesian. Marketplace durable seat rows remain a MAPR-gated **projection** only.
+
 ## Per-seat countries / `kx_role_assignments` (R-06)
 
 - Each catalog seat may carry optional `countries` (ISO). **Fixtures default to EG only.**
 - Governance seat (`shall@kiorly.com`) uses `['*']` so Marketplace may expand to deployment-supported markets — that is **not** an invented SA/AE seat assignment.
-- Local / kx-test Passport (dev-idp) mints optional access-token claim `kx_role_assignments` from the seat catalog (atomic role × product × countries × vertical `*`).
+- Local / kx-test Passport (dev-idp) materialises catalog-shaped rows into the SoR (EG-only department seats; governance `['*']`), then mints optional access-token claim `kx_role_assignments` from ACTIVE durable rows (atomic role × product × countries × vertical `*`; includes assignment version + permission refs).
 - Marketplace prefers that claim over flat `kx_roles` for country ABAC. **Cognito pre-token emission / Cognito-apply is NOT part of this change** (founder AWS).
 
 ## Seats are transferable (founder: verified)

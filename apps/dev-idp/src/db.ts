@@ -1,6 +1,7 @@
 import { commsClient } from '@kiorly/engines';
 import { IDP_CONTROL_PLANE_DDL, IDP_OPERATIONAL_IDENTITY_DDL } from '@kiorly/idp-provider';
 import pg from 'pg';
+import { WORKFORCE_ROLE_ASSIGNMENTS_DDL } from './workforce-assignments.js';
 
 export type Pool = pg.Pool;
 
@@ -230,6 +231,8 @@ export async function migrate(pool: Pool, schema: string): Promise<void> {
     );
     CREATE INDEX IF NOT EXISTS migration_approvals_status ON migration_approvals (approval_status, created_at DESC);
     CREATE UNIQUE INDEX IF NOT EXISTS migration_approvals_open_request ON migration_approvals (migration_request_id) WHERE approval_status <> 'revoked';
+    -- FINAL-GAP-04: optional structured digest bound on the MAPR row when Passport materialises seats.
+    ALTER TABLE migration_approvals ADD COLUMN IF NOT EXISTS structured_assignments_digest text;
   `);
   // ADR-101 F4b: durable outbox for messages sent through the Kiorly communication hub (the @kiorly/engines commsClient reference DDL)
   await pool.query(commsClient.COMMS_OUTBOX_DDL);
@@ -237,6 +240,9 @@ export async function migrate(pool: Pool, schema: string): Promise<void> {
   // FINAL-002..010: Passport DB persistence for IdP registry / lifecycle / migration jobs (additive).
   await pool.query(IDP_OPERATIONAL_IDENTITY_DDL);
   await pool.query(IDP_CONTROL_PLANE_DDL);
+
+  // FINAL-GAP-04 / CLOSE-008: Passport authoritative structured workforce assignments (additive).
+  await pool.query(WORKFORCE_ROLE_ASSIGNMENTS_DDL);
 }
 
 export async function dropSchema(pool: Pool, schema: string): Promise<void> {

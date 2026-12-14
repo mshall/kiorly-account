@@ -139,3 +139,36 @@ model IdpRollbackSnapshot {
 
   @@map("idp_rollback_snapshots")
 }
+
+/// FINAL-GAP-04 / CLOSE-008: Passport SoR for structured workforce role assignments.
+/// Marketplace ControlCenterSeatAssignment rows are a derived projection only.
+model WorkforceRoleAssignment {
+  id                 String    @id
+  passportSub        String    @map("passport_sub")
+  role               String
+  permissionRefs     Json      @default("[]") @map("permission_refs")
+  productScope       String    @map("product_scope")
+  countries          Json
+  verticals          Json      @default("[\"*\"]")
+  organizations      Json      @default("[\"*\"]")
+  tenants            Json      @default("[\"*\"]")
+  facilities         Json      @default("[\"*\"]")
+  branches           Json      @default("[\"*\"]")
+  resources          Json      @default("[\"*\"]")
+  effectiveFrom      DateTime? @map("effective_from")
+  effectiveUntil     DateTime? @map("effective_until")
+  approvalRef        String?   @map("approval_ref")
+  assignmentVersion  Int       @map("assignment_version")
+  status             String    @default("ACTIVE")
+  revokedAt          DateTime? @map("revoked_at")
+  revokedBy          String?   @map("revoked_by")
+  revokeReason       String?   @map("revoke_reason")
+  grantedBy          String?   @map("granted_by")
+  source             String
+  policyVersion      String    @default("cc-workforce-assignment-v1") @map("policy_version")
+  createdAt          DateTime  @default(now()) @map("created_at")
+  updatedAt          DateTime  @updatedAt @map("updated_at")
+
+  @@index([passportSub, status], map: "workforce_role_assignments_sub_status")
+  @@map("workforce_role_assignments")
+}

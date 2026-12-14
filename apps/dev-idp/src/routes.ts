@@ -277,6 +277,53 @@ export async function handleExtended(d: ApiDeps, caller: Caller, req: IncomingMe
     throw new HttpError(404, 'not_found');
   }
 
+  // ---------------- FINAL-GAP-04: Passport authoritative structured workforce assignments (read) ----------------
+  if (s[0] === 'api' && s[1] === 'ops' && s[2] === 'workforce-assignments') {
+    const actor = await platformOwnerReviewer(d, caller);
+    const { WorkforceAssignments, computeWorkforceAssignmentsDigest, reconcileProjectionAgainstPassport } = await import('./workforce-assignments.js');
+    const store = new WorkforceAssignments(d.ctx);
+    if (s.length === 3 && m === 'GET') {
+      const sub = String(url.searchParams.get('passportSub') ?? '').trim();
+      if (!sub) throw new HttpError(400, 'PASSPORT_SUB_REQUIRED', { detail: 'passportSub is required' });
+      const rows = await store.listActive(sub);
+      await d.audit.record('workforce.assignment.listed', actor.sub, { passportSub: sub, count: rows.length });
+      return ok(200, {
+        authority: 'PASSPORT',
+        projection: false,
+        passportSub: sub,
+        digest: computeWorkforceAssignmentsDigest(rows),
+        assignments: rows,
+        me: { sub: actor.sub },
+      });
+    }
+    if (s.length === 4 && s[3] === 'reconcile' && m === 'POST') {
+      // Security-sensitive: refuse when local projection expands beyond Passport or Passport is unavailable.
+      const body = await json(req);
+      const passportSub = String(body.passportSub ?? '').trim();
+      if (!passportSub) throw new HttpError(400, 'PASSPORT_SUB_REQUIRED');
+      const passportAvailable = body.passportAvailable !== false;
+      const projection = Array.isArray(body.projection) ? body.projection : [];
+      const passport = passportAvailable ? await store.listActive(passportSub) : [];
+      const gate = reconcileProjectionAgainstPassport({
+        passportAvailable,
+        passport: passport.map((p) => ({ role: p.role, assignmentVersion: p.assignmentVersion, status: p.status })),
+        projection: projection.map((p: Record<string, unknown>) => ({
+          role: String(p.role ?? ''),
+          assignmentVersion: typeof p.assignmentVersion === 'number' ? p.assignmentVersion : 0,
+          status: typeof p.status === 'string' ? p.status : 'ACTIVE',
+        })),
+      });
+      await d.audit.record(
+        gate.ok ? 'workforce.assignment.reconcile_ok' : 'workforce.assignment.reconcile_denied',
+        actor.sub,
+        { passportSub, code: gate.ok ? null : gate.code, projectionCount: projection.length, passportCount: passport.length },
+      );
+      if (!gate.ok) throw new HttpError(409, gate.code, { detail: gate.message });
+      return ok(200, { ...gate, passportSub, passportCount: passport.length });
+    }
+    throw new HttpError(404, 'not_found');
+  }
+
   // ---------------- Control Center migration apply (R-17 + CC-SUP-001): trusted server-side approval record; Passport SoR ----------------
   if (s[0] === 'api' && s[1] === 'ops' && s[2] === 'control-center-migration') {
     const actor = await platformOwnerReviewer(d, caller);

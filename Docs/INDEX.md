@@ -12,6 +12,7 @@ Start with the [README](../README.md), then pick a document.
 | [MULTI_PROVIDER_IDENTITY.md](MULTI_PROVIDER_IDENTITY.md) | Wave 1 Cognito+Keycloak abstraction: modes, capability matrix, no forced cutover |
 | [IDP_MIGRATION_ENGINE.md](IDP_MIGRATION_ENGINE.md) | IDP-08 bidirectional Cognito↔Keycloak migration engine (synthetic / FIXTURE_TESTED) |
 | [IDP_CONTROL_PLANE_API.md](IDP_CONTROL_PLANE_API.md) | Passport `/api/v1/idp/*` S2S control plane (CLOSE-009/010) |
+| [WORKFORCE_ASSIGNMENTS.md](WORKFORCE_ASSIGNMENTS.md) | FINAL-GAP-04 / CLOSE-008: Passport SoR for structured workforce seats; marketplace projection is not authz |
 | [IDP_REGIONAL_QUALIFICATION.md](IDP_REGIONAL_QUALIFICATION.md) | Isolated Keycloak/Cognito qualification packaging (CLOSE-016) |
 | [IDENTITY.md](IDENTITY.md) | Optional-by-default two-step verification, the ops console policy (roles, organisation type, organisation, maker-checker), what a real owner sees, Pharmacy and Lab interplay |
 | [IDENTITY.md](IDENTITY.md) | SCIM 2.0 provisioning per organisation |

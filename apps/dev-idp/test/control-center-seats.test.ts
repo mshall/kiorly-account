@@ -39,7 +39,18 @@ describe('Control Center seats (pure)', () => {
     expect(roleAssignmentsForRoles(['patient'])).toBeUndefined();
     const ops = roleAssignmentsForRoles(['ops_admin']);
     expect(ops).toEqual([{
-      role: 'ops_admin', productScope: 'marketplace', countries: ['EG'], verticals: ['*'], status: 'ACTIVE',
+      role: 'ops_admin',
+      productScope: 'marketplace',
+      countries: ['EG'],
+      verticals: ['*'],
+      organizations: ['*'],
+      tenants: ['*'],
+      facilities: ['*'],
+      branches: ['*'],
+      resources: ['*'],
+      permissionRefs: ['role:ops_admin', 'seat:marketplace'],
+      status: 'ACTIVE',
+      source: 'catalog_proposal',
     }]);
     expect(productScopeForSeatRole('kiorly_finance')).toBe('business');
     // Holding marketplace ops + business finance must stay two atomic tuples, not Ops×AE or Finance×EG cross-product.
