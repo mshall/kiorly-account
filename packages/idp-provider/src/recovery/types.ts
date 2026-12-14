@@ -123,8 +123,12 @@ export type RecoveryWorkflowKind = 'preflight' | 'drill' | 'administrative_recov
 export interface RecoveryWorkflowActor {
   passportSub: string;
   roles: readonly string[];
-  /** Independent authenticator asserted for this request (server-derived / step-up claim). */
+  /**
+   * Independent authenticator for this request — FINAL-SEC-01: must be server-derived
+   * (token AMR / verified WebAuthn assertion / consumed infra attestation). Never from client body.
+   */
   assertedAuthenticator: RecoveryAuthenticatorKind | null;
+  /** Fresh MFA/step-up from server-verified acr/amr/auth_time — never from client body. */
   stepUpFresh: boolean;
 }
 

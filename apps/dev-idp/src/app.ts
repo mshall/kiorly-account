@@ -171,6 +171,7 @@ export async function createApp(o: CreateAppOptions): Promise<DevIdp> {
   const svc = { guardian: new Guardianship(ctx), linking: new AccountLinking(ctx, otp), orgs, totp, mfaPolicy, signinLimits, federation, scim, email: new EmailVerification(pool, inbox, audit, now) };
   const origin = new URL(rt.issuer);
   const passkeys = new Passkeys(pool, { id: origin.hostname, name: cfg.passwordless.passkeys.rpName, origin: origin.origin });
+  idpControlPlane.setPasskeys(passkeys);
   const suppressedSessions = new Set<string>();
 
   // Single code path for back-channel logout: RP-initiated logout (built-in feature) also goes through our dispatcher.

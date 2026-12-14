@@ -3,6 +3,7 @@
  * Additive; safe to re-run (IF NOT EXISTS).
  */
 import type { SqlExecutor } from '../persistence/sql.js';
+import { IDP_RECOVERY_EVIDENCE_DDL } from '../recovery/drill-store.js';
 
 export const IDP_CONTROL_PLANE_DDL = `
 CREATE TABLE IF NOT EXISTS idp_provider_configs (
@@ -85,6 +86,9 @@ CREATE TABLE IF NOT EXISTS idp_migration_job_links (
 );
 `.trim();
 
+/** Control-plane DDL plus FINAL-SEC-01 durable recovery evidence tables. */
+export const IDP_CONTROL_PLANE_WITH_RECOVERY_DDL = `${IDP_CONTROL_PLANE_DDL}\n${IDP_RECOVERY_EVIDENCE_DDL}`;
+
 export async function ensureIdpControlPlaneSchema(db: SqlExecutor): Promise<void> {
-  await db.query(IDP_CONTROL_PLANE_DDL);
+  await db.query(IDP_CONTROL_PLANE_WITH_RECOVERY_DDL);
 }

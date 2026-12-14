@@ -12,6 +12,16 @@ describe('control-plane approvals (CLOSE-009/010)', () => {
     expect(findClientTrustFields({ approvalId: 'x', nested: { approverSub: 'y' } })).toEqual(['nested.approverSub']);
   });
 
+  it('FINAL-SEC-01: refuses recovery readiness and authenticator trust fields', () => {
+    expect(
+      findClientTrustFields({
+        assertedAuthenticator: 'hardware_webauthn',
+        stepUpFresh: true,
+        rollbackFeasible: true,
+      }),
+    ).toEqual(expect.arrayContaining(['assertedAuthenticator', 'stepUpFresh', 'rollbackFeasible']));
+  });
+
   it('checks approved unconsumed approval against digest', () => {
     const digest = payloadDigest({ job: 'j1' });
     const check = checkIdpApprovalForExecution(
