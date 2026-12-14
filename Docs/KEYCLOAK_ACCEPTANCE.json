@@ -7,7 +7,7 @@
     { "id": "K01", "result": "NOT RUN", "scope": "local bootstrap twice", "justification": "Docker not confirmed in this agent VM at packaging time." },
     { "id": "K02", "result": "PASS", "scope": "client registry", "justification": "14 clients in config/idp.json; PASS here had no runner evidence." },
     { "id": "K03", "result": "NOT RUN", "scope": "OIDC", "justification": "Requires running Keycloak." },
-    { "id": "K04", "result": "NOT RUN", "scope": "OTP", "justification": "HISTORICAL snapshot only. FINAL-SEC-04 Passport-mediated path is BUILT/FIXTURE_TESTED/LOCAL_ISOLATED_RUN via scripts/k04-phone-otp-isolated.ts (synthetic). Live messaging + production Keycloak infra remain BLOCKED_FOUNDER. This file must still fail identity verify." },
+    { "id": "K04", "result": "NOT RUN", "scope": "OTP", "justification": "HISTORICAL snapshot only. FINAL-SEC-04/R9-04 Passport-mediated path is BUILT/FIXTURE_TESTED/LOCAL_ISOLATED_RUN via scripts/k04-phone-otp-isolated.ts (synthetic). Do NOT treat in-memory synthetic as hosted Keycloak K04 PASS. Live messaging + production Keycloak infra remain BLOCKED_FOUNDER. This file must still fail identity verify." },
     { "id": "K05", "result": "NOT RUN", "scope": "passkeys" },
     { "id": "K06", "result": "NOT RUN", "scope": "privileged MFA" },
     { "id": "K07", "result": "NOT RUN", "scope": "linking boundaries" },

@@ -124,7 +124,7 @@ describe('Keycloak phone OTP Passport bridge (FINAL-GAP-08)', () => {
     });
   });
 
-  it('SPI client completes ownership → Passport session → product access', async () => {
+  it('SPI client completes ownership → Passport session → product access (server-minted subjects)', async () => {
     await withBridge(true, async (base, bridge, audit) => {
       const client = new PassportPhoneOtpSpiClient({
         passportBaseUrl: base,
@@ -152,15 +152,25 @@ describe('Keycloak phone OTP Passport bridge (FINAL-GAP-08)', () => {
         realm: string;
         challengeId: string;
       };
-      const complete = await client.complete({
+      // R9-04: client-supplied canonicalSub is refused without SoR resolver.
+      const forged = await client.complete({
         ownership,
         clientId: 'kiorly-home',
         canonicalSub: 'passport-sub-sec04',
       });
+      expect(forged.status).toBe(403);
+      expect(forged.body.ok).toBe(false);
+
+      const complete = await client.complete({
+        ownership,
+        clientId: 'kiorly-home',
+      });
       expect(complete.status).toBe(200);
       expect(complete.body.ok).toBe(true);
       expect(complete.body.authoritativePath).toBe('passport_mediated');
-      expect(complete.body.canonicalSub).toBe('passport-sub-sec04');
+      expect(complete.body.hostedKeycloakPassClaimed).toBe(false);
+      expect(typeof complete.body.canonicalSub).toBe('string');
+      expect(complete.body.canonicalSub).not.toBe('passport-sub-sec04');
       const sessionOut = complete.body.passportSession as { sid: string; ticket: string };
       expect(sessionOut.sid).toBeTruthy();
       expect(bridge.completion.verifyPassportSessionTicket(sessionOut.ticket, sessionOut.sid)).toBe(true);
@@ -170,9 +180,85 @@ describe('Keycloak phone OTP Passport bridge (FINAL-GAP-08)', () => {
       const binding = complete.body.keycloakBinding as { autoLinkForbidden: boolean; mode: string };
       expect(binding.autoLinkForbidden).toBe(true);
       expect(binding.mode).toBe('explicit');
+      // Replay of the same ownership proof must fail.
+      const replay = await client.complete({ ownership, clientId: 'kiorly-home' });
+      expect(replay.status).toBe(400);
+      expect(replay.body.reason).toBe('already_used');
       const blob = JSON.stringify(audit.rows);
       expect(blob).not.toContain(code);
       expect(blob).not.toContain(sessionOut.ticket);
     });
+  });
+
+  it('R9-04: SoR resolver binds authoritative subjects; mismatch is refused', async () => {
+    const audit = new FakeAudit();
+    const bridge = new KeycloakPhoneOtpBridge({
+      audit: audit as never,
+      activated: true,
+      sessionSecret: 'test-session-secret-32chars-min!!',
+      spiKey: 'test-spi-key',
+      resolveCanonicalIdentity: async ({ clientCanonicalSub }) => {
+        if (clientCanonicalSub && clientCanonicalSub !== 'passport-sor-1') {
+          return {
+            ok: false,
+            reason: 'canonical_sub_mismatch',
+            message: { en: 'mismatch', ar: 'mismatch' },
+          };
+        }
+        return {
+          ok: true,
+          canonicalSub: 'passport-sor-1',
+          keycloakSubject: 'kc-bound-1',
+          keycloakIssuer: 'http://127.0.0.1:8088/realms/kiorly-consumer',
+          source: 'passport_account',
+        };
+      },
+    });
+    const server = createServer((req, res) => {
+      void (async () => {
+        const url = new URL(req.url ?? '/', 'http://127.0.0.1');
+        if (!(await bridge.handle(req, res, url.pathname))) {
+          res.writeHead(404);
+          res.end('missing');
+        }
+      })();
+    });
+    await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve));
+    const port = (server.address() as { port: number }).port;
+    const base = `http://127.0.0.1:${port}`;
+    try {
+      const client = new PassportPhoneOtpSpiClient({ passportBaseUrl: base, spiKey: 'test-spi-key' });
+      const req = await client.request({
+        phone: '+201000000001',
+        ip: '203.0.113.11',
+        locale: 'en',
+        realm: 'kiorly-consumer',
+      });
+      const challengeId = String(req.body.challengeId);
+      const session = req.body.session as { token: string };
+      const code = bridge.channel.lastCodeFor('+201000000001')!;
+      const verify = await client.verify({ challengeId, sessionToken: session.token, code });
+      const ownership = verify.body.ownership as {
+        phone: string;
+        phoneVerified: true;
+        verifiedAt: string;
+        proofToken: string;
+        realm: string;
+        challengeId: string;
+      };
+      const bad = await client.complete({
+        ownership,
+        clientId: 'kiorly-home',
+        canonicalSub: 'attacker-sub',
+      });
+      expect(bad.status).toBe(403);
+      const ok = await client.complete({ ownership, clientId: 'kiorly-home' });
+      expect(ok.status).toBe(200);
+      expect(ok.body.canonicalSub).toBe('passport-sor-1');
+      expect(ok.body.identitySource).toBe('passport_account');
+      expect(ok.body.hostedKeycloakPassClaimed).toBe(false);
+    } finally {
+      await new Promise<void>((resolve, reject) => server.close((e) => (e ? reject(e) : resolve())));
+    }
   });
 });

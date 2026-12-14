@@ -11,7 +11,21 @@ shipped**.
 
 Evidence: **BUILT** / **FIXTURE_TESTED** / **LOCAL_ISOLATED_RUN** (synthetic delivery).
 Live messaging activation and production Keycloak infra remain **BLOCKED_FOUNDER**.
-Hosted Keycloak consumer OTP against a live issuer is still not claimed as PASS.
+Hosted Keycloak consumer OTP against a live issuer is still not claimed as PASS —
+**in-memory / synthetic Passport-mediated runs must not be labelled hosted K04 PASS.**
+
+### What remains for hosted K04 PASS (founder / ops)
+
+| Residual | Why |
+|---|---|
+| Hosted Keycloak consumer realm + issuer | Production/shared KC infra approval (`BLOCKED_FOUNDER`) |
+| Live SMS / Messaging Hub | Independently gated (`account.otp_via_hub` + real provider credentials) |
+| Compiled Keycloak Authenticator JAR calling the SPI | Optional; TypeScript SPI client is the supported surface today |
+| Hosted end-to-end against live KC tokens | Not proven by `LOCAL_ISOLATED_RUN` / in-memory fixtures |
+
+### R9-04 authoritative linking
+
+`/complete` resolves `canonicalSub` / Keycloak subject via Passport SoR (account by verified phone + identity bindings). Client-supplied `canonicalSub` / `keycloakSubject` are **not** ownership proof. Completion is single-use (replay protected). OTP challenge state is durable across instances when Passport DB is wired.
 
 ## Design
 

@@ -1,6 +1,6 @@
-# FINAL-GAP-07 / FINAL-SEC-01 / IDP-10 / IDP-L — Administrative lockout prevention
+# FINAL-GAP-07 / FINAL-SEC-01 / R9-02 / R9-03 / IDP-10 / IDP-L — Administrative lockout prevention
 
-Evidence: **BUILT** / **FIXTURE_TESTED** (`packages/idp-provider/test/admin-recovery.test.ts`, `apps/dev-idp/test/idp-control-plane.test.ts`).  
+Evidence: **BUILT** / **FIXTURE_TESTED** (`packages/idp-provider/test/admin-recovery.test.ts`, `admin-recovery-sec01.test.ts`, `recovery-r9-isolation-evidence.test.ts`, `apps/dev-idp/test/idp-control-plane.test.ts`).  
 **Not** production IdP cutover. **Not** live real-user migration. Cognito remains default; Keycloak cutover **OFF**. No AI.
 
 ## Intent
@@ -14,10 +14,26 @@ Client request-body booleans/strings **must not** prove authentication or recove
 | Client must NOT supply | Server derives / verifies |
 |---|---|
 | `assertedAuthenticator`, `stepUpFresh`, `infra_console_session` | Access-token `acr` / `amr` / `auth_time`; optional consumed `infraAttestationId`; optional verified `webauthnAssertion` |
-| `previousConfigRecoverable`, `identityMappingsIntact`, `signingKeysAndClientsReady`, `sessionInvalidationReady`, `rollbackFeasible` | Durable DB facts (prior config revisions, identity registry, active configs, revoke hook, rollback snapshots) — missing evidence = fail |
-| Optimistic drill timestamp | Durable `idp_recovery_drill_evidence` rows bound to env/market/population/mode/config/principal |
+| `previousConfigRecoverable`, `identityMappingsIntact`, `signingKeysAndClientsReady`, `sessionInvalidationReady`, `rollbackFeasible` | Durable DB facts (prior config **digest**, JWKS/signing key, clients, identity mappings, revoke hook, rollback snapshots) — missing evidence = fail |
+| Optimistic / historical drill timestamp | Durable `idp_recovery_drill_evidence` rows bound to env/market/population/mode/config digest/policy/principal/auth method/transition/timestamp/expiry/audit — invalidated on material security change |
 
 `CLIENT_SUPPLIED_TRUST_FIELD` refuses the fields above. Infra console recovery requires a **server-minted, single-use** attestation (`POST …/recovery/infra-attest` after fresh MFA) — never an arbitrary body string. WebAuthn recovery uses server-issued challenge, expiry, single-use consume, credential ownership, RP ID, origin, signature, UV.
+
+## R9-02 strict synthetic recovery isolation
+
+`local` / `test` / `dev` deployment labels alone are **insufficient**. Synthetic recovery, drills, and infra-attest minting require:
+
+| Control | Requirement |
+|---|---|
+| `KX_IDP_ISOLATED_ENV=1` | Explicit isolation flag |
+| `KX_IDP_SYNTHETIC_DATASET=1` | Synthetic-only population |
+| `KX_IDP_ISOLATION_VERIFIED=1` | Required for non-`local` candidate envs |
+| Candidate env | `local` \| `test` \| `rehearsal` \| `dev` |
+| Forbidden env | `prod` / `production` / `staging` / `pilot` / `aws-test` / `kx-test` / `shared-test` |
+| Real accounts | `KX_IDP_ALLOW_REAL_ACCOUNTS` must stay unset |
+| Cutover / live migration | Keycloak cutover OFF; real-user migration flags OFF |
+
+Deterministic attestation fallback material (`isolated-recovery-attest:…`) is allowed **only** when isolation evaluates OK. Shared envs refuse it at startup (`assertRecoveryEnvSafeAtStartup`).
 
 ## Recovery principals (not a permanent backdoor)
 
@@ -58,14 +74,15 @@ Permission: `identity.provider.recovery` (steward / platform_owner path; Marketp
 
 ## Isolated failed-transition drill (IDP-L)
 
-1. Run `POST …/recovery/drill` in local/test (`KX_IDP_ISOLATED_ENV=1` or deployment env local/test/dev).
-2. Simulate a failed synthetic migration (mode `MIGRATION_IN_PROGRESS`).
-3. `POST …/recovery/infra-attest` (fresh MFA) → `infraAttestationId`.
-4. `POST …/recovery/execute` with `{ infraAttestationId, failedMode, restoreMode }` → `ROLLBACK_IN_PROGRESS`.
-5. Second recovery / mode transition → `COGNITO_ONLY`.
-6. Audit: `idp.recovery.drill`, `idp.recovery.infra_attestation_minted`, `idp.recovery.administrative`, `idp.recovery.break_glass`, `idp.recovery.preflight(_blocked)`.
+1. Set `KX_IDP_ISOLATED_ENV=1` + `KX_IDP_SYNTHETIC_DATASET=1` (and `KX_IDP_ISOLATION_VERIFIED=1` when not local). Env label alone is not enough.
+2. Run `POST …/recovery/drill` — persists binding-valid durable evidence (digest/policy/principal/auth/transition/expiry).
+3. Simulate a failed synthetic migration (mode `MIGRATION_IN_PROGRESS`).
+4. `POST …/recovery/infra-attest` (fresh MFA) → `infraAttestationId`.
+5. `POST …/recovery/execute` with `{ infraAttestationId, failedMode, restoreMode }` → `ROLLBACK_IN_PROGRESS`.
+6. Second recovery / mode transition → `COGNITO_ONLY`.
+7. Audit: `idp.recovery.drill`, `idp.recovery.infra_attestation_minted`, `idp.recovery.administrative`, `idp.recovery.break_glass`, `idp.recovery.preflight(_blocked)`.
 
-Package fixture: `simulateFailedTransitionAndRecover()` in `@kiorly/idp-provider` (unit-level; HTTP path uses server-derived proofs).
+Package fixture: `simulateFailedTransitionAndRecover()` in `@kiorly/idp-provider` (unit-level; HTTP path uses server-derived proofs). Unqualified `config/idp.json` `lastSuccessfulDrillAt` is **not** used as readiness evidence.
 
 ## What this does **not** claim
 
@@ -80,7 +97,8 @@ Package fixture: `simulateFailedTransitionAndRecover()` in `@kiorly/idp-provider
 | Concern | Location |
 |---|---|
 | Types / policy | `packages/idp-provider/src/recovery/` |
-| Server evidence / attestations | `packages/idp-provider/src/recovery/evidence.ts`, `drill-store.ts` |
+| Isolation (R9-02) | `packages/idp-provider/src/recovery/isolation.ts` |
+| Server evidence / attestations (R9-03) | `packages/idp-provider/src/recovery/evidence.ts`, `drill-store.ts` |
 | Config | `config/idp.json` → `multiProvider.adminRecovery` |
 | Control plane | `apps/dev-idp/src/idp-control-plane.ts` + `idp-routes.ts` |
-| Tests | `packages/idp-provider/test/admin-recovery.test.ts`, `apps/dev-idp/test/idp-control-plane.test.ts` |
+| Tests | `packages/idp-provider/test/admin-recovery*.test.ts`, `recovery-r9-isolation-evidence.test.ts`, `apps/dev-idp/test/idp-control-plane.test.ts` |
