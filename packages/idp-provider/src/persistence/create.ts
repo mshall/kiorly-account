@@ -10,6 +10,7 @@ import {
   PassportDbRollbackStore,
 } from './migration-stores.js';
 import { ensureIdpControlPlaneSchema } from '../control-plane/sql.js';
+import { ensureIdpRecoveryEvidenceSchema } from '../recovery/drill-store.js';
 import { ensureIdpOperationalIdentitySchema, type SqlExecutor } from './sql.js';
 import type {
   IdentityRegistryPort,
@@ -37,6 +38,7 @@ export async function createPassportIdpPersistence(
   if (opts?.ensureSchema !== false) {
     await ensureIdpOperationalIdentitySchema(db);
     await ensureIdpControlPlaneSchema(db);
+    await ensureIdpRecoveryEvidenceSchema(db);
   }
   return {
     db,

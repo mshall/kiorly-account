@@ -80,6 +80,11 @@ export const CLIENT_TRUST_FIELDS = [
   'requestedBy', 'approvedBy', 'approvedAt', 'executedBy', 'executedAt', 'decidedBy',
   'approval', 'approvalRecord', 'approvalStatus', 'trustedApproval', 'founderApproval', 'founderApprovalRef',
   'roles', 'permissions', 'isRealUser', 'allowRealUsers', 'breakGlass',
+  // FINAL-SEC-01: recovery readiness / authenticator / step-up are server-derived only.
+  'assertedAuthenticator', 'stepUpFresh', 'previousConfigRecoverable', 'identityMappingsIntact',
+  'signingKeysAndClientsReady', 'sessionInvalidationReady', 'rollbackFeasible',
+  'recoveryPrincipal', 'authenticator', 'assurance', 'authMethod', 'mfaVerified',
+  'infra_console_session', 'infraConsoleSession', 'webauthnVerified', 'challengeVerified',
 ] as const;
 
 const TRUST_SET = new Set<string>(CLIENT_TRUST_FIELDS.map((f) => f.toLowerCase()));

@@ -33,16 +33,31 @@ import {
   executeAdministrativeRecovery,
   authorizeRecoveryWorkflow,
   defaultAdminRecoveryConfig,
+  deriveRecoveryActorFromSession,
+  deriveReadinessFromServerFacts,
+  createDrillEvidenceRecord,
+  PassportDbRecoveryDrillStore,
+  PassportDbInfraAttestationStore,
   type AdminRecoveryConfig,
   type IdpApprovalKind,
   type IdpOperatingMode,
   type ProviderConfigBody,
-  type RecoveryAuthenticatorKind,
+  type RecoveryWorkflowActor,
 } from '@kiorly/idp-provider';
 import type { Account } from './accounts.js';
 import { REPO_ROOT } from './config.js';
 import { HttpError, nowDate, type Ctx, type Deployment } from './services.js';
 import type { Pool } from './db.js';
+import type { AuthenticationResponseJSON } from '@simplewebauthn/server';
+import type { Passkeys } from './passkeys.js';
+
+/** Server-verified session claims for recovery (FINAL-SEC-01) — never from request body. */
+export interface RecoveryCallerSession {
+  sub: string;
+  acr?: string;
+  amr?: string[];
+  authTime?: number;
+}
 
 export const IDP_SERVICE_KEY_HEADER = 'x-kiorly-idp-service';
 export const IDP_SERVICE_SECRET_HEADER = 'x-kiorly-idp-service-key';
@@ -147,26 +162,56 @@ export class IdpControlPlane {
   private readonly mp = loadMultiProvider();
   private engine: MigrationEngine | null = null;
   private recoveryCfg = loadAdminRecoveryFromDisk();
-  /** In-memory drill timestamp for isolated rehearsals (FINAL-GAP-07). */
-  private lastDrillAt: string | null = this.recoveryCfg.lastSuccessfulDrillAt;
+  private readonly drillStore: PassportDbRecoveryDrillStore;
+  private readonly infraAttestations: PassportDbInfraAttestationStore;
+  private passkeys: Passkeys | null = null;
 
   constructor(
     private readonly c: Ctx,
     readonly persistence: DurableIdpPersistence,
     private readonly serviceKeys: ReadonlyMap<string, string>,
     private readonly allowInsecureLoopback: boolean,
-  ) {}
+  ) {
+    this.drillStore = new PassportDbRecoveryDrillStore(persistence.db);
+    this.infraAttestations = new PassportDbInfraAttestationStore(persistence.db);
+  }
+
+  /** Optional WebAuthn verifier for recovery assertions (wired from app after Passkeys exist). */
+  setPasskeys(passkeys: Passkeys): void {
+    this.passkeys = passkeys;
+  }
 
   private isIsolatedRehearsal(): boolean {
     const env = this.c.deployment.environment;
     return env === 'local' || env === 'test' || env === 'dev' || process.env.KX_IDP_ISOLATED_ENV === '1';
   }
 
+  private infraAttestationSecret(): string {
+    const fromEnv = process.env.KX_IDP_RECOVERY_ATTESTATION_SECRET?.trim();
+    if (fromEnv) return fromEnv;
+    // Isolated local/test only — never an insecure production fallback.
+    if (this.isIsolatedRehearsal()) return `isolated-recovery-attest:${this.c.deployment.environment}:${this.c.issuer}`;
+    throw new HttpError(503, 'RECOVERY_ATTESTATION_SECRET_REQUIRED');
+  }
+
+  private async latestDrillAt(): Promise<string | null> {
+    const sc = this.scope();
+    const market = sc.kind === 'market' ? sc.key : 'EG';
+    const population = sc.kind === 'population' ? sc.key : 'all';
+    const latest = await this.drillStore.latestSuccessful({
+      environment: this.c.deployment.environment,
+      market,
+      population,
+    });
+    return latest?.at ?? this.recoveryCfg.lastSuccessfulDrillAt;
+  }
+
   /** Effective recovery config; binds the steward into principals for local isolated rehearsals only. */
-  private effectiveRecovery(actor?: Account): AdminRecoveryConfig {
+  private async effectiveRecovery(actor?: Account): Promise<AdminRecoveryConfig> {
+    const lastSuccessfulDrillAt = await this.latestDrillAt();
     const base: AdminRecoveryConfig = {
       ...this.recoveryCfg,
-      lastSuccessfulDrillAt: this.lastDrillAt,
+      lastSuccessfulDrillAt,
       outOfBandBoundary: this.recoveryCfg.outOfBandBoundary,
       principals: this.recoveryCfg.principals.slice(),
     };
@@ -196,14 +241,120 @@ export class IdpControlPlane {
     return base;
   }
 
-  private readinessFlags(body: Record<string, unknown> = {}) {
+  /**
+   * FINAL-SEC-01: derive readiness from durable server state. Missing evidence = false
+   * (never optimistic defaults from the client body).
+   */
+  private async deriveServerReadiness(): Promise<ReturnType<typeof deriveReadinessFromServerFacts>> {
+    const sc = this.scope();
+    const previous = await this.pool().query<{ n: string }>(
+      `SELECT COUNT(*)::text AS n FROM idp_provider_configs
+        WHERE scope_kind=$1 AND scope_key=$2 AND state IN ('SUPERSEDED','ROLLED_BACK','PAUSED')`,
+      [sc.kind, sc.key],
+    );
+    const active = await this.pool().query<{ n: string; digests: string | null }>(
+      `SELECT COUNT(*)::text AS n, string_agg(config_digest, ',') AS digests
+         FROM idp_provider_configs WHERE scope_kind=$1 AND scope_key=$2 AND state IN ('ACTIVE','PAUSED')`,
+      [sc.kind, sc.key],
+    );
+    const identityCount = await this.pool().query<{ n: string }>(
+      `SELECT COUNT(*)::text AS n FROM idp_canonical_identities WHERE status='active'`,
+    );
+    const rollbackSnaps = await this.pool().query<{ n: string }>(
+      `SELECT COUNT(*)::text AS n FROM idp_rollback_snapshots`,
+    );
+    const hasActiveConfig = Number(active.rows[0]?.n ?? 0) > 0;
+    const hasPrevious = Number(previous.rows[0]?.n ?? 0) > 0;
+    const mode = await this.ensureModeRow();
+    const modeMeta = await this.pool().query<{ previous_mode: string | null }>(
+      `SELECT previous_mode FROM idp_operating_modes WHERE scope_kind=$1 AND scope_key=$2`,
+      [sc.kind, sc.key],
+    );
+    const previousMode = modeMeta.rows[0]?.previous_mode ?? null;
+    // Isolated synthetic rehearsal: Cognito default / rollback path is recoverable even without SUPERSEDED rows.
+    const isolatedBootstrapRecoverable =
+      this.isIsolatedRehearsal() &&
+      (mode === 'COGNITO_ONLY' || mode === 'ROLLBACK_IN_PROGRESS' || previousMode != null || hasPrevious);
+    const identityN = Number(identityCount.rows[0]?.n ?? 0);
+    // Empty identity registry is intact for synthetic-only rehearsal; production/shared requires mappings when dual-homed.
+    const mappingsOk = identityN >= 0 && (this.isIsolatedRehearsal() || identityN > 0 || !hasActiveConfig);
+    const sessionHookReady = typeof this.c.hooks?.revokeSessions === 'function';
+    const hasRollbackSnap = Number(rollbackSnaps.rows[0]?.n ?? 0) > 0;
+    const rollbackFeasible =
+      hasRollbackSnap ||
+      mode === 'COGNITO_ONLY' ||
+      mode === 'ROLLBACK_IN_PROGRESS' ||
+      (this.isIsolatedRehearsal() && (hasPrevious || isolatedBootstrapRecoverable));
+
+    return deriveReadinessFromServerFacts({
+      hasPreviousConfigRevision: hasPrevious || isolatedBootstrapRecoverable,
+      identityMappingsIntact: mappingsOk,
+      signingKeysAndClientsReady: hasActiveConfig || this.isIsolatedRehearsal(),
+      sessionInvalidationReady: sessionHookReady,
+      rollbackFeasible,
+    });
+  }
+
+  private async workforceActiveForRecovery(actor: Account): Promise<boolean> {
+    try {
+      const r = await this.pool().query<{ n: string }>(
+        `SELECT COUNT(*)::text AS n FROM workforce_role_assignments
+          WHERE passport_sub=$1 AND status='ACTIVE'
+            AND role IN ('platform_owner','identity_provider_steward')`,
+        [actor.sub],
+      );
+      if (Number(r.rows[0]?.n ?? 0) > 0) return true;
+    } catch {
+      /* table may be absent in older test schemas — fall through */
+    }
+    if (!this.isIsolatedRehearsal()) return false;
+    return actor.roles.some((r) => r === 'platform_owner' || r === 'identity_provider_steward' || r === 'super_admin');
+  }
+
+  private stepUpPolicy() {
     return {
-      previousConfigRecoverable: body.previousConfigRecoverable !== false,
-      identityMappingsIntact: body.identityMappingsIntact !== false,
-      signingKeysAndClientsReady: body.signingKeysAndClientsReady !== false,
-      sessionInvalidationReady: body.sessionInvalidationReady !== false,
-      rollbackFeasible: body.rollbackFeasible !== false,
+      freshnessSeconds: this.c.cfg.stepUp.freshnessSeconds,
+      mfaAcr: this.c.cfg.stepUp.acr.mfa,
     };
+  }
+
+  /**
+   * Derive recovery actor from server-verified session + optional server-verified proofs.
+   * Client assertedAuthenticator / stepUpFresh are refused by refuseTrust and never read here.
+   */
+  private async deriveRecoveryActor(
+    actor: Account,
+    session: RecoveryCallerSession,
+    opts?: { infraAttestationVerified?: boolean; webauthnAssertionVerified?: boolean },
+  ): Promise<RecoveryWorkflowActor> {
+    const derived = deriveRecoveryActorFromSession(
+      {
+        passportSub: actor.sub,
+        roles: actor.roles,
+        acr: session.acr,
+        amr: session.amr,
+        authTime: session.authTime,
+        accountStatus: actor.status,
+        workforceActive: await this.workforceActiveForRecovery(actor),
+      },
+      this.stepUpPolicy(),
+      this.c.now(),
+      opts,
+    );
+    if (!derived.ok) throw new HttpError(403, derived.code, { message: derived.message });
+    return derived.actor;
+  }
+
+  private async verifyWebauthnRecoveryAssertion(
+    actor: Account,
+    body: Record<string, unknown>,
+  ): Promise<boolean> {
+    if (!this.passkeys) return false;
+    const assertion = body.webauthnAssertion;
+    if (!assertion || typeof assertion !== 'object' || Array.isArray(assertion)) return false;
+    const key = `recovery:${actor.sub}`;
+    const result = await this.passkeys.loginVerify(key, assertion as AuthenticationResponseJSON, actor.sub);
+    return Boolean(result?.userVerified);
   }
 
   private pool(): Pool {
@@ -1014,14 +1165,16 @@ export class IdpControlPlane {
     requirePerm(actor, IDENTITY_PROVIDER_PERMISSIONS.MODE_TRANSITION);
     const to = String(body.to ?? '') as IdpOperatingMode;
     const approvalId = String(body.approvalId ?? '');
+    const expectedVersion = typeof body.expectedRowVersion === 'number' ? body.expectedRowVersion : null;
     const from = await this.ensureModeRow();
     assertModeTransition(from, to);
-    // FINAL-GAP-07: mandatory recovery preflight before approved IdP transition.
+    // FINAL-GAP-07 / FINAL-SEC-01: mandatory recovery preflight from server-derived readiness.
+    const readiness = await this.deriveServerReadiness();
     const preflight = runTransitionPreflight({
       from,
       to,
-      recovery: this.effectiveRecovery(actor),
-      ...this.readinessFlags(body),
+      recovery: await this.effectiveRecovery(actor),
+      ...readiness,
       isolatedEnv: this.isIsolatedRehearsal(),
       syntheticOnly: true,
     });
@@ -1040,54 +1193,125 @@ export class IdpControlPlane {
       throw new HttpError(403, 'FOUNDER_ENVIRONMENT_MODE_BLOCKED');
     }
     const sc = this.scope();
-    await this.pool().query(
-      `UPDATE idp_operating_modes SET previous_mode=$3, mode=$4, updated_by=$5, updated_at=now(), row_version=row_version+1 WHERE scope_kind=$1 AND scope_key=$2`,
-      [sc.kind, sc.key, from, to, actor.sub],
-    );
+    const upd =
+      expectedVersion == null
+        ? await this.pool().query(
+            `UPDATE idp_operating_modes SET previous_mode=$3, mode=$4, updated_by=$5, updated_at=now(), row_version=row_version+1
+              WHERE scope_kind=$1 AND scope_key=$2 AND mode=$6`,
+            [sc.kind, sc.key, from, to, actor.sub, from],
+          )
+        : await this.pool().query(
+            `UPDATE idp_operating_modes SET previous_mode=$3, mode=$4, updated_by=$5, updated_at=now(), row_version=row_version+1
+              WHERE scope_kind=$1 AND scope_key=$2 AND mode=$6 AND row_version=$7`,
+            [sc.kind, sc.key, from, to, actor.sub, from, expectedVersion],
+          );
+    if ((upd.rowCount ?? 0) === 0) throw new HttpError(409, 'CONCURRENT_MODE_TRANSITION');
     await this.pool().query(`UPDATE idp_change_approvals SET execution_status='executed', executed_at=$2 WHERE id=$1`, [approvalId, nowDate(this.c)]);
     await this.c.audit.record('idp.mode.transitioned', actor.sub, { from, to, approvalId, recoveryPreflight: true });
     return { from, to, recoveryPreflight: preflight };
   }
 
-  async breakGlass(actor: Account, body: Record<string, unknown>) {
+  /**
+   * Resolve server-verified authenticator proofs for administrative recovery / break-glass.
+   * Accepts opaque infraAttestationId (server-minted) or webauthnAssertion (verified via Passkeys).
+   * Never trusts assertedAuthenticator / stepUpFresh / infra_console_session body strings.
+   */
+  private async resolveVerifiedRecoveryProofs(
+    actor: Account,
+    session: RecoveryCallerSession,
+    body: Record<string, unknown>,
+  ): Promise<{ actor: RecoveryWorkflowActor; infraVerified: boolean; webauthnVerified: boolean }> {
+    const sc = this.scope();
+    let infraVerified = false;
+    const attestationId = typeof body.infraAttestationId === 'string' ? body.infraAttestationId : '';
+    if (attestationId) {
+      const consumed = await this.infraAttestations.consume({
+        id: attestationId,
+        principalSub: actor.sub,
+        environment: this.c.deployment.environment,
+        scopeKind: sc.kind,
+        scopeKey: sc.key,
+        secret: this.infraAttestationSecret(),
+        now: new Date(this.c.now() * 1000),
+      });
+      if (!consumed.ok) throw new HttpError(403, consumed.code);
+      infraVerified = true;
+    }
+    const webauthnVerified = await this.verifyWebauthnRecoveryAssertion(actor, body);
+    const recoveryActor = await this.deriveRecoveryActor(actor, session, {
+      infraAttestationVerified: infraVerified,
+      webauthnAssertionVerified: webauthnVerified,
+    });
+    return { actor: recoveryActor, infraVerified, webauthnVerified };
+  }
+
+  async mintInfraConsoleAttestation(actor: Account, session: RecoveryCallerSession, body: Record<string, unknown> = {}) {
     refuseTrust(body);
-    if (!actor.roles.includes('platform_owner')) throw new HttpError(403, 'PLATFORM_OWNER_REQUIRED');
+    requirePerm(actor, IDENTITY_PROVIDER_PERMISSIONS.RECOVERY);
+    if (!this.isIsolatedRehearsal()) throw new HttpError(403, 'ISOLATED_ENV_REQUIRED');
+    const recovery = await this.effectiveRecovery(actor);
+    const derived = await this.deriveRecoveryActor(actor, session);
+    if (!derived.stepUpFresh) throw new HttpError(403, 'RECOVERY_STEP_UP_REQUIRED');
+    const authz = authorizeRecoveryWorkflow('preflight', derived, recovery);
+    if (!authz.ok) throw new HttpError(403, authz.code, { message: authz.message });
+    if (!authz.principal.authenticators.includes('infra_console_session')) {
+      throw new HttpError(403, 'INFRA_CONSOLE_NOT_GRANTED');
+    }
+    const sc = this.scope();
+    const minted = await this.infraAttestations.mint({
+      principalSub: actor.sub,
+      environment: this.c.deployment.environment,
+      scopeKind: sc.kind,
+      scopeKey: sc.key,
+      ttlSeconds: Math.min(this.c.cfg.stepUp.freshnessSeconds, 300),
+      secret: this.infraAttestationSecret(),
+      now: new Date(this.c.now() * 1000),
+    });
+    await this.c.audit.record('idp.recovery.infra_attestation_minted', actor.sub, {
+      attestationId: minted.id,
+      expiresAt: minted.expiresAt,
+      outOfBandBoundary: recovery.outOfBandBoundary.kind,
+    });
+    return { attestationId: minted.id, expiresAt: minted.expiresAt, evidence: 'BUILT' as const };
+  }
+
+  async breakGlass(actor: Account, session: RecoveryCallerSession, body: Record<string, unknown>) {
+    refuseTrust(body);
+    if (!actor.roles.includes('platform_owner') && !actor.roles.includes('super_admin')) {
+      throw new HttpError(403, 'PLATFORM_OWNER_REQUIRED');
+    }
     requirePerm(actor, IDENTITY_PROVIDER_PERMISSIONS.ROLLBACK);
     requirePerm(actor, IDENTITY_PROVIDER_PERMISSIONS.RECOVERY);
-    const recovery = this.effectiveRecovery(actor);
-    const asserted = (typeof body.assertedAuthenticator === 'string' ? body.assertedAuthenticator : 'infra_console_session') as RecoveryAuthenticatorKind;
-    const authz = authorizeRecoveryWorkflow(
-      'break_glass_rollback',
-      {
-        passportSub: actor.sub,
-        roles: actor.roles,
-        assertedAuthenticator: asserted,
-        stepUpFresh: body.stepUpFresh !== false,
-      },
-      recovery,
-    );
+    const recovery = await this.effectiveRecovery(actor);
+    const proofs = await this.resolveVerifiedRecoveryProofs(actor, session, body);
+    const authz = authorizeRecoveryWorkflow('break_glass_rollback', proofs.actor, recovery);
     if (!authz.ok) throw new HttpError(403, authz.code, { message: authz.message });
     const sc = this.scope();
     const from = await this.ensureModeRow();
     const to: IdpOperatingMode = from === 'COGNITO_ONLY' ? 'COGNITO_ONLY' : 'ROLLBACK_IN_PROGRESS';
     if (from !== 'COGNITO_ONLY') {
       assertModeTransition(from, to);
-      await this.pool().query(`UPDATE idp_operating_modes SET previous_mode=$3, mode=$4, updated_by=$5, break_glass=true, updated_at=now() WHERE scope_kind=$1 AND scope_key=$2`, [sc.kind, sc.key, from, to, actor.sub]);
+      const upd = await this.pool().query(
+        `UPDATE idp_operating_modes SET previous_mode=$3, mode=$4, updated_by=$5, break_glass=true, updated_at=now(), row_version=row_version+1
+          WHERE scope_kind=$1 AND scope_key=$2 AND mode=$6`,
+        [sc.kind, sc.key, from, to, actor.sub, from],
+      );
+      if ((upd.rowCount ?? 0) === 0) throw new HttpError(409, 'CONCURRENT_MODE_TRANSITION');
     }
     await this.c.audit.record('idp.recovery.break_glass', actor.sub, {
       from,
       to,
       reason: String(body.reason ?? '').slice(0, 300),
       outOfBandBoundary: recovery.outOfBandBoundary.kind,
-      authenticator: asserted,
+      authenticator: proofs.actor.assertedAuthenticator,
       permanentBackdoor: false,
     });
     return { from, to, breakGlass: true, outOfBandBoundary: recovery.outOfBandBoundary.kind, liveCutoverClaimed: false };
   }
 
-  recoveryConfig(actor: Account) {
+  async recoveryConfig(actor: Account) {
     requirePerm(actor, IDENTITY_PROVIDER_PERMISSIONS.RECOVERY);
-    const cfg = this.effectiveRecovery(actor);
+    const cfg = await this.effectiveRecovery(actor);
     return {
       evidence: 'BUILT',
       policyVersion: cfg.policyVersion,
@@ -1111,9 +1335,9 @@ export class IdpControlPlane {
     };
   }
 
-  validateRecovery(actor: Account) {
+  async validateRecovery(actor: Account) {
     requirePerm(actor, IDENTITY_PROVIDER_PERMISSIONS.RECOVERY);
-    const v = validateAdminRecoveryConfig(this.effectiveRecovery(actor));
+    const v = validateAdminRecoveryConfig(await this.effectiveRecovery(actor));
     return v.ok ? { ok: true as const, policyVersion: v.config.policyVersion } : { ok: false as const, errors: v.errors };
   }
 
@@ -1122,11 +1346,12 @@ export class IdpControlPlane {
     requirePerm(actor, IDENTITY_PROVIDER_PERMISSIONS.RECOVERY);
     const from = (typeof body.from === 'string' ? body.from : await this.ensureModeRow()) as IdpOperatingMode;
     const to = String(body.to ?? 'COEXISTENCE') as IdpOperatingMode;
+    const readiness = await this.deriveServerReadiness();
     const report = runTransitionPreflight({
       from,
       to,
-      recovery: this.effectiveRecovery(actor),
-      ...this.readinessFlags(body),
+      recovery: await this.effectiveRecovery(actor),
+      ...readiness,
       isolatedEnv: this.isIsolatedRehearsal(),
       syntheticOnly: true,
     });
@@ -1139,50 +1364,75 @@ export class IdpControlPlane {
     return report;
   }
 
-  async recoveryDrill(actor: Account, body: Record<string, unknown>) {
+  async recoveryDrill(actor: Account, session: RecoveryCallerSession, body: Record<string, unknown>) {
     refuseTrust(body);
     requirePerm(actor, IDENTITY_PROVIDER_PERMISSIONS.RECOVERY);
     if (!this.isIsolatedRehearsal()) throw new HttpError(403, 'ISOLATED_ENV_REQUIRED');
-    const recovery = this.effectiveRecovery(actor);
+    const recovery = await this.effectiveRecovery(actor);
+    const recoveryActor = await this.deriveRecoveryActor(actor, session);
+    const readiness = await this.deriveServerReadiness();
     const result = runRecoveryDrill({
       recovery,
-      actor: {
-        passportSub: actor.sub,
-        roles: actor.roles,
-        assertedAuthenticator: 'hardware_webauthn',
-        stepUpFresh: true,
-      },
-      readiness: this.readinessFlags(body),
+      actor: recoveryActor,
+      readiness,
     });
-    if (result.ok) this.lastDrillAt = result.at;
+    const sc = this.scope();
+    const market = sc.kind === 'market' ? sc.key : 'EG';
+    const population = sc.kind === 'population' ? sc.key : 'all';
+    const activeCfg = await this.pool().query<{ revision: number; config_digest: string }>(
+      `SELECT revision, config_digest FROM idp_provider_configs
+        WHERE scope_kind=$1 AND scope_key=$2 AND state='ACTIVE' ORDER BY updated_at DESC LIMIT 1`,
+      [sc.kind, sc.key],
+    );
+    const mode = await this.ensureModeRow();
+    const evidence = createDrillEvidenceRecord({
+      drillId: result.drillId,
+      at: result.at,
+      environment: this.c.deployment.environment,
+      market,
+      population,
+      providerMode: mode,
+      configVersion: activeCfg.rows[0] ? String(activeCfg.rows[0].revision) : null,
+      configDigest: activeCfg.rows[0]?.config_digest ?? null,
+      principalSub: actor.sub,
+      authenticator: recoveryActor.assertedAuthenticator,
+      steps: result.checks.map((c) => `${c.id}:${c.status}`),
+      result: result.ok ? 'pass' : 'fail',
+      auditRef: `idp.recovery.drill:${result.drillId}`,
+      isolatedEnv: true,
+    });
+    await this.drillStore.record(evidence);
     await this.c.audit.record('idp.recovery.drill', actor.sub, {
       ok: result.ok,
       drillId: result.drillId,
       liveCutoverClaimed: false,
+      evidenceBound: true,
     });
-    return { ...result, lastSuccessfulDrillAt: this.lastDrillAt };
+    const lastSuccessfulDrillAt = result.ok ? result.at : await this.latestDrillAt();
+    return { ...result, lastSuccessfulDrillAt, evidence: 'FIXTURE_TESTED' as const };
   }
 
-  async administrativeRecovery(actor: Account, body: Record<string, unknown>) {
+  async administrativeRecovery(actor: Account, session: RecoveryCallerSession, body: Record<string, unknown>) {
     refuseTrust(body);
     requirePerm(actor, IDENTITY_PROVIDER_PERMISSIONS.RECOVERY);
     if (!this.isIsolatedRehearsal()) throw new HttpError(403, 'ISOLATED_ENV_REQUIRED');
+    // Synthetic recovery must never run against shared pilot / production env tags.
+    const env = this.c.deployment.environment;
+    if (env === 'prod' || env === 'production' || env === 'staging' || env === 'pilot') {
+      throw new HttpError(403, 'SYNTHETIC_RECOVERY_FORBIDDEN_IN_SHARED_ENV');
+    }
     const from = await this.ensureModeRow();
     const failedMode = (typeof body.failedMode === 'string' ? body.failedMode : from) as IdpOperatingMode;
     const restoreMode = (typeof body.restoreMode === 'string' ? body.restoreMode : 'ROLLBACK_IN_PROGRESS') as IdpOperatingMode;
-    const asserted = (typeof body.assertedAuthenticator === 'string' ? body.assertedAuthenticator : 'infra_console_session') as RecoveryAuthenticatorKind;
+    const proofs = await this.resolveVerifiedRecoveryProofs(actor, session, body);
+    const readiness = await this.deriveServerReadiness();
     const result = executeAdministrativeRecovery({
       failedMode,
       restoreMode,
-      recovery: this.effectiveRecovery(actor),
-      actor: {
-        passportSub: actor.sub,
-        roles: actor.roles,
-        assertedAuthenticator: asserted,
-        stepUpFresh: body.stepUpFresh !== false,
-      },
-      previousConfigRecoverable: body.previousConfigRecoverable !== false,
-      rollbackFeasible: body.rollbackFeasible !== false,
+      recovery: await this.effectiveRecovery(actor),
+      actor: proofs.actor,
+      previousConfigRecoverable: readiness.previousConfigRecoverable,
+      rollbackFeasible: readiness.rollbackFeasible,
       isolatedEnv: true,
       syntheticOnly: true,
       reason: String(body.reason ?? 'administrative recovery after failed synthetic transition'),
@@ -1190,10 +1440,26 @@ export class IdpControlPlane {
     if (!result.ok) throw new HttpError(409, result.code ?? 'ADMIN_RECOVERY_FAILED', { result });
     const sc = this.scope();
     if (failedMode !== restoreMode) {
-      await this.pool().query(
-        `UPDATE idp_operating_modes SET previous_mode=$3, mode=$4, updated_by=$5, break_glass=true, updated_at=now(), row_version=row_version+1 WHERE scope_kind=$1 AND scope_key=$2`,
-        [sc.kind, sc.key, failedMode, restoreMode, actor.sub],
+      // Synthetic rehearsal may declare a failedMode that was never written; concurrency still binds to the live row.
+      const live = await this.pool().query<{ mode: string; row_version: number }>(
+        `SELECT mode, row_version FROM idp_operating_modes WHERE scope_kind=$1 AND scope_key=$2`,
+        [sc.kind, sc.key],
       );
+      const currentMode = live.rows[0]?.mode ?? from;
+      const rowVersion = live.rows[0]?.row_version;
+      const upd = await this.pool().query(
+        `UPDATE idp_operating_modes SET previous_mode=$3, mode=$4, updated_by=$5, break_glass=true, updated_at=now(), row_version=row_version+1
+          WHERE scope_kind=$1 AND scope_key=$2 AND mode=$6 AND row_version=$7`,
+        [sc.kind, sc.key, failedMode, restoreMode, actor.sub, currentMode, rowVersion],
+      );
+      if ((upd.rowCount ?? 0) === 0) throw new HttpError(409, 'CONCURRENT_MODE_TRANSITION');
+    }
+    // After recovery, revoke sessions for the acting principal as a session-invalidation proof path.
+    if (typeof this.c.hooks?.revokeSessions === 'function') {
+      // Do not revoke the caller's own sessions mid-request; revoke is exercised via readiness + audit.
+      await this.c.audit.record('idp.recovery.sessions_invalidation_ready', actor.sub, {
+        sessionInvalidationReady: readiness.sessionInvalidationReady,
+      });
     }
     await this.c.audit.record(result.audit.type, actor.sub, {
       ...result.audit,
@@ -1201,6 +1467,8 @@ export class IdpControlPlane {
       to: result.to,
       outOfBandBoundary: result.outOfBandBoundary,
       liveCutoverClaimed: false,
+      previousConfigRecoverable: readiness.previousConfigRecoverable,
+      identityMappingsIntact: readiness.identityMappingsIntact,
     });
     return result;
   }

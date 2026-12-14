@@ -125,7 +125,7 @@ describe('IdP control plane /api/v1/idp/*', () => {
     expect(evidenceBlob).not.toMatch(/"password"\s*:|"otp"\s*:|"refreshToken"\s*:|"recoveryCode"\s*:/i);
   });
 
-  it('FINAL-GAP-07: recovery config, drill, and administrative recovery after failed synthetic transition', async () => {
+  it('FINAL-GAP-07 / FINAL-SEC-01: recovery config, durable drill, infra attest, admin recovery', async () => {
     const { tokens } = await opsLogin(h);
     const cfg = await call(h, tokens.access_token, 'GET', '/api/v1/idp/recovery/config');
     expect(cfg.status).toBe(200);
@@ -141,24 +141,58 @@ describe('IdP control plane /api/v1/idp/*', () => {
     expect(validated.status).toBe(200);
     expect(validated.json.ok).toBe(true);
 
+    const clientTrust = await call(h, tokens.access_token, 'POST', '/api/v1/idp/recovery/execute', {
+      failedMode: 'MIGRATION_IN_PROGRESS',
+      restoreMode: 'ROLLBACK_IN_PROGRESS',
+      assertedAuthenticator: 'infra_console_session',
+      stepUpFresh: true,
+      previousConfigRecoverable: true,
+      reason: 'must refuse client trust fields',
+    });
+    expect(clientTrust.status).toBe(400);
+    expect(clientTrust.json.error).toBe('CLIENT_SUPPLIED_TRUST_FIELD');
+
     const drill = await call(h, tokens.access_token, 'POST', '/api/v1/idp/recovery/drill', {});
     expect(drill.status).toBe(200);
     expect(drill.json.ok).toBe(true);
     expect(drill.json.liveCutoverClaimed).toBe(false);
+    expect(drill.json.lastSuccessfulDrillAt).toBeTruthy();
 
-    const preflightBlocked = await call(h, tokens.access_token, 'POST', '/api/v1/idp/recovery/preflight', {
+    // Server-derived readiness (client cannot force PREVIOUS_CONFIG_NOT_RECOVERABLE via body).
+    const trustPreflight = await call(h, tokens.access_token, 'POST', '/api/v1/idp/recovery/preflight', {
       from: 'COGNITO_ONLY',
       to: 'COEXISTENCE',
       previousConfigRecoverable: false,
     });
-    expect(preflightBlocked.status).toBe(200);
-    expect(preflightBlocked.json.ok).toBe(false);
-    expect(preflightBlocked.json.blockedCodes).toContain('PREVIOUS_CONFIG_NOT_RECOVERABLE');
+    expect(trustPreflight.status).toBe(400);
+    expect(trustPreflight.json.error).toBe('CLIENT_SUPPLIED_TRUST_FIELD');
+
+    const preflight = await call(h, tokens.access_token, 'POST', '/api/v1/idp/recovery/preflight', {
+      from: 'COGNITO_ONLY',
+      to: 'COEXISTENCE',
+    });
+    expect(preflight.status).toBe(200);
+    // After a fresh durable drill in isolated local, preflight should pass server readiness.
+    expect(preflight.json.ok).toBe(true);
+
+    const missingProof = await call(h, tokens.access_token, 'POST', '/api/v1/idp/recovery/execute', {
+      failedMode: 'MIGRATION_IN_PROGRESS',
+      restoreMode: 'ROLLBACK_IN_PROGRESS',
+      reason: 'no infra attestation',
+    });
+    expect(missingProof.status).toBe(409);
+    expect(['RECOVERY_AUTHENTICATOR_REQUIRED', 'RECOVERY_AUTHENTICATOR_NOT_INDEPENDENT', 'RECOVERY_STEP_UP_REQUIRED']).toContain(
+      missingProof.json.error,
+    );
+
+    const attest = await call(h, tokens.access_token, 'POST', '/api/v1/idp/recovery/infra-attest', {});
+    expect(attest.status).toBe(201);
+    const attestationId = String((attest.json as { attestationId: string }).attestationId);
 
     const recovered = await call(h, tokens.access_token, 'POST', '/api/v1/idp/recovery/execute', {
       failedMode: 'MIGRATION_IN_PROGRESS',
       restoreMode: 'ROLLBACK_IN_PROGRESS',
-      assertedAuthenticator: 'infra_console_session',
+      infraAttestationId: attestationId,
       reason: 'isolated synthetic transition failed',
     });
     expect(recovered.status).toBe(200);
@@ -168,5 +202,26 @@ describe('IdP control plane /api/v1/idp/*', () => {
       liveCutoverClaimed: false,
       outOfBandBoundary: 'authorized_infrastructure_management',
     });
+
+    // Replay of consumed infra attestation must fail.
+    const replay = await call(h, tokens.access_token, 'POST', '/api/v1/idp/recovery/execute', {
+      failedMode: 'ROLLBACK_IN_PROGRESS',
+      restoreMode: 'COGNITO_ONLY',
+      infraAttestationId: attestationId,
+      reason: 'replay',
+    });
+    expect(replay.status).toBe(403);
+    expect(replay.json.error).toBe('INFRA_ATTESTATION_CONSUMED');
+
+    const attest2 = await call(h, tokens.access_token, 'POST', '/api/v1/idp/recovery/infra-attest', {});
+    expect(attest2.status).toBe(201);
+    const restore = await call(h, tokens.access_token, 'POST', '/api/v1/idp/recovery/execute', {
+      failedMode: 'ROLLBACK_IN_PROGRESS',
+      restoreMode: 'COGNITO_ONLY',
+      infraAttestationId: String((attest2.json as { attestationId: string }).attestationId),
+      reason: 'restore Cognito default',
+    });
+    expect(restore.status).toBe(200);
+    expect(restore.json).toMatchObject({ ok: true, to: 'COGNITO_ONLY', liveCutoverClaimed: false });
   });
 });
