@@ -10,6 +10,8 @@ import { LEGAL, legalBody } from './pages/legal';
 import { CONVERSION, conversionHero } from './pages/conversion';
 import { migrationBody } from './pages/migration';
 import { guidedBody } from './guided-page';
+/** The Kiorly API's public sandbox, on the same origin as the plans read (the CSP already allows it). */
+export const sandboxEndpoint = (cfg: SiteConfig): string | null => (cfg.plansEndpoint ? `${new URL(cfg.plansEndpoint).origin}/api/v1/public/sandbox` : null);
 import { applyBlock, screens } from './screens';
 import { LANGS, type Lang, type SiteConfig } from './config';
 import { connectionDiagram, icon, mockup, sprite } from './art';
@@ -312,7 +314,7 @@ function calculators(l: Lang): string {
 }
 const pricingHero = (l: Lang): string => `<section class="hero small pd-hero price-hero" id="top" aria-labelledby="hero-h"><div class="wrap"><h1 id="hero-h">${esc(CALC.pricingTitle[l])}</h1><p class="lead">${esc(CALC.pricingLead[l])}</p></div></section>`;
 const conversionBody = (cfg: SiteConfig, l: Lang, slug: string): string =>
-  slug === 'pricing' ? pricingHero(l) + plans(cfg, l, { compact: true }) + calculators(l) + join(cfg, l) : (slug === 'try' ? guidedBody(l) : conversionHero(l, slug)) + (slug === 'demos' || slug === 'try' ? '' : slug === 'migration' ? migrationBody(l) : join(cfg, l));
+  slug === 'pricing' ? pricingHero(l) + plans(cfg, l, { compact: true }) + calculators(l) + join(cfg, l) : (slug === 'try' ? guidedBody(l, sandboxEndpoint(cfg)) : conversionHero(l, slug)) + (slug === 'demos' || slug === 'try' ? '' : slug === 'migration' ? migrationBody(l) : join(cfg, l));
 
 /** Page product id -> brand registry id (appearance only). */
 const PRODUCT_BRAND: Record<string, string> = { clinic: 'clinic', pharmacy: 'pharmacy', lab: 'laboratory', radiology: 'radiology', dental: 'dental', nurse: 'nurse' };

@@ -22,6 +22,7 @@ import {
   switchPersona,
   type SandboxTenant,
 } from './guided-sandbox';
+import { browserTokenStore, createSandboxSync, resumeLink, type ConversionPreview } from './guided-sync';
 
 function moneyTable(v: ReturnType<typeof view>, l: Lang): string {
   if (!v.money) return '';
@@ -84,7 +85,7 @@ export function renderGuided(s: State, l: Lang, tenant?: SandboxTenant): string 
 }
 
 /** Hero chrome: tenant id, demo persona switcher, guards, quota. */
-export function renderSandboxChrome(tenant: SandboxTenant, l: Lang): string {
+export function renderSandboxChrome(tenant: SandboxTenant, l: Lang, extra: { resume?: string | null; preview?: ConversionPreview | null } = {}): string {
   const persona = personaById(tenant.personaId)!;
   const q = remainingQuota(tenant);
   const opts = DEMO_PERSONAS.map((p) => `<option value="${esc(p.id)}"${p.id === tenant.personaId ? ' selected' : ''}>${esc(p.label[l])}</option>`).join('');
@@ -93,6 +94,8 @@ export function renderSandboxChrome(tenant: SandboxTenant, l: Lang): string {
     + `<p class="gd-sandbox-persona"><label for="gd-persona">${esc(S.persona[l])}</label> <select id="gd-persona" data-persona>${opts}</select></p>`
     + `<p class="gd-sandbox-meta" role="note">${esc(S.resume[l])} ${esc(S.noExternal[l])} ${esc(S.noPay[l])}</p>`
     + `<p class="gd-sandbox-quota"><span>${esc(S.quotaSteps[l])}: <bdi data-quota-steps>${q.steps}</bdi></span> · <span>${esc(S.quotaResets[l])}: <bdi data-quota-resets>${q.resets}</bdi></span></p>`
+    + (extra.resume ? `<p class="gd-sandbox-resume"><label for="gd-resume">${esc(S.resumeLink[l])}</label> <input id="gd-resume" readonly dir="ltr" data-resume-link value="${esc(extra.resume)}"> <small class="muted">${esc(S.resumeNote[l])}</small></p>` : '')
+    + (extra.preview ? `<p class="gd-sandbox-preview muted" data-conversion-preview>${esc(S.previewLead[l])} ${extra.preview.copied.length ? extra.preview.copied.map((c) => esc(c.product)).join(', ') : esc(S.previewNone[l])}. ${esc(S.previewNot[l])}</p>` : '')
     + `<p class="gd-tools"><button type="button" class="btn ghost small" data-wipe-sandbox>${esc(S.wipe[l])}</button></p>`
     + `</div>`;
 }
@@ -119,13 +122,20 @@ function wipeStorage(): void {
 }
 
 /** Mounts every `[data-guided]` section under one shared prospect sandbox tenant. */
-export function mountGuided(l: Lang, now: () => Date = () => new Date()): void {
+export function mountGuided(l: Lang, now: () => Date = () => new Date(), opts: { fetchImpl?: typeof fetch } = {}): { ready: Promise<void> } {
   let tenant = loadOrCreate(now());
   const chrome = document.querySelector<HTMLElement>('[data-sandbox-root]');
+  const endpoint = chrome?.dataset.sandboxEndpoint;
+  const sync = endpoint ? createSandboxSync({ endpoint, store: browserTokenStore(), fetchImpl: opts.fetchImpl }) : null;
+  let preview: ConversionPreview | null = null;
   const paintChrome = () => {
     if (!chrome) return;
-    chrome.innerHTML = renderSandboxChrome(tenant, l);
+    const tok = sync?.token();
+    chrome.innerHTML = renderSandboxChrome(tenant, l, { resume: tok ? resumeLink(window.location.origin, window.location.pathname, tok) : null, preview });
   };
+  /** Mirror a change to the server; its quotas are the authority, so its counts replace ours. */
+  const mirror = () => { void sync?.push(tenant).then((srv) => { if (srv) { tenant = { ...tenant, quota: srv.quota }; persist(tenant); } return sync.preview(); }).then((p) => { if (p) preview = p; paintChrome(); }).catch(() => undefined); };
+  const repaintAll = () => { for (const [id, m] of mounts) { m.set(stateFor(tenant, id)); m.el.innerHTML = renderGuided(m.get(), l, tenant); } paintChrome(); };
 
   const mounts = new Map<TaskId, { el: HTMLElement; get: () => State; set: (s: State) => void }>();
 
@@ -152,7 +162,7 @@ export function mountGuided(l: Lang, now: () => Date = () => new Date()): void {
         if (!applied) { paint(null); paintChrome(); return; }
         tenant = applied;
         s = stateFor(tenant, id);
-        persist(tenant);
+        persist(tenant); mirror();
         paintChrome();
         paint(view(s).receipt ? '[data-receipt]' : '[data-pick], [data-done-cta], .gd-act a.btn');
       } else if (b instanceof HTMLButtonElement && 'undo' in b.dataset) {
@@ -161,7 +171,7 @@ export function mountGuided(l: Lang, now: () => Date = () => new Date()): void {
         if (!applied) return;
         tenant = applied;
         s = stateFor(tenant, id);
-        persist(tenant);
+        persist(tenant); mirror();
         paintChrome();
         paint('[data-pick]');
       } else if (b instanceof HTMLButtonElement && 'reset' in b.dataset) {
@@ -169,7 +179,7 @@ export function mountGuided(l: Lang, now: () => Date = () => new Date()): void {
         if (!wiped) { paintChrome(); return; }
         tenant = wiped;
         s = reset(s);
-        persist(tenant);
+        persist(tenant); mirror();
         paintChrome();
         paint('[data-pick]');
       }
@@ -184,7 +194,7 @@ export function mountGuided(l: Lang, now: () => Date = () => new Date()): void {
     const next = switchPersona(tenant, sel.value, now());
     if (!next) { paintChrome(); return; }
     tenant = next;
-    persist(tenant);
+    persist(tenant); mirror();
     paintChrome();
   });
   chrome?.addEventListener('click', (e) => {
@@ -193,10 +203,21 @@ export function mountGuided(l: Lang, now: () => Date = () => new Date()): void {
     wipeStorage();
     tenant = createTenant(now());
     persist(tenant);
-    for (const [id, m] of mounts) {
-      m.set(stateFor(tenant, id));
-      m.el.innerHTML = renderGuided(m.get(), l, tenant);
-    }
-    paintChrome();
+    preview = null;
+    repaintAll();
+    void sync?.discard().then(() => sync.start('')).then((t) => { if (t) { mirror(); } paintChrome(); }).catch(() => undefined);
   });
+  // resume (or create) the server-side tenant: a resumed one replaces the local one, a new one is filled from what the prospect already did here
+  const ready = (async () => {
+    if (!sync) return;
+    const hash = window.location.hash;
+    const srv = await sync.start(hash);
+    if (/resume=/.test(hash)) { try { window.history.replaceState(null, '', window.location.pathname + window.location.search); } catch { /* sandboxed */ } }
+    if (!srv) return;
+    const serverEmpty = Object.values(srv.sectors).every((p) => !p?.length);
+    const localHasWork = Object.values(tenant.sectors).some((p) => p?.length);
+    if (serverEmpty && localHasWork) mirror(); else { tenant = srv; persist(tenant); preview = await sync.preview(); repaintAll(); return; }
+    paintChrome();
+  })().catch(() => undefined);
+  return { ready };
 }
