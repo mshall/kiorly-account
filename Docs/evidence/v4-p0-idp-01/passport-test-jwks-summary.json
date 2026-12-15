@@ -1,0 +1,14 @@
+{
+  "note": "Public JWKS summary only for evidence. Full modulus/exponent omitted to keep the evidence file small; kid/alg/kty retained.",
+  "keyCount": 1,
+  "keys": [
+    {
+      "kid": "dev-6ce8b3b5",
+      "kty": "RSA",
+      "alg": "RS256",
+      "use": "sig",
+      "has_n": true,
+      "has_e": true
+    }
+  ]
+}
