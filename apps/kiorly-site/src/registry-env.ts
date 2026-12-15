@@ -24,5 +24,25 @@ export async function loadRegistryEnv(envId: string, registryFile = defaultRegis
   const site = mod.hostOf(reg, SITE_SERVICE, envId); const home = mod.hostOf(reg, HOME_SERVICE, envId);
   if (!site || !home) throw new Error(`the registry has no host for ${SITE_SERVICE} or ${HOME_SERVICE} in ${envId}`);
   const api = mod.hostOf(reg, API_SERVICE, envId);
-  return { KIORLY_SITE_ORIGIN: `https://${site}`, KIORLY_HOME_URL: `https://${home}`, ...(api ? { KIORLY_LEAD_ENDPOINT: `https://${api}/api/v1/public/leads`, KIORLY_PLANS_ENDPOINT: `https://${api}/api/v1/public/plans`, KIORLY_SEO_SETTINGS_URL: `https://${api}/api/v1/public/seo-settings/kiorly-site` } : {}) };
+  // V4-P0-BRAND: registry still lists kiorex.api as api.test.kiorex.com and
+  // kiorex.marketplace as test.kiorex.com, while kiorly.marketing is already
+  // test.kiorly.com and serves /api/v1/public/* with CORS for business.*. Prefer
+  // that Kiorly hostname so baked HTML does not embed kiorex API hosts.
+  // api.test.kiorly.com has no DNS yet (HOSTED_PLANS_PROBE).
+  const marketing = mod.hostOf(reg, 'kiorly.marketing', envId);
+  let publicApiHost = api;
+  if (api && marketing && /kiorex/i.test(api) && !/kiorex/i.test(marketing)) {
+    publicApiHost = marketing;
+  }
+  return {
+    KIORLY_SITE_ORIGIN: `https://${site}`,
+    KIORLY_HOME_URL: `https://${home}`,
+    ...(publicApiHost
+      ? {
+          KIORLY_LEAD_ENDPOINT: `https://${publicApiHost}/api/v1/public/leads`,
+          KIORLY_PLANS_ENDPOINT: `https://${publicApiHost}/api/v1/public/plans`,
+          KIORLY_SEO_SETTINGS_URL: `https://${publicApiHost}/api/v1/public/seo-settings/kiorly-site`,
+        }
+      : {}),
+  };
 }
