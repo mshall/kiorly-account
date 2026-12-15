@@ -38,6 +38,9 @@ import { send, redirect, readBody, setNativeFormActionSchemes } from './http.js'
 import { deploymentFromEnv, HttpError } from './services.js';
 import { purgeExpired } from './adapter.js';
 import { PASSPORT_CLIENT_ID, handleAccountUi } from './account-ui.js';
+import { ActivityStore } from './activity/store.js';
+import { ActivityService } from './activity/service.js';
+import { createActivityApiFromEnv, handleActivityApi } from './activity/routes.js';
 
 export interface DevIdp {
   server: http.Server;
@@ -139,6 +142,15 @@ export async function createApp(o: CreateAppOptions): Promise<DevIdp> {
   assertRecoveryEnvSafeAtStartup({
     deploymentEnvironment: deployment.environment,
     processEnv: env,
+  });
+  const activityStore = new ActivityStore(pool);
+  const activityService = new ActivityService(activityStore, audit, () => new Date(now() * 1000));
+  hooks.captureActivityContext = (input) => activityService.captureInteractiveContext(input);
+  const activityApi = createActivityApiFromEnv({
+    store: activityStore,
+    audit,
+    env,
+    now: () => new Date(now() * 1000),
   });
   const ctx: Ctx = { pool, cfg, accounts, audit, events, notifier, key, issuer: rt.issuer, dispatcher, now, hooks, deployment };
   const serviceKeys = new Map<string, string>();
@@ -292,6 +304,7 @@ export async function createApp(o: CreateAppOptions): Promise<DevIdp> {
     audience: cfg.defaultAudience, passkeysEnabled: rt.passkeysEnabled, suppressedSessions,
     cfg, svc, ctx, trustProxy: rt.trustProxy, now, stats, idpPersistence, idpControlPlane,
     keycloakPhoneOtpBridge,
+    activityApi,
   };
   hooks.revokeSessions = (sub) => revokeAllSessions(apiDeps, sub);
   const iDeps = { provider, accounts, otp, passkeys, audit, passkeysEnabled: rt.passkeysEnabled, trustProxy: rt.trustProxy, pool, cfg, totp, mfaPolicy, federation };

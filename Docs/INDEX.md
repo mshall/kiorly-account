@@ -13,6 +13,7 @@ Start with the [README](../README.md), then pick a document.
 | [KEYCLOAK_ADOPTION.md](KEYCLOAK_ADOPTION.md) | Self-hosted Keycloak packaging; FINAL-SEC-04 Passport-mediated phone OTP authoritative path (bridge OFF by default) |
 | [IDP_MIGRATION_ENGINE.md](IDP_MIGRATION_ENGINE.md) | IDP-08 bidirectional Cognito↔Keycloak migration engine (synthetic / FIXTURE_TESTED) |
 | [IDP_CONTROL_PLANE_API.md](IDP_CONTROL_PLANE_API.md) | Passport `/api/v1/idp/*` S2S control plane (CLOSE-009/010) |
+| [ACTIVITY_SIGNAL_API.md](ACTIVITY_SIGNAL_API.md) | R11-04 signed internal Activity API (HMAC capture + batch read; synthetic until FA-18) |
 | [WORKFORCE_ASSIGNMENTS.md](WORKFORCE_ASSIGNMENTS.md) | FINAL-GAP-04 / CLOSE-008: Passport SoR for structured workforce seats; marketplace projection is not authz |
 | [IDP_ADMIN_RECOVERY.md](IDP_ADMIN_RECOVERY.md) | FINAL-GAP-07 / FINAL-SEC-01 / R9-02/03 / R10-21 / IDP-10 / IDP-L administrative lockout prevention, recovery trust boundary, actual readiness probes |
 | [IDP_REGIONAL_QUALIFICATION.md](IDP_REGIONAL_QUALIFICATION.md) | Isolated Keycloak/Cognito qualification packaging (CLOSE-016) |

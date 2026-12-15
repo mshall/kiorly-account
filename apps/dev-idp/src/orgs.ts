@@ -100,6 +100,15 @@ export class Orgs {
     await this.c.pool.query(`DELETE FROM workspace_contexts WHERE sub=$1 AND expires_at <= $2`, [sub, now]);
     await this.c.pool.query(`INSERT INTO workspace_contexts (context_id, sub, workspace_id, membership_id, role_hint, created_at, expires_at) VALUES ($1,$2,$3,$4,$5,$6,$7)`, [id, sub, w.id, w.membership_id, w.role, now, expires]);
     await this.c.audit.record('workspace.selected', sub, { org: w.org_id, product: w.product });
+    // R11-04: attribute interactive session to the actual workspace org only (not every membership).
+    if (w.org_id) {
+      void this.c.hooks.captureActivityContext?.({
+        orgRef: w.org_id,
+        productKey: w.product ? String(w.product).toUpperCase() : null,
+        kind: 'INTERACTIVE_SESSION',
+        eventKind: 'WORKSPACE_SELECTED',
+      });
+    }
     return { context_id: id, workspace: w, expires_at: expires.toISOString() };
   }
 

@@ -31,6 +31,7 @@ import { checkingProduct } from './workspace-check.js';
 import { authenticateCoexistenceBearer } from './coexistence-auth.js';
 import type { KeycloakPhoneOtpBridge } from './keycloak-phone-otp-bridge.js';
 import { revokeCoexistenceSid, revokeCoexistenceSubject } from './session-revocation.js';
+import { handleActivityApi, isActivityPath, type ActivityApiDeps } from './activity/routes.js';
 
 export interface Services { guardian: Guardianship; linking: AccountLinking; orgs: Orgs; totp: Totp; mfaPolicy: MfaPolicy; signinLimits: SigninLimits; federation: Federation; scim: Scim; email: EmailVerification }
 
@@ -44,6 +45,8 @@ export interface ApiDeps {
   idpControlPlane?: IdpControlPlane;
   /** FINAL-GAP-08: Keycloak phone OTP SPI → Passport bridge (OFF by default). */
   keycloakPhoneOtpBridge?: KeycloakPhoneOtpBridge;
+  /** R11-04: signed internal Activity API (HMAC; no end-user bearer). */
+  activityApi?: ActivityApiDeps;
 }
 
 export interface Caller {
@@ -235,6 +238,10 @@ export async function deleteAccount(d: ApiDeps, sub: string): Promise<{ deliveri
 export async function handleApi(d: ApiDeps, req: IncomingMessage, res: ServerResponse, url: URL): Promise<void> {
   const p = url.pathname;
   const method = req.method ?? 'GET';
+  // R11-04: signed Activity API (HMAC service attestation; not end-user bearer).
+  if (d.activityApi && isActivityPath(p)) {
+    if (await handleActivityApi(d.activityApi, req, res, url)) return;
+  }
   // FINAL-GAP-08: Keycloak SPI → Passport phone OTP (service key, not end-user bearer). Off unless bridge activated.
   if (d.keycloakPhoneOtpBridge && p.startsWith('/api/v1/idp/keycloak/phone-otp')) {
     if (await d.keycloakPhoneOtpBridge.handle(req, res, p)) return;

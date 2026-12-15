@@ -12,7 +12,16 @@ export interface Ctx {
   pool: Pool; cfg: IdpConfig; accounts: Accounts; audit: Audit; events: Events; notifier: Notifier;
   key: SigningKey; issuer: string; dispatcher: LogoutDispatcher; now: () => number; // epoch seconds
   /** Wired by the app after the API deps exist: revokes every session of a subject (back-channel logout included). */
-  hooks: { revokeSessions: (sub: string) => Promise<void> };
+  hooks: {
+    revokeSessions: (sub: string) => Promise<void>;
+    /** R11-04: record interactive org/product context only (never fan out to all memberships). */
+    captureActivityContext?: (input: {
+      orgRef: string;
+      productKey?: string | null;
+      kind?: 'SUCCESSFUL_AUTH' | 'INTERACTIVE_SESSION' | 'MEANINGFUL_USAGE';
+      eventKind?: string;
+    }) => Promise<void>;
+  };
   /** Where this Passport runs: trusted approvals (CC-SUP-001) are bound to it and refused anywhere else. */
   deployment: Deployment;
 }
