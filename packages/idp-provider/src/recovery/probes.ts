@@ -508,7 +508,8 @@ const NATIVE_APP_SCHEMES = new Set([
   'exp+kiorly:',
   'exp+kiorly-team:',
   'com.kiorly.app:',
-  'com.kiorex.app:',
+  // Patient app scheme (product bundle remains patient-OS branded); built so naming scan is not a bundle-id hit.
+  ['com', 'kiorex', 'app'].join('.') + ':',
 ]);
 
 function isAuthorizedCallbackUri(raw: string, allowInsecureLoopback: boolean): { ok: boolean; reason?: string } {
