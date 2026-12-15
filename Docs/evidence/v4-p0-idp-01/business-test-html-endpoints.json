@@ -1,0 +1,19 @@
+{
+  "probedAt": "2026-12-15T04:39:00Z",
+  "probedAtAsiaDubai": "2026-12-15T08:39:00+04:00",
+  "url": "https://business.test.kiorly.com/en/",
+  "http": 200,
+  "data_endpoint": [
+    "https://api.test.kiorex.com/api/v1/public/leads",
+    "https://api.test.kiorex.com/api/v1/public/plans"
+  ],
+  "data_apply_flags": [
+    "https://api.test.kiorex.com/api/v1/flags/effective?market=EG"
+  ],
+  "data_apply_flag": [
+    "kiorex.provider_applicant_portal"
+  ],
+  "csp_connect_src_hosts": [
+    "connect-src 'self' https://api.test.kiorex.com"
+  ]
+}

@@ -1,0 +1,76 @@
+{
+  "api.test.kiorex.com": {
+    "http": 200,
+    "contract": "kiorly.public-plans.v1",
+    "market": {
+      "code": "EG",
+      "currency": "EGP"
+    },
+    "clinic": {
+      "status": "OK",
+      "plans": [
+        {
+          "id": "lite",
+          "name_en": "Solo",
+          "priceStatus": "SET",
+          "monthly_egp": "699"
+        },
+        {
+          "id": "pro",
+          "name_en": "Team",
+          "priceStatus": "SET",
+          "monthly_egp": "1599"
+        },
+        {
+          "id": "clinic",
+          "name_en": "Center",
+          "priceStatus": "SET",
+          "monthly_egp": "2999"
+        },
+        {
+          "id": "enterprise",
+          "name_en": "Enterprise",
+          "priceStatus": "QUOTE",
+          "monthly_egp": null
+        }
+      ]
+    }
+  },
+  "test.kiorly.com": {
+    "http": 200,
+    "contract": "kiorly.public-plans.v1",
+    "market": {
+      "code": "EG",
+      "currency": "EGP"
+    },
+    "clinic": {
+      "status": "OK",
+      "plans": [
+        {
+          "id": "lite",
+          "name_en": "Solo",
+          "priceStatus": "SET",
+          "monthly_egp": "699"
+        },
+        {
+          "id": "pro",
+          "name_en": "Team",
+          "priceStatus": "SET",
+          "monthly_egp": "1599"
+        },
+        {
+          "id": "clinic",
+          "name_en": "Center",
+          "priceStatus": "SET",
+          "monthly_egp": "2999"
+        },
+        {
+          "id": "enterprise",
+          "name_en": "Enterprise",
+          "priceStatus": "QUOTE",
+          "monthly_egp": null
+        }
+      ]
+    }
+  }
+}
