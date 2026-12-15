@@ -38,6 +38,7 @@ import {
   createDrillEvidenceRecord,
   evaluateSyntheticRecoveryIsolation,
   isDrillEvidenceValidForReadiness,
+  runRecoveryReadinessProbes,
   PassportDbRecoveryDrillStore,
   PassportDbInfraAttestationStore,
   sharedEffectiveConfigCache,
@@ -47,7 +48,9 @@ import {
   type IdpApprovalKind,
   type IdpOperatingMode,
   type ProviderConfigBody,
+  type RecoveryProbeReport,
   type RecoveryWorkflowActor,
+  type RollbackConfigSnapshot,
   type SyntheticRecoveryIsolationResult,
 } from '@kiorly/idp-provider';
 import type { Account } from './accounts.js';
@@ -296,76 +299,220 @@ export class IdpControlPlane {
   }
 
   /**
-   * FINAL-SEC-01 / R9-03: derive readiness from verifiable durable server facts.
-   * Missing evidence = false (never optimistic defaults from the client body).
-   * Checks previous config digest, active signing config, clients, mappings,
-   * session invalidation hook, and rollback snapshot — not shallow booleans.
+   * FINAL-SEC-01 / R9-03 / R10-21: derive readiness from actual non-destructive probes.
+   * Config-shaped checks (kid&&issuer, clients JSON presence, row counts alone) are insufficient.
+   * Missing / failed probe evidence = false (fail closed). Never invent hosted PASS.
    */
-  private async deriveServerReadiness(): Promise<ReturnType<typeof deriveReadinessFromServerFacts>> {
+  private async deriveServerReadiness(actor?: Account): Promise<ReturnType<typeof deriveReadinessFromServerFacts>> {
+    const report = await this.runRecoveryProbes(actor);
+    return deriveReadinessFromServerFacts({
+      hasPreviousConfigRevision: report.readiness.previousConfigRecoverable,
+      identityMappingsIntact: report.readiness.identityMappingsIntact,
+      signingKeysAndClientsReady: report.readiness.signingKeysAndClientsReady,
+      sessionInvalidationReady: report.readiness.sessionInvalidationReady,
+      rollbackFeasible: report.readiness.rollbackFeasible,
+    });
+  }
+
+  /** R10-21: run bound recovery readiness probes and return the full evidence report. */
+  private async runRecoveryProbes(actor?: Account): Promise<RecoveryProbeReport> {
     const sc = this.scope();
-    const previous = await this.pool().query<{ n: string; digests: string | null }>(
-      `SELECT COUNT(*)::text AS n, string_agg(config_digest, ',') AS digests FROM idp_provider_configs
-        WHERE scope_kind=$1 AND scope_key=$2 AND state IN ('SUPERSEDED','ROLLED_BACK','PAUSED')
-          AND config_digest IS NOT NULL AND length(config_digest) > 0`,
-      [sc.kind, sc.key],
-    );
-    const active = await this.pool().query<{ n: string; digests: string | null; clients: string | null }>(
-      `SELECT COUNT(*)::text AS n,
-              string_agg(config_digest, ',') AS digests,
-              string_agg(COALESCE(config->'clients','[]'::jsonb)::text, ',') AS clients
-         FROM idp_provider_configs WHERE scope_kind=$1 AND scope_key=$2 AND state IN ('ACTIVE','PAUSED')
-          AND config_digest IS NOT NULL AND length(config_digest) > 0`,
-      [sc.kind, sc.key],
-    );
-    const identityCount = await this.pool().query<{ n: string }>(
-      `SELECT COUNT(*)::text AS n FROM idp_canonical_identities WHERE status='active'`,
-    );
-    const bindingCount = await this.pool().query<{ n: string }>(
-      `SELECT COUNT(*)::text AS n FROM provider_identity_bindings WHERE status='active'`,
-    );
-    const rollbackSnaps = await this.pool().query<{ n: string }>(
-      `SELECT COUNT(*)::text AS n FROM idp_rollback_snapshots`,
-    );
-    const jwksReady = Boolean(this.c.key?.kid && this.c.issuer);
-    const hasActiveConfig = Number(active.rows[0]?.n ?? 0) > 0;
-    const hasPreviousDigest = Number(previous.rows[0]?.n ?? 0) > 0 && Boolean(previous.rows[0]?.digests);
+    const market = sc.kind === 'market' ? sc.key : 'EG';
+    const population = sc.kind === 'population' ? sc.key : 'all';
     const mode = await this.ensureModeRow();
     const modeMeta = await this.pool().query<{ previous_mode: string | null }>(
       `SELECT previous_mode FROM idp_operating_modes WHERE scope_kind=$1 AND scope_key=$2`,
       [sc.kind, sc.key],
     );
     const previousMode = modeMeta.rows[0]?.previous_mode ?? null;
-    const isolated = this.isIsolatedRehearsal();
-    // Isolated synthetic rehearsal: Cognito default / rollback path is recoverable even without SUPERSEDED rows.
-    const isolatedBootstrapRecoverable =
-      isolated &&
-      (mode === 'COGNITO_ONLY' || mode === 'ROLLBACK_IN_PROGRESS' || previousMode != null || hasPreviousDigest);
-    const identityN = Number(identityCount.rows[0]?.n ?? 0);
-    const bindingN = Number(bindingCount.rows[0]?.n ?? 0);
-    // Empty identity registry is intact for synthetic-only rehearsal; shared envs require mappings when dual-homed.
-    const mappingsOk =
-      isolated
-        ? identityN >= 0
-        : hasActiveConfig
-          ? identityN > 0 && bindingN > 0
-          : identityN >= 0;
-    const sessionHookReady = typeof this.c.hooks?.revokeSessions === 'function';
-    const hasRollbackSnap = Number(rollbackSnaps.rows[0]?.n ?? 0) > 0;
-    const clientsBlob = active.rows[0]?.clients ?? '';
-    const clientsPresent = clientsBlob.includes('{') || clientsBlob.includes('[') || isolated;
-    const signingKeysAndClientsReady = (hasActiveConfig && jwksReady && clientsPresent) || (isolated && jwksReady);
-    const rollbackFeasible =
-      hasRollbackSnap ||
-      mode === 'COGNITO_ONLY' ||
-      mode === 'ROLLBACK_IN_PROGRESS' ||
-      (isolated && (hasPreviousDigest || isolatedBootstrapRecoverable));
 
-    return deriveReadinessFromServerFacts({
-      hasPreviousConfigRevision: hasPreviousDigest || isolatedBootstrapRecoverable,
-      identityMappingsIntact: mappingsOk,
-      signingKeysAndClientsReady,
-      sessionInvalidationReady: sessionHookReady,
-      rollbackFeasible,
+    const activeRows = await this.pool().query<{
+      id: string;
+      provider: string;
+      revision: number;
+      state: string;
+      config_digest: string;
+      config: ProviderConfigBody;
+    }>(
+      `SELECT id, provider, revision, state, config_digest, config
+         FROM idp_provider_configs
+        WHERE scope_kind=$1 AND scope_key=$2 AND state IN ('ACTIVE','PAUSED')
+          AND config_digest IS NOT NULL AND length(config_digest) > 0
+        ORDER BY updated_at DESC`,
+      [sc.kind, sc.key],
+    );
+    const previousRows = await this.pool().query<{
+      id: string;
+      provider: string;
+      revision: number;
+      state: string;
+      config_digest: string;
+      config: ProviderConfigBody;
+    }>(
+      `SELECT id, provider, revision, state, config_digest, config
+         FROM idp_provider_configs
+        WHERE scope_kind=$1 AND scope_key=$2 AND state IN ('SUPERSEDED','ROLLED_BACK','PAUSED')
+          AND config_digest IS NOT NULL AND length(config_digest) > 0
+        ORDER BY updated_at DESC
+        LIMIT 5`,
+      [sc.kind, sc.key],
+    );
+
+    const identities = await this.pool().query<{ sub: string; status: string }>(
+      `SELECT sub, status FROM idp_canonical_identities`,
+    );
+    const bindings = await this.pool().query<{
+      canonical_sub: string;
+      issuer: string;
+      provider_subject: string;
+      provider: string;
+      status: string;
+    }>(
+      `SELECT canonical_sub, issuer, provider_subject, provider, status FROM provider_identity_bindings`,
+    );
+
+    let rollbackSnapshots: RollbackConfigSnapshot[] = [];
+    try {
+      const snaps = await this.pool().query<{
+        snapshot_id: string;
+        recorded_at: Date | string;
+        previous_operating_mode: string;
+        previous_primary_provider: string;
+        previous_config_schema_version: number;
+        previous_trusted_issuers: unknown;
+        job_id: string;
+        live_cutover_claimed: boolean;
+      }>(`SELECT * FROM idp_rollback_snapshots`);
+      rollbackSnapshots = snaps.rows
+        .filter((r) => r.live_cutover_claimed === false)
+        .map((r) => {
+          const issuers = Array.isArray(r.previous_trusted_issuers)
+            ? r.previous_trusted_issuers.map(String)
+            : typeof r.previous_trusted_issuers === 'string'
+              ? (JSON.parse(r.previous_trusted_issuers) as unknown[]).map(String)
+              : [];
+          return {
+            snapshotId: r.snapshot_id,
+            recordedAt: typeof r.recorded_at === 'string' ? r.recorded_at : r.recorded_at.toISOString(),
+            previousOperatingMode: r.previous_operating_mode as IdpOperatingMode,
+            previousPrimaryProvider: r.previous_primary_provider as 'cognito' | 'keycloak',
+            previousConfigSchemaVersion: Number(r.previous_config_schema_version),
+            previousTrustedIssuers: issuers,
+            jobId: r.job_id,
+            liveCutoverClaimed: false as const,
+          };
+        });
+    } catch {
+      rollbackSnapshots = [];
+    }
+
+    const active = activeRows.rows[0]
+      ? {
+          id: activeRows.rows[0].id,
+          provider: activeRows.rows[0].provider,
+          revision: Number(activeRows.rows[0].revision),
+          state: activeRows.rows[0].state,
+          configDigest: activeRows.rows[0].config_digest,
+          config: activeRows.rows[0].config,
+        }
+      : null;
+    const previousProviders = previousRows.rows.map((r) => ({
+      id: r.id,
+      provider: r.provider,
+      revision: Number(r.revision),
+      state: r.state,
+      configDigest: r.config_digest,
+      config: r.config,
+    }));
+
+    const recovery = await this.effectiveRecovery(actor);
+    const clientEnv =
+      this.c.deployment.environment === 'local' || this.c.deployment.environment === 'test' || this.c.deployment.environment === 'dev'
+        ? 'local'
+        : this.c.deployment.environment;
+    const clients = (this.c.cfg.clients ?? []).map((c) => ({
+      clientId: c.clientId,
+      type: c.type,
+      grantTypes: c.grantTypes,
+      redirectUris: c.environments?.local?.redirectUris ?? [],
+      postLogoutRedirectUris: c.environments?.local?.postLogoutRedirectUris ?? [],
+      backchannelLogoutUri: c.environments?.local?.backchannelLogoutUri,
+      environments: c.environments as Record<
+        string,
+        { redirectUris?: readonly string[]; postLogoutRedirectUris?: readonly string[]; backchannelLogoutUri?: string }
+      >,
+    }));
+
+    const signingKey =
+      this.c.key?.kid && this.c.issuer
+        ? {
+            kid: this.c.key.kid,
+            privateKey: this.c.key.privateKey,
+            publicJwk: this.c.key.publicJwk,
+            issuer: this.c.issuer,
+          }
+        : null;
+
+    return runRecoveryReadinessProbes({
+      binding: {
+        configurationRevision: active ? String(active.revision) : null,
+        configurationDigest: active?.configDigest ?? null,
+        provider: active?.provider ?? (signingKey ? 'cognito' : null),
+        environment: this.c.deployment.environment,
+        market,
+        population,
+        scope: { kind: sc.kind, key: sc.key },
+        recoveryPrincipal: actor?.sub ?? null,
+        transition: { from: previousMode, to: mode },
+      },
+      isolation: {
+        deploymentEnvironment: this.c.deployment.environment,
+        // Must use the control-plane process env (harness isolation flags), not the
+        // vitest/CI global process.env — otherwise probes see isolationOk=false while
+        // requireIsolatedRehearsal() still passes, and synthetic readiness fails closed.
+        processEnv: this.processEnv,
+        keycloakCutover: recovery.keycloakCutover,
+        liveRealUserMigration: recovery.liveRealUserMigration,
+      },
+      activeProvider: active,
+      previousProviders,
+      mode,
+      previousMode,
+      recovery,
+      clients,
+      clientEnvironment: clientEnv,
+      identities: identities.rows.map((r) => ({ sub: r.sub, status: r.status })),
+      bindings: bindings.rows.map((r) => ({
+        canonicalSub: r.canonical_sub,
+        issuer: r.issuer,
+        subject: r.provider_subject,
+        provider: r.provider,
+        status: r.status,
+      })),
+      rollbackSnapshots,
+      signingKey,
+      outboundPolicy: {
+        allowHttp: this.allowInsecureLoopback,
+        allowPrivateHosts: this.outboundHosts(),
+        // Prefer IPv4 for localhost so self-probes hit 127.0.0.1-bound harness listeners.
+        lookup: async (host) => {
+          const { lookup } = await import('node:dns/promises');
+          const all = await lookup(host, { all: true, verbatim: true });
+          const v4 = all.filter((a) => a.family === 4);
+          return (v4.length ? v4 : all).map((a) => ({ address: a.address, family: a.family }));
+        },
+      },
+      revokeSessionsSynthetic: async (subject) => {
+        if (!this.isIsolatedRehearsal()) {
+          return { ok: false, detail: 'synthetic revoke refused outside isolation' };
+        }
+        if (typeof this.c.hooks?.revokeSessions !== 'function') {
+          return { ok: false, detail: 'revokeSessions hook not wired' };
+        }
+        await this.c.hooks.revokeSessions(subject);
+        return { ok: true };
+      },
+      now: new Date(this.c.now() * 1000),
     });
   }
 
@@ -440,7 +587,10 @@ export class IdpControlPlane {
   }
 
   private outboundHosts(): string[] {
-    const raw = (process.env.KX_IDP_OUTBOUND_ALLOW_HOSTS ?? 'localhost,127.0.0.1,[::1]').split(',').map((h) => h.trim()).filter(Boolean);
+    const raw = String(this.processEnv.KX_IDP_OUTBOUND_ALLOW_HOSTS ?? 'localhost,127.0.0.1,[::1]')
+      .split(',')
+      .map((h) => h.trim())
+      .filter(Boolean);
     return raw;
   }
 
@@ -1305,8 +1455,8 @@ export class IdpControlPlane {
     const expectedVersion = typeof body.expectedRowVersion === 'number' ? body.expectedRowVersion : null;
     const from = await this.ensureModeRow();
     assertModeTransition(from, to);
-    // FINAL-GAP-07 / FINAL-SEC-01: mandatory recovery preflight from server-derived readiness.
-    const readiness = await this.deriveServerReadiness();
+    // FINAL-GAP-07 / FINAL-SEC-01 / R10-21: mandatory recovery preflight from probe-backed readiness.
+    const readiness = await this.deriveServerReadiness(actor);
     const preflight = runTransitionPreflight({
       from,
       to,
@@ -1485,7 +1635,7 @@ export class IdpControlPlane {
     requirePerm(actor, IDENTITY_PROVIDER_PERMISSIONS.RECOVERY);
     const from = (typeof body.from === 'string' ? body.from : await this.ensureModeRow()) as IdpOperatingMode;
     const to = String(body.to ?? 'COEXISTENCE') as IdpOperatingMode;
-    const readiness = await this.deriveServerReadiness();
+    const readiness = await this.deriveServerReadiness(actor);
     const report = runTransitionPreflight({
       from,
       to,
@@ -1503,13 +1653,46 @@ export class IdpControlPlane {
     return report;
   }
 
+  /** R10-21: expose bound recovery readiness probe evidence (non-destructive). */
+  async recoveryProbes(actor: Account) {
+    requirePerm(actor, IDENTITY_PROVIDER_PERMISSIONS.RECOVERY);
+    const report = await this.runRecoveryProbes(actor);
+    await this.c.audit.record('idp.recovery.probes', actor.sub, {
+      ok: report.ok,
+      policyRevision: report.policyRevision,
+      blockedCodes: report.blockedCodes,
+      probeStatuses: report.probes.map((p) => `${p.id}:${p.status}`),
+      configurationDigest: report.binding.configurationDigest,
+      environment: report.binding.environment,
+      market: report.binding.market,
+      population: report.binding.population,
+      scope: report.binding.scope,
+      timestamp: report.binding.timestamp,
+      expiration: report.binding.expiration,
+      residuals: report.residuals,
+      liveCutoverClaimed: false,
+    });
+    return {
+      evidence: 'FIXTURE_TESTED' as const,
+      hostedPassClaimed: false,
+      ...report,
+    };
+  }
+
   async recoveryDrill(actor: Account, session: RecoveryCallerSession, body: Record<string, unknown>) {
     refuseTrust(body);
     requirePerm(actor, IDENTITY_PROVIDER_PERMISSIONS.RECOVERY);
     this.requireIsolatedRehearsal();
     const recovery = await this.effectiveRecovery(actor);
     const recoveryActor = await this.deriveRecoveryActor(actor, session);
-    const readiness = await this.deriveServerReadiness();
+    const probeReport = await this.runRecoveryProbes(actor);
+    const readiness = deriveReadinessFromServerFacts({
+      hasPreviousConfigRevision: probeReport.readiness.previousConfigRecoverable,
+      identityMappingsIntact: probeReport.readiness.identityMappingsIntact,
+      signingKeysAndClientsReady: probeReport.readiness.signingKeysAndClientsReady,
+      sessionInvalidationReady: probeReport.readiness.sessionInvalidationReady,
+      rollbackFeasible: probeReport.readiness.rollbackFeasible,
+    });
     const transitionFrom = typeof body.from === 'string' ? body.from : await this.ensureModeRow();
     const transitionTo = typeof body.to === 'string' ? body.to : 'COEXISTENCE';
     const result = runRecoveryDrill({
@@ -1565,6 +1748,10 @@ export class IdpControlPlane {
       at: evidence.at,
       expiresAt: evidence.expiresAt,
       auditRef: evidence.auditRef,
+      probeStatuses: probeReport.probes.map((p) => `${p.id}:${p.status}`),
+      probeBlockedCodes: probeReport.blockedCodes,
+      isolationOk: probeReport.isolationOk,
+      readiness: probeReport.readiness,
     });
     const binding = await this.currentDrillBindingContext();
     const stillValid = result.ok && isDrillEvidenceValidForReadiness(evidence, binding);
@@ -1582,6 +1769,19 @@ export class IdpControlPlane {
         expiresAt: evidence.expiresAt,
         validForReadiness: stillValid,
       },
+      // R10-21: expose probe breakdown so CI failures show which readiness probes failed.
+      readinessProbes: {
+        ok: probeReport.ok,
+        isolationOk: probeReport.isolationOk,
+        blockedCodes: probeReport.blockedCodes,
+        readiness: probeReport.readiness,
+        probes: probeReport.probes.map((p) => ({
+          id: p.id,
+          status: p.status,
+          detail: p.detail,
+          evidenceLabel: p.evidenceLabel,
+        })),
+      },
     };
   }
 
@@ -1593,7 +1793,7 @@ export class IdpControlPlane {
     const failedMode = (typeof body.failedMode === 'string' ? body.failedMode : from) as IdpOperatingMode;
     const restoreMode = (typeof body.restoreMode === 'string' ? body.restoreMode : 'ROLLBACK_IN_PROGRESS') as IdpOperatingMode;
     const proofs = await this.resolveVerifiedRecoveryProofs(actor, session, body);
-    const readiness = await this.deriveServerReadiness();
+    const readiness = await this.deriveServerReadiness(actor);
     const result = executeAdministrativeRecovery({
       failedMode,
       restoreMode,

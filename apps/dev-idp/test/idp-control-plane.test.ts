@@ -154,7 +154,14 @@ describe('IdP control plane /api/v1/idp/*', () => {
 
     const drill = await call(h, tokens.access_token, 'POST', '/api/v1/idp/recovery/drill', {});
     expect(drill.status).toBe(200);
-    expect(drill.json.ok).toBe(true);
+    expect(
+      drill.json.ok,
+      `drill readiness failed: ${JSON.stringify({
+        checks: drill.json.checks,
+        blockedCodes: drill.json.blockedCodes,
+        readinessProbes: drill.json.readinessProbes,
+      })}`,
+    ).toBe(true);
     expect(drill.json.liveCutoverClaimed).toBe(false);
     expect(drill.json.lastSuccessfulDrillAt).toBeTruthy();
 
