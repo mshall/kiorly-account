@@ -27,6 +27,12 @@ export const L = {
   plans: t('الباقات والبدء', 'Plans and getting started'), plansText: t('الأسعار تأتي من المنصة وتظهر في صفحة الباقات.', 'Prices come from the platform and are shown with the plans.'),
   steps: [t('أخبرنا عن نشاطك', 'Tell us about your business'), t('نتحقق من البيانات والترخيص', 'We verify your details and licence'), t('تختار الباقة', 'You choose a plan'), t('تفتح مساحة عملك', 'Your workspace opens')],
   faq: t('أسئلة شائعة', 'Questions'),
+  paths: t('أربع طرق للبدء', 'Four ways to start'), pathsLead: t('اختر ما يناسبك. لا يفتح أي منها دفعا حقيقيا ولا يرسل رسالة خارجية في المعاينة.', 'Pick what suits you. None of them takes a real payment or sends an external message in the preview.'),
+  pathCallback: t('نتصل بك', 'We call you back'), pathCallbackText: t('اسم ورقم فقط، بلا تسجيل ولا مستندات.', 'A name and a number only: no registration, no documents.'), pathCallbackCta: t('اطلب مكالمة', 'Request a callback'),
+  pathGuided: t('عرض موجه', 'Guided demo'), pathGuidedText: t('زيارة كاملة من الحجز إلى الفاتورة بقيم تجريبية.', 'A whole visit from booking to invoice with sample figures.'),
+  pathGuidedClinic: t('زيارة كاملة بقيم تجريبية: فاتورة 500 ج.م، مدفوع 300، مستحق 200.', 'A whole visit with sample figures: invoice EGP 500, paid 300, due 200.'), pathGuidedCta: t('شاهد العرض', 'Watch the demo'),
+  pathSandbox: t('مساحة تجربة', 'Sandbox'), pathSandboxText: t('مساحة وهمية تحفظ تقدمك يوما كاملا ويمكنك استئنافها برابط.', 'A synthetic workspace that keeps your progress for a day and can be resumed from a link.'), pathSandboxCta: t('جرّب المساحة', 'Try the sandbox'),
+  pathJoin: t('انضم إلى كيورلي', 'Join Kiorly'), pathJoinText: t('سجّل نشاطك ليراجعه فريقنا ويفتح لك مساحة العمل.', 'Register your business; our team reviews it and opens your workspace.'), pathJoinCta: t('ابدأ التسجيل', 'Start registration'),
   platformNav: t('المنصة', 'Platform'), all: t('المزيد', 'More'), company: t('الشركة', 'Company'), patients: t('كيورلي للمرضى', 'Kiorly for patients'), command: t('مركز قيادة نشاطك', 'Your business command centre'),
   talk: t('تحدث إلينا', 'Talk to us'), solutions: t('الحلول', 'Solutions'), preview: t('معاينة', 'Preview'), previewNote: t('غير متاح للعموم بعد. ما تراه توضيح لما نبنيه.', 'Not generally available yet. What you see illustrates what is being built.'),
 };
@@ -37,7 +43,16 @@ const cards = (xs: [string, string][], cls = 'three') => `<ul class="cards ${cls
 const joinHref = (l: Lang, p: ProductPage) => `/${l}/?module=${p.join.module}&amp;type=${p.join.type}#join`;
 /** The visitor picks a role and sees what that role does. */
 const roleTabs = (label: string, roles: [string, string][]) => `<div class="tabs"><div role="tablist" aria-label="${esc(label)}" class="ftabs">${roles.map(([name], i) => `<button type="button" role="tab" class="ftab" id="role-tab-${i}" aria-controls="role-panel-${i}" aria-selected="${i === 0}" tabindex="${i === 0 ? 0 : -1}">${esc(name)}</button>`).join('')}</div>${roles.map(([name, text], i) => `<div role="tabpanel" class="fpanel card pd-role" id="role-panel-${i}" aria-labelledby="role-tab-${i}"${i ? ' hidden' : ''}><h3>${esc(name)}</h3><p>${esc(text)}</p></div>`).join('')}</div>`;
-const ctas = (l: Lang, p: ProductPage) => `<p class="row"><a class="btn big" href="${joinHref(l, p)}">${esc(L.start[l])}${icon('arrow', 'ic rtl-flip')}</a><a class="btn ghost big" href="#demo-request">${esc(L.demo[l])}</a><a class="text-link" href="/${l}/#plans">${esc(L.pricing[l])}</a></p>`;
+/** One primary action (registration: the only path that opens a workspace); the rest are plain links. The four ways to start are listed once, in #paths. */
+const ctas = (l: Lang, p: ProductPage) => `<p class="row"><a class="btn big" href="${joinHref(l, p)}">${esc(L.start[l])}${icon('arrow', 'ic rtl-flip')}</a><a class="text-link" href="#paths">${esc(L.paths[l])}</a><a class="text-link" href="/${l}/#plans">${esc(L.pricing[l])}</a></p>`;
+const TRY_TASK: Record<string, string> = { clinic: 'clinic', dental: 'dental', pharmacy: 'pharmacy', lab: 'lab', radiology: 'radiology', nurse: 'nursing' };
+/** The four entry paths of a product page. Each one says what it does and what it does not do. */
+export function entryPaths(l: Lang, p: ProductPage): string {
+  const task = TRY_TASK[p.id] ?? 'clinic';
+  const guided = p.id === 'clinic' ? L.pathGuidedClinic[l] : L.pathGuidedText[l];
+  const card = (key: string, title: string, text: string, href: string, cta: string) => `<li class="card reveal" data-entry-path="${key}"><h3>${esc(title)}</h3><p>${esc(text)}</p><p><a class="btn ghost" href="${href}">${esc(cta)}</a></p></li>`;
+  return sec('paths', L.paths[l], `<ul class="cards four stagger">${card('callback', L.pathCallback[l], L.pathCallbackText[l], '#demo-request', L.pathCallbackCta[l])}${card('guided', L.pathGuided[l], guided, `/${l}/try/#try-${task}`, L.pathGuidedCta[l])}${card('sandbox', L.pathSandbox[l], L.pathSandboxText[l], `/${l}/try/`, L.pathSandboxCta[l])}${card('join', L.pathJoin[l], L.pathJoinText[l], joinHref(l, p), L.pathJoinCta[l])}</ul>`, true, L.pathsLead[l]);
+}
 
 /** The static dashboard. The licensed one, when present, takes its place with the same data. */
 export function demo(l: Lang, data: DemoTab[], title: string): string {
@@ -51,6 +66,7 @@ export function productBody(cfg: SiteConfig, l: Lang, p: ProductPage): string {
   const c = p.copy[l]; const m = MODULES[p.id][l];
   return [
     `<section class="hero small pd-hero" id="top" aria-labelledby="hero-h" data-acc="${p.id}"><div class="wrap"><p class="eyebrow pill">${icon(p.id)} ${esc(m.name)}</p><h1 id="hero-h">${esc(c.h1)}</h1><p class="lead">${esc(c.lead)}</p>${ctas(l, p)}</div></section>`,
+    entryPaths(l, p),
     sec('who', L.who[l], `<ul class="chips">${c.who.map((x) => `<li>${esc(x)}</li>`).join('')}</ul><h3 class="center-text">${esc(L.challenges[l])}</h3>${cards(c.challenges)}`),
     sec('solution', L.solution[l], `<div class="pd-two"><div class="card">${ticks(m.benefits)}</div><div class="card"><h3>${esc(L.ask[l])}</h3><ul class="chips">${c.ask.map((x) => `<li>${esc(x)}</li>`).join('')}</ul><p class="muted">${esc(L.askNote[l])}</p></div></div>`, true, m.pitch),
     demo(l, c.demo, L.demoT[l]),
