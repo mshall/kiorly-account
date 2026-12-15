@@ -153,4 +153,4 @@ if (mega) {
 }
 
 const applyBox = document.querySelector<HTMLElement>('[data-apply-flags]');
-if (applyBox) void mountApply(applyBox, { endpoint: applyBox.dataset.applyFlags!, flag: applyBox.dataset.applyFlag! });
+if (applyBox) void mountApply(applyBox, { endpoint: applyBox.dataset.applyFlags!, flag: applyBox.dataset.applyFlag!, legacyFlag: applyBox.dataset.applyFlagLegacy });

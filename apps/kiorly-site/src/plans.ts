@@ -330,6 +330,8 @@ export async function mountPlans(host: HTMLElement, o: MountOptions): Promise<Mo
   };
   const visiblePlan = (): ReturnType<typeof planOf> => { const hit = planOf(); return hit && sel.product === activeProduct() ? hit : null; };
   const adoptProduct = (product: ProductId) => {
+    // PRICE-01: the billing period is the visitor's choice, one field of the quote context; a sector switch never resets it
+    const pref = sel.cadence;
     viewing = product; intent = null; o.onProduct?.(product);
     const c = asCatalog();
     if (c) {
@@ -338,7 +340,8 @@ export async function mountPlans(host: HTMLElement, o: MountOptions): Promise<Mo
       sel = planSelFromCommercial(reconcile(switched, c).selection, sel.channel);
       viewing = sel.product ?? product;
       if (switched.intent === 'quote' || switched.intent === 'demo') intent = switched.intent;
-    } else sel = { ...sel, product, plan: undefined, cadence: undefined };
+    } else sel = { ...sel, product, plan: undefined };
+    if (pref) sel = { ...sel, cadence: pref };
   };
   const paintSelection = (gone = false) => {
     const strip = target.querySelector<HTMLElement>('[data-plan-selection]'); if (!strip) return;
