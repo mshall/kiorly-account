@@ -270,7 +270,7 @@ test.describe('Arabic, theme, accessibility, responsive', () => {
     await expect(page.getByTestId('brand-pane').getByRole('heading', { level: 2 })).toHaveText('تسجيل دخول واحد لكل مكان عملك');
     await expect(page.getByTestId('brand-tagline')).toHaveText('تسجيل دخول واحد لكل أماكن العمل على كيورلي');
     await expect(page.locator('[data-tile] .tname')).toHaveText(['العيادة', 'التمريض', 'الصيدلية', 'المعمل', 'الأشعة', 'الأسنان']);
-    await expect(page.getByTestId('signin-passport')).toHaveText('الدخول عبر كيوريكس باسبورت');
+    await expect(page.getByTestId('signin-passport')).toHaveText('الدخول عبر كيورلي باسبورت');
     await page.reload(); await expect(page.locator('html')).toHaveAttribute('dir', 'rtl'); // remembered
   });
 
