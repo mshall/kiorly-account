@@ -1,4 +1,4 @@
-// V5 section 03 brand: no Kiorly / كيوريكس in anything the built site ships (HTML, JS, CSS, JSON, SVG, sitemap).
+// V5 section 03 brand: no Kiorex / كيوريكس in anything the built site ships (HTML, JS, CSS, JSON, SVG, sitemap).
 import { afterAll, describe, expect, it } from 'vitest';
 import { mkdtempSync, readFileSync, readdirSync, rmSync, statSync } from 'node:fs';
 import os from 'node:os';
@@ -11,7 +11,7 @@ const tmp: string[] = [];
 afterAll(() => { for (const t of tmp) rmSync(t, { recursive: true, force: true }); });
 
 describe('rendered brand', () => {
-  it('the built site contains no Kiorly / كيوريكس in any text file', async () => {
+  it('the built site contains no Kiorex / كيوريكس in any text file', async () => {
     const out = mkdtempSync(path.join(os.tmpdir(), 'kiorly-brand-')); tmp.push(out);
     await buildSite(resolveConfig({ KIORLY_SITE_ENV: 'test', KIORLY_SITE_ORIGIN: 'https://site.example', KIORLY_HOME_URL: 'https://home.example', KIORLY_PLANS_ENDPOINT: 'https://api.example/api/v1/public/plans' }), out);
     const hits: string[] = [];
