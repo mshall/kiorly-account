@@ -3,6 +3,7 @@ import { IDP_CONTROL_PLANE_WITH_RECOVERY_DDL, IDP_OPERATIONAL_IDENTITY_DDL } fro
 import pg from 'pg';
 import { WORKFORCE_ROLE_ASSIGNMENTS_DDL } from './workforce-assignments.js';
 import { COEXISTENCE_REVOCATION_DDL } from './session-revocation.js';
+import { ORG_ACTIVITY_SIGNALS_DDL } from './activity/store.js';
 
 export type Pool = pg.Pool;
 
@@ -247,6 +248,9 @@ export async function migrate(pool: Pool, schema: string): Promise<void> {
 
   // FINAL-R9-01: coexistence token / session / subject denylist (additive).
   await pool.query(COEXISTENCE_REVOCATION_DDL);
+
+  // R11-04: privacy-minimized org activity aggregates + audit/retention hooks (additive).
+  await pool.query(ORG_ACTIVITY_SIGNALS_DDL);
 }
 
 export async function dropSchema(pool: Pool, schema: string): Promise<void> {
