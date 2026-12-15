@@ -43,7 +43,7 @@ describe('the reported reproduction (03.1): annual clinic Solo, language round t
     tab(h2, 'nurse');
     const strip = h2.querySelector<HTMLElement>('[data-plan-selection]')!;
     expect(strip.hidden).toBe(true); expect(h2.querySelector('[aria-pressed="true"][data-select-plan]')).toBeNull();
-    expect(r3.p.loc.search).toContain('product=nurse'); expect(r3.p.loc.search).not.toContain('plan='); expect(r3.p.loc.search).not.toContain('cadence=annual');
+    expect(r3.p.loc.search).toContain('product=nurse'); expect(r3.p.loc.search).not.toContain('plan='); expect(r3.p.loc.search).toContain('cadence=annual'); // PRICE-01: the period is the visitor's, kept
     expect(sent).toMatchObject({ product: 'nurse', plan: null, cadence: null, intent: 'quote' });
     expect(products.at(-1)).toBe('nurse');
     // and back to a published sector: nothing chosen there, nothing sent
@@ -82,11 +82,11 @@ describe('the reported reproduction (03.1): annual clinic Solo, language round t
       expect(h.querySelector<HTMLElement>('[data-plan-selection]')!.hidden).toBe(true); expect(h.querySelector('[aria-pressed="true"][data-select-plan]')).toBeNull();
     }
   });
-  it('the annual period is kept across a switch only to a product that publishes it', async () => {
+  it('PRICE-01: the annual period survives a switch to a monthly-only product and back', async () => {
     const h = host(); const r = mount(h, ok(body())); await r.done;
     h.querySelector<HTMLButtonElement>('[data-set-cadence="annual"]')!.click(); expect(r.p.loc.search).toContain('cadence=annual');
-    tab(h, 'pharmacy'); expect(r.p.loc.search).not.toContain('cadence=annual'); // pharmacy publishes monthly only
-    tab(h, 'clinic'); expect(r.p.loc.search).not.toContain('cadence=annual');
+    tab(h, 'pharmacy'); expect(r.p.loc.search).toContain('cadence=annual'); // pharmacy publishes monthly only: no plan can be chosen annually, the period stays
+    tab(h, 'clinic'); expect(r.p.loc.search).toContain('cadence=annual');
   });
   it('T17 refresh and a shared URL: clinic annual then nursing, back, monthly/annual — incompatible prices clear atomically', async () => {
     const storage = mem(); let sent: CommercialPayload | null = null;
@@ -97,7 +97,7 @@ describe('the reported reproduction (03.1): annual clinic Solo, language round t
     expect(sent).toMatchObject({ product: 'clinic', plan: 'lite', cadence: 'annual' });
     tab(refreshed, 'nurse');
     expect(sent).toMatchObject({ product: 'nurse', plan: null, cadence: null, intent: 'quote' });
-    expect(r2.p.loc.search).toContain('product=nurse'); expect(r2.p.loc.search).not.toContain('plan=lite'); expect(r2.p.loc.search).not.toContain('cadence=annual');
+    expect(r2.p.loc.search).toContain('product=nurse'); expect(r2.p.loc.search).not.toContain('plan=lite'); expect(r2.p.loc.search).toContain('cadence=annual');
     const shared = r2.p.loc.search;
     document.body.innerHTML = '';
     const other = host(); const r3 = mount(other, ok(body()), { storage: mem(), search: shared, onCommercial: (c: CommercialPayload | null) => { sent = c; } }); await r3.done;
