@@ -41,7 +41,9 @@ export const APPLY = {
     },
   },
 } as const;
-export const APPLY_FLAG = 'kiorex.provider_applicant_portal';
+/** Staged alias (V5 brand): the site asks for the Kiorly key and still honours the legacy key until the platform serves the new one. */
+export const APPLY_FLAG = 'kiorly.provider_applicant_portal';
+export const APPLY_FLAG_LEGACY = 'kiorex.provider_applicant_portal';
 
 export function screens(l: Lang): string {
   const items = SHOTS[l].map((s) => `<li class="shot reveal"><figure><a href="/assets/shots/${s.file}.webp"><img src="/assets/shots/${s.file}.webp" width="1280" height="800" loading="lazy" decoding="async" alt="${esc(s.alt)}"></a><figcaption>${esc(s.caption)}</figcaption></figure></li>`).join('');
@@ -51,7 +53,7 @@ export function screens(l: Lang): string {
 /** The flags address is the platform's public one, next to the plans it already reads. Without a plans endpoint the block states that the portal is not open. */
 export function applyBlock(cfg: SiteConfig, l: Lang): string {
   const flags = cfg.plansEndpoint ? new URL('flags/effective?market=EG', cfg.plansEndpoint).href.replace('/public/flags', '/flags') : '';
-  const data = flags ? ` data-apply-flags="${esc(flags)}" data-apply-flag="${APPLY_FLAG}"` : '';
+  const data = flags ? ` data-apply-flags="${esc(flags)}" data-apply-flag="${APPLY_FLAG}" data-apply-flag-legacy="${APPLY_FLAG_LEGACY}"` : '';
   const c = APPLY.states.closed, o = APPLY.states.open;
   return `<div class="note-box apply-next reveal" data-enrollment="closed"${data}><h3>${esc(APPLY.title[l])}</h3><div data-apply-closed><p class="apply-status"><strong>${esc(c.status[l])}</strong></p><p>${esc(c.lead[l])}</p></div><div data-apply-open hidden><p class="apply-status"><strong>${esc(o.status[l])}</strong></p><p>${esc(o.lead[l])}</p><p><a class="btn" href="${cfg.homeUrl}/${l}/apply">${esc(o.action[l])}</a></p></div></div>`;
 }

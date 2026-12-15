@@ -190,7 +190,7 @@ const kiorlyMark = (cx: number, cy: number, w: number): string => `<svg x="${cx 
 function connectionTall(l: Lang, alt: string): string {
   const W = 360, H = 492; let g = r(0, 0, W, H, 18, C.ground);
   const node = (id: string, x: number, y: number, w: number, h: number, col: string) => `<g data-node="${id}">${r(x, y, w, h, 16, C.white, col, 2)}${r(x, y, w, 8, 4, col)}</g>`;
-  g += node('patient', 40, 8, 280, 84, C.ocean) + node('kiorex', 40, 164, 280, 100, C.indigo);
+  g += node('patient', 40, 8, 280, 84, C.ocean) + node('kiorly', 40, 164, 280, 100, C.indigo);
   g += circ(86, 52, 22, tint(C.ocean, 0.16)) + circ(86, 46, 8, C.ocean) + r(72, 56, 28, 14, 7, C.ocean) + skeleton(220, 46, 70, C.line, 6) + skeleton(236, 60, 40, C.line, 5);
   g += kiorlyMark(180, 224, 104);
   const cols: Array<[string, number, string]> = [['clinic', 10, C.teal], ['pharmacy', 126, C.green], ['lab', 242, C.violet]];
@@ -200,7 +200,7 @@ function connectionTall(l: Lang, alt: string): string {
   g += arrow('to-clinic', 50, 266, 50, 326, C.teal) + arrow('to-pharmacy', 166, 266, 166, 326, C.green) + arrow('to-lab', 282, 266, 282, 326, C.violet) + arrow('com-clinic', 70, 326, 70, 268, C.coral, '6 6') + arrow('com-pharmacy', 186, 326, 186, 268, C.coral, '6 6');
   g += ln(30, 432, 330, 432, tint(C.coral, 0.5), 2, '2 7');
   const L: Label[] = [
-    { id: 'patient', x: 110, y: 56, s: T('Patient', 'المريض', l), size: 15, weight: 700 }, { id: 'kiorex', x: 180, y: 192, s: T('Kiorly', 'كيورلي', l), size: 15, weight: 700, fill: C.indigo, anchor: 'middle' }, { id: 'market', x: 180, y: 256, s: T('marketplace', 'السوق', l), size: 12, fill: C.muted, anchor: 'middle' },
+    { id: 'patient', x: 110, y: 56, s: T('Patient', 'المريض', l), size: 15, weight: 700 }, { id: 'kiorly', x: 180, y: 192, s: T('Kiorly', 'كيورلي', l), size: 15, weight: 700, fill: C.indigo, anchor: 'middle' }, { id: 'market', x: 180, y: 256, s: T('marketplace', 'السوق', l), size: 12, fill: C.muted, anchor: 'middle' },
     { id: 'search', x: 76, y: 132, s: T('search and book', 'بحث وحجز', l), size: 12, weight: 600, fill: '#075985' }, { id: 'confirm', x: 284, y: 132, s: T('confirmation', 'تأكيد', l), size: 12, weight: 600, fill: '#075985', anchor: 'end' },
     { id: 'clinic', x: 64, y: 388, s: T('Kiorly\nClinic', 'كيورلي\nكلينيك', l), size: 12.500, weight: 700, fill: '#0F766E', anchor: 'middle' }, { id: 'pharmacy', x: 180, y: 388, s: T('Kiorly\nPharmacy', 'كيورلي\nفارماسي', l), size: 12.500, weight: 700, fill: '#15803D', anchor: 'middle' }, { id: 'lab', x: 296, y: 388, s: T('Kiorly\nLab', 'كيورلي\nلاب', l), size: 12.500, weight: 700, fill: '#3730A3', anchor: 'middle' },
     { id: 'commission', x: 180, y: 454, s: T('Commission and settlement:\nthe same numbers, visible to both sides', 'العمولة والتسوية:\nالأرقام نفسها ظاهرة للطرفين', l), size: 12.500, weight: 700, fill: '#8F4944', anchor: 'middle' },
@@ -211,14 +211,14 @@ function connectionTall(l: Lang, alt: string): string {
 function connectionWide(l: Lang, alt: string): string {
   const W = 800, H = 330; let g = r(0, 0, W, H, 18, C.ground);
   const node = (id: string, x: number, y: number, w: number, h: number, col: string) => `<g data-node="${id}">${r(x, y, w, h, 16, C.white, col, 2)}${r(x, y, w, 8, 4, col)}</g>`;
-  g += node('patient', 24, 96, 168, 138, C.ocean) + node('kiorex', 316, 62, 168, 206, C.indigo) + node('clinic', 608, 40, 168, 70, C.teal) + node('pharmacy', 608, 130, 168, 70, C.green) + node('lab', 608, 220, 168, 70, C.violet);
+  g += node('patient', 24, 96, 168, 138, C.ocean) + node('kiorly', 316, 62, 168, 206, C.indigo) + node('clinic', 608, 40, 168, 70, C.teal) + node('pharmacy', 608, 130, 168, 70, C.green) + node('lab', 608, 220, 168, 70, C.violet);
   g += circ(108, 150, 22, tint(C.ocean, 0.16)) + circ(108, 144, 8, C.ocean) + r(94, 154, 28, 14, 7, C.ocean) + skeleton(60, 190, 96, C.line, 6) + skeleton(76, 204, 64, C.line, 5);
   g += kiorlyMark(400, 138, 128);
   [['clinic', 608, 40, C.teal], ['pharmacy', 608, 130, C.green], ['lab', 608, 220, C.violet]].forEach(([id, x, y, col]) => { g += `<g data-dot="${id}">${circ((x as number) + 28, (y as number) + 38, 14, tint(col as string, 0.18))}${circ((x as number) + 28, (y as number) + 38, 5, col as string)}</g>` + skeleton((x as number) + 54, (y as number) + 48, 90, C.line, 5); });
   const arrow = (id: string, x1: number, y1: number, x2: number, y2: number, col: string, dash = '') => `<g data-arrow="${id}">` + ln(x1, y1, x2, y2, col, 2.600, dash) + `<path d="M${x2} ${y2} l-8 -5 v10 z" fill="${col}" transform="rotate(${(Math.atan2(y2 - y1, x2 - x1) * 180) / Math.PI} ${x2} ${y2})"/></g>`;
   g += arrow('search', 196, 126, 312, 126, C.ocean) + arrow('confirm', 312, 206, 196, 206, C.ocean, '6 6') + arrow('to-clinic', 488, 100, 604, 75, C.teal) + arrow('to-pharmacy', 488, 166, 604, 166, C.green) + arrow('to-lab', 488, 232, 604, 255, C.violet) + arrow('com-clinic', 604, 95, 488, 120, C.coral, '6 6') + arrow('com-pharmacy', 604, 185, 488, 190, C.coral, '6 6');
   const L: Label[] = [
-    { id: 'patient', x: 108, y: 118, s: T('Patient', 'المريض', l), size: 12, weight: 700, anchor: 'middle' }, { id: 'kiorex', x: 400, y: 86, s: T('Kiorly', 'كيورلي', l), size: 14, weight: 700, fill: C.indigo, anchor: 'middle' }, { id: 'market', x: 400, y: 190, s: T('marketplace', 'السوق', l), size: 10.500, fill: C.muted, anchor: 'middle' },
+    { id: 'patient', x: 108, y: 118, s: T('Patient', 'المريض', l), size: 12, weight: 700, anchor: 'middle' }, { id: 'kiorly', x: 400, y: 86, s: T('Kiorly', 'كيورلي', l), size: 14, weight: 700, fill: C.indigo, anchor: 'middle' }, { id: 'market', x: 400, y: 190, s: T('marketplace', 'السوق', l), size: 10.500, fill: C.muted, anchor: 'middle' },
     { id: 'search', x: 254, y: 118, s: T('search and book', 'بحث وحجز', l), size: 10, weight: 600, fill: '#075985', anchor: 'middle' }, { id: 'confirm', x: 254, y: 198, s: T('confirmation', 'تأكيد', l), size: 10, weight: 600, fill: '#075985', anchor: 'middle' },
     { id: 'clinic', x: 662, y: 82, s: T('Kiorly Clinic', 'كيورلي كلينيك', l), size: 11.5, weight: 700, fill: '#0F766E' }, { id: 'pharmacy', x: 662, y: 172, s: T('Kiorly Pharmacy', 'كيورلي فارماسي', l), size: 11.5, weight: 700, fill: '#15803D' }, { id: 'lab', x: 662, y: 262, s: T('Kiorly Lab', 'كيورلي لاب', l), size: 11.5, weight: 700, fill: '#3730A3' },
     { id: 'commission', x: 400, y: 304, s: T('Commission and settlement: the same numbers, visible to both sides', 'العمولة والتسوية: الأرقام نفسها ظاهرة للطرفين', l), size: 11.500, weight: 700, fill: '#8F4944', anchor: 'middle' },
