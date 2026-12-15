@@ -25,6 +25,14 @@ export function continuousRecoveredUnitsHundredths(appts: number, days: number, 
   return Math.round((appts * days * absenceBp * recoveryBp) / 10_000 / 10_000 * 100);
 }
 
+/**
+ * Radiology continuous recovered hours as hundredths (e.g. 810 = 8.1 h).
+ * deviceHours × idleBp × utilRecoveryBp / 1e6, preserving decimal hours until display.
+ */
+export function continuousRecoveredHoursHundredths(deviceHours: number, idleBp: number, utilRecoveryBp: number): number {
+  return Math.round((deviceHours * idleBp * utilRecoveryBp) / 1_000_000);
+}
+
 export type ParseError = 'required' | 'invalid' | 'range';
 
 export function optMinor(f: string, raw: string | undefined, errors: Record<string, ParseError>): number {

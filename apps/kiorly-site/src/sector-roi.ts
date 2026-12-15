@@ -9,7 +9,7 @@
  * money lines still round half-up at each percentage step; only the per-visit contribution path uses the average.
  */
 import type { ProductId } from './plans';
-import { bpOf, continuousRecoveredUnitsHundredths, half, monthlySubMinor, needBp, needInt, needMinor, optMinor, type ParseError } from './calc-parse';
+import { bpOf, continuousRecoveredHoursHundredths, continuousRecoveredUnitsHundredths, half, monthlySubMinor, needBp, needInt, needMinor, optMinor, type ParseError } from './calc-parse';
 import { simulateSectorException } from './sector-exception';
 
 export type SectorId = ProductId;
@@ -79,8 +79,8 @@ export interface SectorRoiOk {
   contributionPerRecoveredUnit: number;
   breakEvenRecoveredUnits: number | null;
   breakEvenReason: 'ok' | 'zero-contribution' | 'no-incremental-cost';
-  /** extra breakdown rows keyed for the UI */
-  lines: Array<{ key: string; minor: number }>;
+  /** extra breakdown rows keyed for the UI (`unit` defaults to money; hours use hundredths) */
+  lines: Array<{ key: string; minor: number; unit?: 'money' | 'hours' }>;
 }
 
 export type SectorRoiOutcome = SectorRoiOk | { ok: false; errors: Partial<Record<string, ParseError>> };
@@ -104,7 +104,9 @@ function variableCostOn(
   return { contribution, perUnit };
 }
 
-function overlayException(sector: SectorId, pool: number, exceptionPct: string | undefined, errors: Record<string, ParseError>, lines: Array<{ key: string; minor: number }>): number {
+type RoiLine = { key: string; minor: number; unit?: 'money' | 'hours' };
+
+function overlayException(sector: SectorId, pool: number, exceptionPct: string | undefined, errors: Record<string, ParseError>, lines: RoiLine[]): number {
   const sim = simulateSectorException(sector, pool, exceptionPct);
   if (!sim.ok) { errors.exceptionPct = 'invalid'; return 0; }
   if ('skipped' in sim) return 0;
@@ -123,7 +125,7 @@ function finish(
   subscriptionAnnual: boolean,
   extraRaw: string | undefined,
   errors: Record<string, ParseError>,
-  lines: Array<{ key: string; minor: number }>,
+  lines: RoiLine[],
   unitsHundredths?: number,
 ): SectorRoiOutcome {
   const contribPerParsed = contributionPerUnitRaw?.trim() ? needMinor('contributionPerUnit', contributionPerUnitRaw, errors) : null;
@@ -269,18 +271,27 @@ export function computeSectorRoi(input: SectorRoiFields, opts: { subscriptionAnn
       const rev = needMinor('revenuePerHour', input.revenuePerHour, errors);
       const utilRec = needBp('utilizationRecoveryPct', input.utilizationRecoveryPct, errors);
       if (Object.keys(errors).length) return { ok: false, errors };
-      const idleHours = half(hours! * idle!, 10_000);
-      const recoveredHours = half(idleHours * utilRec!, 10_000);
-      const recovered = recoveredHours * rev!;
-      const units = recoveredHours;
-      const lines = [
-        { key: 'idleHours', minor: idleHours },
-        { key: 'recoveredHours', minor: recoveredHours },
+      // Idle / recovered hours as hundredths (never as money). Continuous default: 180×30%×15% = 8.1 h.
+      const idleHoursHundredths = Math.round((hours! * idle!) / 100);
+      const recoveredHoursHundredths = continuousRecoveredHoursHundredths(hours!, idle!, utilRec!);
+      const recovered = Math.round((recoveredHoursHundredths * rev!) / 100);
+      const scheduledHours = Math.floor(recoveredHoursHundredths / 100);
+      const scheduledRecovered = scheduledHours * rev!;
+      const units = Math.max(1, Math.ceil(recoveredHoursHundredths / 100));
+      const lines: RoiLine[] = [
+        { key: 'idleHours', minor: idleHoursHundredths, unit: 'hours' },
+        { key: 'recoveredHours', minor: recoveredHoursHundredths, unit: 'hours' },
         { key: 'recovered', minor: recovered },
       ];
+      if (scheduledHours * 100 !== recoveredHoursHundredths) {
+        lines.push(
+          { key: 'recoveredHoursScheduled', minor: scheduledHours * 100, unit: 'hours' },
+          { key: 'recoveredScheduled', minor: scheduledRecovered },
+        );
+      }
       const extra = overlayException('radiology', recovered, input.exceptionPct, errors, lines);
       return finish('radiology', recovered + extra, units || (recovered > 0 ? 1 : 0), shared.variableCostBp, shared.contributionPerUnit, 0,
-        shared.subscription, shared.subscriptionAnnual, shared.extra, errors, lines);
+        shared.subscription, shared.subscriptionAnnual, shared.extra, errors, lines, recoveredHoursHundredths);
     }
     case 'nurse': {
       const visits = needInt('visitsMonth', input.visitsMonth, LIMITS.count, errors);
