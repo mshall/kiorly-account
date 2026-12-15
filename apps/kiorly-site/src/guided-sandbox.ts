@@ -300,5 +300,10 @@ export const SANDBOX_UI = {
   quotaSteps: t('خطوات متبقية في هذه الجلسة', 'Steps left in this session'),
   quotaResets: t('عمليات إعادة متبقية', 'Resets left'),
   quotaBlocked: t('بلغت حد هذه الجلسة. ابدأ من جديد أو عد لاحقا بعد انتهاء المدة.', 'This session hit its limit. Start again, or come back after it expires.'),
+  resumeLink: t('رابط استئناف المعاينة', 'Resume link'),
+  resumeNote: t('احتفظ بالرابط لتكمل من أي متصفح خلال يوم واحد. لا تشاركه: من يملكه يصل إلى هذه المعاينة التجريبية فقط.', 'Keep it to continue from any browser within a day. Do not share it: whoever has it can reach this synthetic preview only.'),
+  previewLead: t('عند طلب تجربة كاملة ننسخ فقط إعداد:', 'On a full trial request only this configuration is copied:'),
+  previewNone: t('لا شيء بعد', 'nothing yet'),
+  previewNot: t('لا تُنسخ أي بيانات تجريبية أو أشخاص أو إيصالات.', 'No demo data, people or receipts are copied.'),
   wipe: t('امسح جلسة المعاينة', 'Clear preview session'),
 };
