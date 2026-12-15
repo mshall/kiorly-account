@@ -414,4 +414,9 @@ html:not(.js) .hero-grid{align-items:start}
 .gd-receipt{margin-top:1rem;padding:1rem;border:1px solid var(--line);border-radius:12px;background:var(--surface,transparent)}.gd-receipt-h{margin:0 0 .35rem;font-size:1.05rem}.gd-receipt-note{margin:0 0 .75rem;color:var(--muted);font-size:.92rem}
 .gd-receipt-dl{margin:0;display:grid;gap:.35rem}.gd-receipt-row{display:grid;grid-template-columns:minmax(7rem,38%) 1fr;gap:.5rem;padding:.35rem 0;border-top:1px solid var(--line)}.gd-receipt-row:first-child{border-top:0}.gd-receipt-row dt{color:var(--muted);margin:0}.gd-receipt-row dd{margin:0;font-weight:600}
 .gd-done-opts{margin-top:.5rem}
+/* V4-P1-CONV: isolated sandbox tenant chrome (resume / persona / guards / quota) */
+.gd-sandbox-wrap{margin-top:1rem;padding-bottom:1rem}.gd-sandbox{display:grid;gap:.5rem;padding:1rem;border:1px solid var(--line);border-radius:12px;background:var(--surface,transparent)}
+.gd-sandbox-id,.gd-sandbox-persona,.gd-sandbox-quota{margin:0;display:flex;flex-wrap:wrap;gap:.5rem;align-items:center}
+.gd-sandbox-meta,.gd-sandbox-fallback{margin:0;color:var(--muted);font-size:.92rem}.gd-sandbox-persona label{font-weight:600}
+.gd-sandbox select{min-height:44px;padding:.35rem .6rem;border-radius:8px;border:1px solid var(--line);background:transparent;color:inherit}
 .apply-next .apply-status{margin:.5rem 0 0}

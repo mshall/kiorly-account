@@ -72,7 +72,8 @@ describe('guided sandbox page', () => {
   });
   it('renders the interactive card with live region, undo and reset disabled at the start, and a demo link when done', () => {
     const h = renderGuided(start('clinic'), 'en'); expect(h).toContain('aria-live="polite"'); expect(h).toMatch(/data-undo disabled/); expect(h).toContain('data-pick="go"');
-    const d = renderGuided(finish('clinic', { close: 'split' }), 'ar'); expect(d).toContain('/ar/request-demo/'); expect(d).toContain('module=CLINIC'); expect(d).toContain('200');
+    const d = renderGuided(finish('clinic', { close: 'split' }), 'ar'); expect(d).toContain('/ar/request-demo/'); expect(d).toContain('module=CLINIC'); expect(d).toContain('type=CLINIC'); expect(d).toContain('product=clinic'); expect(d).toContain('200');
+    expect(d).toContain('data-conversion-allowlist="module,type,product"');
     expect(d).toContain('انتهيت من تجربة يوم عمل داخل كيورلي'); expect(d).toContain('اطلب تجربة كاملة'); expect(d).toContain('استكشف منتجًا آخر'); expect(d).toContain('أعد التجربة');
   });
   it('is published as /ar/try/ and /en/try/ and listed in the sitemap', () => {

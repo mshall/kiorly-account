@@ -11,7 +11,7 @@ export const CONVERSION: { slug: string; name: L10n; title: L10n; lead: L10n }[]
   { slug: 'request-demo', name: t('اطلب عرضا', 'Request a demo'), title: t('اطلب عرضا توضيحيا', 'Request a demonstration'), lead: t('اترك بياناتك ويتواصل معك فريقنا.', 'Leave your details and our team will contact you.') },
   { slug: 'contact', name: t('تواصل معنا', 'Contact'), title: t('تواصل مع فريق كيورلي', 'Contact the Kiorly team'), lead: t('للمبيعات والمؤسسات وشركاء المستشفيات والسياحة العلاجية.', 'For sales, enterprise, hospital partners and medical travel companies.') },
   { slug: 'migration', name: t('نقل البيانات', 'Data migration'), title: t('نقل بياناتك إلى كيورلي', 'Moving your data to Kiorly'), lead: t('ما نستورده اليوم، وكيف نجرّب النقل قبل أن يلمس بياناتك، وكيف تتراجع.', 'What we import today, how we rehearse the move before it touches your data, and how you go back.') },
-  { slug: 'try', name: t('جرّب في دقيقة', 'Try in a minute'), title: t('جرّب يوما واحدا في دقيقة', 'Try one working day in a minute'), lead: t('معاينة محاكاة لعيادة وأسنان وتمريض على بيانات وهمية. لا يُرسل شيء.', 'A simulated preview of clinic, dental and nursing work on fictitious data. Nothing is sent.') },
+  { slug: 'try', name: t('جرّب في دقيقة', 'Try in a minute'), title: t('جرّب يوما واحدا في دقيقة', 'Try one working day in a minute'), lead: t('معاينة محاكاة على مستأجر وهمي معزول. لا يُرسل شيء خارج المتصفح.', 'A simulated preview on an isolated fictitious tenant. Nothing leaves the browser.') },
   { slug: 'demos', name: t('العروض التجريبية', 'Product demos'), title: t('جرّب لوحات العمل', 'Try the dashboards'), lead: t('لوحات ببيانات تجريبية لكل منتج. لا تنشئ أي سجل.', 'Dashboards with demo data for each product. Nothing you do creates a record.') },
 ];
 
