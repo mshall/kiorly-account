@@ -14,6 +14,7 @@ export const DEMO_TEXT = {
   send: t('أرسل الطلب', 'Send request'), sending: t('جار الإرسال...', 'Sending...'), done: t('تم استلام طلبك. رقمك المرجعي:', 'We received your request. Your reference:'), failed: t('تعذر الإرسال. حاول مرة أخرى.', 'We could not send it. Please try again.'),
   errName: t('أدخل اسمك', 'Enter your name'), errPhone: t('أدخل رقم هاتف صحيحا', 'Enter a valid phone number'), errConsent: t('يجب الموافقة للمتابعة', 'You must agree to continue'),
   product: t('المنتج', 'Product'), choose: t('اختر...', 'Choose...'), errType: t('اختر المنتج', 'Choose the product'),
+  retry: t('أعد المحاولة', 'Try again'), already: t('استلمنا طلبك قبل قليل. رقمك المرجعي:', 'We already received your request a moment ago. Your reference:'),
   mock: t('نسخة تجريبية: لم يُرسل شيء.', 'Preview: nothing was sent.'),
 };
 /** The six products a demo can be requested for: the keys are the platform's provider types. */
@@ -44,6 +45,10 @@ export function buildDemoPayload(s: DemoState, ctx: { env: string; now: Date; lo
   return o;
 }
 
+const RECENT = 'kiorly-callback-recent'; const RECENT_MS = 10 * 60_000;
+function recent(fp: string): string | null { try { const j = JSON.parse(sessionStorage.getItem(RECENT) ?? 'null') as { fp?: string; ref?: string; at?: number } | null; return j && j.fp === fp && typeof j.at === 'number' && Date.now() - j.at < RECENT_MS ? j.ref ?? '' : null; } catch { return null; } }
+function remember(fp: string, ref: string): void { try { sessionStorage.setItem(RECENT, JSON.stringify({ fp, ref, at: Date.now() })); } catch { /* private mode */ } }
+
 export function mountDemoForm(root: HTMLElement, o: { lang: 'ar' | 'en'; env: string; endpoint: string | null; providerType: string; module?: string }): void {
   const l = o.lang; const x = <K extends keyof typeof DEMO_TEXT>(k: K) => DEMO_TEXT[k][l] as string;
   root.innerHTML = `<form novalidate data-demo-form><h2>${esc(x('title'))}</h2><p>${esc(x('lead'))}</p>
@@ -55,6 +60,8 @@ ${o.providerType ? '' : `<div class="field"><label for="dm-type">${esc(x('produc
 <p class="err" role="alert" data-err hidden></p><button class="btn" type="submit">${esc(x('send'))}</button><p class="status" role="status" tabindex="-1" data-status></p></form>`;
   const form = root.querySelector<HTMLFormElement>('[data-demo-form]')!; const err = root.querySelector<HTMLElement>('[data-err]')!; const status = root.querySelector<HTMLElement>('[data-status]')!;
   let idem = ''; let busy = false;
+  /** A failed send keeps its idempotency key, so a retry can never create a second request. */
+  const fail = () => { status.textContent = `${x('failed')} `; const b = document.createElement('button'); b.type = 'button'; b.className = 'btn ghost small'; b.textContent = x('retry'); b.addEventListener('click', () => form.requestSubmit()); status.append(b); };
   form.addEventListener('submit', async (ev) => {
     ev.preventDefault(); if (busy) return;
     const f = new FormData(form);
@@ -64,12 +71,14 @@ ${o.providerType ? '' : `<div class="field"><label for="dm-type">${esc(x('produc
     err.hidden = true; busy = true; status.textContent = x('sending');
     const website = String(f.get('website') ?? '');
     if (website) { status.textContent = `${x('done')} KL-XXXXXXXX`; busy = false; return; } // a filled honeypot gets a fake success
+    const fp = `${o.providerType || s.providerType}|${s.phone.replace(/\D/g, '')}`; const prev = recent(fp);
+    if (prev) { status.textContent = `${x('already')} ${prev}`; busy = false; return; } // the same number and product within ten minutes is one request
     idem ||= (globalThis.crypto?.randomUUID?.() ?? `${Date.now().toString(36)}${Math.random().toString(36).slice(2)}`).replace(/[^A-Za-z0-9_-]/g, '');
     try {
       if (!o.endpoint) { status.textContent = `${x('mock')} ${x('done')} KL-SAMPLE00`; return; }
       const r = await fetch(o.endpoint, { method: 'POST', headers: { 'content-type': 'application/json', 'Idempotency-Key': idem }, body: JSON.stringify(buildDemoPayload(s, { env: o.env, now: new Date(), locale: l })), credentials: 'omit', referrerPolicy: 'no-referrer' });
       const j = (await r.json().catch(() => ({}))) as { reference?: string };
-      if (r.status === 201 || r.status === 200) { status.textContent = `${x('done')} ${j.reference ?? ''}`; form.reset(); idem = ''; } else status.textContent = x('failed');
-    } catch { status.textContent = x('failed'); } finally { busy = false; }
+      if (r.status === 201 || r.status === 200) { status.textContent = `${x('done')} ${j.reference ?? ''}`; remember(fp, j.reference ?? ''); form.reset(); idem = ''; } else fail();
+    } catch { fail(); } finally { busy = false; }
   });
 }
