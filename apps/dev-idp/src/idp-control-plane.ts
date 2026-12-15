@@ -467,7 +467,10 @@ export class IdpControlPlane {
       },
       isolation: {
         deploymentEnvironment: this.c.deployment.environment,
-        processEnv: process.env,
+        // Must use the control-plane process env (harness isolation flags), not the
+        // vitest/CI global process.env — otherwise probes see isolationOk=false while
+        // requireIsolatedRehearsal() still passes, and synthetic readiness fails closed.
+        processEnv: this.processEnv,
         keycloakCutover: recovery.keycloakCutover,
         liveRealUserMigration: recovery.liveRealUserMigration,
       },
@@ -584,7 +587,10 @@ export class IdpControlPlane {
   }
 
   private outboundHosts(): string[] {
-    const raw = (process.env.KX_IDP_OUTBOUND_ALLOW_HOSTS ?? 'localhost,127.0.0.1,[::1]').split(',').map((h) => h.trim()).filter(Boolean);
+    const raw = String(this.processEnv.KX_IDP_OUTBOUND_ALLOW_HOSTS ?? 'localhost,127.0.0.1,[::1]')
+      .split(',')
+      .map((h) => h.trim())
+      .filter(Boolean);
     return raw;
   }
 
@@ -1679,7 +1685,14 @@ export class IdpControlPlane {
     this.requireIsolatedRehearsal();
     const recovery = await this.effectiveRecovery(actor);
     const recoveryActor = await this.deriveRecoveryActor(actor, session);
-    const readiness = await this.deriveServerReadiness(actor);
+    const probeReport = await this.runRecoveryProbes(actor);
+    const readiness = deriveReadinessFromServerFacts({
+      hasPreviousConfigRevision: probeReport.readiness.previousConfigRecoverable,
+      identityMappingsIntact: probeReport.readiness.identityMappingsIntact,
+      signingKeysAndClientsReady: probeReport.readiness.signingKeysAndClientsReady,
+      sessionInvalidationReady: probeReport.readiness.sessionInvalidationReady,
+      rollbackFeasible: probeReport.readiness.rollbackFeasible,
+    });
     const transitionFrom = typeof body.from === 'string' ? body.from : await this.ensureModeRow();
     const transitionTo = typeof body.to === 'string' ? body.to : 'COEXISTENCE';
     const result = runRecoveryDrill({
@@ -1735,6 +1748,10 @@ export class IdpControlPlane {
       at: evidence.at,
       expiresAt: evidence.expiresAt,
       auditRef: evidence.auditRef,
+      probeStatuses: probeReport.probes.map((p) => `${p.id}:${p.status}`),
+      probeBlockedCodes: probeReport.blockedCodes,
+      isolationOk: probeReport.isolationOk,
+      readiness: probeReport.readiness,
     });
     const binding = await this.currentDrillBindingContext();
     const stillValid = result.ok && isDrillEvidenceValidForReadiness(evidence, binding);
@@ -1751,6 +1768,19 @@ export class IdpControlPlane {
         policyVersion: evidence.policyVersion,
         expiresAt: evidence.expiresAt,
         validForReadiness: stillValid,
+      },
+      // R10-21: expose probe breakdown so CI failures show which readiness probes failed.
+      readinessProbes: {
+        ok: probeReport.ok,
+        isolationOk: probeReport.isolationOk,
+        blockedCodes: probeReport.blockedCodes,
+        readiness: probeReport.readiness,
+        probes: probeReport.probes.map((p) => ({
+          id: p.id,
+          status: p.status,
+          detail: p.detail,
+          evidenceLabel: p.evidenceLabel,
+        })),
       },
     };
   }
