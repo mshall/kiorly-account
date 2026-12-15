@@ -1,6 +1,6 @@
 /**
  * Guided sandbox tasks for Pharmacy, Laboratory and Radiology (Depth Master 12.1, test T21; slice K2). Same rules as guided.ts: one 60-120 second task per sector on a
- * fictitious tenant, run in the visitor's browser, nothing sent or stored, a reload is a reset, a labelled PREVIEW that is never integration proof. The people, items,
+ * fictitious tenant, run in the visitor's browser, nothing sent off-device (local resume via guided-sandbox.ts), a labelled PREVIEW that is never integration proof. The people, items,
  * devices and amounts are invented. What each task cannot show, and where the real test is described, is stated on the task itself.
  * Types come from guided.ts (type-only import, so there is no runtime cycle); guided.ts registers these tasks.
  */

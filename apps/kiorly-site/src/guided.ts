@@ -1,7 +1,8 @@
 /**
- * Guided sandbox tasks (Depth Master 12.1, test T21). One 60-120 second task per sector, run entirely in the visitor's browser on a
- * fictitious tenant: nothing is sent, nothing is stored, a reload is a reset. This is a labelled PREVIEW (a simulation); it is never
- * integration proof (the authenticated tests against the real test services are separate).
+ * Guided sandbox tasks (Depth Master 12.1, test T21; V4-P1-CONV depth). One 60-120 second task per sector, run entirely in the
+ * visitor's browser on an isolated fictitious tenant (see guided-sandbox.ts): nothing is sent off-device; progress may resume
+ * locally within a TTL. This is a labelled PREVIEW (a simulation); it is never integration proof (the authenticated tests
+ * against the real test services are separate).
  *
  * The state machine is pure (no DOM, no clock, no network) so it is unit-tested: `start`, `choose`, `undo`, `reset`, `view`.
  * Adding a sector means adding one `Task` here; the page and the client script need no change. All people and money are fictitious.
@@ -233,7 +234,7 @@ export const view = (s: State): { rows: Row[]; money: Money | null; receipt: Rec
 /** Interface strings shared by the page (server) and the client script. */
 export const GUIDED_UI = {
   title: t('جرّب يوما واحدا في دقيقة', 'Try one working day in a minute'),
-  lead: t('اختر قطاعا واتبع الخطوات على منشأة وهمية. لا يُرسل شيء ولا يُنشأ سجل، وإعادة تحميل الصفحة تعيد كل شيء إلى البداية.', 'Pick a sector and follow the steps on a fictitious facility. Nothing is sent, no record is created, and reloading the page resets everything.'),
+  lead: t('اختر قطاعا واتبع الخطوات على منشأة وهمية. لا يُرسل شيء خارج متصفحك؛ يمكنك استئناف التقدّم محليا ليوم واحد أو البدء من جديد.', 'Pick a sector and follow the steps on a fictitious facility. Nothing leaves your browser; you can resume locally for one day or start again.'),
   preview: t('معاينة محاكاة تعمل في متصفحك. ليست اختبار تكامل على الخدمات الحقيقية، والبيانات والمبالغ وهمية.', 'A simulated preview that runs in your browser. It is not an integration test on the real services; people and amounts are fictitious.'),
   about: t('حوالي', 'About'), seconds: t('ثانية', 'seconds'),
   step: t('الخطوة', 'Step'), of: t('من', 'of'),

@@ -25,6 +25,7 @@ Start with the [README](../README.md), then pick a document.
 | [NEEDS_HUMAN.md](NEEDS_HUMAN.md) | Open decisions (legal wording, vendor, hosting, tokens) |
 | [TEST_DATA.md](TEST_DATA.md) | Synthetic QA data (DEV ONLY) |
 | [DEPLOY_DEV.md](DEPLOY_DEV.md) | Docker image, health route, public DEV mode, client URI overrides, Kiorly Home dev tier |
+| [TRY_SANDBOX.md](TRY_SANDBOX.md) | V4-P1-CONV Business /try/ sandbox tenant depth (LOCALLY_PROVEN) |
 
 Per-folder READMEs: [apps/dev-idp](../apps/dev-idp/README.md) · [apps/passport-ui](../apps/passport-ui/README.md) · [infra](../infra/README.md) · [infra/tofu](../infra/tofu/README.md).
 

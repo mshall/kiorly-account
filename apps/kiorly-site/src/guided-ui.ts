@@ -1,7 +1,27 @@
-/** Browser side of the guided sandbox: renders the pure state machine in guided.ts. No network, no storage; a reload is a reset. */
+/** Browser side of the guided sandbox: renders the pure state machine in guided.ts and the V4-P1-CONV tenant in guided-sandbox.ts. */
 import type { Lang } from './config';
 import { esc } from './html';
-import { GUIDED_UI as U, TASK_JOIN, TASKS, choose, current, lastConsequence, reset, start, undo, view, type Receipt, type State, type TaskId } from './guided';
+import { GUIDED_UI as U, TASKS, choose, current, lastConsequence, reset, undo, view, type Receipt, type State, type TaskId } from './guided';
+import {
+  DEMO_PERSONAS,
+  SANDBOX_FLAGS,
+  SANDBOX_STORAGE_KEY,
+  SANDBOX_UI as S,
+  applySectorState,
+  canChargeRealPayment,
+  canDispatchExternalDelivery,
+  canUseStep,
+  conversionQuery,
+  createTenant,
+  personaById,
+  remainingQuota,
+  resetSector,
+  restoreTenant,
+  serializeTenant,
+  stateFor,
+  switchPersona,
+  type SandboxTenant,
+} from './guided-sandbox';
 
 function moneyTable(v: ReturnType<typeof view>, l: Lang): string {
   if (!v.money) return '';
@@ -36,58 +56,147 @@ const NEXT_TASK: Record<TaskId, TaskId> = {
 };
 
 function doneActions(s: State, l: Lang): string {
-  const j = TASK_JOIN[s.task];
-  const demo = `/${l}/request-demo/?module=${encodeURIComponent(j.module)}&type=${encodeURIComponent(j.type)}&product=${encodeURIComponent(j.product)}`;
+  // Conversion link carries only allowlisted module/type/product — never people or transactions.
+  const demo = `/${l}/request-demo/?${conversionQuery(s.task)}`;
   const explore = `/${l}/try/#try-${NEXT_TASK[s.task]}`;
   return `<p class="gd-step" id="gd-done-${s.task}">${esc(U.doneTitle[l])}</p>`
     + `<div class="gd-opts gd-done-opts" role="group" aria-labelledby="gd-done-${s.task}">`
-    + `<a class="btn" href="${esc(demo)}" data-done-cta="full">${esc(U.next[l])}</a>`
+    + `<a class="btn" href="${esc(demo)}" data-done-cta="full" data-conversion-allowlist="module,type,product">${esc(U.next[l])}</a>`
     + `<a class="btn ghost" href="${esc(explore)}" data-done-cta="explore">${esc(U.exploreOther[l])}</a>`
     + `<button type="button" class="btn ghost" data-reset data-done-cta="retry">${esc(U.retry[l])}</button>`
     + `</div>`;
 }
 
-export function renderGuided(s: State, l: Lang): string {
+export function renderGuided(s: State, l: Lang, tenant?: SandboxTenant): string {
   const k = TASKS[s.task]; const v = view(s); const step = current(s); const cons = lastConsequence(s);
   const money = moneyTable(v, l);
   const receipt = v.receipt ? receiptPanel(v.receipt, l) : '';
   const rows = v.rows.length
     ? `<ul class="kc-list">${v.rows.map((r) => `<li class="kc-row"><span class="kc-row-main"><span class="kc-row-title">${esc(r.label[l])}</span></span><span class="kc-chip kc-chip--quiet gd-${r.tone}">${esc(r.value[l])}</span></li>`).join('')}</ul>`
     : `<p class="gd-empty">${esc(U.empty[l])}</p>`;
-  const action = step
-    ? `<p class="gd-step">${esc(U.step[l])} <bdi>${v.progress[0] + 1}</bdi> ${esc(U.of[l])} <bdi>${v.progress[1]}</bdi></p><p class="gd-prompt" id="gd-prompt-${s.task}">${esc(step.prompt[l])}</p><div class="gd-opts" role="group" aria-labelledby="gd-prompt-${s.task}">${step.options.map((o, i) => `<button type="button" class="btn${i ? ' ghost' : ''}" data-pick="${esc(o.id)}">${esc(o.label[l])}</button>`).join('')}</div>`
-    : doneActions(s, l);
+  const blocked = tenant && !canUseStep(tenant).ok && !view(s).done;
+  const action = blocked
+    ? `<p class="gd-step" role="status">${esc(S.quotaBlocked[l])}</p>`
+    : step
+      ? `<p class="gd-step">${esc(U.step[l])} <bdi>${v.progress[0] + 1}</bdi> ${esc(U.of[l])} <bdi>${v.progress[1]}</bdi></p><p class="gd-prompt" id="gd-prompt-${s.task}">${esc(step.prompt[l])}</p><div class="gd-opts" role="group" aria-labelledby="gd-prompt-${s.task}">${step.options.map((o, i) => `<button type="button" class="btn${i ? ' ghost' : ''}" data-pick="${esc(o.id)}">${esc(o.label[l])}</button>`).join('')}</div>`
+      : doneActions(s, l);
   return `<div class="gd-grid"><div class="kc-card gd-act">${action}<p class="gd-cons" role="status" aria-live="polite">${cons ? esc(cons[l]) : ''}</p><p class="gd-tools"><button type="button" class="btn ghost small" data-undo${s.picks.length ? '' : ' disabled'}>${esc(U.undo[l])}</button> <button type="button" class="btn ghost small" data-reset${s.picks.length ? '' : ' disabled'}>${esc(U.reset[l])}</button></p></div><div class="kc-card gd-view"><p class="kc-label">${esc(U.workspace[l])} (${esc(k.name[l])})</p>${rows}${money}${receipt}</div></div>`;
 }
 
-/** Mounts every `[data-guided]` section. Focus moves to the receipt (when shown) or the first control after each change. */
-export function mountGuided(l: Lang): void {
+/** Hero chrome: tenant id, demo persona switcher, guards, quota. */
+export function renderSandboxChrome(tenant: SandboxTenant, l: Lang): string {
+  const persona = personaById(tenant.personaId)!;
+  const q = remainingQuota(tenant);
+  const opts = DEMO_PERSONAS.map((p) => `<option value="${esc(p.id)}"${p.id === tenant.personaId ? ' selected' : ''}>${esc(p.label[l])}</option>`).join('');
+  return `<div class="gd-sandbox" data-sandbox-chrome data-tenant="${esc(tenant.id)}" data-external-delivery="${SANDBOX_FLAGS.externalDeliveryEnabled ? '1' : '0'}" data-real-payments="${SANDBOX_FLAGS.realPaymentsEnabled ? '1' : '0'}">`
+    + `<p class="gd-sandbox-id"><span class="kc-chip kc-chip--quiet">${esc(S.tenant[l])}</span> <bdi data-tenant-id>${esc(tenant.id)}</bdi></p>`
+    + `<p class="gd-sandbox-persona"><label for="gd-persona">${esc(S.persona[l])}</label> <select id="gd-persona" data-persona>${opts}</select></p>`
+    + `<p class="gd-sandbox-meta" role="note">${esc(S.resume[l])} ${esc(S.noExternal[l])} ${esc(S.noPay[l])}</p>`
+    + `<p class="gd-sandbox-quota"><span>${esc(S.quotaSteps[l])}: <bdi data-quota-steps>${q.steps}</bdi></span> · <span>${esc(S.quotaResets[l])}: <bdi data-quota-resets>${q.resets}</bdi></span></p>`
+    + `<p class="gd-tools"><button type="button" class="btn ghost small" data-wipe-sandbox>${esc(S.wipe[l])}</button></p>`
+    + `</div>`;
+}
+
+function safeStorage(): Storage | null {
+  try { return typeof sessionStorage === 'undefined' ? null : sessionStorage; } catch { return null; }
+}
+
+function loadOrCreate(now: Date): SandboxTenant {
+  const store = safeStorage();
+  const restored = restoreTenant(store?.getItem(SANDBOX_STORAGE_KEY) ?? null, now);
+  if (restored) return restored;
+  const fresh = createTenant(now);
+  try { store?.setItem(SANDBOX_STORAGE_KEY, serializeTenant(fresh)); } catch { /* private mode */ }
+  return fresh;
+}
+
+function persist(tenant: SandboxTenant): void {
+  try { safeStorage()?.setItem(SANDBOX_STORAGE_KEY, serializeTenant(tenant)); } catch { /* private mode */ }
+}
+
+function wipeStorage(): void {
+  try { safeStorage()?.removeItem(SANDBOX_STORAGE_KEY); } catch { /* private mode */ }
+}
+
+/** Mounts every `[data-guided]` section under one shared prospect sandbox tenant. */
+export function mountGuided(l: Lang, now: () => Date = () => new Date()): void {
+  let tenant = loadOrCreate(now());
+  const chrome = document.querySelector<HTMLElement>('[data-sandbox-root]');
+  const paintChrome = () => {
+    if (!chrome) return;
+    chrome.innerHTML = renderSandboxChrome(tenant, l);
+  };
+
+  const mounts = new Map<TaskId, { el: HTMLElement; get: () => State; set: (s: State) => void }>();
+
   for (const sec of document.querySelectorAll<HTMLElement>('[data-guided]')) {
     const mount = sec.querySelector<HTMLElement>('[data-guided-mount]'); const id = sec.dataset.guided as TaskId;
     if (!mount || !TASKS[id]) continue;
-    let s = start(id);
+    let s = stateFor(tenant, id);
     const paint = (focus: string | null) => {
-      mount.innerHTML = renderGuided(s, l);
+      mount.innerHTML = renderGuided(s, l, tenant);
       const target = focus ? mount.querySelector<HTMLElement>(focus) : null;
       target?.focus();
     };
+    mounts.set(id, { el: mount, get: () => s, set: (n) => { s = n; } });
     mount.addEventListener('click', (e) => {
       const b = (e.target as Element).closest<HTMLButtonElement | HTMLAnchorElement>('button, a');
       if (!b || (b instanceof HTMLButtonElement && b.disabled)) return;
       if (b instanceof HTMLButtonElement && b.dataset.pick) {
+        // Guards stay hard-off even if a UI path labelled «delivery» or «cash» is chosen — those stay synthetic.
+        if (canDispatchExternalDelivery(tenant) || canChargeRealPayment(tenant)) return;
         const before = s;
-        s = choose(s, b.dataset.pick);
-        // Idempotent: a repeated pick after close/done cannot invent a second payment or receipt.
-        if (s === before) return;
+        const next = choose(s, b.dataset.pick);
+        if (next === before) return;
+        const applied = applySectorState(tenant, next, now(), { countStep: true });
+        if (!applied) { paint(null); paintChrome(); return; }
+        tenant = applied;
+        s = stateFor(tenant, id);
+        persist(tenant);
+        paintChrome();
         paint(view(s).receipt ? '[data-receipt]' : '[data-pick], [data-done-cta], .gd-act a.btn');
       } else if (b instanceof HTMLButtonElement && 'undo' in b.dataset) {
-        s = undo(s);
+        const next = undo(s);
+        const applied = applySectorState(tenant, next, now(), { countStep: false });
+        if (!applied) return;
+        tenant = applied;
+        s = stateFor(tenant, id);
+        persist(tenant);
+        paintChrome();
         paint('[data-pick]');
       } else if (b instanceof HTMLButtonElement && 'reset' in b.dataset) {
+        const wiped = resetSector(tenant, id, now());
+        if (!wiped) { paintChrome(); return; }
+        tenant = wiped;
         s = reset(s);
+        persist(tenant);
+        paintChrome();
         paint('[data-pick]');
       }
     });
     paint(null);
   }
+
+  paintChrome();
+  chrome?.addEventListener('change', (e) => {
+    const sel = (e.target as Element).closest<HTMLSelectElement>('select[data-persona]');
+    if (!sel) return;
+    const next = switchPersona(tenant, sel.value, now());
+    if (!next) { paintChrome(); return; }
+    tenant = next;
+    persist(tenant);
+    paintChrome();
+  });
+  chrome?.addEventListener('click', (e) => {
+    const b = (e.target as Element).closest<HTMLButtonElement>('button[data-wipe-sandbox]');
+    if (!b) return;
+    wipeStorage();
+    tenant = createTenant(now());
+    persist(tenant);
+    for (const [id, m] of mounts) {
+      m.set(stateFor(tenant, id));
+      m.el.innerHTML = renderGuided(m.get(), l, tenant);
+    }
+    paintChrome();
+  });
 }
