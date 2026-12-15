@@ -488,7 +488,17 @@ export class IdpControlPlane {
       })),
       rollbackSnapshots,
       signingKey,
-      outboundPolicy: { allowHttp: this.allowInsecureLoopback, allowPrivateHosts: this.outboundHosts() },
+      outboundPolicy: {
+        allowHttp: this.allowInsecureLoopback,
+        allowPrivateHosts: this.outboundHosts(),
+        // Prefer IPv4 for localhost so self-probes hit 127.0.0.1-bound harness listeners.
+        lookup: async (host) => {
+          const { lookup } = await import('node:dns/promises');
+          const all = await lookup(host, { all: true, verbatim: true });
+          const v4 = all.filter((a) => a.family === 4);
+          return (v4.length ? v4 : all).map((a) => ({ address: a.address, family: a.family }));
+        },
+      },
       revokeSessionsSynthetic: async (subject) => {
         if (!this.isIsolatedRehearsal()) {
           return { ok: false, detail: 'synthetic revoke refused outside isolation' };

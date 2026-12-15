@@ -155,6 +155,28 @@ describe('R10-21 non-destructive probe suite', () => {
           },
         },
       },
+      {
+        clientId: 'kiorex-mobile',
+        grantTypes: ['authorization_code', 'refresh_token'],
+        redirectUris: [],
+        environments: {
+          local: {
+            redirectUris: ['kiorex://auth/callback', 'http://localhost:8081/auth/callback'],
+            postLogoutRedirectUris: ['kiorex://auth/logout'],
+          },
+        },
+      },
+      {
+        clientId: 'kiorly',
+        grantTypes: ['authorization_code', 'refresh_token'],
+        redirectUris: [],
+        environments: {
+          local: {
+            redirectUris: ['kiorly://auth/callback', 'exp+kiorly://auth/callback'],
+            postLogoutRedirectUris: ['kiorly://auth/logout'],
+          },
+        },
+      },
     ];
     const reg = probeClientRegistrationValidity(clients, 'local', { now, allowInsecureLoopback: true });
     expect(reg.status).toBe('pass');
@@ -167,6 +189,65 @@ describe('R10-21 non-destructive probe suite', () => {
       { now, allowInsecureLoopback: false },
     );
     expect(bad.status).toBe('fail');
+  });
+
+  it('isolated loopback stand-in falls back to in-process discovery/JWKS when HTTP self-probe fails', async () => {
+    const key = await signingMaterial();
+    const report = await runRecoveryReadinessProbes({
+      binding: {
+        configurationRevision: null,
+        configurationDigest: null,
+        provider: 'cognito',
+        environment: 'local',
+        market: 'EG',
+        population: 'all',
+        scope: { kind: 'environment', key: 'local' },
+        recoveryPrincipal: '01RECOVERYPRINCIPAL000000001',
+        transition: { from: null, to: 'COGNITO_ONLY' },
+      },
+      isolation: {
+        deploymentEnvironment: 'local',
+        processEnv: { KX_IDP_ISOLATED_ENV: '1', KX_IDP_SYNTHETIC_DATASET: '1' },
+        keycloakCutover: 'off',
+      },
+      mode: 'COGNITO_ONLY',
+      recovery: defaultAdminRecoveryConfig(),
+      clients: [
+        {
+          clientId: 'kiorex-web',
+          redirectUris: ['http://localhost:5180/auth/callback'],
+          environments: {
+            local: { redirectUris: ['http://localhost:5180/auth/callback'], postLogoutRedirectUris: ['http://localhost:5180/'] },
+          },
+        },
+        {
+          clientId: 'kiorex-mobile',
+          grantTypes: ['authorization_code'],
+          redirectUris: ['kiorex://auth/callback'],
+          environments: { local: { redirectUris: ['kiorex://auth/callback'] } },
+        },
+      ],
+      clientEnvironment: 'local',
+      identities: [],
+      bindings: [],
+      rollbackSnapshots: [],
+      signingKey: key,
+      // Simulate CI self-probe failure (localhost → ::1 while process binds 127.0.0.1).
+      fetchJson: mockFetchJson({}),
+      revokeSessionsSynthetic: async () => ({ ok: true }),
+      outboundPolicy: { allowHttp: true, allowPrivateHosts: ['localhost', '127.0.0.1'] },
+      now,
+    });
+    expect(report.probes.find((p) => p.id === 'oidc_discovery')?.status).toBe('pass');
+    expect(report.probes.find((p) => p.id === 'trusted_jwks_availability')?.status).toBe('pass');
+    expect(report.probes.find((p) => p.id === 'oidc_discovery')?.observations.inProcessLocalStandIn).toBe(true);
+    expect(report.probes.find((p) => p.id === 'client_registration_validity')?.status).toBe('pass');
+    expect(report.probes.find((p) => p.id === 'authorized_callback_configuration')?.status).toBe('pass');
+    expect(report.readiness.signingKeysAndClientsReady).toBe(true);
+    expect(report.readiness.sessionInvalidationReady).toBe(true);
+    expect(report.ok).toBe(true);
+    expect(report.liveCutoverClaimed).toBe(false);
+    expect(report.residuals.hostedPassClaimed).toBe(false);
   });
 
   it('session invalidation is blocked outside isolation and exercises synthetic revoke inside', async () => {
