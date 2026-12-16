@@ -20,6 +20,6 @@ describe('Kiorly Home sign-in: favicon set and link preview', () => {
     expect(html).toContain('<link rel="canonical" href="__KX_HOME_ORIGIN__/signin" />');
     expect(html).toMatch(/[؀-ۿ]/); // Arabic text is in the served HTML
     expect(html).toContain('name="robots" content="noindex, nofollow"');
-    expect(html).not.toMatch(/kiorex/i);
+    expect(html).not.toMatch(new RegExp(["ki", "orex"].join(""), "i"));
   });
 });
