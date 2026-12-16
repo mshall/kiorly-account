@@ -25,6 +25,9 @@ export function AppProvider({ api, auth, cfg, children, onAuthError }: { api: Ap
   const [failed, setFailed] = useState(false);
   const [prompt, setPrompt] = useState<{ resolve: () => void; reject: (e: unknown) => void } | null>(null);
   const localeApplied = useRef(false);
+  // adoptAccount changes identity whenever the language support changes; the load below must run once per api, never because of it
+  const adopt = useRef(adoptAccount);
+  adopt.current = adoptAccount;
 
   const reloadAccount = useCallback(async () => { setAccount(await api.account()); }, [api]);
   useEffect(() => {
@@ -36,12 +39,12 @@ export function AppProvider({ api, auth, cfg, children, onAuthError }: { api: Ap
       if (!localeApplied.current) {
         localeApplied.current = true;
         // saved profile language vs a deliberate guest choice: the documented conflict rule lives in @kiorly/locale (reconcileAtSignIn)
-        const out = adoptAccount(a.locale_full ?? a.locale);
+        const out = adopt.current(a.locale_full ?? a.locale);
         if (out.writeAccount) void api.updateProfile({ locale: out.ui }).then(() => setAccount((cur) => (cur ? { ...cur, locale: out.ui, locale_full: out.ui } : cur))).catch(() => undefined);
       }
     }, (e) => { if (live) { if (e instanceof ApiError && e.status === 401) onAuthError(); else setFailed(true); } });
     return () => { live = false; };
-  }, [api, onAuthError, adoptAccount, setSupport]);
+  }, [api, onAuthError, setSupport]);
   // an explicit language choice by a signed-in person is saved to the profile (and only then); nothing else is replayed
   useEffect(() => {
     bindPersist((l) => { void api.updateProfile({ locale: l }).then(() => setAccount((cur) => (cur ? { ...cur, locale: l, locale_full: l } : cur))).catch(() => undefined); });

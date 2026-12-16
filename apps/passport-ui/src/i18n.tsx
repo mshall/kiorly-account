@@ -786,7 +786,9 @@ const browserStore = (): KeyValueStore => safeStore(typeof localStorage === 'und
 
 export function I18nProvider({ children, initial, support: supportProp, store: storeProp }: { children: ReactNode; initial?: Lang; support?: Support; store?: KeyValueStore }) {
   const store = useMemo(() => storeProp ?? browserStore(), [storeProp]);
-  const [support, setSupport] = useState<Support>(supportProp ?? SUPPORT_OFF);
+  const [support, setSupportState] = useState<Support>(supportProp ?? SUPPORT_OFF);
+  // keep the same object when the flags did not change: callers re-derive Support from /api/meta on every load, and a new identity would re-run their effects (a request loop)
+  const setSupport = useCallback((s: Support) => setSupportState((cur) => (JSON.stringify(cur) === JSON.stringify(s) ? cur : s)), []);
   const [signedIn, setSignedIn] = useState(false);
   const [announcement, setAnnouncement] = useState('');
   const [conflict, setConflict] = useState<{ account: Lang; guest: Lang } | null>(null);
