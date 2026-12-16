@@ -111,6 +111,11 @@ describe('phone OTP login: every registered client', () => {
     expect(en).toContain('Sign in with Kiorly Passport');
     const svg = await fetch(`${h.issuer}/static/brand/kiorly-icon.svg`);
     expect(svg.headers.get('content-type')).toContain('image/svg+xml');
+    // favicon: svg + 32px png + root /favicon.ico and /apple-touch-icon.png (browsers ask for them before reading any <link>)
+    expect(html).toContain('href="/static/brand/favicon-32.png"'); expect(html).toContain('rel="shortcut icon" href="/favicon.ico"'); expect(html).toContain('rel="apple-touch-icon"');
+    for (const [p, type] of [['/favicon.ico', 'image/x-icon'], ['/apple-touch-icon.png', 'image/png'], ['/static/brand/favicon-32.png', 'image/png']] as const) {
+      const r = await fetch(`${h.issuer}${p}`); expect(r.status, p).toBe(200); expect(r.headers.get('content-type'), p).toBe(type); expect((await r.arrayBuffer()).byteLength, p).toBeGreaterThan(300);
+    }
   });
 });
 

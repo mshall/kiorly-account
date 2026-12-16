@@ -173,7 +173,7 @@ export function loadSeedUsers(file = path.join(REPO_ROOT, 'config/seed-users.jso
 
 /** Brand assets: tokens.css prefers ../_brand (workspace sibling, always fresh) and falls back to the committed copy (CI); everything else is the committed copy. */
 export const BRAND_FILES: Record<string, string> = {
-  'tokens.css': 'text/css', 'fonts.css': 'text/css', 'kiorly-icon.svg': 'image/svg+xml', 'favicon.svg': 'image/svg+xml', 'favicon.ico': 'image/x-icon', 'apple-touch-icon.png': 'image/png',
+  'tokens.css': 'text/css', 'fonts.css': 'text/css', 'kiorly-icon.svg': 'image/svg+xml', 'favicon.svg': 'image/svg+xml', 'favicon-32.png': 'image/png', 'favicon.ico': 'image/x-icon', 'apple-touch-icon.png': 'image/png',
   'kiorly-logo.svg': 'image/svg+xml', 'kiorly-logo-dark.svg': 'image/svg+xml', 'fonts/PlusJakartaSans-400.woff2': 'font/woff2', 'fonts/PlusJakartaSans-500.woff2': 'font/woff2', 'fonts/PlusJakartaSans-600.woff2': 'font/woff2', 'fonts/PlusJakartaSans-700.woff2': 'font/woff2',
   'fonts/IBMPlexSansArabic-400.woff2': 'font/woff2', 'fonts/IBMPlexSansArabic-500.woff2': 'font/woff2', 'fonts/IBMPlexSansArabic-600.woff2': 'font/woff2', 'fonts/IBMPlexSansArabic-700.woff2': 'font/woff2',
 };

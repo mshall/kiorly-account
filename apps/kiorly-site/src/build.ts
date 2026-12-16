@@ -50,6 +50,7 @@ export async function buildSite(cfg: SiteConfig, outDir = path.join(APP_DIR, 'di
   const faviconSvg = readFileSync(path.join(APP_DIR, 'assets/favicon.svg')); const favicon32 = readFileSync(path.join(APP_DIR, 'assets/share/favicon-32.png'));
   assets.faviconSvg = `/assets/brand/favicon.${hash(faviconSvg)}.svg`; assets.favicon32 = `/assets/share/favicon-32.${hash(favicon32)}.png`;
   put(assets.faviconSvg.slice(1), faviconSvg); put(assets.favicon32.slice(1), favicon32);
+  put('favicon.svg', faviconSvg); put('apple-touch-icon.png', readFileSync(path.join(APP_DIR, 'assets/share/apple-touch-icon.png'))); // fixed names for clients that ask for the root files (Safari, iOS, crawlers)
   put('favicon.ico', pngToIco(favicon32)); // browsers and crawlers ask for /favicon.ico by default; without it they got the HTML 404 page
   for (const f of SHARE_FILES) put(`assets/share/${f}`, readFileSync(path.join(APP_DIR, 'assets/share', f)));
   for (const f of readdirSync(path.join(APP_DIR, 'assets/shots'))) put(`assets/shots/${f}`, readFileSync(path.join(APP_DIR, 'assets/shots', f)));

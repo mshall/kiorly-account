@@ -52,7 +52,7 @@ export function shellHtml(issuer: string): string {
   const cfg = JSON.stringify({ issuer, clientId: PASSPORT_CLIENT_ID, kiorlyWebUrl: 'http://localhost:5180' }).replace(/</g, '\\u003c');
   // Language/theme are applied before first paint so there is no LTR/light flash (AR default, RTL).
   return `<!doctype html><html lang="ar" dir="rtl" data-theme="light"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Kiorly Passport</title><meta name="color-scheme" content="light dark"><link rel="icon" href="/static/brand/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/static/brand/apple-touch-icon.png">
+<title>Kiorly Passport</title><meta name="color-scheme" content="light dark"><link rel="icon" href="/static/brand/favicon.svg" type="image/svg+xml"><link rel="icon" href="/static/brand/favicon-32.png" type="image/png" sizes="32x32"><link rel="shortcut icon" href="/favicon.ico"><link rel="apple-touch-icon" href="/static/brand/apple-touch-icon.png">
 <link rel="stylesheet" href="/static/brand/tokens.css"><link rel="stylesheet" href="/static/brand/fonts.css"><link rel="stylesheet" href="/account/assets/app.css">
 <script>${BOOT}</script></head><body>
 <div id="root"></div>

@@ -25,7 +25,7 @@ export default defineConfig(({ mode }) => {
   return {
     // Vite 8 transforms JSX natively (no plugin dependency); tsconfig jsx=react-jsx
     oxc: { jsx: { runtime: 'automatic' } },
-    plugins: [kiorlyAppLinks()], // /.well-known/apple-app-site-association and assetlinks.json for the staff app (config/app-links templates)
+    plugins: [kiorlyAppLinks(), { name: 'kh-share-origin', transformIndexHtml: (html: string) => html.replaceAll('__KX_HOME_ORIGIN__', (process.env.KX_HOME_ORIGIN ?? d.home).replace(/\/+$/, '')) }], // /.well-known/apple-app-site-association and assetlinks.json for the staff app (config/app-links templates)
     define: { __KX_HOME__: JSON.stringify({ tier, issuer, home: process.env.KX_HOME_ORIGIN ?? d.home, patient: process.env.KX_PATIENT_URL ?? d.patient ?? '', products: { clinic: d.clinic, nurse: d.nurse, pharmacy: d.pharmacy, lab: d.lab, ...(d.radiology ? { radiology: `${d.radiology}/app` } : {}), ...(d.dental ? { dental: `${d.dental}/app` } : {}) }, api: { clinic: apiClinic, nurse: apiClinic, pharmacy: apiPharmacy, lab: apiLab, ...(d.api.radiology ? { radiology: d.api.radiology } : {}), ...(d.api.dental ? { dental: d.api.dental } : {}) } }) },
     server: { port: Number(process.env.KX_HOME_PORT ?? 5194), strictPort: true, watch: { ignored: ['**/e2e/**', '**/dist/**'] }, proxy: { '/idp': { target, changeOrigin: false, rewrite: (p) => p.replace(/^\/idp/, '') } } },
     preview: { port: 5194, strictPort: true, proxy: { '/idp': { target, rewrite: (p) => p.replace(/^\/idp/, '') } } },
