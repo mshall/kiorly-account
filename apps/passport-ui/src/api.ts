@@ -68,7 +68,7 @@ export interface Api {
   passkeyOptions(): Promise<unknown>;
   passkeyVerify(att: unknown): Promise<void>;
   passkeyRemove(id: string): Promise<void>;
-  totpEnroll(): Promise<{ secret: string; otpauth_uri: string }>;
+  totpEnroll(): Promise<{ secret: string; otpauth_uri: string; qr_svg?: string }>;
   totpConfirm(code: string): Promise<void>;
   totpDisable(): Promise<void>;
   sessions(): Promise<SessionRow[]>;
