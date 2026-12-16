@@ -26,6 +26,7 @@ export const frSecurity: Record<string, string> = {
   "totp.key": "Clé de configuration",
   "totp.uri": "Lien de configuration",
   "totp.enrolHint": "Ajoutez cette clé à votre application d’authentification, puis saisissez le code qu’elle affiche.",
+  "totp.qrAlt": "Code QR pour votre application d’authentification",
   "totp.code": "Code d’authentification",
   "totp.confirm": "Confirmer et activer",
   "totp.enabled": "Application d’authentification activée.",

@@ -26,6 +26,7 @@ export const esSecurity: Record<string, string> = {
   "totp.key": "Clave de configuración",
   "totp.uri": "Enlace de configuración",
   "totp.enrolHint": "Añada esta clave a su aplicación de autenticación y luego introduzca el código que muestra.",
+  "totp.qrAlt": "Código QR para su aplicación de autenticación",
   "totp.code": "Código de autenticación",
   "totp.confirm": "Confirmar y activar",
   "totp.enabled": "Aplicación de autenticación activada.",
