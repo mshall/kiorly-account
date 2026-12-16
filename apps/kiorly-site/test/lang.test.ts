@@ -1,4 +1,6 @@
+import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
+import { LANGS } from '../src/i18n/locales';
 import { DEFAULT_LANG, readLang, redirectTarget, storeLang, switchTarget } from '../src/lang-pref';
 
 const fakeWin = (o: { ls?: Record<string, string>; throwLs?: boolean; cookie?: string; throwCookie?: boolean; protocol?: string } = {}) => {
@@ -33,6 +35,23 @@ describe('Kiorly site language rules (Arabic default, stored choice wins, explic
     const w = fakeWin(); storeLang('en', w as never); expect(w.ls['kiorly-lang']).toBe('en'); expect(w.document.cookie).toBe('kiorly-lang=en'); expect(readLang(w as never)).toBe('en');
     const w2 = fakeWin({ throwLs: true, cookie: 'x=1; kiorly-lang=ar' }); expect(readLang(w2 as never)).toBe('ar'); expect(() => storeLang('en', w2 as never)).not.toThrow();
     const w3 = fakeWin({ throwLs: true, throwCookie: true }); expect(readLang(w3 as never)).toBeNull(); expect(() => storeLang('ar', w3 as never)).not.toThrow();
-    expect(readLang(fakeWin({ ls: { 'kiorly-lang': 'fr' } }) as never)).toBeNull();
+    expect(readLang(fakeWin({ ls: { 'kiorly-lang': 'de' } }) as never)).toBeNull(); // unknown value
+    for (const l of ['fr', 'es'] as const) { const w4 = fakeWin(); storeLang(l, w4 as never); expect(readLang(w4 as never)).toBe(l); }
+  });
+  it('four languages: fr and es are prefixes like ar and en (no loop), the switch keeps the page, query and hash, and only the menu choice is remembered', () => {
+    expect([...LANGS]).toEqual(['ar', 'en', 'fr', 'es']);
+    for (const p of ['/fr/', '/es/', '/fr', '/es/pricing/', '/fr/x/y']) expect(redirectTarget({ pathname: p }, 'ar')).toBeNull();
+    expect(redirectTarget({ pathname: '/pricing', search: '?a=1' }, 'fr')).toBe('/fr/pricing?a=1');
+    expect(redirectTarget({ pathname: '/', search: '?utm=x', hash: '#join' }, 'es')).toBe('/es/?utm=x#join');
+    expect(redirectTarget({ pathname: '/francais' }, null)).toBe('/ar/francais'); // /francais is not the /fr prefix
+    expect(switchTarget({ pathname: '/en/pricing/', search: '?r=1', hash: '#plans' }, 'fr')).toBe('/fr/pricing/?r=1#plans');
+    expect(switchTarget({ pathname: '/fr/' }, 'es')).toBe('/es/');
+    expect(switchTarget({ pathname: '/es/help/' }, 'ar')).toBe('/ar/help/');
+  });
+  it('the client never stores the language from the page URL on load: storeLang runs only from a click on a language link, and the browser language is never read', () => {
+    const src = readFileSync(new URL('../src/client.ts', import.meta.url), 'utf8');
+    const calls = [...src.matchAll(/storeLang\(/g)].length; expect(calls).toBe(1);
+    expect(src).toMatch(/addEventListener\('click'[\s\S]{0,400}storeLang\(/);
+    expect(src).not.toMatch(/navigator\.language|acceptLanguage/i);
   });
 });

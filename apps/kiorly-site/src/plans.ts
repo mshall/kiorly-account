@@ -13,7 +13,8 @@
 import { plural, type PluralForms } from './plural';
 import { choosePlan as pickPlan, emptySelection, fromQuery, latestOnly, parseDraft, reconcile, resolveInitial, serializeDraft, switchProduct, toPayload, type CommercialPayload, type Intent, type Selection as Commercial } from './commercial';
 
-export type Lang = 'ar' | 'en';
+import { intlOf, type Lang } from './i18n/locales';
+export type { Lang };
 export const PRODUCT_IDS = ['clinic', 'pharmacy', 'lab', 'radiology', 'dental', 'nurse'] as const;
 export type ProductId = (typeof PRODUCT_IDS)[number];
 export type Cadence = 'MONTHLY' | 'ANNUAL';
@@ -42,10 +43,12 @@ const isProduct = (v: unknown): v is ProductId => (PRODUCT_IDS as readonly unkno
 /** Strict reader of the contract: returns null for anything that is not exactly what v1 promises (the page then shows its failed state, never a guess). */
 export function parsePlans(raw: unknown, lang: Lang): PlansModel | null {
   if (!isObj(raw) || raw.contract !== 'kiorly.public-plans.v1' || !Array.isArray(raw.modules)) return null;
-  const loc = (v: unknown): string | null => (isObj(v) ? text(v[lang]) : null);
+  // The platform contract carries Arabic and English only: French and Spanish pages show the platform's approved English text for plan names, limits and features.
+  const src: 'ar' | 'en' = lang === 'ar' ? 'ar' : 'en';
+  const loc = (v: unknown): string | null => (isObj(v) ? text(v[src]) : null);
   const lines = (v: unknown): string[] | null => {
-    if (!isObj(v) || !Array.isArray(v[lang])) return null;
-    const out = (v[lang] as unknown[]).map((x) => text(x)); return out.length <= 30 && out.every((x): x is string => x !== null) ? out : null;
+    if (!isObj(v) || !Array.isArray(v[src])) return null;
+    const out = (v[src] as unknown[]).map((x) => text(x)); return out.length <= 30 && out.every((x): x is string => x !== null) ? out : null;
   };
   const modules: ModuleView[] = [];
   for (const m of raw.modules as unknown[]) {
@@ -70,7 +73,7 @@ export function parsePlans(raw: unknown, lang: Lang): PlansModel | null {
   const offers: OfferView[] = [];
   for (const x of Array.isArray(raw.offers) ? (raw.offers as unknown[]).slice(0, 50) : []) {
     if (!isObj(x) || !isObj(x.label) || !isObj(x.scope)) continue;
-    const label = text(x.label[lang], 120); const sc = x.scope; const arr = (v: unknown): string[] => (Array.isArray(v) ? v.filter((y): y is string => typeof y === 'string' && y.length <= 40) : []);
+    const label = text(x.label[src], 120); const sc = x.scope; const arr = (v: unknown): string[] => (Array.isArray(v) ? v.filter((y): y is string => typeof y === 'string' && y.length <= 40) : []);
     if (!label || typeof x.id !== 'string' || !/^ofr_[a-z0-9]+$/.test(x.id) || (x.kind !== 'PERCENT_OFF' && x.kind !== 'AMOUNT_OFF') || typeof x.value !== 'number' || !Number.isInteger(x.value) || x.value <= 0) continue;
     offers.push({ id: x.id, kind: x.kind, value: x.value, currency: typeof x.currency === 'string' ? x.currency : null, label, scope: { countries: arr(sc.countries), currencies: arr(sc.currencies), sectors: arr(sc.sectors), channels: arr(sc.channels), plans: arr(sc.plans), periods: arr(sc.periods) } });
   }
@@ -105,9 +108,9 @@ export function computeSavings(monthly: PlanPrice | undefined, annual: PlanPrice
 /** An amount in its own currency: whole numbers without decimals, otherwise two. Arabic uses the Egyptian locale digits. */
 export function formatMoney(amount: string, currency: string, lang: Lang): string {
   const n = Number(amount); const frac = amount.includes('.') && !/\.0+$/.test(amount) ? 2 : 0;
-  try { return new Intl.NumberFormat(lang === 'ar' ? 'ar-EG' : 'en', { style: 'currency', currency, minimumFractionDigits: frac, maximumFractionDigits: frac }).format(n); } catch { return `${amount} ${currency}`; }
+  try { return new Intl.NumberFormat(intlOf(lang), { style: 'currency', currency, minimumFractionDigits: frac, maximumFractionDigits: frac }).format(n); } catch { return `${amount} ${currency}`; }
 }
-const formatPercent = (p: string, lang: Lang): string => new Intl.NumberFormat(lang === 'ar' ? 'ar-EG' : 'en', { style: 'percent', minimumFractionDigits: 1, maximumFractionDigits: 1 }).format(Number(p) / 100);
+const formatPercent = (p: string, lang: Lang): string => new Intl.NumberFormat(intlOf(lang), { style: 'percent', minimumFractionDigits: 1, maximumFractionDigits: 1 }).format(Number(p) / 100);
 
 const MODULE_JOIN: Record<ProductId, { module: string; type: string }> = {
   clinic: { module: 'CLINIC', type: 'CLINIC' }, pharmacy: { module: 'PHARMACY', type: 'PHARMACY' }, lab: { module: 'LAB', type: 'LAB' },
@@ -220,8 +223,8 @@ export function renderComparison(plans: PlanView[], L: PlansLabels): string {
 }
 
 /** مصر instead of EG, الجنيه المصري instead of EGP: the page never shows raw market codes to a visitor. Falls back to the code only where the browser has no name. */
-export const regionName = (code: string, lang: Lang): string => { try { return new Intl.DisplayNames(lang === 'ar' ? 'ar' : 'en', { type: 'region' }).of(code) ?? code; } catch { return code; } };
-export const currencyName = (code: string, lang: Lang): string => { try { return new Intl.DisplayNames(lang === 'ar' ? 'ar' : 'en', { type: 'currency' }).of(code) ?? code; } catch { return code; } };
+export const regionName = (code: string, lang: Lang): string => { try { return new Intl.DisplayNames(intlOf(lang), { type: 'region' }).of(code) ?? code; } catch { return code; } };
+export const currencyName = (code: string, lang: Lang): string => { try { return new Intl.DisplayNames(intlOf(lang), { type: 'currency' }).of(code) ?? code; } catch { return code; } };
 const hasAnyPlan = (m: PlansModel): boolean => m.modules.some((x) => x.plans.length > 0);
 /** The six products in order, each with the contract's answer for it or an honest "no published plans" entry. */
 export function catalog(m: PlansModel): ModuleView[] {
@@ -432,7 +435,7 @@ export async function mountPlans(host: HTMLElement, o: MountOptions): Promise<Mo
       const old = readCache(store, lang);
       if (old) {
         model = old.model;
-        mountLive('stale', `<div class="note-box" data-plans-stale role="status"><p>${esc(fill(L.stale, { when: new Date(old.at).toLocaleString(lang === 'ar' ? 'ar-EG' : 'en', { dateStyle: 'medium', timeStyle: 'short' }) }))}</p><p><button type="button" class="btn small" data-plans-retry>${esc(L.retry)}</button></p></div>`);
+        mountLive('stale', `<div class="note-box" data-plans-stale role="status"><p>${esc(fill(L.stale, { when: new Date(old.at).toLocaleString(intlOf(lang), { dateStyle: 'medium', timeStyle: 'short' }) }))}</p><p><button type="button" class="btn small" data-plans-retry>${esc(L.retry)}</button></p></div>`);
         host.dataset.reason = reason; return 'stale';
       }
       draw(`<div class="note-box" data-plans-failed role="alert"><p>${esc(timedOut ? L.timedOut : L.failed)}</p><p><button type="button" class="btn" data-plans-retry>${esc(L.retry)}</button> <a class="btn ghost" href="#join" data-join-mode="">${esc(L.contact)}</a></p></div>`, 'failed');

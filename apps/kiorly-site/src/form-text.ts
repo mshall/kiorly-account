@@ -1,7 +1,7 @@
 /** Strings of the join form (Arabic and English). Draft wording: needs a native-Arabic review. The consent text is a DRAFT pending counsel (TODO_NEEDS_HUMAN). */
 import type { L10n } from './config';
 
-const t = <T,>(ar: T, en: T): L10n<T> => ({ ar, en });
+import { t } from './i18n/t';
 /** Bumped whenever the consent wording changes. Sent with every request and stored with it. */
 export const CONSENT_TEXT_VERSION = 'draft-2';
 

@@ -1,4 +1,5 @@
 /** Entry of the guided sandbox script (/try/ only, so the main site script stays small). */
 import { mountGuided } from './guided-ui';
+import { toLang } from './i18n/locales';
 
-mountGuided(document.documentElement.lang === 'ar' ? 'ar' : 'en');
+mountGuided(toLang(document.documentElement.lang));

@@ -8,7 +8,7 @@
  * bucket cannot answer 301/410 on its own), see SEO_PLAYBOOK.
  */
 import { createHmac, timingSafeEqual } from 'node:crypto';
-import type { Lang } from './config';
+import { LANGS, type Lang } from './config';
 
 export interface SiteSeo {
   text: Partial<Record<Lang, { title?: string; description?: string }>>;
@@ -29,7 +29,7 @@ const PATH = /^\/[A-Za-z0-9\-._~/%]*$/;
 const TOKEN = /^[A-Za-z0-9_-]{8,128}$/;
 const isObj = (v: unknown): v is Record<string, unknown> => !!v && typeof v === 'object' && !Array.isArray(v);
 const plain = (v: unknown, max: number): string | undefined => (typeof v === 'string' && v.trim() && v.length <= max && !/[<>]/.test(v) ? v.trim() : undefined);
-const BRAND: Record<Lang, string> = { ar: 'كيورلي', en: 'Kiorly' };
+const BRAND: Record<Lang, string> = { ar: 'كيورلي', en: 'Kiorly', fr: 'Kiorly', es: 'Kiorly' };
 const fill = (s: string | undefined, l: Lang) => s?.replace(/\{brand\}/g, BRAND[l]).replace(/\{[a-z]+\}/g, '').replace(/\s{2,}/g, ' ').trim() || undefined;
 
 export function verifySignature(body: string, header: string | null, key: string): boolean {
@@ -43,7 +43,7 @@ export function toSiteSeo(doc: unknown, origin: string): SiteSeo {
   const s = SEO_DEFAULTS();
   if (!isObj(doc) || doc.contract !== 'kiorex.seo-settings.v1' || doc.surface !== 'kiorly-site') throw new Error('not a kiorly-site settings document');
   const meta = isObj(doc.meta) ? doc.meta : {}; const home = isObj(meta.routes) && isObj(meta.routes.home) ? meta.routes.home : {};
-  for (const l of ['ar', 'en'] as const) { const t = isObj(home[l]) ? home[l] : {}; const title = fill(plain(t.title, 120), l); const description = fill(plain(t.description, 320), l); if (title || description) s.text[l] = { ...(title ? { title } : {}), ...(description ? { description } : {}) }; }
+  for (const l of LANGS) { const t = isObj(home[l]) ? home[l] : {}; const title = fill(plain(t.title, 120), l); const description = fill(plain(t.description, 320), l); if (title || description) s.text[l] = { ...(title ? { title } : {}), ...(description ? { description } : {}) }; }
   const img = (typeof home.ogImage === 'string' ? home.ogImage : typeof meta.defaultOgImage === 'string' ? meta.defaultOgImage : null);
   if (img && /\.(png|jpe?g|webp)(\?\S*)?$/i.test(img)) s.ogImage = img.startsWith('/') && PATH.test(img) ? `${origin}${img}` : /^https:\/\/[^\s<>"']+$/.test(img) ? img : null;
   const ix = isObj(doc.indexing) ? doc.indexing : {}; const r = isObj(ix.routes) && isObj(ix.routes.home) ? ix.routes.home : {};

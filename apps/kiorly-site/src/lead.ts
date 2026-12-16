@@ -2,6 +2,7 @@
  * Client-side validation and payload of the join form. It MIRRORS the platform's rules (apps/api/src/leads/lead-validation.ts) so a visitor learns about a problem before
  * sending; the server stays the authority and answers 400 VALIDATION_FAILED { fields } for anything this misses. Shared by the browser script and the unit tests.
  */
+import { toLegacyLocale, type Lang, type LegacyLocale } from './i18n/locales';
 import { CONSENT_TEXT_VERSION } from './form-text';
 
 export interface PickItem { key: string; en: string; ar: string; active?: boolean }
@@ -14,9 +15,9 @@ export interface FormConfig {
 export interface FormState {
   mode: string; providerType: string; legalName: string; tradeName: string; branches: string; staffCount: string; specialties: string[]; services: string; currentSoftware: string; answers: Record<string, string | boolean>;
   contactName: string; contactRole: string; phone: string; email: string; market: string; governorate: string; city: string;
-  licences: Record<string, string>; modules: string[]; goLive: string; locale: 'ar' | 'en'; contactChannel: string; contactTime: string; note: string; consent: boolean; website: string;
+  licences: Record<string, string>; modules: string[]; goLive: string; locale: LegacyLocale; contactChannel: string; contactTime: string; note: string; consent: boolean; website: string;
 }
-export const emptyState = (locale: 'ar' | 'en', market = 'EG'): FormState => ({ mode: '', providerType: '', legalName: '', tradeName: '', branches: '', staffCount: '', specialties: [], services: '', currentSoftware: '', answers: {}, contactName: '', contactRole: '', phone: '', email: '', market, governorate: '', city: '', licences: {}, modules: [], goLive: '', locale, contactChannel: '', contactTime: '', note: '', consent: false, website: '' });
+export const emptyState = (locale: Lang, market = 'EG'): FormState => ({ mode: '', providerType: '', legalName: '', tradeName: '', branches: '', staffCount: '', specialties: [], services: '', currentSoftware: '', answers: {}, contactName: '', contactRole: '', phone: '', email: '', market, governorate: '', city: '', licences: {}, modules: [], goLive: '', locale: toLegacyLocale(locale), contactChannel: '', contactTime: '', note: '', consent: false, website: '' });
 
 export type Code = 'required' | 'invalid' | 'too_long' | 'too_short' | 'too_many' | 'phone' | 'email';
 export type Errors = Record<string, Code>;

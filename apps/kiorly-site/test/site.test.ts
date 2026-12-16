@@ -41,9 +41,9 @@ describe('built site (test environment, mock leads, plans not wired)', () => {
     for (const f of ['apple-touch-icon.png', 'favicon-32.png', 'icon-192.png', 'icon-512.png']) expect(existsSync(path.join(out, 'assets/share', f))).toBe(true);
   });
 
-  it('writes the home page and the sub-pages in both languages plus the root chooser and the 404, and nothing else', () => {
+  it('writes the home page and the sub-pages in all four languages plus the root chooser and the 404, and nothing else', () => {
     const pages = walk(out).filter((f) => f.endsWith('.html')).map((f) => path.relative(out, f)).sort();
-    expect(pages).toEqual(['404.html', 'index.html', ...['ar', 'en'].flatMap((l) => ['', ...SUB_PATHS, ...legalPaths()].map((s) => `${l}/${s}index.html`))].sort());
+    expect(pages).toEqual(['404.html', 'index.html', ...['ar', 'en', 'fr', 'es'].flatMap((l) => ['', ...SUB_PATHS, ...legalPaths()].map((s) => `${l}/${s}index.html`))].sort());
   });
   it('root chooser and 404 carry the redirect script, which never reads the browser language; the chooser links both pages (no JS, crawlers) and has canonical + ar/en/x-default alternates', () => {
     const lang = readdirSync(path.join(out, 'assets')).find((n) => /^lang\..*\.js$/.test(n))!; const code = read(out, `assets/${lang}`);
@@ -135,9 +135,9 @@ describe('built site (test environment, mock leads, plans not wired)', () => {
     expect([...new Set(bad)]).toEqual([]);
   });
   it('T15 no editorial or internal warning is public: no "under review", "being finalised", marker, founder or counsel wording on any page', () => {
-    const banned = /الصياغة قيد المراجعة|الصياغة القانونية|القانونية قيد المراجعة|قيد الإعداد|قيد التحديد|قيد الاعتماد|بانتظار المراجعة|TODO|NEEDS_HUMAN|copy under review|wording is under review|under legal review|being finalised|pending approval|pending legal review|yet to be set|Draft content|founder|counsel/i;
+    const banned = /الصياغة قيد المراجعة|الصياغة القانونية|القانونية قيد المراجعة|قيد الإعداد|قيد التحديد|قيد الاعتماد|بانتظار المراجعة|NEEDS_HUMAN|copy under review|wording is under review|under legal review|being finalised|pending approval|pending legal review|yet to be set|Draft content|founder|counsel/i;
     const hits: string[] = [];
-    for (const f of walk(out).filter((x) => x.endsWith('.html'))) { const text = readFileSync(f, 'utf8').replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>/g, ''); const m = banned.exec(text.replace(/<[^>]*>/g, ' ')); if (m) hits.push(`${path.relative(out, f)}: ${m[0]}`); }
+    for (const f of walk(out).filter((x) => x.endsWith('.html'))) { const text = readFileSync(f, 'utf8').replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>/g, ''); const plain = text.replace(/<[^>]*>/g, ' '); const m = banned.exec(plain) ?? /\bTODO\b/.exec(plain); /* TODO is case-sensitive: "todo" is a Spanish word */ if (m) hits.push(`${path.relative(out, f)}: ${m[0]}`); }
     expect(hits).toEqual([]);
   });
   it('trust pages exist in both languages, say what is not published instead of faking it, offer one primary action, and are never indexed', () => {

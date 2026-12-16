@@ -2,13 +2,14 @@
  * Platform capability pages. Each says where the capability stands; none claims a live integration, certification, saving or outcome that has not been
  * confirmed. Examples are labelled. Arabic needs a native review.
  */
+import { localize } from '../i18n/t';
 import type { Block, SolutionPage, SolutionCopy } from './solutions';
 import type { Pair } from './types';
 
 type C = [name: string, h1: string, lead: string, blocks: Block[], faq: Pair[]];
 const make = (slug: string, icon: string, preview: boolean, type: string, ar: C, en: C): SolutionPage => {
   const copy = ([name, h1, lead, blocks, faq]: C, prefix: string): SolutionCopy => ({ name, title: `${name} | ${prefix}`, description: lead, h1, lead, blocks, faq });
-  return { slug, icon, preview, join: { module: 'ENTERPRISE', type }, copy: { ar: copy(ar, 'كيورلي للأعمال'), en: copy(en, 'Kiorly for Business') } };
+  return { slug, icon, preview, join: { module: 'ENTERPRISE', type }, copy: localize({ ar: copy(ar, 'كيورلي للأعمال'), en: copy(en, 'Kiorly for Business') }) };
 };
 const cards = (id: string, title: string, items: Pair[]): Block => ({ kind: 'cards', id, title, items });
 const chips = (id: string, title: string, items: string[], note?: string): Block => ({ kind: 'chips', id, title, items, ...(note ? { note } : {}) });

@@ -17,9 +17,7 @@
 
 export const ENVS = ['local', 'dev', 'test', 'staging', 'pilot', 'prod'] as const;
 export type SiteEnv = (typeof ENVS)[number];
-export type Lang = 'ar' | 'en';
-export const LANGS: readonly Lang[] = ['ar', 'en'];
-export type L10n<T = string> = Record<Lang, T>;
+export { LANGS, type Lang, type L10n } from './i18n/locales';
 
 export interface SiteConfig {
   env: SiteEnv;

@@ -3,6 +3,7 @@
  * result or saving. Calendar and dashboard content is synthetic and labelled on screen. Arabic needs a native review.
  */
 import type { L10n } from '../config';
+import { withCopy } from '../i18n/t';
 import type { Pair, DemoTab } from './types';
 
 export type Block =
@@ -24,7 +25,8 @@ const tab = (name: string, kpis: [string, number, string?][], chart: [string, nu
   ({ name, kpis: kpis.map(([label, value, unit]) => ({ label, value, ...(unit ? { unit } : {}) })), chart: { title: chart[0], points: chart[1], axis: chart[2] }, items: items.map(([title, state]) => ({ title, state })) });
 const M_EN = ['May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct']; const M_AR = ['مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر'];
 
-export const SOLUTIONS: SolutionPage[] = [
+type RawSolution = Omit<SolutionPage, 'copy'> & { copy: { ar: SolutionCopy; en: SolutionCopy } };
+export const SOLUTIONS: SolutionPage[] = ([
   { slug: 'hospitals', icon: 'enterprise', preview: true, join: { module: 'ENTERPRISE', type: 'HOSPITAL' }, copy: {
     ar: { name: 'شركاء المستشفيات', title: 'كيورلي للمستشفيات الشريكة', description: 'مساحة عمل للمستشفى الشريك: الحالات والعروض وحجز الموارد والتسوية. لا تستبدل نظام المستشفى.',
       h1: 'مساحة شراكة للمستشفى', lead: 'بنية تشغيل وتكامل لحالات الشركاء. ليست بديلا عن نظام معلومات المستشفى.',
@@ -133,4 +135,4 @@ export const SOLUTIONS: SolutionPage[] = [
       ],
       faq: [['Do you offer a service level agreement?', 'It is agreed in the contract; we publish no figures here.'], ['Can our data be migrated?', 'Yes, after a review of its format.']] },
   } },
-];
+] as RawSolution[]).map((p) => withCopy(p)) as SolutionPage[];

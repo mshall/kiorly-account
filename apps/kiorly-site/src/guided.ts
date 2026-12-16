@@ -10,7 +10,7 @@
 import type { L10n } from './config';
 import { lab, pharmacy, radiology } from './guided-ops';
 
-const t = <T,>(ar: T, en: T): L10n<T> => ({ ar, en });
+import { t } from './i18n/t';
 
 export type TaskId = 'clinic' | 'dental' | 'nursing' | 'pharmacy' | 'lab' | 'radiology';
 export type Tone = 'ok' | 'wait' | 'info';

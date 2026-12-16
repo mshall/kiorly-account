@@ -5,7 +5,7 @@
  */
 import type { L10n } from './config';
 
-const t = <T,>(ar: T, en: T): L10n<T> => ({ ar, en });
+import { t } from './i18n/t';
 
 export const DEMO = {
   tag: t('بيانات تجريبية', 'Demo data'),

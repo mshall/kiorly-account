@@ -1,5 +1,7 @@
 /** Browser side of the scenario calculators (the arithmetic is in sector-roi.ts). Reads only what the visitor types; sends nothing anywhere. */
 import { CALC } from './content-calc';
+import { intlOf, toLang, type Lang as L4 } from './i18n/locales';
+const MONTH_WORD: Record<L4, string> = { ar: 'شهر', en: 'month', fr: 'mois', es: 'mes' };
 import { estimatePlanCost } from './roi';
 import { formatMoney, type Lang, type PlanPrice, type ProductId } from './plans';
 import { computeMaxViable } from './quote-viable';
@@ -7,7 +9,7 @@ import { CLINIC_ONLY_FIELDS, computeSectorRoi, SECTOR_PRESETS, type ScenarioTier
 
 const g = (k: keyof typeof CALC, l: Lang): string => (CALC[k] as unknown as Record<Lang, string>)[l];
 const lineLabel = (k: string, l: Lang): string => {
-  const row = (CALC as unknown as Record<string, { ar: string; en: string } | undefined>)[k];
+  const row = (CALC as unknown as Record<string, Record<Lang, string> | undefined>)[k];
   return row?.[l] ?? k;
 };
 const major = (minor: number, exponent: number): string => { const sign = minor < 0 ? '-' : ''; const a = Math.abs(minor); return `${sign}${Math.floor(a / 10 ** exponent)}${exponent ? `.${String(a % 10 ** exponent).padStart(exponent, '0')}` : ''}`; };
@@ -63,7 +65,7 @@ function setQuoteMode(root: HTMLElement, quoteOnly: boolean) {
   if (published) published.hidden = quoteOnly;
   if (quote) quote.hidden = !quoteOnly;
   const title = root.querySelector('#cost-h');
-  const lang = (root.dataset.lang === 'ar' ? 'ar' : 'en') as Lang;
+  const lang = toLang(root.dataset.lang);
   if (title) title.textContent = g(quoteOnly ? 'costQuoteTitle' : 'costTitle', lang);
 }
 
@@ -77,7 +79,7 @@ function setSector(root: HTMLElement, roi: HTMLFormElement, cost: HTMLFormElemen
   if (prev === 'clinic' && sector !== 'clinic') clearClinicOnly(roi);
   if (cost) {
     const lab = cost.querySelector('label[for="c-clinicians"]');
-    if (lab) lab.textContent = g(SEAT_LABEL[sector], (root.dataset.lang === 'ar' ? 'ar' : 'en') as Lang);
+    if (lab) lab.textContent = g(SEAT_LABEL[sector], toLang(root.dataset.lang));
   }
   setQuoteMode(root, quoteOnly);
 }
@@ -86,7 +88,7 @@ export function mountCalculators(root: HTMLElement, o: { lang: Lang; currency?: 
   const l = o.lang; let cur: string | null = o.currency ?? null;
   document.addEventListener('kx-market', (e) => { cur = (e as CustomEvent<{ currency?: string }>).detail?.currency ?? cur; root.querySelector<HTMLFormElement>('[data-roi]')?.dispatchEvent(new Event('input')); });
   const roi = root.querySelector<HTMLFormElement>('[data-roi]'); const cost = root.querySelector<HTMLFormElement>('[data-cost]');
-  const money = (minor: number, exp: number, currency: string | null = cur) => (currency ? formatMoney(major(minor, exp), currency, l) : new Intl.NumberFormat(l === 'ar' ? 'ar-EG' : 'en', { minimumFractionDigits: exp, maximumFractionDigits: exp }).format(minor / 10 ** exp));
+  const money = (minor: number, exp: number, currency: string | null = cur) => (currency ? formatMoney(major(minor, exp), currency, l) : new Intl.NumberFormat(intlOf(l), { minimumFractionDigits: exp, maximumFractionDigits: exp }).format(minor / 10 ** exp));
 
   let sector: ProductId = (root.dataset.sector as ProductId) || 'clinic';
   if (roi) setSector(root, roi, cost, sector, null);
@@ -116,7 +118,7 @@ export function mountCalculators(root: HTMLElement, o: { lang: Lang; currency?: 
         const whole = Math.trunc(hundredths / 100);
         const frac = Math.abs(hundredths % 100);
         const body = frac === 0 ? String(whole) : `${whole}.${String(frac).padStart(2, '0').replace(/0$/, '')}`;
-        return l === 'ar' ? `${body} س` : `${body} h`;
+        return l === 'ar' ? `${body} س` : `${body} h`; // the hour symbol is h in en, fr and es
       };
       const row = (label: string, v: number, key: string, neg = false, unit: 'money' | 'hours' = 'money') =>
         `<tr data-line="${key}" data-unit="${unit}"><th scope="row">${escHtml(label)}</th><td><bdi>${unit === 'hours' ? hoursLabel(v) : money(neg ? -v : v, 2)}</bdi></td></tr>`;
@@ -203,7 +205,7 @@ export function mountCalculators(root: HTMLElement, o: { lang: Lang; currency?: 
       if (!r.ok) { out.dataset.state = 'invalid'; out.innerHTML = `<p class="err" role="alert">${r.error === 'required' ? g('required', l) : g('invalid', l)}</p>`; return; }
       const e = expOf(r.currency);
       const msgs = (cost.elements.namedItem('messages') as HTMLInputElement).value.trim(); const msgN = /^\d{1,9}$/.test(msgs) ? Number(msgs) : null;
-      const items = Object.entries(CALC.quoteItems[l]).map(([k, v]) => `<li data-quote="${k}">${v}${k === 'messages' && msgN ? ` <bdi>(${new Intl.NumberFormat(l === 'ar' ? 'ar-EG' : 'en').format(msgN)} / ${l === 'ar' ? 'شهر' : 'month'})</bdi>` : ''}</li>`).join('');
+      const items = Object.entries(CALC.quoteItems[l]).map(([k, v]) => `<li data-quote="${k}">${v}${k === 'messages' && msgN ? ` <bdi>(${new Intl.NumberFormat(intlOf(l)).format(msgN)} / ${MONTH_WORD[l]})</bdi>` : ''}</li>`).join('');
       out.dataset.state = 'ok';
       out.innerHTML = `<p class="muted">${g(p.interval === 'ANNUAL' ? 'perPeriodAnnual' : 'perPeriodMonthly', l)}</p><table><tbody><tr data-line="plan"><th scope="row">${g('planLine', l)}</th><td><bdi>${money(r.periodMinor, e, r.currency)}</bdi></td></tr>`
         + `${r.extraClinicians > 0 && r.extraMinor ? `<tr data-line="extra"><th scope="row">${g('extraClinicians', l)} (${r.extraClinicians})</th><td><bdi>${money(r.extraMinor, e, r.currency)}</bdi></td></tr>` : ''}`

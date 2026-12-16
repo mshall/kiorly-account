@@ -420,3 +420,17 @@ html:not(.js) .hero-grid{align-items:start}
 .gd-sandbox-meta,.gd-sandbox-fallback{margin:0;color:var(--muted);font-size:.92rem}.gd-sandbox-persona label{font-weight:600}
 .gd-sandbox select{min-height:44px;padding:.35rem .6rem;border-radius:8px;border:1px solid var(--line);background:transparent;color:inherit}
 .apply-next .apply-status{margin:.5rem 0 0}
+/* language menu: a native <details> listing every language by its own name (Arabic, English, French, Spanish) */
+.lang-menu{position:relative}.lang-trigger{list-style:none;cursor:pointer;display:inline-flex;align-items:center;gap:.4rem;min-height:44px;min-width:44px;padding-inline:.5rem;border-radius:12px;color:var(--ink);font-weight:600}.lang-trigger::-webkit-details-marker{display:none}.lang-trigger svg{width:1.1em;height:1.1em}
+.lang-list{position:absolute;inset-inline-end:0;top:calc(100% + .3rem);z-index:40;list-style:none;margin:0;padding:.35rem;min-width:11rem;background:var(--surface);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow)}
+.lang-list a.lang{display:flex;align-items:center;justify-content:space-between;min-height:44px;padding:.4rem .7rem;border-radius:10px;color:var(--ink);text-decoration:none;font-weight:500}.lang-list a.lang:hover,.lang-list a.lang:focus-visible{background:var(--chip)}.lang-list a.lang[aria-current=true]{font-weight:700;color:var(--brand-text)}
+/* machine-translated pages: a visible draft strip, and the notice that held wording stays in its approved English version */
+.draft-note{margin:0;padding:.55rem 1rem;background:var(--warn-bg);color:var(--warn-ink);font-size:.92rem;line-height:1.45;text-align:center}
+.hold-note{margin:.75rem 0;padding:.7rem .9rem;border:1px solid var(--line);border-inline-start:4px solid var(--coral);border-radius:10px;background:var(--nh-bg);color:var(--ink);font-size:.95rem;line-height:1.5}.hold-note a{font-weight:600}
+/* French and Spanish: longer words and phrases, no forced capitals, buttons and tabs wrap instead of clipping */
+html[lang=fr] body,html[lang=es] body{line-height:1.6}
+html[lang=fr] .eyebrow,html[lang=es] .eyebrow{text-transform:none;letter-spacing:.01em}
+html[lang=fr] .btn,html[lang=es] .btn,html[lang=fr] .mtab,html[lang=es] .mtab{white-space:normal;text-align:center;line-height:1.3;overflow-wrap:anywhere}
+html[lang=fr] h1,html[lang=es] h1,html[lang=fr] h2,html[lang=es] h2,html[lang=fr] h3,html[lang=es] h3{overflow-wrap:break-word;hyphens:auto}
+html[lang=fr] .hero h1,html[lang=es] .hero h1{font-size:clamp(1.95rem,4.6vw,3.3rem);line-height:1.15}
+html[lang=fr] #site-nav a:not(.btn),html[lang=es] #site-nav a:not(.btn){line-height:1.25}

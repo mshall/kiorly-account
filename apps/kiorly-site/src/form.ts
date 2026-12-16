@@ -6,6 +6,9 @@
 import { FORM, type FormText } from './form-text';
 import { buildPayload, emptyState, fieldsOf, applies, LICENCE_FIELDS, normalisePhone, stepOfField, validateAll, validateStep, type Errors, type FormConfig, type FormState, type PickItem } from './lead';
 import type { L10n } from './config';
+import type { Lang } from './i18n/locales';
+import { tx as trEn } from './i18n/t';
+import { holdActionHtml, isHeldLocale } from './i18n/review';
 
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
 const TOTAL = 5;
@@ -13,7 +16,7 @@ import type { CommercialPayload } from './commercial';
 import { forgetKey, keyFor, payloadFingerprint } from './idem';
 import { DRAFT_KEY, restoreDraft, serializeDraft } from './draft';
 
-export interface JoinOptions { lang: 'ar' | 'en'; env: string; endpoint: string | null; defaults: FormConfig; contactEmail?: string | null; /** what the pricing section has chosen right now (null: nothing, or nothing that can be bound to a catalogue revision) */ getCommercial?: () => CommercialPayload | null }
+export interface JoinOptions { lang: Lang; env: string; endpoint: string | null; defaults: FormConfig; contactEmail?: string | null; /** what the pricing section has chosen right now (null: nothing, or nothing that can be bound to a catalogue revision) */ getCommercial?: () => CommercialPayload | null }
 
 /** the platform's codes for a selection that no longer fits the live catalogue (apps/api commercial-selection.ts) */
 const REFUSED = new Set(['COMMERCIAL_INVALID', 'SELECTION_EXPIRED', 'CATALOG_STALE', 'COUNTRY_MISMATCH', 'CURRENCY_MISMATCH', 'PRODUCT_PAUSED', 'QUOTE_ONLY_PRODUCT', 'PLAN_REQUIRED', 'PLAN_NOT_IN_PRODUCT', 'PLAN_NOT_PUBLISHED', 'CADENCE_UNSUPPORTED', 'INTENT_PLAN_MISMATCH', 'SELECTION_MISMATCH']);
@@ -26,7 +29,7 @@ export function mountJoinForm(root: HTMLElement, o: JoinOptions): { prefill: (p:
   let restored = false;
   { let raw: string | null = null; try { raw = store?.getItem(DRAFT_KEY) ?? null; } catch { raw = null; }
     const r = restoreDraft(raw, new Date(), state); if (r) { state = r.state; step = r.step; restored = true; } else if (raw) clearDraft(); }
-  const lab = (i: PickItem) => (lang === 'ar' ? i.ar : i.en);
+  const lab = (i: PickItem) => (lang === 'ar' ? i.ar : trEn(i.en, lang));
   const t = (k: keyof FormText) => tx(FORM[k] as unknown as L10n<string>);
   const errText = (c: string, f: string): string => {
     if (c === 'phone') return t('errPhone'); if (c === 'email') return t('errEmail'); if (f === 'consent') return t('errConsent'); if (f === 'branches' && c === 'too_short') return t('errBranches2');
@@ -39,8 +42,8 @@ export function mountJoinForm(root: HTMLElement, o: JoinOptions): { prefill: (p:
   <p class="sr" role="status" aria-live="polite" data-live></p>
   <form novalidate data-form autocomplete="on"><div class="err-summary" data-summary role="alert" tabindex="-1" hidden></div><div data-body></div>
   <div class="field trap" aria-hidden="true"><label for="jf-website">Website</label><input id="jf-website" name="website" type="text" tabindex="-1" autocomplete="off"></div>
-  <div class="wiz-nav"><button type="button" class="btn ghost" data-back>${esc(t('back'))}</button><button type="button" class="btn" data-next>${esc(t('next'))}</button><button type="submit" class="btn" data-submit hidden>${esc(t('submit'))}</button></div>
-  <p class="status" data-status role="status" tabindex="-1"></p></form>
+  <div class="wiz-nav"><button type="button" class="btn ghost" data-back>${esc(t('back'))}</button><button type="button" class="btn" data-next>${esc(t('next'))}</button><button type="submit" class="btn" data-submit hidden${isHeldLocale(lang) ? " disabled" : ""}>${esc(t('submit'))}</button></div>
+  ${isHeldLocale(lang) ? holdActionHtml(lang, typeof location === 'undefined' ? '/' : location.pathname, esc) : ''}<p class="status" data-status role="status" tabindex="-1"></p></form>
   <div class="wiz-done" data-done hidden></div></div>`;
   const $ = <T extends HTMLElement>(s: string) => root.querySelector<T>(s)!;
   const body = $('[data-body]'); const summary = $('[data-summary]'); const status = $('[data-status]'); const form = $<HTMLFormElement>('[data-form]'); const done = $('[data-done]');
@@ -174,7 +177,7 @@ export function mountJoinForm(root: HTMLElement, o: JoinOptions): { prefill: (p:
       status.className = 'status bad'; status.textContent = r.status === 429 ? t('rate') : r.status === 409 ? t('conflict') : t('failed'); if (r.status === 409) { idem = ''; forgetKey(lsStore); }
     } catch { status.className = 'status bad'; status.textContent = t('failed'); } finally { busy = false; btn.disabled = false; }
   }
-  form.addEventListener('submit', (ev) => { ev.preventDefault(); if (state.website) { finish('KL-' + 'X'.repeat(8), false); return; } void submit(); }); // a filled honeypot gets a fake success (bots learn nothing)
+  form.addEventListener('submit', (ev) => { ev.preventDefault(); if (isHeldLocale(lang)) return; /* consent wording awaits native review: no request is sent from fr/es */ if (state.website) { finish('KL-' + 'X'.repeat(8), false); return; } void submit(); }); // a filled honeypot gets a fake success (bots learn nothing)
 
   function finish(ref: string, mock: boolean) {
     busy = false; sentRef = ref; idem = ''; try { forgetKey(typeof localStorage === 'undefined' ? null : localStorage); } catch { /* blocked */ } clearDraft();

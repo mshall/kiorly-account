@@ -4,9 +4,10 @@
  * Migration describes the platform's assisted import (Excel/CSV and documented dump formats: preview, duplicate and error review, two-person approval, rollback).
  */
 import type { L10n } from '../config';
+import type { Lang } from '../i18n/locales';
 import type { Pair } from './types';
 
-const t = <T,>(ar: T, en: T): L10n<T> => ({ ar, en });
+import { t } from '../i18n/t';
 export type PracticalState = 'included' | 'setup' | 'notLive' | 'ask';
 export type PracticalRow = { id: 'setup' | 'migration' | 'training' | 'support' | 'pricing' | 'portability' | 'evidence'; title: string; text: string; state: PracticalState };
 
@@ -31,4 +32,4 @@ export const PRACTICAL: L10n<PracticalRow[]> = t([
   { id: 'evidence', title: 'Customer evidence', text: 'We have not published an approved customer story yet. We will not show a result or a figure without its owner\'s approval.', state: 'notLive' },
 ]);
 
-export const asPairs = (l: 'ar' | 'en'): Pair[] => PRACTICAL[l].map((r) => [r.title, r.text]);
+export const asPairs = (l: Lang): Pair[] => PRACTICAL[l].map((r) => [r.title, r.text]);

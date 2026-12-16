@@ -2,12 +2,14 @@
  * Short demo inquiry (Depth Master 07): a name, a phone number, the product and consent. It is NOT a registration: no facility name, no licence, no choice of mode.
  * The platform stores it with intent DEMO; it cannot start onboarding or publication until a person converts it. Mirrors apps/api/src/leads/lead-validation.ts.
  */
+import { toLegacyLocale, type Lang } from './i18n/locales';
 import type { L10n } from './config';
 import { CONSENT_TEXT_VERSION } from './form-text';
 import { normalisePhone } from './lead';
 import { esc } from './html';
+import { holdActionHtml, isHeldLocale } from './i18n/review';
 
-const t = <T,>(ar: T, en: T): L10n<T> => ({ ar, en });
+import { t } from './i18n/t';
 export const DEMO_TEXT = {
   title: t('اطلب تجربة', 'Request a trial'), lead: t('اترك اسمك ورقمك ويتواصل معك فريقنا. لا تسجيل للمنشأة ولا مستندات في هذه الخطوة.', 'Leave your name and number and our team will contact you. No facility registration and no documents at this step.'),
   name: t('اسمك', 'Your name'), phone: t('رقم الهاتف', 'Phone number'), consent: t('أوافق على أن تتواصل معي كيورلي بخصوص هذا الطلب.', 'I agree that Kiorly contacts me about this request.'),
@@ -18,11 +20,11 @@ export const DEMO_TEXT = {
   mock: t('نسخة تجريبية: لم يُرسل شيء.', 'Preview: nothing was sent.'),
 };
 /** The six products a demo can be requested for: the keys are the platform's provider types. */
-export const DEMO_TYPES: Array<{ key: string; module: string; ar: string; en: string }> = [
-  { key: 'CLINIC', module: 'CLINIC', ar: 'عيادة', en: 'Clinic' }, { key: 'DENTAL_PRACTICE', module: 'DENTAL', ar: 'عيادة أسنان', en: 'Dental practice' },
-  { key: 'PHARMACY', module: 'PHARMACY', ar: 'صيدلية', en: 'Pharmacy' }, { key: 'LAB', module: 'LAB', ar: 'معمل', en: 'Laboratory' },
-  { key: 'RADIOLOGY_CENTRE', module: 'RADIOLOGY', ar: 'مركز أشعة', en: 'Imaging centre' }, { key: 'NURSE', module: 'NURSE', ar: 'تمريض ورعاية منزلية', en: 'Nursing and home care' },
-];
+export const DEMO_TYPES: Array<{ key: string; module: string; label: L10n }> = ([
+  ['CLINIC', 'CLINIC', 'عيادة', 'Clinic'], ['DENTAL_PRACTICE', 'DENTAL', 'عيادة أسنان', 'Dental practice'],
+  ['PHARMACY', 'PHARMACY', 'صيدلية', 'Pharmacy'], ['LAB', 'LAB', 'معمل', 'Laboratory'],
+  ['RADIOLOGY_CENTRE', 'RADIOLOGY', 'مركز أشعة', 'Imaging centre'], ['NURSE', 'NURSE', 'تمريض ورعاية منزلية', 'Nursing and home care'],
+] as const).map(([key, module, ar, en]) => ({ key, module, label: t(ar, en) }));
 export interface DemoState { contactName: string; phone: string; consent: boolean; providerType: string; module?: string }
 export type DemoErrors = Partial<Record<'contactName' | 'phone' | 'consent' | 'providerType', 'required' | 'invalid'>>;
 
@@ -35,10 +37,10 @@ export function validateDemo(s: DemoState, dialCode = '+20'): DemoErrors {
   if (!s.providerType) e.providerType = 'required';
   return e;
 }
-export function buildDemoPayload(s: DemoState, ctx: { env: string; now: Date; locale: 'ar' | 'en'; dialCode?: string; website?: string }): Record<string, unknown> {
+export function buildDemoPayload(s: DemoState, ctx: { env: string; now: Date; locale: Lang; dialCode?: string; website?: string }): Record<string, unknown> {
   const o: Record<string, unknown> = {
     source: 'kiorly-site', env: ctx.env, submittedAt: ctx.now.toISOString(), intent: 'DEMO', providerType: s.providerType, contactName: s.contactName.trim(),
-    phone: normalisePhone(s.phone, ctx.dialCode ?? '+20'), locale: ctx.locale, consent: { accepted: true, textVersion: CONSENT_TEXT_VERSION },
+    phone: normalisePhone(s.phone, ctx.dialCode ?? '+20'), locale: toLegacyLocale(ctx.locale), consent: { accepted: true, textVersion: CONSENT_TEXT_VERSION },
   };
   if (s.module) o.modules = [s.module];
   if (ctx.website) o.website = ctx.website;
@@ -49,21 +51,21 @@ const RECENT = 'kiorly-callback-recent'; const RECENT_MS = 10 * 60_000;
 function recent(fp: string): string | null { try { const j = JSON.parse(sessionStorage.getItem(RECENT) ?? 'null') as { fp?: string; ref?: string; at?: number } | null; return j && j.fp === fp && typeof j.at === 'number' && Date.now() - j.at < RECENT_MS ? j.ref ?? '' : null; } catch { return null; } }
 function remember(fp: string, ref: string): void { try { sessionStorage.setItem(RECENT, JSON.stringify({ fp, ref, at: Date.now() })); } catch { /* private mode */ } }
 
-export function mountDemoForm(root: HTMLElement, o: { lang: 'ar' | 'en'; env: string; endpoint: string | null; providerType: string; module?: string }): void {
+export function mountDemoForm(root: HTMLElement, o: { lang: Lang; env: string; endpoint: string | null; providerType: string; module?: string }): void {
   const l = o.lang; const x = <K extends keyof typeof DEMO_TEXT>(k: K) => DEMO_TEXT[k][l] as string;
   root.innerHTML = `<form novalidate data-demo-form><h2>${esc(x('title'))}</h2><p>${esc(x('lead'))}</p>
-${o.providerType ? '' : `<div class="field"><label for="dm-type">${esc(x('product'))}</label><select id="dm-type" name="providerType"><option value="">${esc(x('choose'))}</option>${DEMO_TYPES.map((d) => `<option value="${d.key}">${esc(d[l])}</option>`).join('')}</select></div>`}
+${o.providerType ? '' : `<div class="field"><label for="dm-type">${esc(x('product'))}</label><select id="dm-type" name="providerType"><option value="">${esc(x('choose'))}</option>${DEMO_TYPES.map((d) => `<option value="${d.key}">${esc(d.label[l])}</option>`).join('')}</select></div>`}
 <div class="field"><label for="dm-name">${esc(x('name'))}</label><input id="dm-name" name="contactName" autocomplete="name" maxlength="100"></div>
 <div class="field"><label for="dm-phone">${esc(x('phone'))}</label><input id="dm-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" dir="ltr" maxlength="30"></div>
 <div class="field trap" aria-hidden="true"><label for="dm-web">Website</label><input id="dm-web" name="website" tabindex="-1" autocomplete="off"></div>
 <div class="field check"><input id="dm-consent" name="consent" type="checkbox"><label for="dm-consent">${esc(x('consent'))}</label></div>
-<p class="err" role="alert" data-err hidden></p><button class="btn" type="submit">${esc(x('send'))}</button><p class="status" role="status" tabindex="-1" data-status></p></form>`;
+${isHeldLocale(l) ? holdActionHtml(l, typeof location === 'undefined' ? '/' : location.pathname, esc) : ''}<p class="err" role="alert" data-err hidden></p><button class="btn" type="submit"${isHeldLocale(l) ? ' disabled' : ''}>${esc(x('send'))}</button><p class="status" role="status" tabindex="-1" data-status></p></form>`;
   const form = root.querySelector<HTMLFormElement>('[data-demo-form]')!; const err = root.querySelector<HTMLElement>('[data-err]')!; const status = root.querySelector<HTMLElement>('[data-status]')!;
   let idem = ''; let busy = false;
   /** A failed send keeps its idempotency key, so a retry can never create a second request. */
   const fail = () => { status.textContent = `${x('failed')} `; const b = document.createElement('button'); b.type = 'button'; b.className = 'btn ghost small'; b.textContent = x('retry'); b.addEventListener('click', () => form.requestSubmit()); status.append(b); };
   form.addEventListener('submit', async (ev) => {
-    ev.preventDefault(); if (busy) return;
+    ev.preventDefault(); if (busy || isHeldLocale(l)) return;
     const f = new FormData(form);
     const s: DemoState = { contactName: String(f.get('contactName') ?? ''), phone: String(f.get('phone') ?? ''), consent: f.get('consent') === 'on', providerType: o.providerType || String(f.get('providerType') ?? ''), module: o.module || DEMO_TYPES.find((d) => d.key === String(f.get('providerType') ?? ''))?.module };
     const e = validateDemo(s);

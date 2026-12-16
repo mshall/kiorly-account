@@ -2,13 +2,14 @@
  * The six product pages. Every capability stated as available comes from content.ts (MODULES); anything else the programme names is listed under `ask`.
  * Demo figures are synthetic and labelled on screen. Arabic needs a native review.
  */
+import { localize } from '../i18n/t';
 import type { ProductCopy, ProductPage, DemoTab } from './types';
 
 const tab = (name: string, kpis: [string, number, string?][], chart: [string, number[], string[]], items: [string, string][]): DemoTab =>
   ({ name, kpis: kpis.map(([label, value, unit]) => ({ label, value, ...(unit ? { unit } : {}) })), chart: { title: chart[0], points: chart[1], axis: chart[2] }, items: items.map(([title, state]) => ({ title, state })) });
 
 const WEEK_EN = ['Sat', 'Sun', 'Mon', 'Tue', 'Wed', 'Thu']; const WEEK_AR = ['السبت', 'الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس'];
-const page = (slug: string, id: ProductPage['id'], module: string, type: string, ar: ProductCopy, en: ProductCopy): ProductPage => ({ slug, id, join: { module, type }, copy: { ar, en } });
+const page = (slug: string, id: ProductPage['id'], module: string, type: string, ar: ProductCopy, en: ProductCopy): ProductPage => ({ slug, id, join: { module, type }, copy: localize({ ar, en }) });
 
 export const PRODUCTS: ProductPage[] = [
   page('clinics', 'clinic', 'CLINIC', 'CLINIC', {

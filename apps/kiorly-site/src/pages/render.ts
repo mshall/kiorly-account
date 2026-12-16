@@ -10,7 +10,7 @@ import { twin3dOptions } from './twin3d-data';
 import { PRACTICAL, PRACTICAL_LEAD, PRACTICAL_TITLE } from './practical';
 import { SOLUTIONS, type Block, type SolutionPage } from './solutions';
 
-const t = (ar: string, en: string): L10n => ({ ar, en });
+import { t } from '../i18n/t';
 export const L = {
   products: t('المنتجات', 'Products'), productsTitle: t('منتجات كيورلي للأعمال', 'Kiorly for Business products'), productsLead: t('ستة منتجات للرعاية الصحية. كل منها يعمل وحده، وتجتمع تحت حساب واحد.', 'Six healthcare products. Each works on its own, and they combine under one account.'),
   start: t('ابدأ نشاطك', 'Start your business'), demo: t('اطلب عرضا', 'Request a demo'), pricing: t('الأسعار', 'Pricing'), explore: t('صفحة المنتج', 'Product page'),

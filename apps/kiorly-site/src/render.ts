@@ -13,7 +13,11 @@ import { guidedBody } from './guided-page';
 /** The Kiorly API's public sandbox, on the same origin as the plans read (the CSP already allows it). */
 export const sandboxEndpoint = (cfg: SiteConfig): string | null => (cfg.plansEndpoint ? `${new URL(cfg.plansEndpoint).origin}/api/v1/public/sandbox` : null);
 import { applyBlock, screens } from './screens';
-import { LANGS, type Lang, type SiteConfig } from './config';
+import { type Lang, type SiteConfig } from './config';
+import { LANGS, LOCALES, dirOf, indexableLangs } from './i18n/locales';
+import { t } from './i18n/t';
+import './i18n/install-node';
+import { heldNotice, heldPage, REVIEW_STRIP } from './i18n/review';
 import { connectionDiagram, icon, mockup, sprite } from './art';
 import { renderSkeleton, type PlansLabels } from './plans';
 import { graphFilter, isNoindexPath } from './seo-settings';
@@ -24,13 +28,12 @@ import { CALC, COMMON, CONNECTED, FAQ, FLOWS, FOOT, HERO, JOIN, MODES, MODULES, 
 import { renderSectorRoiForm } from './sector-calc-render';
 
 export { esc };
-export interface Assets { css: string; js: string; scenesJs: string; langJs: string; bootJs: string; /** guided sandbox script, loaded only by /try/ */ guidedJs?: string; /** sector ROI + plan cost calculators, loaded only on /pricing/ */ calcJs?: string; faviconSvg?: string; favicon32?: string }
+export interface Assets { css: string; js: string; scenesJs: string; langJs: string; bootJs: string; /** guided sandbox script, loaded only by /try/ */ guidedJs?: string; /** sector ROI + plan cost calculators, loaded only on /pricing/ */ calcJs?: string; /** per-language dictionary scripts of the client (French and Spanish pages only) */ i18nJs?: Partial<Record<'fr' | 'es', string>>; faviconSvg?: string; favicon32?: string }
 export interface OutFile { path: string; body: string }
 export const SECTIONS = ['verticals', 'modules', 'solutions', 'connected', 'intelligence', 'assistant', 'anatomy', 'how', 'audience', 'platform', 'workflows', 'security', 'plans', 'faq', 'join'] as const;
 
-const dir = (l: Lang) => (l === 'ar' ? 'rtl' : 'ltr');
+const dir = dirOf;
 export const urlPath = (l: Lang): string => `/${l}/`;
-const other = (l: Lang): Lang => (l === 'ar' ? 'en' : 'ar');
 /** The founder's logo, one file per product and theme (never mirrored in Arabic). Product pages use that product's logo; everything else the Kiorly for Business one. */
 const brandSvg = (product: string, kind: 'logo' | 'logo-dark' | 'icon' | 'icon-dark') => `/assets/brand/kiorly-${product === 'core' ? '' : `${product}-`}${kind}.svg`;
 const logoPair = (w: number, h: number, alt: string, product = 'business') => `<img class="lg-l" src="${brandSvg(product, 'logo')}" width="${w}" height="${h}" alt="${esc(alt)}"><img class="lg-d" src="${brandSvg(product, 'logo-dark')}" width="${w}" height="${h}" alt="">`;
@@ -38,8 +41,12 @@ const logoPair = (w: number, h: number, alt: string, product = 'business') => `<
 
 const faqItems = (l: Lang) => [EXTRA_FAQ[l][0]!, ...FAQ.items[l].slice(0, 5), EXTRA_FAQ[l][1]!, ...FAQ.items[l].slice(5)];
 
-const SHARE_DESC = { en: 'Software for clinics, pharmacies, labs, imaging centres and dental practices. Works on its own, or connected to Kiorly patients. Arabic and English.', ar: 'برنامج للعيادات والصيدليات والمعامل ومراكز الأشعة وعيادات الأسنان. يعمل وحده، أو متصلا بمرضى كيورلي. بالعربية والإنجليزية.' } as const;
-const SHARE_ALT = { en: 'Kiorly: clinic, pharmacy, lab, imaging and dental on one system', ar: 'كيورلي: عيادات وصيدليات ومعامل وأشعة وأسنان في نظام واحد' } as const;
+const SHARE_DESC = t('برنامج للعيادات والصيدليات والمعامل ومراكز الأشعة وعيادات الأسنان. يعمل وحده، أو متصلا بمرضى كيورلي. بالعربية والإنجليزية.', 'Software for clinics, pharmacies, labs, imaging centres and dental practices. Works on its own, or connected to Kiorly patients. Arabic and English.');
+const SHARE_ALT = t('كيورلي: عيادات وصيدليات ومعامل وأشعة وأسنان في نظام واحد', 'Kiorly: clinic, pharmacy, lab, imaging and dental on one system');
+const BREADCRUMB = t('مسار التنقل', 'Breadcrumb');
+const HOME_NAME = t('كيورلي للأعمال', 'Kiorly for Business');
+/** The languages a page declares in hreflang: those indexable, plus its own. */
+export const hreflangSet = (l: Lang): Lang[] => LANGS.filter((x) => LOCALES[x].indexable || x === l);
 function head(cfg: SiteConfig, l: Lang, title: string, description: string, a: Assets, noindex = false, rootPage = false, slug = '', faqs?: { q: string; a: string }[]): string {
   const selfPath = rootPage ? '/' : `${urlPath(l)}${slug}`;
   const canonical = cfg.seo?.canonical[selfPath] ?? (rootPage ? `${cfg.origin}/` : `${cfg.origin}${selfPath}`);
@@ -47,13 +54,14 @@ function head(cfg: SiteConfig, l: Lang, title: string, description: string, a: A
   const ogImage = cfg.seo?.ogImage ?? `${cfg.origin}/assets/share/og-image.jpg`; const ogType = /\.png(\?|$)/i.test(ogImage) ? 'image/png' : /\.webp(\?|$)/i.test(ogImage) ? 'image/webp' : 'image/jpeg';
   const shareDesc = slug ? description : (cfg.seo?.text[l]?.description ?? SHARE_DESC[l]);
   const ver = cfg.indexable && cfg.seo ? [['google-site-verification', cfg.seo.verification.google], ['msvalidate.01', cfg.seo.verification.bing], ['yandex-verification', cfg.seo.verification.yandex]].filter(([, v]) => v).map(([n, v]) => `<meta name="${n}" content="${esc(v!)}">`).join('') : '';
-  const alts = LANGS.map((x) => `<link rel="alternate" hreflang="${x}" href="${cfg.origin}${urlPath(x)}${slug}">`).join('') + `<link rel="alternate" hreflang="x-default" href="${cfg.origin}${slug ? `/ar/${slug}` : '/'}">`;
-  const robots = cfg.indexable && !noindex && !seoNoindex ? 'index,follow' : 'noindex,nofollow';
+  // hreflang lists the indexable languages (plus the page's own); a language not yet reviewed by a native reader is noindex and outside the sitemap
+  const alts = hreflangSet(l).map((x) => `<link rel="alternate" hreflang="${LOCALES[x].bcp47}" href="${cfg.origin}${urlPath(x)}${slug}">`).join('') + `<link rel="alternate" hreflang="x-default" href="${cfg.origin}${slug ? `/ar/${slug}` : '/'}">`;
+  const robots = cfg.indexable && !noindex && !seoNoindex && LOCALES[l].indexable ? 'index,follow' : 'noindex,nofollow';
   const connect = ["'self'", ...new Set([cfg.leadEndpoint, cfg.plansEndpoint].filter((u): u is string => !!u).map((u) => new URL(u).origin))].join(' ');
   const csp = `default-src 'none'; img-src 'self' data:; font-src 'self'; style-src 'self'; script-src 'self'; connect-src ${connect}; base-uri 'none'; form-action 'none'; manifest-src 'none'`;
   const faq = (faqs ?? FAQ.items[l]).map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } }));
   const org = { '@type': 'Organization', '@id': `${cfg.origin}/#organization`, name: 'Kiorly', alternateName: 'كيورلي', url: `${cfg.origin}/`, logo: `${cfg.origin}/assets/share/icon-512.png` };
-  const site = { '@type': 'WebSite', '@id': `${cfg.origin}/#website`, name: 'Kiorly', url: `${cfg.origin}/`, inLanguage: ['ar', 'en'], publisher: { '@id': `${cfg.origin}/#organization` } };
+  const site = { '@type': 'WebSite', '@id': `${cfg.origin}/#website`, name: 'Kiorly', url: `${cfg.origin}/`, inLanguage: indexableLangs().map((x) => LOCALES[x].bcp47), publisher: { '@id': `${cfg.origin}/#organization` } };
   // Only products that are available are described as applications. Coming-soon products, prices, ratings and reviews are never marked up. No SearchAction: the site has no search.
   const apps = MODULE_ORDER.filter((id) => !MODULES[id][l].status && ['clinic', 'pharmacy', 'lab', 'nurse', 'dental', 'radiology', 'staff'].includes(id)).map((id) => ({ '@type': 'SoftwareApplication', name: MODULES[id][l].name, description: MODULES[id][l].pitch, applicationCategory: 'BusinessApplication', operatingSystem: 'Web', inLanguage: l, publisher: { '@id': `${cfg.origin}/#organization` } }));
   const page = { '@type': 'WebPage', '@id': `${canonical}#webpage`, url: canonical, name: title, description, inLanguage: l, isPartOf: { '@id': `${cfg.origin}/#website` }, about: { '@id': `${cfg.origin}/#organization` }, primaryImageOfPage: { '@type': 'ImageObject', url: ogImage, width: 1200, height: 630 } };
@@ -63,7 +71,7 @@ function head(cfg: SiteConfig, l: Lang, title: string, description: string, a: A
   return `<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(title)}</title>
 <meta name="description" content="${esc(description)}"><meta name="robots" content="${robots}"><meta http-equiv="Content-Security-Policy" content="${csp}">
 <link rel="canonical" href="${canonical}">${alts}<meta name="color-scheme" content="light dark"><meta name="theme-color" content="#3730A3">
-<meta property="og:type" content="website"><meta property="og:site_name" content="Kiorly for Business"><meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(shareDesc)}"><meta property="og:url" content="${canonical}"><meta property="og:locale" content="${l === 'ar' ? 'ar_EG' : 'en_US'}"><meta property="og:locale:alternate" content="${l === 'ar' ? 'en_US' : 'ar_EG'}"><meta property="og:image" content="${ogImage}"><meta property="og:image:type" content="${ogType}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="${esc(SHARE_ALT[l])}">
+<meta property="og:type" content="website"><meta property="og:site_name" content="Kiorly for Business"><meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(shareDesc)}"><meta property="og:url" content="${canonical}"><meta property="og:locale" content="${LOCALES[l].ogLocale}">${hreflangSet(l).filter((x) => x !== l).map((x) => `<meta property="og:locale:alternate" content="${LOCALES[x].ogLocale}">`).join('')}<meta property="og:image" content="${ogImage}"><meta property="og:image:type" content="${ogType}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="${esc(SHARE_ALT[l])}">
 <meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="${esc(title)}"><meta name="twitter:description" content="${esc(shareDesc)}"><meta name="twitter:image" content="${ogImage}">${ver}
 <link rel="icon" href="${a.faviconSvg ?? '/assets/brand/favicon.svg'}" type="image/svg+xml"><link rel="icon" href="${a.favicon32 ?? '/assets/share/favicon-32.png'}" type="image/png" sizes="32x32"><link rel="shortcut icon" href="/favicon.ico"><link rel="apple-touch-icon" href="/assets/share/apple-touch-icon.png">${(l === 'ar' ? ['IBMPlexSansArabic_400Regular', 'IBMPlexSansArabic_600SemiBold'] : ['Jost_400Regular', 'PlusJakartaSans-SemiBold-latin']).map((f) => `<link rel="preload" href="/assets/fonts/${f}.woff2" as="font" type="font/woff2" crossorigin>`).join('')}
 <link rel="stylesheet" href="${a.css}"><script src="${a.bootJs}"></script><script type="application/ld+json">${ld}</script>`;
@@ -77,14 +85,20 @@ function megaMenu(cfg: SiteConfig, l: Lang): string {
   const platform = PLATFORM_PAGES.filter((p) => !['about', 'help', 'resources', 'download'].includes(p.slug)).map((p): [string, string] => [p.slug, p.copy[l].name]);
   const company: [string, string][] = [...PLATFORM_PAGES.filter((p) => ['about', 'help', 'resources', 'download'].includes(p.slug)).map((p): [string, string] => [p.slug, p.copy[l].name]), ...CONVERSION.map((p): [string, string] => [p.slug, p.name[l]])];
   const patients = patientSite(cfg);
-  return `<details class="mega"><summary>${esc(PAGE_L.all[l])}</summary><div class="mega-panel">${group(PAGE_L.products[l], [['products', PAGE_L.products[l]], ...PRODUCTS.map((p): [string, string] => [p.slug, MODULES[p.id][l].name])])}${group(PAGE_L.solutions[l], SOLUTIONS.map((p): [string, string] => [p.slug, p.copy[l].name]))}${group(PAGE_L.platformNav[l], platform)}${group(PAGE_L.company[l], company)}${patients ? `<p class="mega-foot"><a href="${patients}/${l}/">${esc(PAGE_L.patients[l])}</a></p>` : ''}</div></details>`;
+  return `<details class="mega"><summary>${esc(PAGE_L.all[l])}</summary><div class="mega-panel">${group(PAGE_L.products[l], [['products', PAGE_L.products[l]], ...PRODUCTS.map((p): [string, string] => [p.slug, MODULES[p.id][l].name])])}${group(PAGE_L.solutions[l], SOLUTIONS.map((p): [string, string] => [p.slug, p.copy[l].name]))}${group(PAGE_L.platformNav[l], platform)}${group(PAGE_L.company[l], company)}${patients ? `<p class="mega-foot"><a href="${patients}/${l === 'ar' ? 'ar' : 'en'}/">${esc(PAGE_L.patients[l])}</a></p>` : ''}</div></details>`;
+}
+/** The shared language menu (DESIGN_RULES section 5): a button-like summary with the current autonym and four links in the fixed order, each in its own language and direction; no flag. */
+export function langMenu(l: Lang, slug: string): string {
+  const own = LOCALES[l];
+  const items = LANGS.filter((x) => LOCALES[x].selectable).map((x) => `<li><a class="lang" href="${urlPath(x)}${slug}" hreflang="${LOCALES[x].bcp47}" lang="${LOCALES[x].bcp47}" dir="${LOCALES[x].dir}"${x === l ? ' aria-current="true"' : ''}>${esc(LOCALES[x].autonym)}</a></li>`).join('');
+  return `<details class="lang-menu" data-lang-menu><summary class="lang-trigger">${icon('globe')}<span class="sr">${esc(NAV.languageLabel[l])}: </span><span lang="${own.bcp47}" dir="${own.dir}">${esc(own.autonym)}</span></summary><ul class="lang-list" aria-label="${esc(NAV.languageLabel[l])}">${items}</ul></details>`;
 }
 function header(cfg: SiteConfig, l: Lang, base = '', slug = '', product = 'business'): string {
   const links = [['verticals', NAV.products], ['solutions', PAGE_L.solutions], ['plans', NAV.pricing], ['resources', NAV.resources]] as const;
   return `<a class="skip" href="#main">${esc(NAV.skip[l])}</a><div class="scroll-progress" aria-hidden="true"></div>${cfg.previewBanner ? `<aside class="preview" aria-label="${esc(COMMON.previewBanner[l])}">${esc(COMMON.previewBanner[l])}</aside>` : ''}
 <header class="top"><div class="wrap bar">
 <a class="logo" href="${base}#top" aria-label="${esc(BRAND[l])}">${logoPair(112, 38, BRAND[l], product)}</a>
-<span class="bar-tools"><button type="button" class="theme-btn" data-theme-toggle aria-pressed="false"><span class="sr">${esc(UI.theme[l])}</span>${icon('moon', 'ic i-moon')}${icon('sun', 'ic i-sun')}</button><a class="lang" href="${urlPath(other(l))}${slug}" hreflang="${other(l)}" lang="${other(l)}">${icon('globe')}${esc(NAV.language[l])}</a></span>
+<span class="bar-tools"><button type="button" class="theme-btn" data-theme-toggle aria-pressed="false"><span class="sr">${esc(UI.theme[l])}</span>${icon('moon', 'ic i-moon')}${icon('sun', 'ic i-sun')}</button>${langMenu(l, slug)}</span>
 <button type="button" class="menu-btn" data-menu-toggle aria-expanded="false" aria-controls="site-nav"><span class="sr">${esc(NAV.menu[l])}</span>${icon('menu', 'ic open-ic')}${icon('close', 'ic close-ic')}</button>
 <nav id="site-nav" aria-label="${esc(NAV.primary[l])}">${links.map(([id, label]) => `<a href="${id === 'resources' ? `/${l}/resources/` : `${base}#${id}`}">${esc(label[l])}</a>`).join('')}${megaMenu(cfg, l)}<span class="nav-end"><a class="btn ghost small" href="${cfg.homeUrl}/signin">${esc(NAV.account[l])}</a><a class="btn small" href="${base}#join" data-join-mode="">${esc(NAV.join[l])}</a></span></nav>
 </div></header>`;
@@ -261,7 +275,7 @@ ${cfg.leadEndpoint ? '' : `<div class="alert" role="note" data-mock-banner>${esc
 
 /** Breadcrumb trail for a sub-page: Home > (Products, when the page is a product page) > this page. Absolute URLs, the same ones the sitemap lists. */
 export function breadcrumbTrail(cfg: SiteConfig, l: Lang, slug: string, title: string): { name: string; url: string }[] {
-  const home = { name: l === 'ar' ? 'كيورلي للأعمال' : 'Kiorly for Business', url: `${cfg.origin}${urlPath(l)}` };
+  const home = { name: HOME_NAME[l], url: `${cfg.origin}${urlPath(l)}` };
   const own = { name: title.split(/\s[|–—]\s/)[0]!.trim(), url: `${cfg.origin}${urlPath(l)}${slug}` };
   if (slug === 'products/') return [home, own];
   const isProduct = PRODUCTS.some((p) => `${p.slug}/` === slug);
@@ -270,13 +284,18 @@ export function breadcrumbTrail(cfg: SiteConfig, l: Lang, slug: string, title: s
 const breadcrumbNav = (cfg: SiteConfig, l: Lang, slug: string, title: string): string => {
   const c = breadcrumbTrail(cfg, l, slug, title);
   if (c.length < 2) return '';
-  return `<nav class="crumbs" aria-label="${l === 'ar' ? 'مسار التنقل' : 'Breadcrumb'}"><ol>${c.map((x, i) => (i === c.length - 1 ? `<li aria-current="page">${esc(x.name)}</li>` : `<li><a href="${x.url.replace(cfg.origin, '')}">${esc(x.name)}</a></li>`)).join('')}</ol></nav>`;
+  return `<nav class="crumbs" aria-label="${esc(BREADCRUMB[l])}"><ol>${c.map((x, i) => (i === c.length - 1 ? `<li aria-current="page">${esc(x.name)}</li>` : `<li><a href="${x.url.replace(cfg.origin, '')}">${esc(x.name)}</a></li>`)).join('')}</ol></nav>`;
 };
 
 function shell(cfg: SiteConfig, l: Lang, title: string, description: string, a: Assets, main: string, opts: { noindex?: boolean; script?: boolean; bodyClass?: string; base?: string; slug?: string; faqs?: { q: string; a: string }[]; product?: string; calcScript?: boolean } = {}): string {
   const product = opts.product ?? 'business';
   const extra = `${opts.slug === 'try/' && a.guidedJs ? `<script src="${a.guidedJs}" defer></script>` : ''}${opts.calcScript && a.calcJs ? `<script src="${a.calcJs}" defer></script>` : ''}`;
-  return `<!doctype html><html lang="${l}" dir="${dir(l)}" data-kiorly-product="${product}"><head>${head(cfg, l, title, description, a, opts.noindex, false, opts.slug, opts.faqs)}</head><body class="${l}${opts.bodyClass ? ` ${opts.bodyClass}` : ''}">${sprite()}${header(cfg, l, opts.base, opts.slug, product)}<main id="main" tabindex="-1">${opts.slug ? breadcrumbNav(cfg, l, opts.slug, title) : ''}${main}</main>${footer(cfg, l, opts.base, product)}${opts.script === false ? '' : `<script src="${a.js}" defer></script><script src="${a.scenesJs}" defer></script>${extra}`}</body></html>`;
+  const i18nJs = a.i18nJs?.[l as 'fr' | 'es'];
+  const draft = LOCALES[l].review === 'MACHINE_DRAFT';
+  const note = draft ? `<aside class="draft-note" role="note" data-review="MACHINE_DRAFT">${esc(REVIEW_STRIP[l])}${heldPage(opts.slug) ? ` ${esc(heldNotice(l))}` : ''}</aside>` : '';
+  // fr and es: the dictionary script comes first (deferred scripts run in order), so the page scripts find their words
+  const scripts = opts.script === false ? '' : `${i18nJs ? `<script src="${i18nJs}" defer></script>` : ''}<script src="${a.js}" defer></script><script src="${a.scenesJs}" defer></script>${extra}`;
+  return `<!doctype html><html lang="${LOCALES[l].bcp47}" dir="${dir(l)}" data-kiorly-product="${product}" data-review="${LOCALES[l].review}"><head>${head(cfg, l, title, description, a, opts.noindex, false, opts.slug, opts.faqs)}</head><body class="${l}${opts.bodyClass ? ` ${opts.bodyClass}` : ''}">${sprite()}${header(cfg, l, opts.base, opts.slug, product)}<main id="main" tabindex="-1">${note}${opts.slug ? breadcrumbNav(cfg, l, opts.slug, title) : ''}${main}</main>${footer(cfg, l, opts.base, product)}${scripts}</body></html>`;
 }
 
 function home(cfg: SiteConfig, l: Lang, a: Assets): string {
@@ -287,12 +306,13 @@ function home(cfg: SiteConfig, l: Lang, a: Assets): string {
 function chooser(cfg: SiteConfig, a: Assets): string {
   const l: Lang = 'en';
   const h = head(cfg, l, 'Kiorly | كيورلي', `${HERO.description.ar} ${HERO.description.en}`, a, false, true).replace(`<script src="${a.bootJs}"></script>`, '');
-  return `<!doctype html><html lang="en"><head>${h}</head><body class="en chooser"><main id="main" class="wrap center"><img src="/assets/brand/kiorly-business-logo.svg" width="240" height="81" alt="Kiorly"><h1 class="sr">${esc(COMMON.chooser.en)} / ${esc(COMMON.chooser.ar)}</h1><p class="row"><a class="btn" href="/ar/" hreflang="ar" lang="ar">العربية</a><a class="btn ghost" href="/en/" hreflang="en" lang="en">English</a></p></main><script src="${a.langJs}" defer></script></body></html>`;
+  return `<!doctype html><html lang="en"><head>${h}</head><body class="en chooser"><main id="main" class="wrap center"><img src="/assets/brand/kiorly-business-logo.svg" width="240" height="81" alt="Kiorly"><h1 class="sr">${LANGS.map((x) => `<span lang="${x}" dir="${dir(x)}">${esc(COMMON.chooser[x])}</span>`).join(' / ')}</h1><p class="row">${LANGS.filter((x) => LOCALES[x].selectable).map((x, i) => `<a class="btn${i ? ' ghost' : ''}" href="${urlPath(x)}" hreflang="${LOCALES[x].bcp47}" lang="${LOCALES[x].bcp47}" dir="${dir(x)}">${esc(LOCALES[x].autonym)}</a>`).join('')}</p></main><script src="${a.langJs}" defer></script></body></html>`;
 }
 
 function notFound(cfg: SiteConfig, a: Assets): string {
   const l: Lang = 'en';
-  const main = `<section class="hero small"><div class="wrap"><h1>${esc(COMMON.notFoundTitle.en)} / ${esc(COMMON.notFoundTitle.ar)}</h1><p class="lead" lang="ar" dir="rtl">${esc(COMMON.notFoundText.ar)}</p><p class="lead">${esc(COMMON.notFoundText.en)}</p><p><a class="btn" href="/">${esc(COMMON.backHome.en)} / ${esc(COMMON.backHome.ar)}</a></p></div></section>`;
+  const each = (f: (x: Lang) => string, sep: string) => LANGS.map(f).join(sep);
+  const main = `<section class="hero small"><div class="wrap"><h1>${each((x) => `<span lang="${x}" dir="${dir(x)}">${esc(COMMON.notFoundTitle[x])}</span>`, ' / ')}</h1>${LANGS.map((x) => `<p class="lead" lang="${x}" dir="${dir(x)}">${esc(COMMON.notFoundText[x])}</p>`).join('')}<p><a class="btn" href="/">${each((x) => `<span lang="${x}" dir="${dir(x)}">${esc(COMMON.backHome[x])}</span>`, ' / ')}</a></p></div></section>`;
   return shell(cfg, l, `${COMMON.notFoundTitle.en} | Kiorly`, COMMON.notFoundText.en, a, main, { noindex: true, script: false, base: '/en/' }).replace('</body>', `<script src="${a.langJs}" defer></script></body>`); // an unprefixed legacy URL lands on its /ar|/en twin (never loops: prefixed paths are left alone)
 }
 
@@ -336,8 +356,8 @@ export function renderPages(cfg: SiteConfig, a: Assets): OutFile[] {
 }
 
 export function sitemapXml(cfg: SiteConfig): string {
-  const listed = ['', ...SUB_PATHS].flatMap((slug) => LANGS.filter((l) => { const self = `${urlPath(l)}${slug}`; return !cfg.seo || (!isNoindexPath(cfg.seo, self) && cfg.seo.homeInSitemap && (!cfg.seo.canonical[self] || cfg.seo.canonical[self] === `${cfg.origin}${self}`)); }).map((l) => ({ l, slug })));
-  const alt = (slug: string) => LANGS.map((x) => `<xhtml:link rel="alternate" hreflang="${x}" href="${cfg.origin}${urlPath(x)}${slug}"/>`).join('') + `<xhtml:link rel="alternate" hreflang="x-default" href="${cfg.origin}${slug ? `/ar/${slug}` : '/'}"/>`;
+  const listed = ['', ...SUB_PATHS].flatMap((slug) => indexableLangs().filter((l) => { const self = `${urlPath(l)}${slug}`; return !cfg.seo || (!isNoindexPath(cfg.seo, self) && cfg.seo.homeInSitemap && (!cfg.seo.canonical[self] || cfg.seo.canonical[self] === `${cfg.origin}${self}`)); }).map((l) => ({ l, slug })));
+  const alt = (slug: string) => indexableLangs().map((x) => `<xhtml:link rel="alternate" hreflang="${LOCALES[x].bcp47}" href="${cfg.origin}${urlPath(x)}${slug}"/>`).join('') + `<xhtml:link rel="alternate" hreflang="x-default" href="${cfg.origin}${slug ? `/ar/${slug}` : '/'}"/>`;
   return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">${listed.map(({ l, slug }) => `<url><loc>${cfg.origin}${urlPath(l)}${slug}</loc>${alt(slug)}</url>`).join('')}</urlset>\n`;
 }
 /** Non-indexable environments disallow everything and publish no sitemap. */
