@@ -68,7 +68,8 @@ test('RTL specifics: logical layout mirrors, latin tokens stay LTR, the wordmark
   // phone numbers are isolated LTR inside Arabic text
   await expect(page.locator('bdi[dir=ltr]').first()).toBeVisible();
   // switching language flips direction without reload and persists
-  await page.getByRole('button', { name: 'English' }).click();
+  await page.getByTestId('lang-menu').click(); // the shared menu: open it, then pick the language
+  await page.getByTestId('lang-en').click();
   await expect(page.locator('html')).toHaveAttribute('dir', 'ltr');
   await page.reload();
   await expect(page.locator('html')).toHaveAttribute('lang', 'en');
