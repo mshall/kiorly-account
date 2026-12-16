@@ -7,7 +7,7 @@
 import type { Lang, L10n } from '../config';
 import { esc } from '../html';
 
-const t = <T = string>(ar: T, en: T): L10n<T> => ({ ar, en });
+import { t } from '../i18n/t';
 type Row = [string, string];
 
 export const MIGRATION_TITLE = t('نقل بياناتك إلى كيورلي', 'Moving your data to Kiorly');

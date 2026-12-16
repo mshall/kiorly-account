@@ -5,7 +5,7 @@
  */
 import type { L10n } from './config';
 
-const t = <T,>(ar: T, en: T): L10n<T> => ({ ar, en });
+import { t } from './i18n/t';
 
 /** Order of the six verticals on the page. The staff app and hospitals and chains stay in the detail section below. */
 export const VERTICALS = ['clinic', 'dental', 'pharmacy', 'lab', 'radiology', 'nurse'] as const;

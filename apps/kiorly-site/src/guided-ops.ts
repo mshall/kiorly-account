@@ -7,7 +7,7 @@
 import type { L10n } from './config';
 import type { Option, Row, Task } from './guided';
 
-const t = <T,>(ar: T, en: T): L10n<T> => ({ ar, en });
+import { t } from './i18n/t';
 const yes = (id: string, ar: string, en: string): Option => ({ id, label: t(ar, en) });
 
 // ---- Pharmacy: route a test order from review through pickup or delivery ----------------------------------------------------------------

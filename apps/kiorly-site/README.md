@@ -29,6 +29,19 @@ node <workspace>/_brand/scripts/vendor-cards.cjs static apps/kiorly-site/src/car
 
 `/ar/` and `/en/` are real pages (own canonical, og:url, og:locale, hreflang ar/en/x-default; the sitemap lists both with the same alternates). The default for a first-time visitor is Arabic. An explicit `/ar/` or `/en/` URL always wins and is remembered; the language link keeps the page, query string and hash (`src/lang-pref.ts`, unit tests in `test/lang.test.ts`, Playwright in `e2e/site.spec.ts`). `404.html` carries the same redirect script: an unprefixed legacy URL lands on `/{language}/{path}` (a prefixed path is never redirected, so no loop). Edge: no change needed; the CloudFront directory function already maps `/ar` and `/ar/` to `/ar/index.html`.
 
+## French and Spanish (W2-AC-SITE, KIORLY_I18N_FR_ES)
+
+`/fr/` and `/es/` exist for every page that `/ar/` and `/en/` have (45 each, 182 files with the root and the 404). Same URL convention: `/fr/pricing/` next to `/en/pricing/`.
+
+- **Copy.** `t(ar, en)` (`src/i18n/t.ts`) now returns `{ ar, en, fr, es }`. French (vous) and Spanish (usted) come from `src/i18n/catalog.json`, one entry per English string, keyed by a hash of it. A missing entry falls back to English and `test/i18n-catalog.test.ts` requires none. Maintain it with `npx tsx apps/kiorly-site/tools/catalog.mts todo|import|sync|review`.
+- **Status.** Every fr/es page is `MACHINE_DRAFT` (visible strip, `data-review`), `noindex,nofollow`, self-canonical, outside the sitemap, and listed in no other language's hreflang until native review. fr/es pages list ar, en, themselves and x-default. Test builds stay noindex.
+- **Held (tier T3).** Pricing, legal, terms and consent wording (`held: true` in the catalogue, 77 entries) is NOT installed: the approved English shows, with a localized notice. The join and demo forms in fr/es cannot be sent (button disabled, links to the ar/en version of the same page). Plan names and features from the platform (ar/en only) show in English on fr/es.
+- **Prices.** EGP stays EGP; only the number format is localized. `test/price01.test.ts` asserts 699 / 6,990 / 29,990 in identical minor units across 6 sectors x 2 terms x 4 languages.
+- **Weight.** The browser gets `assets/i18n.<lang>.<hash>.js` on fr/es pages only (client-reachable strings); ar/en pages load no dictionary.
+- **Language persistence (changed).** Only an explicit pick in the language menu is remembered (`kiorly-lang`); visiting a `/fr/` or `/en/` URL no longer stores anything, and the browser language is still never read. This supersedes the 29 Nov rule below for URL visits.
+- **Edge.** `deploy/cloudfront-index-rewrite.js` redirects `?lang=ar|en|fr|es` on unprefixed paths; `test/edge-lang.test.ts` checks every generated route against a real build.
+- fr/es payloads to the platform use `locale: 'en'` (`toLegacyLocale`) until the platform accepts them.
+
 ## SEO (1 Dec 2026)
 
 Per-language title, description, canonical, hreflang (ar, en, x-default), Open Graph and Twitter card with a 1200x630 share image, `robots.txt` and `sitemap.xml` (indexable builds only), and one JSON-LD `@graph`: Organization, WebSite (no SearchAction, the site has no search), WebPage, SoftwareApplication for the products that are available (Clinic, Pharmacy, Lab, Nurse, the app; coming-soon products, prices, ratings and reviews are never marked up) and FAQPage. Validate with `node scripts/seo/validate-jsonld.mjs <dist>/ar/index.html` (workspace root). **Test hosts stay noindex**: `KIORLY_INDEXABLE` defaults to true only for `KIORLY_SITE_ENV=prod`; see `_docs/growth/SEO_PLAYBOOK.md` for the launch switch.
