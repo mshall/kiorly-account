@@ -73,7 +73,7 @@ test('KA-14 editions: one person holds a Nurse practice and a Clinic membership;
   const options = await solo.getByLabel('Role hint').locator('option').allTextContents();
   for (const r of ['Physiotherapist', 'Dispatcher', 'Assistant', 'Front desk']) expect(options).toContain(r);
   // Arabic
-  const ar = await browser.newContext(); const arPage = await ar.newPage();
+  const ar = await browser.newContext({ locale: 'ar-EG' }); const arPage = await ar.newPage();
   await signIn(arPage, randomPhone(), { name: 'Nurse Layla' });
   await arPage.goto('/account/orgs');
   await expect(arPage.locator('html')).toHaveAttribute('dir', 'rtl');
