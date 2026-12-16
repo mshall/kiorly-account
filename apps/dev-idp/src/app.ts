@@ -301,13 +301,13 @@ export async function createApp(o: CreateAppOptions): Promise<DevIdp> {
   });
   const apiDeps: ApiDeps = {
     provider, pool, accounts, dispatcher, passkeys, audit, key, issuer: rt.issuer,
-    audience: cfg.defaultAudience, passkeysEnabled: rt.passkeysEnabled, suppressedSessions,
+    audience: cfg.defaultAudience, passkeysEnabled: rt.passkeysEnabled, i18nSupport: rt.i18nSupport, suppressedSessions,
     cfg, svc, ctx, trustProxy: rt.trustProxy, now, stats, idpPersistence, idpControlPlane,
     keycloakPhoneOtpBridge,
     activityApi,
   };
   hooks.revokeSessions = (sub) => revokeAllSessions(apiDeps, sub);
-  const iDeps = { provider, accounts, otp, passkeys, audit, passkeysEnabled: rt.passkeysEnabled, trustProxy: rt.trustProxy, pool, cfg, totp, mfaPolicy, federation };
+  const iDeps = { provider, accounts, otp, passkeys, audit, passkeysEnabled: rt.passkeysEnabled, i18nSupport: rt.i18nSupport, trustProxy: rt.trustProxy, pool, cfg, totp, mfaPolicy, federation };
 
   const swBrowser = path.join(REPO_ROOT, 'node_modules/@simplewebauthn/browser/dist/bundle/index.umd.min.js');
   const swScript = readFileSync(swBrowser, 'utf8');
@@ -379,7 +379,7 @@ export async function createApp(o: CreateAppOptions): Promise<DevIdp> {
         }
         if (p === '/static/simplewebauthn-browser.js') return send(res, 200, swScript, { 'content-type': 'application/javascript' });
         if (p === '/dev/reset-rate-limits' && req.method === 'POST') { await otp.resetRateLimits(); return send(res, 200, { ok: true }); }
-        if (p === '/account' || p.startsWith('/account/')) return await handleAccountUi(rt.issuer, req, res, p);
+        if (p === '/account' || p.startsWith('/account/')) return await handleAccountUi(rt.issuer, req, res, p, rt.i18nSupport);
         if (p.startsWith('/interaction/')) return await handleInteraction(iDeps, req, res, url);
         if (p === '/scim/v2' || p.startsWith('/scim/v2/')) return await scim.handle(req, res, url); // KA-11 SCIM 2.0 (org bearer token)
         if (p.startsWith('/api/')) return await handleApi(apiDeps, req, res, url);

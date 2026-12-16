@@ -1,0 +1,34 @@
+{
+  "schema": "kiorly.i18n.vendor-exceptions/1",
+  "programme": "KIORLY_I18N_FR_ES",
+  "workPackage": "W2-AC-KC",
+  "recordedAt": "2026-12-16",
+  "environment": "TEST only (isolated workstation realm and identity/keycloak-isolated); Keycloak cutover stays OFF",
+  "claim": "Kiorly-owned login wording exists in ar, en, fr and es (theme `kiorly`, see themes/kiorly/login/messages). Nothing else on a Keycloak page is claimed in four languages.",
+  "rule": "A string that Keycloak itself supplies is vendor-managed. Its French or Spanish text, if any, comes from the Keycloak distribution and was NOT verified here (no running instance, no vendor bundle read). Each such area is recorded below with its fallback. A string is never described as translated unless the Kiorly theme carries it.",
+  "fallback": {
+    "validated": "Keycloak resolves a message from the active locale bundle of the theme, then its parent theme (keycloak.v2), then the base English bundle. The realm default locale is ar. A key missing in fr or es therefore shows English, never a raw key. Guarded by test/i18n-keycloak.test.ts (theme parity, realm locales, held keys not loaded).",
+    "unverifiedAtRuntime": "The order above is Keycloak's documented behaviour; it was not exercised against a running Keycloak in this change (HOSTED UNVERIFIED, LOCAL_ISOLATED_RUN not repeated for languages)."
+  },
+  "kiorlyOwnedKeys": {
+    "overridesOfStockKeys": ["loginAccountTitle", "loginTitle", "doLogout", "logoutConfirmTitle", "logoutConfirmHeader", "doYes", "doNo", "invalidUserMessage", "invalidTotpMessage", "expiredCodeMessage", "pageExpiredTitle", "pageExpiredMsg1", "pageExpiredMsg2"],
+    "overridesNote": "These stock key names are the Keycloak 26 login-theme names as recalled by the author and were not checked against the 26.8.2 distribution. If a name does not exist, the override is inert (no harm) and the stock text shows.",
+    "kiorlyKeys": ["kiorlyBrand", "kiorlyLoginIntro", "kiorlyOtpTitle", "kiorlyOtpHelp", "kiorlyOtpWrong", "kiorlyOtpExpired", "kiorlyOtpLocked", "kiorlyOtpResendCooldown", "kiorlySessionInvalid", "kiorlyMfaTitle", "kiorlyMfaHelp", "kiorlySessionExpired", "kiorlyLogoutDone", "kiorlyInviteTitle", "kiorlyInviteBody", "kiorlyLegacyMoved", "kiorlyLegacyFallback", "kiorlyLanguage", "kiorlyLanguageChanged"],
+    "kiorlyKeysNote": "The stock templates do not render custom keys. They are used by the Passport-mediated phone OTP bridge and by a future template or authenticator; today only the overrides above show on stock pages.",
+    "heldNativeReview": ["kiorlyRecoveryTitle", "kiorlyRecoveryBody", "kiorlyTermsNotice", "kiorlyPrivacyNotice"],
+    "heldNote": "Recovery, terms, privacy and consent wording is tier T3. fr and es text is in themes/kiorly/login/held (not loaded by Keycloak) and the English source shows."
+  },
+  "vendorManaged": [
+    { "area": "Login forms: username, password, remember me, buttons not listed above", "owner": "Keycloak", "frEsStatus": "VENDOR_UNVERIFIED", "fallback": "locale bundle of keycloak.v2, then English" },
+    { "area": "Required actions (update password, verify email, configure authenticator, update profile)", "owner": "Keycloak", "frEsStatus": "VENDOR_UNVERIFIED", "fallback": "English" },
+    { "area": "WebAuthn / passkey registration and authentication dialogs", "owner": "Keycloak plus the browser or operating system", "frEsStatus": "VENDOR_UNVERIFIED", "fallback": "English; browser dialogs follow the OS language and are not under Kiorly control" },
+    { "area": "Error and info pages (generic error, page not found, identity provider messages)", "owner": "Keycloak", "frEsStatus": "VENDOR_UNVERIFIED", "fallback": "English" },
+    { "area": "Account console and admin console", "owner": "Keycloak", "frEsStatus": "OUT_OF_SCOPE (Passport self-service replaces the account console; the admin console is staff-only and English)", "fallback": "English" },
+    { "area": "Email templates (verification, password reset, execute actions)", "owner": "Keycloak", "frEsStatus": "OUT_OF_SCOPE (Kiorly sends no email through Keycloak; messaging is the platform hub and needs HUMAN_REVIEWED templates)", "fallback": "English" },
+    { "area": "Realm language selector widget (names of languages)", "owner": "Keycloak", "frEsStatus": "VENDOR_UNVERIFIED (Keycloak prints language names in the active language, not always as autonyms)", "fallback": "Kiorly shows its own four-autonym menu on Passport pages; the stock selector is a known deviation" }
+  ],
+  "knownDeviations": [
+    "The stock Keycloak language selector is not the Kiorly four-autonym menu and may translate language names.",
+    "Right-to-left layout for ar is Keycloak's own; Kiorly did not test it in this change."
+  ]
+}

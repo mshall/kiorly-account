@@ -15,6 +15,7 @@ COPY apps/dev-idp/package.json apps/dev-idp/
 COPY apps/passport-ui/package.json apps/passport-ui/
 COPY apps/kiorly-home/package.json apps/kiorly-home/
 COPY packages/backchannel/package.json packages/backchannel/
+COPY packages/locale/package.json packages/locale/
 COPY packages/otp-sender/package.json packages/otp-sender/
 COPY packages/workspace-context/package.json packages/workspace-context/
 # vendored tarballs referenced by file: dependencies (apps/dev-idp: @kiorly/engines) must be present before npm ci

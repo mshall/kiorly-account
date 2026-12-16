@@ -1,0 +1,11 @@
+{
+  "name": "@kiorly/locale",
+  "version": "0.1.0",
+  "type": "module",
+  "main": "src/index.ts",
+  "types": "src/index.ts",
+  "description": "Four-language (ar, en, fr, es) profile language validator, preference model, redirect safety and OTP error codes for Kiorly Passport (programme KIORLY_I18N_FR_ES, W2-AC-PASSPORT).",
+  "dependencies": {
+    "@kiorly/contracts": "file:../../vendor/kiorly-contracts-1.91.0.tgz"
+  }
+}

@@ -1,4 +1,5 @@
 import type { IncomingMessage, ServerResponse } from 'node:http';
+import { SUPPORT_OFF, selectableLangs, type Support } from '@kiorly/locale';
 import { readdirSync, statSync } from 'node:fs';
 import path from 'node:path';
 import { build } from 'esbuild';
@@ -44,12 +45,13 @@ export function passportBundle(): Promise<Bundle> {
   return cached;
 }
 
-const BOOT = `try{var l=localStorage.getItem('kx-lang')||'ar';var h=document.documentElement;h.lang=l;h.dir=l==='ar'?'rtl':'ltr';var t=localStorage.getItem('kx-theme');h.dataset.theme=t==='dark'?'dark':t==='system'?'auto':'light';}catch(e){}`;
+// the device preference record of @kiorly/locale first, then the legacy Passport key; only the four allowlisted ids ever reach the root element
+const BOOT = `try{var h=document.documentElement,l='ar',v=/^(ar|en|fr|es)$/;try{var r=JSON.parse(localStorage.getItem('kiorly.lang')||'null');if(r&&r.v===1&&v.test(r.l))l=r.l;else{var o=localStorage.getItem('kx-lang');if(v.test(o))l=o;}}catch(e){}h.lang=l;h.dir=l==='ar'?'rtl':'ltr';var t=localStorage.getItem('kx-theme');h.dataset.theme=t==='dark'?'dark':t==='system'?'auto':'light';}catch(e){}`;
 /** Own CSP for the SPA: external CSS/JS from this origin, the tiny boot script by hash (no 'unsafe-inline' for scripts), API calls to this origin only. */
 const CSP = `default-src 'self'; script-src 'self' 'sha256-${createHash('sha256').update(BOOT).digest('base64')}'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; font-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'`;
 
-export function shellHtml(issuer: string): string {
-  const cfg = JSON.stringify({ issuer, clientId: PASSPORT_CLIENT_ID, kiorlyWebUrl: 'http://localhost:5180' }).replace(/</g, '\\u003c');
+export function shellHtml(issuer: string, support: Support = SUPPORT_OFF): string {
+  const cfg = JSON.stringify({ issuer, clientId: PASSPORT_CLIENT_ID, kiorlyWebUrl: 'http://localhost:5180', i18n: { selectable: selectableLangs(support) } }).replace(/</g, '\\u003c');
   // Language/theme are applied before first paint so there is no LTR/light flash (AR default, RTL).
   return `<!doctype html><html lang="ar" dir="rtl" data-theme="light"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Kiorly Passport</title><meta name="color-scheme" content="light dark"><link rel="icon" href="/static/brand/favicon.svg" type="image/svg+xml"><link rel="icon" href="/static/brand/favicon-32.png" type="image/png" sizes="32x32"><link rel="shortcut icon" href="/favicon.ico"><link rel="apple-touch-icon" href="/static/brand/apple-touch-icon.png">
@@ -62,7 +64,7 @@ export function shellHtml(issuer: string): string {
 }
 
 /** Serves the Passport web UI under /account: the HTML shell for every client-side route plus the in-memory bundle. */
-export async function handleAccountUi(issuer: string, req: IncomingMessage, res: ServerResponse, p: string): Promise<void> {
+export async function handleAccountUi(issuer: string, req: IncomingMessage, res: ServerResponse, p: string, support: Support = SUPPORT_OFF): Promise<void> {
   if (p === '/account/backchannel-logout' && req.method === 'POST') {
     for await (const _ of req) void _; // drain; the SPA keeps no server-side state, a revoked session shows up as a 401
     return send(res, 200, { ok: true });
@@ -77,5 +79,5 @@ export async function handleAccountUi(issuer: string, req: IncomingMessage, res:
     }
   }
   if (p.startsWith('/account/assets/')) return send(res, 404, { error: 'not_found' });
-  return send(res, 200, shellHtml(issuer), { 'content-security-policy': CSP });
+  return send(res, 200, shellHtml(issuer, support), { 'content-security-policy': CSP });
 }

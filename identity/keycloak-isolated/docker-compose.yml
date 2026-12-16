@@ -8,5 +8,6 @@ services:
       KEYCLOAK_ADMIN_PASSWORD: admin-local-only
     volumes:
       - ./realm-kiorly-qualification.json:/opt/keycloak/data/import/realm-kiorly-qualification.json:ro
+      - ../keycloak/themes/kiorly:/opt/keycloak/themes/kiorly:ro
     ports:
       - "127.0.0.1:18080:8080"

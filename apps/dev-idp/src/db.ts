@@ -92,6 +92,8 @@ export async function migrate(pool: Pool, schema: string): Promise<void> {
 
     -- gap closure: optional verified e-mail (claims email, email_verified); the flag is true only after the person returns a code sent to that address
     ALTER TABLE accounts ADD COLUMN IF NOT EXISTS email text;
+    -- four-language programme (additive): the language for messages, independent of the UI language in accounts.locale; NULL follows the UI language
+    ALTER TABLE accounts ADD COLUMN IF NOT EXISTS communication_locale text;
     ALTER TABLE accounts ADD COLUMN IF NOT EXISTS email_verified boolean NOT NULL DEFAULT false;
     CREATE TABLE IF NOT EXISTS email_verifications (
       sub text PRIMARY KEY, email text NOT NULL, code_hash text NOT NULL, attempts int NOT NULL DEFAULT 0,

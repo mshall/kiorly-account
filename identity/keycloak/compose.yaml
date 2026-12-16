@@ -45,6 +45,7 @@ services:
       - "127.0.0.1:9008:9000"
     volumes:
       - ./realms:/opt/keycloak/data/import:ro
+      - ./themes/kiorly:/opt/keycloak/themes/kiorly:ro
     depends_on:
       postgres:
         condition: service_healthy

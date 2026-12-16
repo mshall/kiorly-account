@@ -1,4 +1,5 @@
 import { ulid } from 'ulid';
+import { messageLocale } from '@kiorly/locale';
 import { E164 } from '@kiorly/otp-sender';
 import type { Account } from './accounts.js';
 import type { OtpService } from './otp.js';
@@ -41,7 +42,7 @@ export class AccountLinking {
     const dup = await this.c.pool.query(`SELECT 1 FROM link_requests WHERE primary_sub=$1 AND secondary_sub=$2 AND status IN ('pending_verification','pending_review')`, [primary.sub, secondary.sub]);
     if (dup.rows[0]) throw new HttpError(409, 'request_exists');
     const id = ulid();
-    const sent = await this.otp.send({ interactionUid: `link:${id}`, phone, ip, locale: secondary.locale, name: null });
+    const sent = await this.otp.send({ interactionUid: `link:${id}`, phone, ip, locale: messageLocale(secondary), name: null });
     if (!sent.ok) throw new HttpError(sent.reason === 'send_failed' ? 502 : 429, sent.reason, sent.retryAfterSeconds ? { retry_after: sent.retryAfterSeconds } : {});
     await this.c.pool.query(`INSERT INTO link_requests (id, primary_sub, secondary_sub, secondary_phone, status) VALUES ($1,$2,$3,$4,'pending_verification')`, [id, primary.sub, secondary.sub, phone]);
     await this.c.audit.record('account.link.requested', primary.sub, { link: id, secondary: secondary.sub });
@@ -176,7 +177,7 @@ export class AccountLinking {
     await this.c.hooks.revokeSessions(s.sub);
     await this.c.events.emit('account.merged', 'Account', p.sub, { linkId: id, primarySub: p.sub, mergedSub: s.sub, change: 'merged', reversible: true, at: new Date().toISOString() });
     await this.c.audit.record('account.link.merged', reviewer.sub, { link: id, primary: p.sub, secondary: s.sub, resolution: res });
-    if (p.phone) await this.c.notifier.send(p.phone, 'account_merge_completed', p.locale, {}, { link: id });
+    if (p.phone) await this.c.notifier.send(p.phone, 'account_merge_completed', messageLocale(p), {}, { link: id });
     return this.get(id);
   }
 

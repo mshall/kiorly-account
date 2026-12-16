@@ -1,6 +1,9 @@
 import { createContext, useContext } from 'react';
+import { SUPPORT_OFF, supportFromFlags, readLocaleHint, resolveUi, safeStore, type Lang, type Support } from '@kiorly/locale';
+import { fr } from './i18n-fr';
+import { es } from './i18n-es';
 
-export type Lang = 'ar' | 'en';
+export type { Lang };
 const en = {
   appName: 'Kiorly', skip: 'Skip to content', language: 'العربية', theme: 'Theme', themeLight: 'Light', themeDark: 'Dark', themeAuto: 'System',
   tagline: 'One sign-in for every Kiorly workplace', langToggle: 'Language',
@@ -49,8 +52,24 @@ const ar: typeof en = {
   hl: { clinic: 'المواعيد والملفات والفواتير', nurse: 'الزيارات المنزلية والرعاية الميدانية', pharmacy: 'الصرف والمخزون والمبيعات', lab: 'الطلبات والنتائج والتقارير', radiology: 'الحجوزات والتصوير والتقارير', dental: 'المخططات وخطط العلاج والفواتير' },
   paneTrust: 'تسجيل دخول آمن عبر كيورلي باسبورت', byKiorly: 'من كيورلي',
 };
-export const DICT = { en, ar };
+export const DICT: Record<Lang, Dict> = { en, ar, fr, es };
 export type Dict = typeof en;
 export const LangCtx = createContext<{ lang: Lang; t: Dict }>({ lang: 'en', t: en });
 export const useT = () => useContext(LangCtx);
-export const initialLang = (): Lang => { try { const s = localStorage.getItem('kh.lang'); if (s === 'ar' || s === 'en') return s; } catch { /* ignore */ } return typeof navigator !== 'undefined' && navigator.language?.startsWith('ar') ? 'ar' : 'en'; };
+
+/**
+ * French and Spanish follow the flags platform.i18n_fr and platform.i18n_es (default OFF). This app is a static bundle, so the switch is a build value:
+ * VITE_KX_FLAG_PLATFORM_I18N_FR=true (or _ES). Anything else keeps Arabic and English only.
+ */
+const env = (typeof import.meta !== 'undefined' ? (import.meta as unknown as { env?: Record<string, string | undefined> }).env : undefined) ?? {};
+export const homeSupport = (e: Record<string, string | undefined> = env): Support =>
+  e.VITE_KX_FLAG_PLATFORM_I18N_FR === 'true' || e.VITE_KX_FLAG_PLATFORM_I18N_ES === 'true'
+    ? supportFromFlags((k) => (k === 'platform.i18n_fr' && e.VITE_KX_FLAG_PLATFORM_I18N_FR === 'true') || (k === 'platform.i18n_es' && e.VITE_KX_FLAG_PLATFORM_I18N_ES === 'true'))
+    : SUPPORT_OFF;
+
+/** The shared preference model (kiorly.lang + the legacy kh.lang, nothing saved is lost). A link such as /signin?lang=fr is this view only and is not saved. Home's own fallback stays English. */
+export const initialLang = (support: Support = homeSupport()): Lang => {
+  const store = safeStore(typeof localStorage === 'undefined' ? undefined : localStorage);
+  const url = typeof location === 'undefined' ? null : readLocaleHint(location.href, support);
+  return resolveUi(store, 'home', { url, system: typeof navigator === 'undefined' ? null : navigator.languages, market: 'en' }, support).lang;
+};

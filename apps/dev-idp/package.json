@@ -13,6 +13,7 @@
     "@kiorly/backchannel": "*",
     "@kiorly/engines": "file:../../vendor/kiorly-engines-0.26.0.tgz",
     "@kiorly/idp-provider": "*",
+    "@kiorly/locale": "*",
     "@kiorly/otp-sender": "*",
     "@simplewebauthn/browser": "^14.0.0",
     "@simplewebauthn/server": "^14.1.0",

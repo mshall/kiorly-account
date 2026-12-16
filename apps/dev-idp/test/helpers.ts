@@ -1,4 +1,5 @@
 import http from 'node:http';
+import { supportFromEnv } from '@kiorly/locale';
 import { createHash, randomBytes, randomInt } from 'node:crypto';
 import { generateSync } from 'otplib';
 import { LogChannel } from '@kiorly/otp-sender';
@@ -51,6 +52,7 @@ export async function startHarness(opts: { passkeys?: boolean; providerSso?: boo
     ...runtimeFromEnv(cfg, { PORT: String(port), ISSUER: issuer, KX_DB_SCHEMA: schema, KX_TRUST_PROXY: 'true', NODE_ENV: 'test', KX_FAKE_UPSTREAM_PORT: '0', ...(process.env.TEST_DATABASE_URL ? { DATABASE_URL: process.env.TEST_DATABASE_URL } : {}) }), // a private test database when given (never required)
     passkeysEnabled: opts.passkeys ?? true,
     providerSsoEnabled: opts.providerSso ?? true,
+    i18nSupport: supportFromEnv(opts.env ?? {}), // language rollout flags (KX_FLAG_PLATFORM_I18N_FR / _ES); absent means ar and en only
   };
   const clock = {
     offset: 0, totpOffset: 0,

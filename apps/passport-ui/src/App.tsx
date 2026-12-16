@@ -6,6 +6,8 @@ import { useI18n, type TKey } from './i18n';
 import { Link, navigate, useRoute } from './router';
 import { Loading, ToastProvider, Alert, Button, PulseLine } from './ui';
 import { safeReturn } from './util';
+import { LanguageMenu, LanguageNotices } from './lang-menu';
+import { withLocaleHint } from '@kiorly/locale';
 import { KiorlyLogo } from './brand/kiorly-logo';
 import { HomePage } from './pages/Home';
 import { SecurityPage } from './pages/Security';
@@ -40,7 +42,7 @@ function Brand({ height = 64 }: { height?: number }) {
 }
 
 function Toolbar() {
-  const { t, lang, setLang } = useI18n();
+  const { t } = useI18n();
   const [theme, setTheme] = useTheme();
   return (
     <div className="toolbar">
@@ -48,7 +50,7 @@ function Toolbar() {
       <select id="kx-theme" value={theme} onChange={(e) => setTheme(e.target.value as Theme)}>
         <option value="light">{t('theme.light')}</option><option value="dark">{t('theme.dark')}</option><option value="system">{t('theme.system')}</option>
       </select>
-      <button type="button" className="btn btn-ghost" lang={lang === 'ar' ? 'en' : 'ar'} onClick={() => setLang(lang === 'ar' ? 'en' : 'ar')}>{lang === 'ar' ? 'English' : 'العربية'}</button>
+      <LanguageMenu />
     </div>
   );
 }
@@ -82,7 +84,7 @@ function Shell({ children }: { children: ReactNode }) {
           <Link key={n.to} to={n.to} aria-current={path === n.to ? 'page' : undefined} className={path === n.to ? 'tab active' : 'tab'}>{t(n.key)}</Link>
         ))}
       </nav>
-      <main id="main" tabIndex={-1}>{children}</main>
+      <main id="main" tabIndex={-1}><LanguageNotices />{children}</main>
       <footer className="foot"><span>{t('app.devNote')}</span></footer>
     </>
   );
@@ -111,10 +113,14 @@ function Routes() {
 }
 
 export function SignInPage({ notice, auth }: { notice?: 'expired' | 'failed' | 'deleted'; auth: Auth }) {
-  const { t, lang } = useI18n();
+  const { t, lang, viewOnly } = useI18n();
   const { path, query } = useRoute();
   const invite = query.get('invite');
-  const go = () => { const ret = path === '/account/callback' || query.get('deleted') ? '/account' : safeReturn(path) + (invite ? `?invite=${encodeURIComponent(invite)}` : ''); void auth.startLogin(ret, lang); };
+  const go = () => {
+    const base = path === '/account/callback' || query.get('deleted') ? '/account' : safeReturn(path) + (invite ? `?invite=${encodeURIComponent(invite)}` : '');
+    // a shared /account?lang=fr link keeps its view language through sign-in (a hint only: the saved preference is never rewritten); the hint is one of the four allowlisted ids
+    void auth.startLogin(viewOnly ? withLocaleHint(base, viewOnly) : base, lang);
+  };
   const check = <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>;
   return (
     <div className="kx-split">
@@ -130,6 +136,7 @@ export function SignInPage({ notice, auth }: { notice?: 'expired' | 'failed' | '
       <div className="kx-split-main">
         <header className="topbar"><span className="brand-link kx-brand-narrow"><Brand /></span><Toolbar /></header>
         <main id="main" className="signin" tabIndex={-1}>
+          <LanguageNotices />
           {notice === 'deleted' ? <Alert kind="success"><strong>{t('signin.deleted.title')}</strong> {t('signin.deleted.body')}</Alert> : null}
           {notice === 'expired' ? <Alert kind="warning">{t('signin.expired')}</Alert> : null}
           {notice === 'failed' ? <Alert kind="error">{t('signin.failed')}</Alert> : null}

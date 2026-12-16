@@ -1,0 +1,7 @@
+# HELD, NEEDS_NATIVE_REVIEW (Spanish, register: usted). Recovery, terms, privacy and consent wording of the Keycloak realms is tier T3
+# (critical-keys.json, wholeSurfaceT3 "keycloak-realms"). This file is not named messages_*.properties, so Keycloak never loads it:
+# the English source is shown for these four keys until a native reviewer and counsel (terms, privacy) approve the text.
+kiorlyRecoveryTitle=Recuperar el acceso a su cuenta
+kiorlyRecoveryBody=Introduzca el número de móvil de su Kiorly Passport. Le enviaremos un código para confirmar que es usted. Nunca le pedimos su contraseña ni un número de documento de identidad nacional.
+kiorlyTermsNotice=Al iniciar sesión, usted acepta las condiciones de uso.
+kiorlyPrivacyNotice=Consulte cómo trata Kiorly sus datos en el aviso de privacidad.

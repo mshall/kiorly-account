@@ -1,4 +1,5 @@
 import type { EmailVerification } from './email.js';
+import type { Support } from '@kiorly/locale';
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import type Provider from 'oidc-provider';
 import { decodeJwt, jwtVerify, importJWK, type JWK } from 'jose';
@@ -37,7 +38,7 @@ export interface Services { guardian: Guardianship; linking: AccountLinking; org
 
 export interface ApiDeps {
   provider: Provider; pool: Pool; accounts: Accounts; dispatcher: LogoutDispatcher; passkeys: Passkeys;
-  audit: Audit; key: SigningKey; issuer: string; audience: string; passkeysEnabled: boolean;
+  audit: Audit; key: SigningKey; issuer: string; audience: string; passkeysEnabled: boolean; i18nSupport?: Support;
   suppressedSessions: Set<string>;
   cfg: IdpConfig; svc: Services; ctx: Ctx; trustProxy: boolean; now: () => number;
   stats: requestStats.ApiStats;

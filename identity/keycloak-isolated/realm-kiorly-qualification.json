@@ -1,6 +1,10 @@
 {
   "realm": "kiorly-qualification",
   "enabled": true,
+  "loginTheme": "kiorly",
+  "internationalizationEnabled": true,
+  "supportedLocales": ["ar", "en", "fr", "es"],
+  "defaultLocale": "ar",
   "clients": [
     {
       "clientId": "idp-migration-admin",

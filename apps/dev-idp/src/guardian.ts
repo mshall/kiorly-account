@@ -1,4 +1,5 @@
 import { ulid } from 'ulid';
+import { messageLocale } from '@kiorly/locale';
 import type { Account } from './accounts.js';
 import { HttpError, type Ctx } from './services.js';
 import { signAccessToken } from './tokens.js';
@@ -72,7 +73,7 @@ export class Guardianship {
     await this.c.audit.record(`guardian.link.${change}`, l.guardian_sub, { link: l.id, dependant: l.dependant_sub, reason });
     const g = await this.c.accounts.findBySub(l.guardian_sub);
     const dep = await this.c.accounts.findAnyBySub(l.dependant_sub);
-    if (g?.phone) await this.c.notifier.send(g.phone, 'guardian_link_ended', g.locale, { dependant: dep?.name ?? 'dependant', reason }, { link: l.id });
+    if (g?.phone) await this.c.notifier.send(g.phone, 'guardian_link_ended', messageLocale(g), { dependant: dep?.name ?? 'dependant', reason }, { link: l.id });
   }
 
   async createDependant(guardian: Account, body: Record<string, unknown>): Promise<{ dependant: Account; link: GuardianLink }> {
@@ -108,7 +109,7 @@ export class Guardianship {
       evidenceType: l.evidence.type, expiresAt: l.expires_at.toISOString(), effectiveAt: new Date().toISOString(),
     });
     await this.c.audit.record(`guardian.link.${change}`, l.guardian_sub, { link: l.id, dependant: l.dependant_sub, evidence: l.evidence.type });
-    if (guardian.phone) await this.c.notifier.send(guardian.phone, 'guardian_link_created', guardian.locale, { guardian: guardian.name ?? 'Guardian', dependant: dependant.name ?? 'dependant' }, { link: l.id });
+    if (guardian.phone) await this.c.notifier.send(guardian.phone, 'guardian_link_created', messageLocale(guardian), { guardian: guardian.name ?? 'Guardian', dependant: dependant.name ?? 'dependant' }, { link: l.id });
   }
 
   /** An existing guardian proposes a co-guardian by verified phone; the invitee must accept (pending until then). */

@@ -1,4 +1,5 @@
 import { readFileSync, existsSync } from 'node:fs';
+import { supportFromEnv, type Support } from '@kiorly/locale';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 import { z } from 'zod';
@@ -195,6 +196,8 @@ export interface RuntimeOptions {
   trustProxy: boolean;
   passkeysEnabled: boolean;
   providerSsoEnabled: boolean;
+  /** Language rollout (platform.i18n_fr, platform.i18n_es: KX_FLAG_PLATFORM_I18N_FR / _ES = true). Absent or OFF: Arabic and English only. */
+  i18nSupport?: Support;
   /** Port of the fake upstream IdP (KA-11); 0 = ephemeral. */
   upstreamPort: number;
   logOtp: boolean;
@@ -229,6 +232,7 @@ export function runtimeFromEnv(cfg: IdpConfig, env: NodeJS.ProcessEnv = process.
     passkeysEnabled: flagEnv !== undefined ? flagEnv === 'true' : cfg.flags['account.passkeys'] ?? false,
     // the fake hospital IdP is a local-dev convenience: a hosted (public) deployment shows it only when KX_FLAG_ACCOUNT_PROVIDER_SSO=true is set explicitly
     providerSsoEnabled: ssoEnv !== undefined ? ssoEnv === 'true' : publicMode ? false : cfg.flags['account.provider_sso'] ?? false,
+    i18nSupport: supportFromEnv(env),
     upstreamPort: Number(env.KX_FAKE_UPSTREAM_PORT ?? cfg.federation.upstreams[0]?.local.port ?? 4401),
     logOtp: true,
     host: env.HOST ?? '127.0.0.1',

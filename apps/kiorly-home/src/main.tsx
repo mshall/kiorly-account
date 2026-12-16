@@ -7,6 +7,6 @@ import './styles.css';
 // Here rather than in index.html so the inline script, whose hash is in the CSP, stays unchanged.
 const lang = initialLang();
 document.documentElement.lang = lang;
-document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
+document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr'; // ar is the only right-to-left language
 
 createRoot(document.getElementById('root')!).render(<App />);
