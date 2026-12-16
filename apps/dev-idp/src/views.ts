@@ -1,3 +1,4 @@
+import { qrSvg } from './qr.js';
 import { brandAsset } from './config.js';
 
 export type Lang = 'ar' | 'en';
@@ -217,6 +218,7 @@ input{width:100%;min-height:48px;padding:10px 14px;border:1px solid var(--kx-fie
 input:focus{outline:none;border-color:var(--kx-primary);box-shadow:0 0 0 3px var(--kx-ring)}
 button:focus-visible,a:focus-visible,select:focus-visible{outline:var(--kx-focus-width) solid var(--kx-focus);outline-offset:2px}
 .hint{font-size:.8125rem;color:var(--kx-text-subtle);margin-top:6px}
+.qr{display:flex;justify-content:center;margin:12px 0}.qr svg{max-width:100%;height:auto;border-radius:8px}
 button,.btn{display:block;width:100%;min-height:48px;margin-top:16px;padding:12px;border:1px solid transparent;border-radius:var(--kx-radius-md);font:inherit;font-weight:600;cursor:pointer;background:var(--kx-gradient);color:#fff;text-align:center;text-decoration:none;position:relative;transition:transform var(--kx-dur-fast) var(--kx-ease-standard),filter var(--kx-dur-fast),box-shadow var(--kx-dur-base)}
 button:hover:not(:disabled),.btn:hover{filter:brightness(1.07);box-shadow:0 6px 18px color-mix(in srgb,var(--kx-primary) 32%,transparent)}
 button:active:not(:disabled),.btn:active{transform:scale(.985)}
@@ -352,7 +354,7 @@ const X2 = {
     pkLogin: 'Sign in with a passkey', pkFail: 'Passkey sign-in failed. Use your phone number instead.',
     fedWith: (n: string) => `Continue with ${n}`, fedLink: 'Your provider account is not linked yet. Verify your mobile number once to link it to Kiorly Passport.',
     totpTitle: 'Two-step verification', totpSub: 'Enter the 6-digit code from your authenticator app.', totpCode: 'Authenticator code', totpGo: 'Verify',
-    totpEnrolTitle: 'Set up your authenticator', totpEnrolSub: 'Two-step verification is required for your account. Add this key to an authenticator app (for example Google Authenticator, Microsoft Authenticator or Authy), then enter the 6-digit code it shows.', totpKey: 'Setup key',
+    totpEnrolTitle: 'Set up your authenticator', totpEnrolSub: 'Two-step verification is required for your account. Scan this QR code with an authenticator app (for example Google Authenticator, Microsoft Authenticator or Authy), then enter the 6-digit code it shows.', totpKey: 'Cannot scan? Enter this setup key', totpQrAlt: 'QR code for your authenticator app', totpOpenApp: 'Using this phone? Open your authenticator app',
     totpSkip: 'Skip for now', totpOptionalSub: 'You turned on two-step verification. Enter the code to sign in with it, or skip.',
     totpErr: { wrong: (n: number) => `Incorrect code. ${n} attempt(s) left.`, locked: 'Too many wrong attempts. Try again in a few minutes.', invalid: 'Enter the 6-digit code.' },
   },
@@ -360,7 +362,7 @@ const X2 = {
     pkLogin: 'تسجيل الدخول بمفتاح مرور', pkFail: 'فشل الدخول بمفتاح المرور. استخدم رقم هاتفك.',
     fedWith: (n: string) => `المتابعة عبر ${n}`, fedLink: 'حساب مزوّد الخدمة غير مرتبط بعد. تحقق من رقم هاتفك مرة واحدة لربطه بكيورلي باسبورت.',
     totpTitle: 'التحقق بخطوتين', totpSub: 'أدخل الرمز المكوّن من 6 أرقام من تطبيق المصادقة.', totpCode: 'رمز المصادقة', totpGo: 'تحقق',
-    totpEnrolTitle: 'إعداد تطبيق المصادقة', totpEnrolSub: 'التحقق بخطوتين مطلوب لحسابك. أضف هذا المفتاح إلى تطبيق مصادقة (مثل Google Authenticator أو Microsoft Authenticator أو Authy) ثم أدخل الرمز المكوّن من 6 أرقام الذي يظهر.', totpKey: 'مفتاح الإعداد',
+    totpEnrolTitle: 'إعداد تطبيق المصادقة', totpEnrolSub: 'التحقق بخطوتين مطلوب لحسابك. امسح رمز QR بتطبيق مصادقة (مثل Google Authenticator أو Microsoft Authenticator أو Authy) ثم أدخل الرمز المكوّن من 6 أرقام الذي يظهر.', totpKey: 'تعذّر المسح؟ أدخل مفتاح الإعداد هذا', totpQrAlt: 'رمز QR لتطبيق المصادقة', totpOpenApp: 'تستخدم هذا الهاتف؟ افتح تطبيق المصادقة',
     totpSkip: 'تخطَّ الآن', totpOptionalSub: 'لقد فعّلت التحقق بخطوتين. أدخل الرمز لتسجيل الدخول به أو تخطَّ.',
     totpErr: { wrong: (n: number) => `الرمز غير صحيح. تبقّت ${n} محاولة.`, locked: 'محاولات خاطئة كثيرة. حاول بعد دقائق.', invalid: 'أدخل الرمز المكوّن من 6 أرقام.' },
   },
@@ -412,7 +414,7 @@ ${reg && ctx.audience === 'staff' ? `<div class="note" data-only="register">${es
 export function totpPage(lang: Lang, uid: string, o: { error?: string; enrol?: { secret: string; uri: string }; skippable?: boolean } = {}): string {
   const y = t2(lang);
   const head = o.enrol
-    ? `<h1>${y.totpEnrolTitle}</h1><p>${y.totpEnrolSub}</p><p>${y.totpKey}: <bdi dir="ltr" id="totp-secret"><code>${esc(o.enrol.secret)}</code></bdi></p><p class="hint"><bdi dir="ltr">${esc(o.enrol.uri)}</bdi></p>`
+    ? `<h1>${y.totpEnrolTitle}</h1><p>${y.totpEnrolSub}</p><div class="qr" id="totp-qr" role="img" aria-label="${esc(y.totpQrAlt)}">${qrSvg(o.enrol.uri)}</div><p>${y.totpKey}: <bdi dir="ltr" id="totp-secret"><code>${esc(o.enrol.secret)}</code></bdi></p><p class="hint"><a href="${esc(o.enrol.uri)}">${y.totpOpenApp}</a></p>`
     : `<h1>${y.totpTitle}</h1><p>${o.skippable ? y.totpOptionalSub : y.totpSub}</p>`;
   return page(lang, y.totpTitle, `${head}${err(o.error ?? '')}
 <form method="post" action="/interaction/${esc(uid)}/totp"><input type="hidden" name="lang" value="${lang}">

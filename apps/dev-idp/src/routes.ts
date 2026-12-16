@@ -1,3 +1,4 @@
+import { qrSvg } from './qr.js';
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import { I18N_CLIENT_HEADER, messageLocale, LANGS, SUPPORT_OFF, clientAcceptsWidened, parseCommunicationLanguage, parseProfileLanguage, profileLanguageView, selectableLangs, type Lang } from '@kiorly/locale';
 import { ORG_TYPES } from './mfa-policy.js';
@@ -407,7 +408,7 @@ export async function handleExtended(d: ApiDeps, caller: Caller, req: IncomingMe
   if (p === '/api/totp/enroll' && m === 'POST') {
     const e = await svc.totp.enrolStart(await account(d, caller));
     if (!e) throw new HttpError(409, 'already_enrolled');
-    return ok(200, { secret: e.secret, otpauth_uri: e.uri, next: 'POST /api/totp/confirm with a code' });
+    return ok(200, { secret: e.secret, otpauth_uri: e.uri, qr_svg: qrSvg(e.uri), next: 'POST /api/totp/confirm with a code' });
   }
   if (p === '/api/totp/confirm' && m === 'POST') {
     const r = await svc.totp.verify(caller.sub, String((await json(req)).code ?? ''), { confirm: true });

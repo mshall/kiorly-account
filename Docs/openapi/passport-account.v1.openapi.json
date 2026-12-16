@@ -2463,7 +2463,7 @@
     "/api/totp/enroll": {
       "post": {
         "operationId": "enrollTotp",
-        "summary": "Start TOTP enrolment (secret and otpauth URI, shown once); 409 already_enrolled",
+        "summary": "Start TOTP enrolment (secret, otpauth URI and its QR code as inline SVG, qr_svg); 409 already_enrolled",
         "tags": [
           "MFA"
         ],

@@ -6,6 +6,7 @@ import { fileURLToPath } from 'node:url';
 import { build as esbuild, transform } from 'esbuild';
 import type { SiteConfig } from './config';
 import { renderPages, robotsTxt, sitemapXml, type Assets } from './render';
+import { CATALOG } from './i18n/install-node';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 export const APP_DIR = path.resolve(here, '..');
@@ -31,9 +32,18 @@ export function pngToIco(png: Buffer): Buffer {
   return Buffer.concat([head, png]);
 }
 const hash = (b: string | Buffer) => createHash('sha256').update(b).digest('hex').slice(0, 10);
+/** Source modules (relative to src/) that ended up in a client bundle; the French and Spanish dictionaries carry only the strings those modules use. */
+const CLIENT_MODULES = new Set<string>();
 async function bundle(entry: string): Promise<string> {
-  const r = await esbuild({ entryPoints: [path.join(APP_DIR, 'src', entry)], bundle: true, minify: true, format: 'iife', target: 'es2020', write: false, legalComments: 'none' });
+  const r = await esbuild({ entryPoints: [path.join(APP_DIR, 'src', entry)], bundle: true, minify: true, format: 'iife', target: 'es2020', write: false, legalComments: 'none', metafile: true });
+  for (const f of Object.keys(r.metafile.inputs)) { const m = /(?:^|\/)src\/(.+)$/.exec(f); if (m) CLIENT_MODULES.add(m[1]!); }
   return unmarked(r.outputFiles[0]!.text);
+}
+/** The browser dictionary of one language: the catalogue entries (not held) used by a module that reached a client bundle, as `window.__KL_I18N.<lang>`. */
+function clientDictionary(lang: 'fr' | 'es'): string {
+  const d: Record<string, string> = {};
+  for (const [h, e] of Object.entries(CATALOG)) if (!e.held && e[lang] && e.src?.some((f) => CLIENT_MODULES.has(f))) d[h] = e[lang];
+  return `(window.__KL_I18N=window.__KL_I18N||{}).${lang}=${JSON.stringify(d)};`;
 }
 
 export async function buildSite(cfg: SiteConfig, outDir = path.join(APP_DIR, 'dist')): Promise<void> {
@@ -44,6 +54,9 @@ export async function buildSite(cfg: SiteConfig, outDir = path.join(APP_DIR, 'di
   const css = (await transform(sheet, { loader: 'css', minify: true, legalComments: 'none', target: ['chrome100', 'safari15', 'firefox100'] })).code;
   const js = await bundle('client.ts'); const scenesJs = await bundle('scenes.ts'); const langJs = await bundle('client-lang.ts'); const bootJs = await bundle('boot.ts'); const guidedJs = await bundle('guided-client.ts'); const calcJs = await bundle('calc-client.ts');
   const assets: Assets = { css: `/assets/site.${hash(css)}.css`, js: `/assets/site.${hash(js)}.js`, scenesJs: `/assets/scenes.${hash(scenesJs)}.js`, langJs: `/assets/lang.${hash(langJs)}.js`, bootJs: `/assets/boot.${hash(bootJs)}.js`, guidedJs: `/assets/guided.${hash(guidedJs)}.js`, calcJs: `/assets/calc.${hash(calcJs)}.js` };
+  const i18nFr = clientDictionary('fr'); const i18nEs = clientDictionary('es');
+  assets.i18nJs = { fr: `/assets/i18n.fr.${hash(i18nFr)}.js`, es: `/assets/i18n.es.${hash(i18nEs)}.js` };
+  put(assets.i18nJs.fr!.slice(1), i18nFr); put(assets.i18nJs.es!.slice(1), i18nEs);
   put(assets.css.slice(1), css); put(assets.js.slice(1), js); put(assets.scenesJs.slice(1), scenesJs); put(assets.langJs.slice(1), langJs); put(assets.bootJs.slice(1), bootJs); put(assets.guidedJs!.slice(1), guidedJs); put(assets.calcJs!.slice(1), calcJs);
   for (const f of BRAND_FILES) put(`assets/brand/${f}`, readFileSync(path.join(BRAND_DIR, f)));
   // Icons get a content hash in their name: the host serves /assets/* as immutable for a year, so a fixed name keeps an old icon in every browser that ever saw it.

@@ -1,6 +1,6 @@
 import type { L10n } from './config';
 
-const t = <T,>(ar: T, en: T): L10n<T> => ({ ar, en });
+import { t } from './i18n/t';
 
 /** Scenario calculators on the pricing page (Depth Master 09 and 12.2). Arithmetic only; the result is always labelled a scenario. */
 export const CALC = {

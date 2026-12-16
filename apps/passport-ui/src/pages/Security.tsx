@@ -60,7 +60,7 @@ function TotpCard({ onChange }: { onChange: () => void }) {
   const { t } = useI18n();
   const toast = useToast();
   const { busy, run } = useAction();
-  const [enrol, setEnrol] = useState<{ secret: string; otpauth_uri: string } | null>(null);
+  const [enrol, setEnrol] = useState<{ secret: string; otpauth_uri: string; qr_svg?: string } | null>(null);
   const [code, setCode] = useState('');
   const [confirmOff, setConfirmOff] = useState(false);
   const [err, setErr] = useState('');
@@ -85,6 +85,7 @@ function TotpCard({ onChange }: { onChange: () => void }) {
       ) : enrol ? (
         <form onSubmit={(e) => { e.preventDefault(); void confirm(); }}>
           <p>{t('totp.enrolHint')}</p>
+          {enrol.qr_svg ? <img id="totp-qr" className="qr" src={`data:image/svg+xml;charset=utf-8,${encodeURIComponent(enrol.qr_svg)}`} alt={t('totp.qrAlt')} width={220} height={220} /> : null}
           <dl className="rows">
             <div><dt>{t('totp.key')}</dt><dd><code id="totp-secret" className="secret"><Ltr>{enrol.secret}</Ltr></code></dd></div>
             <div><dt>{t('totp.uri')}</dt><dd className="break"><a href={enrol.otpauth_uri}><Ltr>{enrol.otpauth_uri}</Ltr></a></dd></div>

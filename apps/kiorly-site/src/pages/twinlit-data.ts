@@ -1,10 +1,12 @@
 /** Synthetic, labelled data for the licensed Twinlit dashboard on the digital-twin page. Every number is an example, none is a result. */
 import type { Lang } from '../config';
+import { localize } from '../i18n/t';
 
 const walk = (n: number, a: number, b: number, k: number) => Array.from({ length: n }, (_, i) => Math.round(a + (b - a) * (i / (n - 1)) + Math.sin(i * k) * Math.abs(b - a) * 0.09));
 
 type W = { ui: Record<string, string>; note: string; label: string; days: string[]; t: Record<string, string> };
-const COPY: Record<Lang, W> = {
+const DAY: Record<Lang, string> = { ar: 'يوم', en: 'Day', fr: 'Jour', es: 'Día' };
+const COPY: Record<Lang, W> = localize<W>({
   en: {
     note: 'Demo data: example figures for a made-up clinic, not results.', label: 'Illustrative clinic dashboard',
     ui: { work: 'Operations', life: 'Patients', side: 'Dashboard side', edit: 'Edit', done: 'Done', widget: 'Widget', remove: 'Remove widget', range: 'Range', live: 'Live', new: 'New', now: 'now', score: 'Score', hour: 'h', minute: 'm', chart: 'chart', asleep: 'in service', stages: 'Day shape' },
@@ -17,15 +19,15 @@ const COPY: Record<Lang, W> = {
     days: Array.from({ length: 30 }, (_, i) => `يوم ${i + 1}`),
     t: { g1: 'تشغيل العيادة', g2: 'رحلة المريض', s1: 'أرقام توضيحية', rev: 'الإيراد', last: 'الشهر الماضي', vs: 'مقارنة بالشهر الماضي', bud: 'الزيارات المحجوزة', last2: 'الطاقة', cap: 'من الطاقة', desk: 'الاستقبال', health: 'سلامة التشغيل', hl: 'مستقر', run: 'افحص', care: 'مسار الرعاية', cl: 'في الموعد غالبا', open: 'مراجعة', a: 'الغرف', b: 'الفريق', c: 'المخزون', goals: 'أهداف الربع', days: 'تبقى ٢٣ يوما', ret: 'المتابعات', tele: 'الطب عن بعد', res: 'النتائج', pay: 'التحصيل', noshow: 'الغياب', rate: 'المعدل', att: 'يحتاج انتباها', att1: 'بنود مفتوحة', att1l: 'مثال فقط', alt: 'الموافقات', alt1: 'بالانتظار', alt1l: 'مثال فقط', day: 'يوم في العيادة', ev: 'الأحداث', nt: 'التحديثات', ins: 'ملاحظة', act: 'صياغة خطة', dis: 'تجاهل', ask: 'اسأل عن اليوم…', e1: 'حجز جديد', e1s: 'مثال · متابعة', e2: 'نتيجة جاهزة', e2s: 'مثال · للمراجعة', e3: 'دفعة مستلمة', e3s: 'مثال · بطاقة', e4: 'تذكير أرسل', e4s: 'مثال · غدا', p1: 'تم حجز موعد', p1s: 'مثال · الثلاثاء', p2: 'نتيجة متاحة', p2s: 'مثال · مختبر', p3: 'وصفة جاهزة', p3s: 'مثال · صيدلية', p4: 'ملخص الزيارة', p4s: 'مثال · مشارك معك', st: 'راحة', n1: 'انخفضت زيارات المتابعة بنسبة ', n2: ' في الفرع الثاني. تذكير ', n3: ' مريضا قد يعيد نحو ', n4: ' زيارة.', n5: 'من يصله تذكير يغيب أقل بنسبة ', n6: '. تمتلئ مواعيد المساء أسرع بنسبة ', n7: '.' },
   },
-};
+});
 
 export function twinlitOptions(l: Lang): Record<string, unknown> {
-  const c = COPY[l], t = c.t, nf = l === 'ar' ? 'ar-EG' : 'en-US';
+  const c = COPY[l], t = c.t, nf = l === 'ar' ? 'ar-EG' : l === 'en' ? 'en-US' : l === 'fr' ? 'fr-FR' : 'es-ES';
   const side = (s: 'work' | 'life') => {
     const w = s === 'work';
     return {
       greeting: { title: w ? t.g1 : t.g2, sub: t.s1 },
-      kpi: { title: w ? t.rev : t.bud, value: w ? 84210 : 412, prefix: '', suffix: w ? ' ج.م' : '', decimals: 0, locale: nf, delta: w ? '+4' : '82 %', good: true, note: w ? t.vs : t.cap, series: walk(30, w ? 72000 : 300, w ? 84210 : 412, 1.3), compare: walk(30, w ? 70000 : 380, w ? 76000 : 380, 0.9), compareLabel: w ? t.last : t.last2, labels: c.days, breakdown: [[t.a, '', 't1'], [t.b, '', 'blue'], [t.c, '', 'cyan']].map(([a, , x]) => [a, '·', x]) },
+      kpi: { title: w ? t.rev : t.bud, value: w ? 84210 : 412, prefix: '', suffix: w ? (l === 'ar' ? ' ج.م' : ' EGP') : '', decimals: 0, locale: nf, delta: w ? '+4' : '82 %', good: true, note: w ? t.vs : t.cap, series: walk(30, w ? 72000 : 300, w ? 84210 : 412, 1.3), compare: walk(30, w ? 70000 : 380, w ? 76000 : 380, 0.9), compareLabel: w ? t.last : t.last2, labels: Array.from({ length: 30 }, (_, i) => `${DAY[l]} ${i + 1}`), breakdown: [[t.a, '', 't1'], [t.b, '', 'blue'], [t.c, '', 'cyan']].map(([a, , x]) => [a, '·', x]) },
       gauge: { title: w ? t.health : t.care, value: w ? 76 : 82, label: w ? t.hl : t.cl, action: t.run, stats: [[t.a, 65, '%'], [t.b, 72, '%'], [t.c, 45, '%']], status: [[t.desk, '✓'], [t.pay, '✓']] },
       rings: { title: t.goals, badge: t.days, items: [{ label: t.ret, value: 0.78, text: '78%', color: 'violet', icon: 'CalendarCheck' }, { label: t.tele, value: 0.6, text: '12/20', color: 'blue', icon: 'Stethoscope' }, { label: t.res, value: 1.07, text: '107%', color: 'cyan', icon: 'FileText' }, { label: t.pay, value: 0.4, text: '2/5', color: 't3', icon: 'Receipt' }] },
       range: { title: w ? t.noshow : t.rate, value: 3.8, unit: '%', min: 2.1, max: 5.6, decimals: 1, note: t.s1 },

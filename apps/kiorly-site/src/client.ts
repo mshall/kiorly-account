@@ -7,17 +7,30 @@ import { mountApply } from './apply-open';
 import { bindTabs } from './tabs';
 import { mountPremium } from './premium';
 import { storeLang, switchTarget } from './lang-pref';
+import { intlOf, toLang } from './i18n/locales';
 import type { FormConfig } from './lead';
 import type { CommercialPayload } from './commercial';
 
 const reduce = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-// language memory: an explicit /ar or /en page is the visitor's choice (remembered in localStorage and a cookie); the switch link keeps the page, query string and hash
-const pageLang = document.documentElement.lang === 'ar' ? 'ar' : 'en';
-storeLang(pageLang);
-const syncLangLinks = () => { for (const a of document.querySelectorAll<HTMLAnchorElement>('a.lang')) a.setAttribute('href', switchTarget(location, a.hreflang === 'ar' ? 'ar' : 'en')); };
+// language memory: only the visitor's own pick in the language menu is remembered (localStorage and a cookie); an explicit /fr/ link is for that view only.
+// Every option keeps the page, query string and hash.
+const pageLang = toLang(document.documentElement.lang);
+const syncLangLinks = () => { for (const a of document.querySelectorAll<HTMLAnchorElement>('a.lang')) a.setAttribute('href', switchTarget(location, toLang(a.hreflang))); };
 syncLangLinks(); window.addEventListener('hashchange', syncLangLinks); window.addEventListener('kx-url-change', syncLangLinks);
-for (const a of document.querySelectorAll<HTMLAnchorElement>('a.lang')) a.addEventListener('click', () => storeLang(a.hreflang === 'ar' ? 'ar' : 'en'));
+for (const a of document.querySelectorAll<HTMLAnchorElement>('a.lang')) a.addEventListener('click', () => { if (toLang(a.hreflang) !== pageLang) storeLang(toLang(a.hreflang)); });
+// the language menu (DESIGN_RULES section 5): Esc closes it and returns focus to the trigger; arrows, Home and End move between the options; a click outside closes it
+for (const menu of document.querySelectorAll<HTMLDetailsElement>('[data-lang-menu]')) {
+  const trigger = menu.querySelector<HTMLElement>('summary'); const opts = () => [...menu.querySelectorAll<HTMLAnchorElement>('a.lang')];
+  menu.addEventListener('keydown', (e) => {
+    const list = opts(); const i = list.indexOf(document.activeElement as HTMLAnchorElement);
+    if (e.key === 'Escape' && menu.open) { menu.open = false; trigger?.focus(); e.preventDefault(); }
+    else if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { if (!menu.open) { menu.open = true; } const n = e.key === 'ArrowDown' ? (i + 1) % list.length : (i <= 0 ? list.length - 1 : i - 1); list[n]?.focus(); e.preventDefault(); }
+    else if (e.key === 'Home' && i >= 0) { list[0]?.focus(); e.preventDefault(); }
+    else if (e.key === 'End' && i >= 0) { list[list.length - 1]?.focus(); e.preventDefault(); }
+  });
+  document.addEventListener('click', (e) => { if (menu.open && !menu.contains(e.target as Node)) menu.open = false; });
+}
 
 // header state and mobile menu
 const header = document.querySelector<HTMLElement>('.top');
@@ -91,16 +104,16 @@ const host = document.querySelector<HTMLElement>('[data-join]');
 let join: ReturnType<typeof mountJoinForm> | null = null;
 let commercialNow: CommercialPayload | null = null; // what the pricing section has chosen, bound to the catalogue revision it was made against
 if (host) {
-  join = mountJoinForm(host, { lang: host.dataset.lang === 'ar' ? 'ar' : 'en', env: host.dataset.env ?? '', endpoint: host.dataset.endpoint || null, defaults: defaults as unknown as FormConfig, getCommercial: () => commercialNow });
+  join = mountJoinForm(host, { lang: toLang(host.dataset.lang), env: host.dataset.env ?? '', endpoint: host.dataset.endpoint || null, defaults: defaults as unknown as FormConfig, getCommercial: () => commercialNow });
   host.dataset.ready = 'true';
 }
 // the short demo inquiry on a product page
 const demoHost = document.querySelector<HTMLElement>('[data-demo]');
-if (demoHost) { mountDemoForm(demoHost, { lang: demoHost.dataset.lang === 'ar' ? 'ar' : 'en', env: demoHost.dataset.env ?? '', endpoint: demoHost.dataset.endpoint ? `${demoHost.dataset.endpoint}` : null, providerType: demoHost.dataset.type ?? '', module: demoHost.dataset.module }); demoHost.dataset.ready = 'true'; }
+if (demoHost) { mountDemoForm(demoHost, { lang: toLang(demoHost.dataset.lang), env: demoHost.dataset.env ?? '', endpoint: demoHost.dataset.endpoint ? `${demoHost.dataset.endpoint}` : null, providerType: demoHost.dataset.type ?? '', module: demoHost.dataset.module }); demoHost.dataset.ready = 'true'; }
 // the illustrative calculator: arithmetic on what the visitor types; nothing is read or sent
 const twin = document.querySelector<HTMLFormElement>('[data-twin]');
 if (twin) {
-  const money = new Intl.NumberFormat(pageLang === 'ar' ? 'ar-EG' : 'en', { maximumFractionDigits: 0 });
+  const money = new Intl.NumberFormat(intlOf(pageLang), { maximumFractionDigits: 0 });
   const v = (n: string) => Math.max(0, Number((twin.elements.namedItem(n) as HTMLInputElement).value) || 0);
   const read = () => ({ price: v('price'), volume: v('volume'), cost: v('cost'), fixed: v('fixed'), capacity: v('capacity') });
   const after = (s: ReturnType<typeof read>, demand: number) => (s.price - s.cost) * Math.min(s.volume * demand, s.capacity) - s.fixed;
@@ -131,7 +144,7 @@ if (plansHost?.dataset.endpoint) {
   let labels: PlansLabels | null = null;
   try { labels = JSON.parse(plansHost.dataset.labels ?? 'null') as PlansLabels | null; } catch { labels = null; }
   if (labels) void mountPlans(plansHost, {
-    endpoint: plansHost.dataset.endpoint, lang: plansHost.dataset.lang === 'ar' ? 'ar' : 'en', labels, bind: bindTabs,
+    endpoint: plansHost.dataset.endpoint, lang: toLang(plansHost.dataset.lang), labels, bind: bindTabs,
     onCommercial: (c) => { commercialNow = c; },
     // the registration form always follows the product being looked at: the earlier product's module is replaced, never added to
     onProduct: (p) => {

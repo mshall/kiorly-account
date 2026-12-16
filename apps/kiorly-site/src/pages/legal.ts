@@ -9,7 +9,7 @@
 import type { Lang, L10n } from '../config';
 import { esc } from '../html';
 
-const t = <T = string>(ar: T, en: T): L10n<T> => ({ ar, en });
+import { t } from '../i18n/t';
 export interface LegalPage { slug: string; name: L10n; title: L10n; lead: L10n; /** what is true today */ facts: L10n<string[]>; /** the state of the formal document */ status: L10n; }
 
 const NOT_YET = t('النص الرسمي الكامل لم يُنشر بعد. لا نعرض هنا صياغة لم تُعتمد، وننشره في هذه الصفحة عند اعتماده.', 'The full official text is not published yet. We show no wording that has not been approved, and we will publish it on this page once it is.');

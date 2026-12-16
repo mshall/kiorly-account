@@ -4,6 +4,7 @@
  * Colours are the Kiorly palette (indigo and periwinkle chevrons, coral pulse) and the product accents; coral is used for graphics only, never for small text.
  */
 import type { Lang } from './config';
+import { tx } from './i18n/t';
 import { SURGICAL_PATH, TOOTH_PATH } from './marketing/care-icons';
 
 const C = { indigo: '#3730A3', peri: '#818CF8', coral: '#E8735E', ocean: '#0369A1', ground: '#F4F6FC', ink: '#1A1D36', muted: '#535B7B', line: '#DDE1EF', white: '#FFFFFF', teal: '#0D9488', violet: '#7C3AED', green: '#16A34A', rose: '#E11D48', amber: '#B45309' };
@@ -71,7 +72,7 @@ function frame(w: number, h: number, l: Lang, graphics: string, labels: Label[],
   }).join('');
   return `<svg class="${cls}" direction="${rtl ? 'rtl' : 'ltr'}" viewBox="0 0 ${w} ${h}" role="img" aria-labelledby="${id}-t" font-family="${font}" xmlns="http://www.w3.org/2000/svg"><title id="${id}-t">${esc(alt)}</title>${g}${tx}</svg>`;
 }
-const T = (en: string, ar: string, l: Lang) => (l === 'ar' ? ar : en);
+const T = (en: string, ar: string, l: Lang) => (l === 'ar' ? ar : tx(en, l));
 const win = (x: number, y: number, w: number, h: number, side = true) => r(x, y, w, h, 12, C.white, C.line) + r(x, y, w, 24, 12, C.ground, C.line) + r(x, y + 12, w, 12, 0, C.ground) + ln(x, y + 24, x + w, y + 24)
   + circ(x + 14, y + 12, 3.2, '#F2B8AD') + circ(x + 26, y + 12, 3.2, '#F3D79A') + circ(x + 38, y + 12, 3.2, '#B7E3C4') + (side ? r(x, y + 24, 54, h - 24, 0, C.ground) + ln(x + 54, y + 24, x + 54, y + h) : '');
 const sideIcons = (x: number, y: number, active: string, n = 5) => Array.from({ length: n }, (_, i) => r(x + 15, y + 40 + i * 30, 24, 20, 6, i === 1 ? active : '#DADFF0')).join('');

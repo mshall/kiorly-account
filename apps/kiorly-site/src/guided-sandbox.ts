@@ -9,7 +9,7 @@
 import type { L10n } from './config';
 import { TASK_JOIN, TASK_IDS, validPicks, type State, type TaskId } from './guided';
 
-const t = <T,>(ar: T, en: T): L10n<T> => ({ ar, en });
+import { t } from './i18n/t';
 
 export const SANDBOX_STORAGE_KEY = 'kiorly-try-sandbox';
 export const SANDBOX_VERSION = 1;

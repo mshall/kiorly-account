@@ -27,6 +27,7 @@ code, .secret { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; fon
 .break { overflow-wrap: anywhere; }
 .lead { color: var(--kx-text-muted); }
 .hint { color: var(--kx-text-muted); font-size: .875rem; }
+img.qr { display: block; margin: 12px auto; max-width: 100%; height: auto; border-radius: 8px; }
 .label { font-weight: 600; margin: .5rem 0 .25rem; display: block; }
 .big { font-size: 1.15rem; }
 .empty { color: var(--kx-text-muted); }

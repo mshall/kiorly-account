@@ -4,7 +4,7 @@ import { esc } from '../html';
 import { MODULES } from '../content';
 import { PRODUCTS } from './products';
 
-const t = (ar: string, en: string): L10n => ({ ar, en });
+import { t } from '../i18n/t';
 export const CONVERSION: { slug: string; name: L10n; title: L10n; lead: L10n }[] = [
   { slug: 'pricing', name: t('الأسعار', 'Pricing'), title: t('أسعار كيورلي للأعمال', 'Kiorly for Business pricing'), lead: t('الباقات والأسعار تأتي من المنصة مباشرة. ما لم يعلن سعره يظهر كذلك.', 'Plans and prices come straight from the platform. What has no announced price says so.') },
   { slug: 'join', name: t('سجّل نشاطك', 'Register a business'), title: t('سجّل نشاطك في كيورلي', 'Register your business with Kiorly'), lead: t('أخبرنا عن نشاطك. إن كان لك حساب كيورلي نربط النشاط الجديد به بعد التحقق.', 'Tell us about your business. If you already have a Kiorly account, the new business is linked to it after verification.') },

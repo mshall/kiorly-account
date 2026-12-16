@@ -5,7 +5,7 @@
 import type { L10n } from './config';
 import type { VerticalId } from './content-home';
 
-const t = <T,>(ar: T, en: T): L10n<T> => ({ ar, en });
+import { t } from './i18n/t';
 
 export interface Day { tab: string; title: string; stats: [number, string][]; listTitle: string; rows: [string, string, string][]; todoTitle: string; todos: string[]; draft: string }
 

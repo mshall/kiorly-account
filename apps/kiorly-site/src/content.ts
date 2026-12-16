@@ -6,12 +6,12 @@
 import type { L10n } from './config';
 export { CALC } from './content-calc';
 
-const t = <T,>(ar: T, en: T): L10n<T> => ({ ar, en });
+import { locAll, t } from './i18n/t';
 export const BRAND = t('كيورلي', 'Kiorly');
 
 export const NAV = {
   products: t('المنتجات', 'Products'), connected: t('مع سوق كيورلي', 'With the marketplace'), workflows: t('كيف تعمل', 'Workflows'), security: t('الأمان', 'Security'), plans: t('الباقات', 'Plans'), pricing: t('الأسعار', 'Pricing'), resources: t('المراجع', 'Resources'), account: t('حسابي', 'Account'), faq: t('أسئلة شائعة', 'FAQ'),
-  join: t('انضم إلينا', 'Join us'), signIn: t('تسجيل الدخول', 'Sign in'), menu: t('القائمة', 'Menu'), skip: t('انتقل إلى المحتوى', 'Skip to content'), language: t('English', 'العربية'), primary: t('التنقل الرئيسي', 'Main navigation'),
+  join: t('انضم إلينا', 'Join us'), signIn: t('تسجيل الدخول', 'Sign in'), menu: t('القائمة', 'Menu'), skip: t('انتقل إلى المحتوى', 'Skip to content'), languageLabel: t('اللغة', 'Language'), primary: t('التنقل الرئيسي', 'Main navigation'),
 };
 
 export const HERO = {
@@ -34,7 +34,7 @@ export interface ModuleCopy {
 }
 export const MODULES_TITLE = t('منتجات كيورلي', 'The Kiorly products');
 export const MODULES_LEAD = t('اختر ما يناسب عملك. كل منتج يعمل مستقلا، ويمكنك الجمع بينها بحساب كيورلي واحد.', 'Pick what fits your work. Every product works on its own, and they combine under one Kiorly account.');
-export const MODULES: Record<ModuleCopy['id'], L10n<ModuleCopy>> = {
+export const MODULES = locAll<ModuleCopy['id'], ModuleCopy>({
   clinic: {
     ar: { id: 'clinic', name: 'كيورلي كلينيك', tag: 'للعيادات', pitch: 'جدول المواعيد وملفات المرضى والفواتير وفريق العيادة في مكان واحد.', mock: 'واجهة جدول المواعيد في كيورلي كلينيك',
       benefits: ['جدول يومي وأسبوعي للأطباء والغرف مع تأكيد المواعيد وتذكير المرضى', 'قائمة انتظار تملأ المواعيد الفارغة عند الإلغاء', 'ملف لكل مريض: زيارات وملاحظات وتاريخ مرضي بصلاحيات حسب الدور', 'تسجيل المدفوعات وإصدار الفواتير وتصدير البيانات لمحاسب العيادة', 'مطابقة هوية المريض عند التسجيل لتفادي ملفات مكررة أو دمج شخصين بالخطأ', 'طلبات التحاليل وإحالات الأشعة من داخل زيارة المريض'],
@@ -131,7 +131,7 @@ export const MODULES: Record<ModuleCopy['id'], L10n<ModuleCopy>> = {
       connected: ['Make selected branches available on the Kiorly marketplace', 'Commission and settlement per branch', 'A gradual connection that management decides'],
       flow: ['Set up the organisation and branches', 'Invite managers and teams', 'Switch on products per branch', 'Consolidated follow-up for management'] },
   },
-};
+});
 export const MODULE_ORDER: ModuleCopy['id'][] = ['clinic', 'pharmacy', 'lab', 'nurse', 'dental', 'radiology', 'staff', 'enterprise'];
 export const MODULE_UI = {
   benefits: t('ما تحصل عليه', 'What you get'), standalone: t('نظام إدارة المنشأة فقط', 'Facility management only'), connected: t('مع استقبال حجوزات كيورلي', 'With Kiorly bookings'), flow: t('يوم عمل نموذجي', 'A typical flow'), join: t('انضم إلى هذا المنتج', 'Join for this product'),
