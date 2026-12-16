@@ -365,6 +365,11 @@ export async function createApp(o: CreateAppOptions): Promise<DevIdp> {
             throw e;
           }
         }
+        // browsers and crawlers ask for these two at the root before reading any <link>: answer with the brand files instead of a 404
+        if ((p === '/favicon.ico' || p === '/apple-touch-icon.png') && (req.method === 'GET' || req.method === 'HEAD')) {
+          res.writeHead(200, { 'content-type': p === '/favicon.ico' ? 'image/x-icon' : 'image/png', 'cache-control': 'public, max-age=300', 'x-content-type-options': 'nosniff' });
+          return void res.end(req.method === 'HEAD' ? undefined : brandBytes(p.slice(1)));
+        }
         if (p.startsWith('/static/brand/')) {
           const name = p.slice('/static/brand/'.length);
           const type = Object.prototype.hasOwnProperty.call(BRAND_FILES, name) ? BRAND_FILES[name] : undefined;

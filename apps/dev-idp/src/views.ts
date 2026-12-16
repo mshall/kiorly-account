@@ -334,7 +334,7 @@ export function page(lang: Lang, title: string, body: string, opts: PageOpts = {
   const inFlow = !!opts.back && opts.back !== 'history' && opts.back.action === 'back';
   return `<!doctype html><html lang="${lang}" dir="${lang === 'ar' ? 'rtl' : 'ltr'}" data-theme="light"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex, nofollow"><meta name="color-scheme" content="light dark"><title>${esc(title)} - ${opts.ctx?.audience === 'ops' && opts.ctx.product.includes('Kiorly Admin') || opts.ctx?.product === 'إدارة كيورلي' ? esc(opts.ctx.product) : 'Kiorly Passport'}</title><script>${THEME_BOOT}</script>
-<link rel="icon" href="/static/brand/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/static/brand/apple-touch-icon.png"><style>${css()}</style></head><body data-step="${inFlow ? 'in' : 'first'}">
+<link rel="icon" href="/static/brand/favicon.svg" type="image/svg+xml"><link rel="icon" href="/static/brand/favicon-32.png" type="image/png" sizes="32x32"><link rel="shortcut icon" href="/favicon.ico"><link rel="apple-touch-icon" href="/static/brand/apple-touch-icon.png"><style>${css()}</style></head><body data-step="${inFlow ? 'in' : 'first'}">
 ${stage}
 <div class="main"><div class="bar">${back}<div class="end">${langLink}${themeSelect}</div></div>
 <main class="center"><div class="card mode-${opts.ctx?.mode ?? 'login'}" id="${opts.ctx ? 'flow' : 'card'}">

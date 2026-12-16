@@ -54,6 +54,12 @@ describe('built site (test environment, mock leads, plans not wired)', () => {
     for (const h of ['ar', 'en', 'x-default']) expect(root).toContain(`hreflang="${h}"`);
     for (const page of ['ar/index.html', 'en/index.html']) expect(read(out, page), page).not.toContain(`/assets/${lang}`); // the home pages never redirect: no loop
   });
+  it('every page names the other language in og:locale:alternate, and the root icon files exist (Safari, iOS and crawlers ask for them by name)', () => {
+    for (const [page, alt] of [['ar/index.html', 'en_US'], ['en/index.html', 'ar_EG'], ['index.html', 'ar_EG']] as const) expect(read(out, page), page).toContain(`property="og:locale:alternate" content="${alt}"`);
+    for (const f of ['favicon.svg', 'apple-touch-icon.png', 'favicon.ico']) expect(existsSync(path.join(out, f)), f).toBe(true);
+    expect(readFileSync(path.join(out, 'apple-touch-icon.png')).subarray(1, 4).toString()).toBe('PNG');
+    expect(readFileSync(path.join(out, 'favicon.svg'), 'utf8')).toContain('<svg');
+  });
   it('each language page has its own canonical, og:url and og:locale', () => {
     expect(read(out, 'ar/index.html')).toContain('property="og:url" content="https://site.example/ar/"'); expect(read(out, 'ar/index.html')).toContain('property="og:locale" content="ar_EG"');
     expect(read(out, 'en/index.html')).toContain('property="og:url" content="https://site.example/en/"'); expect(read(out, 'en/index.html')).toContain('property="og:locale" content="en_US"');
