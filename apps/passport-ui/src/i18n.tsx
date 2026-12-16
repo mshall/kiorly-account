@@ -1,6 +1,14 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import {
+  AUTONYMS, SUPPORT_OFF, chooseLanguage, clearOnSignOut, dirOfLang, readLocaleHint, reconcileAtSignIn, resolveConflict, resolveUi, safeStore, selectableLangs,
+  type KeyValueStore, type Lang, type ReconcileOutcome, type Support,
+} from '@kiorly/locale';
+import { fr } from './i18n/fr/index';
+import { es } from './i18n/es/index';
+import { enExtra, arExtra } from './i18n/extra';
 
-export type Lang = 'ar' | 'en';
+/** The four UI languages (contract 1.91.0). fr and es are hidden behind the flags platform.i18n_fr and platform.i18n_es (default OFF). */
+export type { Lang };
 
 /**
  * Copy keys whose wording needs legal / clinical review before launch (CLAUDE.md "stop and ask a human"; Docs/NEEDS_HUMAN.md #8, #13, #19).
@@ -36,7 +44,7 @@ const en = {
 
   // home
   'home.title': 'Your account', 'home.hello': 'Hello, {name}', 'home.helloAnon': 'Welcome',
-  'home.profile': 'Profile', 'home.name': 'Name', 'home.nameHint': 'Shown to doctors and clinics you book with.', 'home.language': 'Language', 'home.langAr': 'Arabic', 'home.langEn': 'English',
+  'home.profile': 'Profile', 'home.name': 'Name', 'home.nameHint': 'Shown to doctors and clinics you book with.', 'home.language': 'Language', 'home.langAr': 'العربية', 'home.langEn': 'English',
   'home.saved': 'Saved.', 'home.phone': 'Mobile number', 'home.verified': 'Verified', 'home.unverified': 'Not verified',
   'home.phoneHint': 'Your number is how you sign in. To merge a second number, use Linked accounts.', 'home.roles': 'Roles',
   'home.rolesHint': 'Role hints only. Each product decides what you may do.', 'home.attention': 'Needs your attention', 'home.allClear': 'Nothing needs your attention.',
@@ -162,7 +170,7 @@ const en = {
   'err.unknown': 'Something went wrong. Please try again.', 'err.network': 'Could not reach Kiorly Passport. Check your connection.', 'err.401': 'Your session ended. Please sign in again.',
   'err.feature_disabled': 'This feature is temporarily unavailable.', 'err.step_up_required': 'Extra verification is needed.',
   'err.invalid_email': 'Enter a valid e-mail address.', 'err.email_code_resend_too_soon': 'A code was sent a moment ago. Wait a minute before asking for another.', 'err.email_in_use': 'This e-mail address is already verified on another account.', 'err.no_pending_email_verification': 'There is no code waiting. Ask for a new one.', 'err.too_many_attempts': 'Too many wrong codes. Ask for a new code later.', 'err.invalid_code': 'That code is not right.',
-  'err.invalid_name': 'Enter a name up to 80 characters.', 'err.invalid_locale': 'Choose Arabic or English.', 'err.invalid_dob': 'Enter a valid date of birth.', 'err.dob_in_future': 'Date of birth cannot be in the future.',
+  'err.invalid_name': 'Enter a name up to 80 characters.', 'err.invalid_locale': 'Choose Arabic, English, French or Spanish.', 'err.invalid_dob': 'Enter a valid date of birth.', 'err.dob_in_future': 'Date of birth cannot be in the future.',
   'err.already_adult': 'This person is already an adult and manages their own Passport.', 'err.invalid_evidence_type': 'Choose an evidence type.', 'err.invalid_evidence_reference': 'Enter a document reference, not a national ID number.',
   'err.evidence_reference_required': 'This evidence type needs a document reference.', 'err.invalid_relationship': 'Choose your relationship.', 'err.guardian_must_be_verified_adult_account': 'Only a verified adult account can be a guardian.',
   'err.too_many_dependants': 'You reached the maximum number of dependants.', 'err.link_not_found': 'We could not find that request.', 'err.no_active_guardian_link': 'You are not an active guardian for this person.',
@@ -512,7 +520,7 @@ const ar: Record<Key, string> = {
   'err.unknown': 'حدث خطأ ما. حاول مرة أخرى.', 'err.network': 'تعذّر الاتصال بكيورلي باسبورت. تحقق من اتصالك.', 'err.401': 'انتهت جلستك. سجّل الدخول مرة أخرى.',
   'err.feature_disabled': 'هذه الميزة غير متاحة مؤقتًا.', 'err.step_up_required': 'مطلوب تحقق إضافي.',
   'err.invalid_email': 'أدخل عنوان بريد إلكتروني صحيحًا.', 'err.email_code_resend_too_soon': 'أُرسل رمز قبل لحظات. انتظر دقيقة قبل طلب رمز آخر.', 'err.email_in_use': 'عنوان البريد هذا موثّق بالفعل على حساب آخر.', 'err.no_pending_email_verification': 'لا يوجد رمز بانتظارك. اطلب رمزًا جديدًا.', 'err.too_many_attempts': 'محاولات خاطئة كثيرة. اطلب رمزًا جديدًا لاحقًا.', 'err.invalid_code': 'هذا الرمز غير صحيح.',
-  'err.invalid_name': 'أدخل اسمًا لا يزيد عن 80 حرفًا.', 'err.invalid_locale': 'اختر العربية أو الإنجليزية.', 'err.invalid_dob': 'أدخل تاريخ ميلاد صحيحًا.', 'err.dob_in_future': 'لا يمكن أن يكون تاريخ الميلاد في المستقبل.',
+  'err.invalid_name': 'أدخل اسمًا لا يزيد عن 80 حرفًا.', 'err.invalid_locale': 'اختر العربية أو الإنجليزية أو الفرنسية أو الإسبانية.', 'err.invalid_dob': 'أدخل تاريخ ميلاد صحيحًا.', 'err.dob_in_future': 'لا يمكن أن يكون تاريخ الميلاد في المستقبل.',
   'err.already_adult': 'هذا الشخص بالغ بالفعل ويدير كيورلي باسبورت الخاص به.', 'err.invalid_evidence_type': 'اختر نوع الإثبات.', 'err.invalid_evidence_reference': 'أدخل مرجع مستند وليس رقمًا قوميًا.',
   'err.evidence_reference_required': 'نوع الإثبات هذا يحتاج مرجع مستند.', 'err.invalid_relationship': 'اختر صلة القرابة.', 'err.guardian_must_be_verified_adult_account': 'يمكن لحساب بالغ موثّق فقط أن يكون وصيًا.',
   'err.too_many_dependants': 'وصلت إلى الحد الأقصى لعدد المُعالين.', 'err.link_not_found': 'لم نجد هذا الطلب.', 'err.no_active_guardian_link': 'لست وصيًا نشطًا على هذا الشخص.',
@@ -720,44 +728,112 @@ const ar: Record<Key, string> = {
   'err.only_proposer_can_withdraw': 'من اقترحه فقط يمكنه سحبه.',
 };
 
-export const clientName = (lang: Lang, id: string): string => { const k = `client.${id}`; const v = (DICTS[lang] as Record<string, string>)[k]; return v ?? id; };
-
-export const DICTS = { en, ar } as const;
+export const DICTS = { en: { ...en, ...enExtra } as Record<string, string>, ar: { ...ar, ...arExtra } as Record<string, string>, fr, es } as const;
 export type TKey = Key;
 export type Vars = Record<string, string | number>;
 
+/** Approved fallback order per language (contract): fr and es show the English source (then Arabic) for any key that is held or missing. */
+const FALLBACK: Record<Lang, readonly Lang[]> = { ar: ['en'], en: ['ar'], fr: ['en', 'ar'], es: ['en', 'ar'] };
+const dictOf = (l: Lang): Record<string, string> => DICTS[l];
+
+export const clientName = (lang: Lang, id: string): string => { const k = `client.${id}`; return dictOf(lang)[k] ?? dictOf('en')[k] ?? id; };
+
+/** The language the text for this key is actually shown in: the requested one, or the approved source it fell back to (held critical copy, a missing key). */
+export function textLang(lang: Lang, key: string): Lang | null {
+  if (dictOf(lang)[key] !== undefined) return lang;
+  for (const f of FALLBACK[lang]) if (dictOf(f)[key] !== undefined) return f;
+  return null;
+}
+
 export function translate(lang: Lang, key: string, vars?: Vars): string {
-  const d = DICTS[lang] as Record<string, string>;
-  let s = d[key] ?? (DICTS.en as Record<string, string>)[key] ?? key;
+  const from = textLang(lang, key);
+  let s = from ? dictOf(from)[key]! : key;
   if (vars) for (const [k, v] of Object.entries(vars)) s = s.split(`{${k}}`).join(String(v));
   return s;
 }
 
 /** Maps an API error code (HTTP body `error`) to a localized message; unknown codes fall back to a generic message. */
 export function errorMessage(lang: Lang, code: string | undefined, status?: number): string {
-  if (code && (DICTS.en as Record<string, string>)[`err.${code}`]) return translate(lang, `err.${code}`);
+  if (code && dictOf('en')[`err.${code}`]) return translate(lang, `err.${code}`);
   if (status === 401) return translate(lang, 'err.401');
   return translate(lang, 'err.unknown');
 }
 
-interface I18nValue { lang: Lang; dir: 'rtl' | 'ltr'; t: (key: TKey | (string & {}), vars?: Vars) => string; setLang: (l: Lang) => void; err: (code?: string, status?: number) => string }
+export interface I18nValue {
+  lang: Lang; dir: 'rtl' | 'ltr'; t: (key: TKey | (string & {}), vars?: Vars) => string; err: (code?: string, status?: number) => string;
+  /** An explicit user choice (menu or settings): the only call that writes a preference. Never navigates, resends or replays anything. */
+  setLang: (l: Lang, opts?: { persist?: boolean }) => void;
+  /** Languages the menu offers (ar and en always; fr and es only when their flag is ON). */
+  selectable: Lang[]; support: Support;
+  setSupport: (s: Support) => void;
+  /** A shared link opened this view in another language: the view only, the saved preference is untouched. */
+  viewOnly: Lang | null;
+  /** Polite live-region text for the last explicit change, in the new language. */
+  announcement: string;
+  /** The account-language conflict after sign-in (a deliberate guest choice that differs from the saved language). */
+  conflict: { account: Lang; guest: Lang } | null;
+  /** Called once the signed-in account is known. Applies the guest-choice rule. Returns what to write to the profile, if anything. */
+  adoptAccount: (accountLocale: string | null | undefined) => ReconcileOutcome;
+  settleConflict: (take: 'account' | 'guest') => Lang | null;
+  /** Where setLang persists the choice for a signed-in person (set by AppProvider). */
+  bindPersist: (fn: ((l: Lang) => void) | null) => void;
+  /** Sign-out on a possibly shared device. */
+  clearForSignOut: () => void;
+}
 const Ctx = createContext<I18nValue | null>(null);
 
-function initialLang(): Lang {
-  try { const v = localStorage.getItem('kx-lang'); if (v === 'ar' || v === 'en') return v; } catch { /* storage unavailable */ }
-  return 'ar';
-}
+const browserStore = (): KeyValueStore => safeStore(typeof localStorage === 'undefined' ? undefined : localStorage);
 
-export function I18nProvider({ children, initial }: { children: ReactNode; initial?: Lang }) {
-  const [lang, setLangState] = useState<Lang>(initial ?? initialLang());
-  const dir = lang === 'ar' ? 'rtl' : 'ltr';
+export function I18nProvider({ children, initial, support: supportProp, store: storeProp }: { children: ReactNode; initial?: Lang; support?: Support; store?: KeyValueStore }) {
+  const store = useMemo(() => storeProp ?? browserStore(), [storeProp]);
+  const [support, setSupport] = useState<Support>(supportProp ?? SUPPORT_OFF);
+  const [signedIn, setSignedIn] = useState(false);
+  const [announcement, setAnnouncement] = useState('');
+  const [conflict, setConflict] = useState<{ account: Lang; guest: Lang } | null>(null);
+  const persist = useRef<((l: Lang) => void) | null>(null);
+  const urlHint = useMemo<Lang | null>(() => (typeof location === 'undefined' ? null : readLocaleHint(location.href, supportProp ?? SUPPORT_OFF)), [supportProp]);
+  const [lang, setLangState] = useState<Lang>(() => initial ?? resolveUi(store, 'passport', { url: urlHint, system: typeof navigator === 'undefined' ? null : navigator.languages }, supportProp ?? SUPPORT_OFF).lang);
+  const [viewOnly, setViewOnly] = useState<Lang | null>(initial ? null : urlHint);
+  const dir = dirOfLang(lang);
   useEffect(() => { document.documentElement.lang = lang; document.documentElement.dir = dir; }, [lang, dir]);
-  const setLang = useCallback((l: Lang) => { setLangState(l); try { localStorage.setItem('kx-lang', l); } catch { /* ignore */ } }, []);
+  // a language that was selectable and is switched off later (flag turned OFF) is left at once: the view resolves again through the order
+  useEffect(() => {
+    if (support[lang]?.selectable === true) return;
+    setLangState(resolveUi(store, 'passport', { system: typeof navigator === 'undefined' ? null : navigator.languages }, support).lang);
+  }, [support, lang, store]);
+
+  const setLang = useCallback((l: Lang, opts?: { persist?: boolean }) => {
+    const r = chooseLanguage(store, 'passport', l, support, signedIn);
+    if (!r.ok || !r.lang) return;
+    setLangState(r.lang); setViewOnly(null);
+    setAnnouncement(translate(r.lang, 'lang.selected', { name: AUTONYMS[r.lang] }));
+    if (r.persistToAccount && opts?.persist !== false) persist.current?.(r.lang);
+  }, [store, support, signedIn]);
+
+  const adoptAccount = useCallback((accountLocale: string | null | undefined): ReconcileOutcome => {
+    setSignedIn(true);
+    const out = reconcileAtSignIn(store, 'passport', accountLocale, support);
+    if (urlHint) return { kind: 'account', ui: urlHint, writeAccount: false, notice: null }; // a shared link controls this view only
+    setLangState(out.ui);
+    if (out.kind === 'guest-conflict') setConflict(out.notice);
+    return out;
+  }, [store, support, urlHint]);
+  const settleConflict = useCallback((take: 'account' | 'guest'): Lang | null => {
+    if (!conflict) return null;
+    const r = resolveConflict(store, 'passport', conflict, take);
+    setConflict(null); setLangState(r.ui);
+    if (r.writeAccount) persist.current?.(r.ui);
+    return r.ui;
+  }, [store, conflict]);
+  const clearForSignOut = useCallback(() => { clearOnSignOut(store, 'passport'); setSignedIn(false); setConflict(null); }, [store]);
+
   const value = useMemo<I18nValue>(() => ({
-    lang, dir, setLang,
+    lang, dir, setLang, selectable: selectableLangs(support), support, setSupport, viewOnly, announcement, conflict, adoptAccount, settleConflict,
+    bindPersist: (fn) => { persist.current = fn; },
+    clearForSignOut,
     t: (k, v) => translate(lang, k, v),
     err: (code, status) => errorMessage(lang, code, status),
-  }), [lang, dir, setLang]);
+  }), [lang, dir, setLang, support, viewOnly, announcement, conflict, adoptAccount, settleConflict, clearForSignOut]);
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }
 

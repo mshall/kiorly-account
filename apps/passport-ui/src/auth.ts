@@ -1,6 +1,7 @@
 import { randomString, sha256b64u } from './util';
+import { LANGS, type Lang } from '@kiorly/locale';
 
-export interface AuthConfig { issuer: string; clientId: string; kiorlyWebUrl?: string }
+export interface AuthConfig { issuer: string; clientId: string; kiorlyWebUrl?: string; /** languages the server has switched on (fr and es follow their flags, default OFF) */ i18n?: { selectable?: string[] } }
 export interface AuthLike {
   token(): string | null;
   refresh(): Promise<boolean>;
@@ -45,12 +46,12 @@ export class Auth implements AuthLike {
   clear() { for (const k of Object.values(K)) this.del(k); }
   expired() { this.clear(); }
 
-  async startLogin(returnTo: string, lang: 'ar' | 'en', extra: Record<string, string> = {}): Promise<void> {
+  async startLogin(returnTo: string, lang: Lang, extra: Record<string, string> = {}): Promise<void> {
     const verifier = randomString(48); const state = randomString(16);
     this.set(K.txn, JSON.stringify({ verifier, state, returnTo }));
     const q = new URLSearchParams({
       client_id: this.cfg.clientId, redirect_uri: this.redirectUri, response_type: 'code', scope: SCOPE, state,
-      code_challenge: await sha256b64u(verifier), code_challenge_method: 'S256', ui_locales: lang, ...extra,
+      code_challenge: await sha256b64u(verifier), code_challenge_method: 'S256', ui_locales: (LANGS as readonly string[]).includes(lang) ? lang : 'ar', ...extra,
     });
     this.nav.assign(`${this.cfg.issuer}/auth?${q}`);
   }
@@ -92,12 +93,13 @@ export class Auth implements AuthLike {
     } catch { return false; }
   }
 
-  logoutUrl(): string {
+  logoutUrl(lang?: Lang): string {
     const q = new URLSearchParams({ client_id: this.cfg.clientId, post_logout_redirect_uri: `${this.nav.origin}/account` });
+    if (lang && (LANGS as readonly string[]).includes(lang)) q.set('ui_locales', lang); // a hint for the logout page only; never a redirect target
     const idt = this.get(K.idt); if (idt) q.set('id_token_hint', idt);
     return `${this.cfg.issuer}/session/end?${q}`;
   }
-  signOut() { const url = this.logoutUrl(); this.clear(); this.nav.assign(url); }
+  signOut(lang?: Lang) { const url = this.logoutUrl(lang); this.clear(); this.nav.assign(url); }
 }
 
 function safeStorage(): Storage | undefined { try { return typeof sessionStorage === 'undefined' ? undefined : sessionStorage; } catch { return undefined; } }

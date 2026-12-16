@@ -2,14 +2,16 @@ import { useState } from 'react';
 import { useApp } from '../app-context';
 import { useI18n, type TKey } from '../i18n';
 import { Link } from '../router';
+import { AUTONYMS, dirOfLang, type Lang } from '@kiorly/locale';
 import { Alert, Async, Badge, Button, Card, Field, Ltr, useAction, useAsync, useToast } from '../ui';
 
 export function HomePage() {
   const { api, account, reloadAccount, meta, cfg } = useApp();
-  const { t, setLang } = useI18n();
+  const { t, lang, setLang, selectable } = useI18n();
   const toast = useToast();
   const [name, setName] = useState(account.name ?? '');
-  const [locale, setLocale] = useState<'ar' | 'en'>(account.locale);
+  const [locale, setLocale] = useState<Lang>(lang);
+  const [comm, setComm] = useState<Lang | ''>(account.communication_locale ?? '');
   const { busy, run } = useAction();
   const isOps = account.roles.some((r) => r === 'ops_admin' || r === 'super_admin');
 
@@ -24,7 +26,8 @@ export function HomePage() {
     return { sessions: sessions.length, passkeys: passkeys.length, guardian: deps.filter((d) => d.status === 'pending').length, org: invites.length, review: review.length };
   }, [account.sub]);
 
-  const save = () => run(() => api.updateProfile({ name: name.trim(), locale }), async () => { await reloadAccount(); setLang(locale); toast.ok(t('home.saved')); });
+  // the UI language and the language for messages are saved together but are independent values; the UI language is applied (and kept on the device) after the profile save
+  const save = () => run(() => api.updateProfile({ name: name.trim(), locale, communication_locale: comm === '' ? null : comm }), async () => { await reloadAccount(); setLang(locale, { persist: false }); toast.ok(t('home.saved')); });
 
   const attention: Array<{ key: string; to: string; text: string }> = [];
   const s = summary.data;
@@ -40,8 +43,14 @@ export function HomePage() {
           <form onSubmit={(e) => { e.preventDefault(); void save(); }}>
             <Field label={t('home.name')} hint={t('home.nameHint')}>{(p) => <input {...p} name="name" autoComplete="name" maxLength={80} value={name} onChange={(e) => setName(e.target.value)} />}</Field>
             <Field label={t('home.language')}>{(p) => (
-              <select {...p} name="locale" value={locale} onChange={(e) => setLocale(e.target.value as 'ar' | 'en')}>
-                <option value="ar">{t('home.langAr')}</option><option value="en">{t('home.langEn')}</option>
+              <select {...p} name="locale" value={locale} onChange={(e) => setLocale(e.target.value as Lang)}>
+                {selectable.map((l) => <option key={l} value={l} lang={l} dir={dirOfLang(l)}>{AUTONYMS[l]}</option>)}
+              </select>
+            )}</Field>
+            <Field label={t('home.comm')} hint={t('home.commHint')}>{(p) => (
+              <select {...p} name="communication_locale" value={comm} onChange={(e) => setComm(e.target.value as Lang | '')}>
+                <option value="">{t('home.commSame')}</option>
+                {selectable.map((l) => <option key={l} value={l} lang={l} dir={dirOfLang(l)}>{AUTONYMS[l]}</option>)}
               </select>
             )}</Field>
             <Button type="submit" busy={busy}>{t('app.save')}</Button>

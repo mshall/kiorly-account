@@ -1,4 +1,5 @@
 import type { IncomingMessage, ServerResponse } from 'node:http';
+import { SUPPORT_OFF, type Support } from '@kiorly/locale';
 import type Provider from 'oidc-provider';
 import type { RegistrationResponseJSON, AuthenticationResponseJSON } from '@simplewebauthn/server';
 import type { Account, Accounts } from './accounts.js';
@@ -18,7 +19,7 @@ import { clearStates, delState, getState, setState } from './istate.js';
 
 export interface InteractionDeps {
   provider: Provider; accounts: Accounts; otp: OtpService; passkeys: Passkeys; audit: Audit;
-  passkeysEnabled: boolean; trustProxy: boolean;
+  passkeysEnabled: boolean; trustProxy: boolean; i18nSupport?: Support;
   pool: Pool; cfg: IdpConfig; totp: Totp; mfaPolicy: MfaPolicy; federation: Federation;
 }
 

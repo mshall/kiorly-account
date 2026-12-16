@@ -1,7 +1,9 @@
 import type { Lang } from './i18n';
+import { safeRedirectTarget } from '@kiorly/locale';
 
 const TZ = 'Africa/Cairo';
-const locale = (l: Lang) => (l === 'ar' ? 'ar-EG' : 'en-GB');
+const LOCALE_OF: Record<Lang, string> = { ar: 'ar-EG', en: 'en-GB', fr: 'fr', es: 'es' };
+const locale = (l: Lang) => LOCALE_OF[l];
 
 export function fmtDate(v: string | number | Date | null | undefined, lang: Lang, withTime = false): string {
   if (v === null || v === undefined || v === '') return '';
@@ -33,8 +35,8 @@ export function describeDevice(ua: string | null | undefined): string | null {
 
 /** Only same-origin paths under /account may be used as a post-login or post-step-up return target (no open redirect). */
 export function safeReturn(p: string | null | undefined): string {
-  if (!p || !p.startsWith('/account') || p.startsWith('//') || p.includes('\\') || p.includes('://')) return '/account';
-  return p;
+  if (!p || !p.startsWith('/account')) return '/account';
+  return safeRedirectTarget(p, { origin: 'https://same-origin.invalid' }) ?? '/account';
 }
 
 export const NATIONAL_ID_LIKE = /^\d{14}$/;

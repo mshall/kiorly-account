@@ -1,4 +1,5 @@
 import { ENV, IDP_BASE, CLIENT_ID, SCOPE } from './env';
+import type { Lang } from '@kiorly/locale';
 import type { ApiWorkspace } from './core';
 
 /**
@@ -20,7 +21,7 @@ const sha256 = async (s: string) => b64u(new Uint8Array(await crypto.subtle.dige
 export const token = (): string | null => { const t = get(K.at); return t && Number(get(K.exp) ?? 0) - 15_000 > Date.now() ? t : null; };
 export const hasSession = (): boolean => !!token();
 
-export async function startLogin(o: { to?: string | null; lang: 'ar' | 'en'; loginHint?: string; prompt?: 'login' }): Promise<void> {
+export async function startLogin(o: { to?: string | null; lang: Lang; loginHint?: string; prompt?: 'login' }): Promise<void> {
   const verifier = rand(48); const state = rand(16);
   set(K.txn, JSON.stringify({ verifier, state, to: o.to ?? null }));
   const q = new URLSearchParams({

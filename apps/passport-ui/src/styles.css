@@ -272,3 +272,11 @@ input:hover:not(:focus), select:hover:not(:focus), textarea:hover:not(:focus) { 
 }
 .grid.home > .card:has([role="alert"]) { animation: none; }
 @keyframes kc-in { from { transform: translateY(22px) scale(.955); } }
+
+/* Language menu (four autonyms, no flags). Logical properties only, so it flips with the direction. */
+.lm { position: relative; display: inline-flex; }
+.lm-btn { display: inline-flex; align-items: center; gap: .5rem; min-height: 44px; min-width: 44px; }
+.lm-list { position: absolute; inset-block-start: calc(100% + .25rem); inset-inline-end: 0; z-index: 30; display: flex; flex-direction: column; min-width: 11rem; padding: .25rem; background: var(--kx-surface); border: 1px solid var(--kx-border); border-radius: 12px; box-shadow: 0 8px 24px rgba(0, 0, 0, .12); }
+.lm-item { display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-height: 44px; padding-inline: .875rem; border: 0; border-radius: 8px; background: transparent; color: inherit; font: inherit; text-align: start; cursor: pointer; }
+.lm-item:hover, .lm-item:focus-visible { background: var(--kx-info-soft); }
+.lm-item:focus-visible, .lm-btn:focus-visible { outline: 2px solid var(--kx-focus, currentColor); outline-offset: 2px; }

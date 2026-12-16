@@ -1,9 +1,13 @@
 /**
- * AR/EN user-facing OTP error copy for Keycloak / Passport-mediated phone OTP (FINAL-GAP-08).
+ * AR/EN/FR/ES user-facing OTP error copy for Keycloak / Passport-mediated phone OTP (FINAL-GAP-08).
  * Never includes the OTP value.
  */
 
-export type OtpErrorLocale = 'ar' | 'en';
+import { FR } from './i18n-errors.fr.js';
+import { ES } from './i18n-errors.es.js';
+
+/** The four languages of the contract. The code is the stable semantic key; the text is display only and never carries the OTP. */
+export type OtpErrorLocale = 'ar' | 'en' | 'fr' | 'es';
 
 export type OtpErrorCode =
   | 'invalid_phone'
@@ -55,12 +59,16 @@ const AR: Record<OtpErrorCode, string | ((n: number) => string)> = {
   already_used: 'تم استخدام هذا الرمز بالفعل. اطلب رمزًا جديدًا.',
 };
 
+export const OTP_ERROR_CODES: readonly OtpErrorCode[] = Object.keys(EN) as OtpErrorCode[];
+const TABLES: Record<OtpErrorLocale, Record<OtpErrorCode, string | ((n: number) => string)>> = { ar: AR, en: EN, fr: FR, es: ES };
+
+/** Unknown locale or code never throws: an unknown locale reads English, an unknown code reads the generic send failure. */
 export function otpErrorMessage(
   locale: OtpErrorLocale,
   code: OtpErrorCode,
   attemptsLeft?: number,
 ): string {
-  const table = locale === 'ar' ? AR : EN;
-  const v = table[code];
+  const table = Object.hasOwn(TABLES, locale) ? TABLES[locale] : EN;
+  const v = table[code] ?? table.send_failed;
   return typeof v === 'function' ? v(attemptsLeft ?? 0) : v;
 }

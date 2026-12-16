@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { startRegistration, browserSupportsWebAuthn } from '@simplewebauthn/browser';
 import { useApp } from '../app-context';
-import { useI18n, translate, clientName } from '../i18n';
+import { useI18n, translate, clientName, type Lang } from '../i18n';
 import { ApiError, type Passkey, type SecurityEvent } from '../api';
 import { Alert, Async, Badge, Button, Card, ConfirmDialog, Empty, ErrorState, Field, Ltr, useAction, useAsync, useToast } from '../ui';
 import { describeDevice, fmtDate } from '../util';
@@ -132,7 +132,7 @@ function SessionsCard({ onChange }: { onChange: () => void }) {
   );
 }
 
-export function eventLabel(lang: 'ar' | 'en', e: SecurityEvent): string {
+export function eventLabel(lang: Lang, e: SecurityEvent): string {
   const k = `ev.${e.type}`;
   const base = translate(lang, k) === k ? e.type : translate(lang, k);
   return e.data.client ? `${base} (${translate(lang, 'ev.via', { client: clientName(lang, e.data.client) })})` : base;

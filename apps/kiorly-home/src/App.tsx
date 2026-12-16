@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent, type KeyboardEvent, type ReactNode } from 'react';
-import { DICT, LangCtx, initialLang, useT, type Lang } from './i18n';
+import { DICT, LangCtx, homeSupport, initialLang, useT, type Lang } from './i18n';
+import { AUTONYMS, chooseLanguage, dirOfLang, safeStore, selectableLangs } from '@kiorly/locale';
 import { CARD_KEYS, DEFAULT_THEME, PRODUCTS, THEME_KEY, initialTile, needsOrg, parseMethod, parseTheme, parseTo, productEntryUrl, signupUrl, toCards, workspaceHint, type Card, type CardKey, type SignInMethod, type Theme } from './core';
 import { fetchWorkspaces, handleCallback, hasSession, signOut, startLogin } from './oidc';
 import { handoffLogin } from './handoff';
@@ -60,19 +61,20 @@ function ThemeControl({ theme, setTheme }: { theme: Theme; setTheme: (t: Theme) 
 
 /** Language: ONE compact control. A globe button with the current code opens a small menu with العربية and English (current marked with a check).
  *  Menu-button pattern: aria-haspopup/expanded, role=menu + menuitemradio, arrows/Home/End move, Esc / outside click / Tab close, focus returns to the button; anchored to the trailing edge so it flips in RTL. */
-const LANG_ITEMS: Array<{ code: Lang; name: string; short: string }> = [{ code: 'ar', name: 'العربية', short: 'AR' }, { code: 'en', name: 'English', short: 'EN' }];
+const SHORT: Record<Lang, string> = { ar: 'AR', en: 'EN', fr: 'FR', es: 'ES' };
 function LangControl({ lang, setLang }: { lang: Lang; setLang: (l: Lang) => void }) {
   const { t } = useT();
+  const LANG_ITEMS = useMemo(() => selectableLangs(homeSupport()).map((code) => ({ code, name: AUTONYMS[code], short: SHORT[code] })), []);
   const [open, setOpen] = useState(false);
   const root = useRef<HTMLDivElement>(null); const btn = useRef<HTMLButtonElement>(null); const items = useRef<Array<HTMLButtonElement | null>>([]);
-  const cur = LANG_ITEMS.find((l) => l.code === lang)!;
+  const cur = LANG_ITEMS.find((l) => l.code === lang) ?? { code: lang, name: AUTONYMS[lang], short: SHORT[lang] };
   useEffect(() => {
     if (!open) return;
     const raf = requestAnimationFrame(() => items.current[LANG_ITEMS.findIndex((l) => l.code === lang)]?.focus());
     const down = (e: PointerEvent) => { if (root.current && !root.current.contains(e.target as Node)) setOpen(false); };
     document.addEventListener('pointerdown', down);
     return () => { cancelAnimationFrame(raf); document.removeEventListener('pointerdown', down); };
-  }, [open, lang]);
+  }, [open, lang, LANG_ITEMS]);
   const onMenuKey = (e: KeyboardEvent<HTMLElement>) => {
     if (e.key === 'Escape') { e.preventDefault(); setOpen(false); btn.current?.focus(); return; }
     if (e.key === 'Tab') { setOpen(false); return; }
@@ -141,12 +143,17 @@ const ICONS: Record<CardKey, ReactNode> = {
 const Icon = ({ k }: { k: CardKey }) => <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false">{ICONS[k]}</svg>;
 
 export function App() {
-  const [lang, setLang] = useState<Lang>(initialLang);
+  const [lang, setLangState] = useState<Lang>(() => initialLang());
+  // only an explicit choice is stored (device record + the legacy kh.lang mirror); a plain visit or a shared ?lang= link writes nothing. Nothing is navigated or resent.
+  const setLang = useCallback((l: Lang) => {
+    const r = chooseLanguage(safeStore(typeof localStorage === 'undefined' ? undefined : localStorage), 'home', l, homeSupport(), false);
+    if (r.ok && r.lang) setLangState(r.lang);
+  }, []);
   const [theme, setThemeState] = useState<Theme>(() => { try { return parseTheme(localStorage.getItem(THEME_KEY)); } catch { return DEFAULT_THEME; } });
   // only an explicit choice is stored; light is the default and nothing is written on a plain visit
   const setTheme = (next: Theme) => { setThemeState(next); write(THEME_KEY, next); };
   const [, tick] = useState(0);
-  useEffect(() => { const el = document.documentElement; el.lang = lang; el.dir = lang === 'ar' ? 'rtl' : 'ltr'; write('kh.lang', lang); }, [lang]);
+  useEffect(() => { const el = document.documentElement; el.lang = lang; el.dir = dirOfLang(lang); }, [lang]);
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
     const mq = matchMedia('(prefers-color-scheme: dark)'); const f = () => tick((n) => n + 1); mq.addEventListener('change', f); return () => mq.removeEventListener('change', f);

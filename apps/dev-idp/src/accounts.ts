@@ -1,4 +1,5 @@
 import { ulid } from 'ulid';
+import { legacyLang, readStoredLanguage, type Lang } from '@kiorly/locale';
 import type { Pool } from './db.js';
 import type { SeedUser } from './config.js';
 // FINAL-GAP-04: structured kx_role_assignments are attached asynchronously from
@@ -6,7 +7,9 @@ import type { SeedUser } from './config.js';
 
 export interface Account {
   sub: string; phone: string | null; phone_verified: boolean; name: string | null;
-  locale: 'ar' | 'en'; roles: string[]; status: string;
+  /** UI language: ar, en, fr or es (free text column, no enum migration). Old rows hold ar or en. */
+  locale: Lang; /** language for messages (OTP, notifications); null follows the UI language */ communication_locale?: Lang | null;
+  roles: string[]; status: string;
   kind: 'person' | 'dependant'; dob: string | null; market: string; merged_into: string | null;
   email?: string | null; email_verified?: boolean;
 }
@@ -62,7 +65,7 @@ export class Accounts {
     return r.rows[0];
   }
   /** KA-06: a dependant is a patient subject without credentials (never a login user). */
-  async createDependant(name: string, dob: string, locale: 'ar' | 'en', market: string): Promise<Account> {
+  async createDependant(name: string, dob: string, locale: Lang, market: string): Promise<Account> {
     const sub = ulid();
     await this.pool.query(
       `INSERT INTO accounts (sub, phone, phone_verified, name, locale, roles, kind, dob, market) VALUES ($1,NULL,false,$2,$3,'["patient"]','dependant',$4,$5)`,
@@ -76,9 +79,10 @@ export class Accounts {
     return (await this.findBySub(sub))!;
   }
   /** Self-service profile edit (name, language). Phone changes go through account linking (KA-08), never a free edit. */
-  async updateProfile(sub: string, p: { name?: string | null; locale?: 'ar' | 'en' }): Promise<Account | undefined> {
+  async updateProfile(sub: string, p: { name?: string | null; locale?: Lang; communication_locale?: Lang | null }): Promise<Account | undefined> {
     if (p.name !== undefined) await this.pool.query(`UPDATE accounts SET name=$2 WHERE sub=$1 AND status='active'`, [sub, p.name]);
     if (p.locale !== undefined) await this.pool.query(`UPDATE accounts SET locale=$2 WHERE sub=$1 AND status='active'`, [sub, p.locale]);
+    if (p.communication_locale !== undefined) await this.pool.query(`UPDATE accounts SET communication_locale=$2 WHERE sub=$1 AND status='active'`, [sub, p.communication_locale]);
     return this.findBySub(sub);
   }
   async tombstone(sub: string): Promise<void> {
@@ -92,7 +96,7 @@ export function identityClaims(a: Account): Record<string, unknown> {
     sub: a.sub,
     phone_number: a.phone,
     phone_number_verified: a.phone_verified,
-    locale: a.locale,
+    locale: legacyLang(readStoredLanguage(a.locale) ?? 'en'), // the id-token claim stays ar or en until every consumer has widened (contract section 5)
     kx_roles: a.roles,
   };
   if (a.name) out.name = a.name;

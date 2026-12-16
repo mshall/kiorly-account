@@ -126,10 +126,25 @@
                     "nullable": true
                   },
                   "locale": {
+                    "type": "string",
                     "enum": [
                       "ar",
-                      "en"
-                    ]
+                      "en",
+                      "fr",
+                      "es"
+                    ],
+                    "description": "UI language (the saved authenticated preference of the four-language contract). Additive since contracts 1.91.0: old clients that send only ar or en keep working. Regional tags (fr-FR, fr-CA, es-ES, es-MX, es-419, ar-EG, en-GB) are normalised to the base language. fr and es are accepted only while their flags platform.i18n_fr and platform.i18n_es are ON; otherwise 400 locale_not_available. Anything else: 400 invalid_locale."
+                  },
+                  "communication_locale": {
+                    "type": "string",
+                    "nullable": true,
+                    "enum": [
+                      "ar",
+                      "en",
+                      "fr",
+                      "es"
+                    ],
+                    "description": "Language for messages (codes, notifications), chosen independently from the UI language. null follows the UI language. Errors: invalid_communication_locale, communication_locale_not_available."
                   }
                 }
               }

@@ -1,4 +1,5 @@
 import type { IncomingMessage, ServerResponse } from 'node:http';
+import { I18N_CLIENT_HEADER, messageLocale, LANGS, SUPPORT_OFF, clientAcceptsWidened, parseCommunicationLanguage, parseProfileLanguage, profileLanguageView, selectableLangs, type Lang } from '@kiorly/locale';
 import { ORG_TYPES } from './mfa-policy.js';
 import type { AuthenticationResponseJSON } from '@simplewebauthn/server';
 import type { Account } from './accounts.js';
@@ -100,33 +101,45 @@ export async function handleExtended(d: ApiDeps, caller: Caller, req: IncomingMe
     const a = await account(d, caller);
     const mfa = await svc.mfaPolicy.requirement(a);
     return ok(200, {
-      sub: a.sub, name: a.name, phone: a.phone, phone_verified: a.phone_verified, locale: a.locale, roles: a.roles, kind: a.kind,
+      sub: a.sub, name: a.name, phone: a.phone, phone_verified: a.phone_verified, ...profileLanguageView(a.locale, a.communication_locale, clientAcceptsWidened(req.headers[I18N_CLIENT_HEADER])), roles: a.roles, kind: a.kind,
       email: a.email_verified ? (a.email ?? null) : null, email_verified: a.email_verified === true, mfa_required: mfa.required, mfa_required_by: mfa.by, totp_enrolled: await svc.totp.isEnrolled(a.sub), acr: caller.acr ?? null, amr: caller.amr ?? [], auth_time: caller.authTime ?? null,
     });
   }
   if (p === '/api/account' && m === 'PATCH') {
     const b = await json(req);
-    const patch: { name?: string | null; locale?: 'ar' | 'en' } = {};
+    const patch: { name?: string | null; locale?: Lang; communication_locale?: Lang | null } = {};
+    const support = d.i18nSupport ?? SUPPORT_OFF;
     if (b.name !== undefined) {
       const n = typeof b.name === 'string' ? b.name.trim() : null;
       if (n === null || n.length > 80) throw new HttpError(400, 'invalid_name');
       patch.name = n || null;
     }
+    // profile language = the "saved authenticated preference" of the four-language contract: allowlist ar|en|fr|es after normalisation, fr and es only when their flag is ON
     if (b.locale !== undefined) {
-      if (b.locale !== 'ar' && b.locale !== 'en') throw new HttpError(400, 'invalid_locale', { allowed: ['ar', 'en'] });
-      patch.locale = b.locale;
+      const l = parseProfileLanguage(b.locale, support);
+      if (!l.ok) throw new HttpError(400, l.code, { allowed: l.allowed });
+      patch.locale = l.locale;
+    }
+    // the language for messages is chosen on its own; null (or an empty value) means "same as the UI language"
+    if (b.communication_locale !== undefined) {
+      if (b.communication_locale === null || b.communication_locale === '') patch.communication_locale = null;
+      else {
+        const l = parseCommunicationLanguage(b.communication_locale, support);
+        if (!l.ok) throw new HttpError(400, l.code, { allowed: l.allowed });
+        patch.communication_locale = l.locale;
+      }
     }
     if (!Object.keys(patch).length) throw new HttpError(400, 'nothing_to_update');
     const a = await d.accounts.updateProfile(caller.sub, patch);
     if (!a) throw new HttpError(404, 'not_found');
     await d.audit.record('account.profile.updated', a.sub, { fields: Object.keys(patch) });
-    return ok(200, { sub: a.sub, name: a.name, locale: a.locale });
+    return ok(200, { sub: a.sub, name: a.name, ...profileLanguageView(a.locale, a.communication_locale, clientAcceptsWidened(req.headers[I18N_CLIENT_HEADER])) });
   }
   // ---------------- e-mail verification (optional; email and email_verified claims) ----------------
   if (p === '/api/email' && m === 'GET') return ok(200, await svc.email.state(caller.sub));
   if (p === '/api/email' && m === 'POST') {
     const a = await account(d, caller);
-    return ok(200, await svc.email.start(caller.sub, (await json(req)).email, a.locale));
+    return ok(200, await svc.email.start(caller.sub, (await json(req)).email, messageLocale(a)));
   }
   if (p === '/api/email/verify' && m === 'POST') return ok(200, await svc.email.verify(caller.sub, (await json(req)).code));
   if (p === '/api/email' && m === 'DELETE') { await svc.email.remove(caller.sub); return ok(200, { status: 'removed' }); }
@@ -134,6 +147,7 @@ export async function handleExtended(d: ApiDeps, caller: Caller, req: IncomingMe
     const g = d.cfg.guardianship; const su = d.cfg.stepUp;
     return ok(200, {
       passkeys_enabled: d.passkeysEnabled,
+      i18n: { selectable: selectableLangs(d.i18nSupport ?? SUPPORT_OFF), messaging: [...LANGS].filter((l) => (d.i18nSupport ?? SUPPORT_OFF)[l]?.messaging === true), contract: '1.91.0' },
       guardian: { age_of_majority: g.ageOfMajority, default_market: g.defaultMarket, evidence_types: g.evidenceTypes, relationships: ['parent', 'legal_guardian', 'grandparent', 'other_relative'], act_scopes: g.actScopes, max_dependants: g.maxDependantsPerGuardian, act_as_ttl_seconds: g.scopedTokenSeconds },
       orgs: { role_hints: d.cfg.orgs.roleHints, product_role_hints: d.cfg.orgs.productRoleHints ?? {}, product_ref_keys: d.cfg.orgs.productRefKeys, editions: d.cfg.orgs.editions, default_edition: d.cfg.orgs.defaultEdition, invitation_ttl_days: d.cfg.orgs.invitationTtlDays },
       step_up: { freshness_seconds: su.freshnessSeconds, sensitive_actions: su.sensitiveActions, acr_mfa: su.acr.mfa },

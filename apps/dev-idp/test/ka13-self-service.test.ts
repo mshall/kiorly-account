@@ -31,7 +31,10 @@ describe('Passport self-service API gaps (profile, policy, events, apps, invitat
     expect(p.json).toMatchObject({ name: 'منى', locale: 'ar' });
     const again = await call(h, u.token, 'GET', '/api/account');
     expect(again.json).toMatchObject({ name: 'منى', locale: 'ar', phone: u.phone });
-    expect((await call(h, u.token, 'PATCH', '/api/account', { locale: 'fr' })).json.error).toBe('invalid_locale');
+    // fr is a known language that is not switched on (platform.i18n_fr is OFF): a distinct, stable code. Unknown languages stay invalid_locale.
+    expect((await call(h, u.token, 'PATCH', '/api/account', { locale: 'fr' })).json.error).toBe('locale_not_available');
+    expect((await call(h, u.token, 'PATCH', '/api/account', { locale: 'de' })).json.error).toBe('invalid_locale');
+    expect((await call(h, u.token, 'PATCH', '/api/account', { locale: '__proto__' })).json.error).toBe('invalid_locale');
     expect((await call(h, u.token, 'PATCH', '/api/account', { name: 'x'.repeat(81) })).json.error).toBe('invalid_name');
     expect((await call(h, u.token, 'PATCH', '/api/account', {})).json.error).toBe('nothing_to_update');
     expect((await call(h, 'bad', 'GET', '/api/account')).status).toBe(401);

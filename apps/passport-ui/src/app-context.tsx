@@ -5,6 +5,7 @@ import type { Auth, AuthConfig } from './auth';
 import { Dialog, Loading } from './ui';
 import { StepUpPanel } from './pages/StepUp';
 import { useI18n } from './i18n';
+import { supportFromSelectable } from '@kiorly/locale';
 
 export interface AppValue {
   api: Api; auth: Auth; cfg: AuthConfig;
@@ -18,7 +19,7 @@ export const useApp = (): AppValue => { const v = useContext(Ctx); if (!v) throw
 
 /** Loads the signed-in account + policy once, owns the step-up dialog. Renders children only when the account is known. */
 export function AppProvider({ api, auth, cfg, children, onAuthError }: { api: Api; auth: Auth; cfg: AuthConfig; children: ReactNode; onAuthError: () => void }) {
-  const { t, setLang } = useI18n();
+  const { t, lang, adoptAccount, bindPersist, clearForSignOut, setSupport } = useI18n();
   const [account, setAccount] = useState<Account>();
   const [meta, setMeta] = useState<Meta | null>(null);
   const [failed, setFailed] = useState(false);
@@ -31,10 +32,21 @@ export function AppProvider({ api, auth, cfg, children, onAuthError }: { api: Ap
     Promise.all([api.account(), api.meta().catch(() => null)]).then(([a, m]) => {
       if (!live) return;
       setAccount(a); setMeta(m);
-      if (!localeApplied.current) { localeApplied.current = true; try { if (!localStorage.getItem('kx-lang')) setLang(a.locale); } catch { /* ignore */ } }
+      if (m?.i18n) setSupport(supportFromSelectable(m.i18n.selectable));
+      if (!localeApplied.current) {
+        localeApplied.current = true;
+        // saved profile language vs a deliberate guest choice: the documented conflict rule lives in @kiorly/locale (reconcileAtSignIn)
+        const out = adoptAccount(a.locale_full ?? a.locale);
+        if (out.writeAccount) void api.updateProfile({ locale: out.ui }).then(() => setAccount((cur) => (cur ? { ...cur, locale: out.ui, locale_full: out.ui } : cur))).catch(() => undefined);
+      }
     }, (e) => { if (live) { if (e instanceof ApiError && e.status === 401) onAuthError(); else setFailed(true); } });
     return () => { live = false; };
-  }, [api, onAuthError, setLang]);
+  }, [api, onAuthError, adoptAccount, setSupport]);
+  // an explicit language choice by a signed-in person is saved to the profile (and only then); nothing else is replayed
+  useEffect(() => {
+    bindPersist((l) => { void api.updateProfile({ locale: l }).then(() => setAccount((cur) => (cur ? { ...cur, locale: l, locale_full: l } : cur))).catch(() => undefined); });
+    return () => bindPersist(null);
+  }, [api, bindPersist]);
 
   const withStepUp = useCallback(async <T,>(fn: () => Promise<T>): Promise<T> => {
     try { return await fn(); } catch (e) {
@@ -44,7 +56,7 @@ export function AppProvider({ api, auth, cfg, children, onAuthError }: { api: Ap
     }
   }, []);
 
-  const value = useMemo<AppValue | null>(() => account ? { api, auth, cfg, account, reloadAccount, meta, withStepUp, signOut: () => auth.signOut() } : null, [api, auth, cfg, account, reloadAccount, meta, withStepUp]);
+  const value = useMemo<AppValue | null>(() => account ? { api, auth, cfg, account, reloadAccount, meta, withStepUp, signOut: () => { clearForSignOut(); auth.signOut(lang); } } : null, [api, auth, cfg, account, reloadAccount, meta, withStepUp, lang, clearForSignOut]);
   if (failed) return <p role="alert" className="center-note">{t('err.unknown')}</p>;
   if (!value) return <Loading />;
   return (

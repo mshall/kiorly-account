@@ -19,7 +19,7 @@ describe('i18n (AR + EN parity)', () => {
     }
   });
   it('Arabic values contain Arabic text (except brand/codes)', () => {
-    const latinOnlyOk = new Set(['home.langEn', 'app.theme']);
+    const latinOnlyOk = new Set(['home.langEn', 'home.langFr', 'home.langEs', 'app.theme']); // autonyms are written in their own script
     for (const [k, v] of Object.entries(ar)) {
       if (latinOnlyOk.has(k) || k.startsWith('client.')) continue;
       expect(/[؀-ۿ]/.test(v) || /^\{\w+\}$/.test(v), k).toBe(true);

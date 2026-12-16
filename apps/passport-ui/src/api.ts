@@ -1,10 +1,11 @@
 import type { AuthLike } from './auth';
+import type { Lang } from '@kiorly/locale';
 
 export class ApiError extends Error {
   constructor(readonly status: number, readonly code: string, readonly extra: Record<string, unknown> = {}) { super(code); }
 }
 
-export interface Account { sub: string; name: string | null; phone: string | null; phone_verified: boolean; locale: 'ar' | 'en'; roles: string[]; kind: string; mfa_required: boolean; mfa_required_by?: 'role' | 'policy' | null; totp_enrolled: boolean; acr: string | null; amr: string[]; auth_time: number | null }
+export interface Account { sub: string; name: string | null; phone: string | null; phone_verified: boolean; locale: Lang; /** the stored UI language (always the full value) */ locale_full?: Lang; /** the independent language for messages; null follows the UI language */ communication_locale?: Lang | null; roles: string[]; kind: string; mfa_required: boolean; mfa_required_by?: 'role' | 'policy' | null; totp_enrolled: boolean; acr: string | null; amr: string[]; auth_time: number | null }
 export interface KiorlyRoleHolder { sub: string; name: string | null; phone: string | null; role: string; test: boolean }
 export interface KiorlyRoleEvent { at: string; type: string; actor: string | null; actor_name: string | null; target: string | null; target_name: string | null; role: string | null; note: string | null }
 export interface KiorlyRolesState { holders: KiorlyRoleHolder[]; history: KiorlyRoleEvent[]; roles: string[]; me: { sub: string } }
@@ -28,6 +29,8 @@ export interface ScimToken { token_id: string; label: string; created_at: string
 export interface ScimTokenCreated { token_id: string; label: string; token: string; scim_base_url: string }
 export interface Meta {
   passkeys_enabled: boolean;
+  /** Languages the server accepts for a profile (ar and en always; fr and es only when their flag is ON). */
+  i18n?: { selectable: Lang[]; messaging: Lang[]; contract: string };
   guardian: { age_of_majority: Record<string, number>; default_market: string; evidence_types: string[]; relationships: string[]; act_scopes: string[]; max_dependants: number; act_as_ttl_seconds: number };
   orgs: { role_hints: string[]; editions?: string[]; default_edition?: string; invitation_ttl_days: number };
   step_up: { freshness_seconds: number; sensitive_actions: string[]; acr_mfa: string };
@@ -58,7 +61,7 @@ export interface IdpModes { mode: string; scope?: { kind: string; key: string } 
 
 export interface Api {
   account(): Promise<Account>;
-  updateProfile(p: { name?: string; locale?: 'ar' | 'en' }): Promise<{ name: string | null; locale: 'ar' | 'en' }>;
+  updateProfile(p: { name?: string; locale?: Lang; communication_locale?: Lang | null }): Promise<{ name: string | null; locale: Lang; locale_full?: Lang; communication_locale?: Lang | null }>;
   meta(): Promise<Meta>;
   emailState(): Promise<EmailState>;
   emailStart(email: string): Promise<{ status: 'code_sent'; expires_in: number }>;
@@ -138,7 +141,7 @@ export function createApi(baseUrl: string, auth: AuthLike, doFetch: typeof fetch
     let res: Response;
     try {
       res = await doFetch(`${baseUrl}${path}`, {
-        method, headers: { ...(token ? { authorization: `Bearer ${token}` } : {}), ...(body !== undefined ? { 'content-type': 'application/json' } : {}) },
+        method, headers: { 'x-kiorly-i18n': '1', ...(token ? { authorization: `Bearer ${token}` } : {}), ...(body !== undefined ? { 'content-type': 'application/json' } : {}) },
         body: body !== undefined ? JSON.stringify(body) : undefined,
       });
     } catch { throw new ApiError(0, 'network'); }
