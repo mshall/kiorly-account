@@ -149,6 +149,8 @@ describe('MFA policy: optional by default, mandatory when ops turn it on (maker-
     // policy from the previous test is active (pharmacy owner/pharmacist)
     const s = await signIn(owner.phone);
     expect(s.html).toContain('id="totp-secret"'); // enrolment page with the setup key
+    expect(s.html).toMatch(/id="totp-qr"[^>]*><svg [^>]*viewBox=/); // and its QR code, drawn inline (nothing leaves the server)
+    expect(s.html).not.toMatch(/<img[^>]+src="https?:/);
     expect(s.html).not.toContain('totp-skip');   // cannot be skipped
     const secret = /id="totp-secret"><code>([A-Z2-7]+)<\/code>/.exec(s.html)![1]!;
     // finishing without the code is refused
