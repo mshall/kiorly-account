@@ -1,0 +1,1160 @@
+{
+ "passport": {
+  "sourceVersion": "kiorly-account@db80c88",
+  "keys": {
+   "app.accept": {
+    "ar": "قبول",
+    "en": "Accept",
+    "fr": "Accepter",
+    "es": "Aceptar"
+   },
+   "app.decline": {
+    "ar": "رفض",
+    "en": "Decline",
+    "fr": "Refuser",
+    "es": "Rechazar"
+   },
+   "app.remove": {
+    "ar": "إزالة",
+    "en": "Remove",
+    "fr": "Retirer",
+    "es": "Quitar"
+   },
+   "email.address": {
+    "ar": "عنوان البريد الإلكتروني",
+    "en": "E-mail address",
+    "fr": "Adresse e-mail",
+    "es": "Dirección de correo electrónico"
+   },
+   "email.change": {
+    "ar": "استخدام عنوان آخر",
+    "en": "Use another address",
+    "fr": "Utiliser une autre adresse",
+    "es": "Usar otra dirección"
+   },
+   "email.code": {
+    "ar": "رمز البريد الإلكتروني",
+    "en": "E-mail code",
+    "fr": "Code reçu par e-mail",
+    "es": "Código del correo electrónico"
+   },
+   "email.remove": {
+    "ar": "إزالة البريد",
+    "en": "Remove e-mail",
+    "fr": "Retirer l’e-mail",
+    "es": "Quitar el correo electrónico"
+   },
+   "email.removed": {
+    "ar": "تمت إزالة البريد الإلكتروني.",
+    "en": "E-mail removed.",
+    "fr": "E-mail retiré.",
+    "es": "Correo electrónico eliminado."
+   },
+   "email.resend": {
+    "ar": "إرسال رمز جديد",
+    "en": "Send a new code",
+    "fr": "Envoyer un nouveau code",
+    "es": "Enviar un código nuevo"
+   },
+   "email.send": {
+    "ar": "إرسال الرمز",
+    "en": "Send code",
+    "fr": "Envoyer le code",
+    "es": "Enviar código"
+   },
+   "email.title": {
+    "ar": "عنوان البريد الإلكتروني (اختياري)",
+    "en": "E-mail address (optional)",
+    "fr": "Adresse e-mail (facultative)",
+    "es": "Correo electrónico (opcional)"
+   },
+   "email.verified": {
+    "ar": "تم تأكيد البريد الإلكتروني.",
+    "en": "E-mail confirmed.",
+    "fr": "E-mail confirmé.",
+    "es": "Correo electrónico confirmado."
+   },
+   "email.verify": {
+    "ar": "تأكيد البريد",
+    "en": "Confirm e-mail",
+    "fr": "Confirmer l’e-mail",
+    "es": "Confirmar correo electrónico"
+   },
+   "email.waiting": {
+    "ar": "أُرسل رمز إلى عنوانك قبل لحظات. أدخله أدناه، أو استخدم عنوانًا آخر للحصول على رمز جديد.",
+    "en": "A code was sent to your address a moment ago. Enter it below, or use another address to get a new one.",
+    "fr": "Un code a été envoyé à votre adresse à l’instant. Saisissez-le ci-dessous, ou utilisez une autre adresse pour en recevoir un nouveau.",
+    "es": "Hace un momento se envió un código a su dirección. Introdúzcalo a continuación o use otra dirección para recibir uno nuevo."
+   },
+   "err.already_member": {
+    "ar": "أنت عضو بالفعل.",
+    "en": "You are already a member.",
+    "fr": "Vous êtes déjà membre.",
+    "es": "Ya es miembro."
+   },
+   "err.email_code_resend_too_soon": {
+    "ar": "أُرسل رمز قبل لحظات. انتظر دقيقة قبل طلب رمز آخر.",
+    "en": "A code was sent a moment ago. Wait a minute before asking for another.",
+    "fr": "Un code a été envoyé à l’instant. Patientez une minute avant d’en demander un autre.",
+    "es": "Se envió un código hace un momento. Espere un minuto antes de pedir otro."
+   },
+   "err.email_in_use": {
+    "ar": "عنوان البريد هذا موثّق بالفعل على حساب آخر.",
+    "en": "This e-mail address is already verified on another account.",
+    "fr": "Cette adresse e-mail est déjà vérifiée sur un autre compte.",
+    "es": "Esta dirección de correo electrónico ya está verificada en otra cuenta."
+   },
+   "err.insufficient_membership": {
+    "ar": "يجب أن تكون مالكًا أو مديرًا لفعل ذلك.",
+    "en": "You need to be an owner or admin for that.",
+    "fr": "Vous devez être propriétaire ou administrateur pour cela.",
+    "es": "Para eso debe ser propietario o administrador."
+   },
+   "err.invalid_code": {
+    "ar": "هذا الرمز غير صحيح.",
+    "en": "That code is not right.",
+    "fr": "Ce code n’est pas correct.",
+    "es": "Ese código no es correcto."
+   },
+   "err.invalid_country": {
+    "ar": "أدخل رمز دولة من حرفين، مثال: EG.",
+    "en": "Enter a 2-letter country code, for example EG.",
+    "fr": "Saisissez un code pays à 2 lettres, par exemple EG.",
+    "es": "Introduzca un código de país de 2 letras, por ejemplo EG."
+   },
+   "err.invalid_email": {
+    "ar": "أدخل عنوان بريد إلكتروني صحيحًا.",
+    "en": "Enter a valid e-mail address.",
+    "fr": "Saisissez une adresse e-mail valide.",
+    "es": "Introduzca una dirección de correo electrónico válida."
+   },
+   "err.invalid_legal_name": {
+    "ar": "أدخل الاسم القانوني (حتى 120 حرفًا).",
+    "en": "Enter the legal name (up to 120 characters)."
+   },
+   "err.invalid_phone": {
+    "ar": "أدخل رقمًا بالصيغة الدولية، مثال: ‎+201000000001.",
+    "en": "Enter a mobile number in international format, for example +201000000001.",
+    "fr": "Saisissez un numéro de mobile au format international, par exemple +201000000001.",
+    "es": "Introduzca un número de móvil en formato internacional, por ejemplo +201000000001."
+   },
+   "err.invitation_expired": {
+    "ar": "انتهت صلاحية هذه الدعوة.",
+    "en": "That invitation expired.",
+    "fr": "Cette invitation a expiré.",
+    "es": "Esa invitación ha caducado."
+   },
+   "err.invitation_not_for_this_account": {
+    "ar": "أُرسلت هذه الدعوة إلى رقم آخر.",
+    "en": "That invitation was sent to a different number.",
+    "fr": "Cette invitation a été envoyée à un autre numéro.",
+    "es": "Esa invitación se envió a un número distinto."
+   },
+   "err.invitation_revoked": {
+    "ar": "سُحبت هذه الدعوة.",
+    "en": "That invitation was withdrawn.",
+    "fr": "Cette invitation a été retirée.",
+    "es": "Esa invitación fue retirada."
+   },
+   "err.last_owner": {
+    "ar": "تحتاج المؤسسة إلى مالك واحد على الأقل.",
+    "en": "An organisation needs at least one owner.",
+    "fr": "Un établissement doit avoir au moins un propriétaire.",
+    "es": "Un establecimiento necesita al menos un propietario."
+   },
+   "err.only_owner_can_invite_owner": {
+    "ar": "المالك وحده يمكنه دعوة مالك.",
+    "en": "Only an owner can invite an owner.",
+    "fr": "Seul un propriétaire peut inviter un propriétaire.",
+    "es": "Solo un propietario puede invitar a un propietario."
+   },
+   "err.only_owner_can_remove_owner": {
+    "ar": "المالك وحده يمكنه إزالة مالك.",
+    "en": "Only an owner can remove an owner.",
+    "fr": "Seul un propriétaire peut retirer un propriétaire.",
+    "es": "Solo un propietario puede quitar a un propietario."
+   },
+   "nav.orgs": {
+    "ar": "المؤسسات",
+    "en": "Organisations",
+    "fr": "Établissements",
+    "es": "Establecimientos"
+   },
+   "nav.security": {
+    "ar": "الأمان",
+    "en": "Security",
+    "fr": "Sécurité",
+    "es": "Seguridad"
+   },
+   "nav.workspaces": {
+    "ar": "مساحات العمل",
+    "en": "Workspaces",
+    "fr": "Espaces de travail",
+    "es": "Espacios de trabajo"
+   },
+   "org.create": {
+    "ar": "إنشاء مؤسسة",
+    "en": "Create an organisation",
+    "fr": "Créer un établissement",
+    "es": "Crear un establecimiento"
+   },
+   "org.create.country": {
+    "ar": "الدولة (حرفان)",
+    "en": "Country (2 letters)",
+    "fr": "Pays (2 lettres)",
+    "es": "País (2 letras)"
+   },
+   "org.create.name": {
+    "ar": "الاسم القانوني",
+    "en": "Legal name",
+    "fr": "Dénomination légale",
+    "es": "Razón social"
+   },
+   "org.create.submit": {
+    "ar": "إنشاء",
+    "en": "Create",
+    "fr": "Créer",
+    "es": "Crear"
+   },
+   "org.created": {
+    "ar": "تم إنشاء المؤسسة.",
+    "en": "Organisation created.",
+    "fr": "Établissement créé.",
+    "es": "Establecimiento creado."
+   },
+   "org.declined": {
+    "ar": "تم رفض الدعوة.",
+    "en": "Invitation declined.",
+    "fr": "Invitation refusée.",
+    "es": "Invitación rechazada."
+   },
+   "org.edition.create": {
+    "ar": "الإصدار",
+    "en": "Edition",
+    "fr": "Édition",
+    "es": "Edición"
+   },
+   "org.invite.phone": {
+    "ar": "رقم هاتفه المحمول",
+    "en": "Their mobile number",
+    "fr": "Son numéro de mobile",
+    "es": "Su número de móvil"
+   },
+   "org.invite.role": {
+    "ar": "إشارة الدور",
+    "en": "Role hint",
+    "fr": "Indication de rôle",
+    "es": "Indicación de función"
+   },
+   "org.invite.send": {
+    "ar": "إرسال الدعوة",
+    "en": "Send invitation",
+    "fr": "Envoyer l’invitation",
+    "es": "Enviar invitación"
+   },
+   "org.invite.sent": {
+    "ar": "تم إرسال الدعوة عبر واتساب التجريبي.",
+    "en": "Invitation sent by mock WhatsApp.",
+    "fr": "Invitation envoyée par WhatsApp simulé.",
+    "es": "Invitación enviada por WhatsApp simulado."
+   },
+   "org.invites": {
+    "ar": "الدعوات",
+    "en": "Invitations",
+    "fr": "Invitations",
+    "es": "Invitaciones"
+   },
+   "org.joined": {
+    "ar": "انضممت إلى المؤسسة.",
+    "en": "You joined the organisation.",
+    "fr": "Vous avez rejoint l’établissement.",
+    "es": "Se ha unido al establecimiento."
+   },
+   "org.leave": {
+    "ar": "مغادرة المؤسسة",
+    "en": "Leave organisation",
+    "fr": "Quitter l’établissement",
+    "es": "Salir del establecimiento"
+   },
+   "org.left": {
+    "ar": "غادرت المؤسسة.",
+    "en": "You left the organisation.",
+    "fr": "Vous avez quitté l’établissement.",
+    "es": "Ha salido del establecimiento."
+   },
+   "org.manage": {
+    "ar": "إدارة الأعضاء",
+    "en": "Manage members",
+    "fr": "Gérer les membres",
+    "es": "Gestionar miembros"
+   },
+   "org.members": {
+    "ar": "الأعضاء",
+    "en": "Members",
+    "fr": "Membres",
+    "es": "Miembros"
+   },
+   "org.removeMember": {
+    "ar": "إزالة",
+    "en": "Remove",
+    "fr": "Retirer",
+    "es": "Quitar"
+   },
+   "org.removed": {
+    "ar": "تمت إزالة العضو.",
+    "en": "Member removed.",
+    "fr": "Membre retiré.",
+    "es": "Miembro eliminado."
+   },
+   "org.role": {
+    "ar": "الدور",
+    "en": "Role",
+    "fr": "Rôle",
+    "es": "Función"
+   },
+   "org.roleChanged": {
+    "ar": "تم تحديث الدور.",
+    "en": "Role updated.",
+    "fr": "Rôle mis à jour.",
+    "es": "Función actualizada."
+   },
+   "org.sent": {
+    "ar": "الدعوات المرسلة",
+    "en": "Sent invitations",
+    "fr": "Invitations envoyées",
+    "es": "Invitaciones enviadas"
+   },
+   "org.sent.revoke": {
+    "ar": "سحب الدعوة",
+    "en": "Revoke",
+    "fr": "Révoquer",
+    "es": "Revocar"
+   },
+   "org.sent.revoked": {
+    "ar": "تم سحب الدعوة.",
+    "en": "Invitation revoked.",
+    "fr": "Invitation révoquée.",
+    "es": "Invitación revocada."
+   },
+   "org.sent.status.pending": {
+    "ar": "قيد الانتظار",
+    "en": "Pending",
+    "fr": "En attente",
+    "es": "Pendiente"
+   },
+   "org.sent.status.revoked": {
+    "ar": "مسحوبة",
+    "en": "Revoked",
+    "fr": "Révoquée",
+    "es": "Revocada"
+   },
+   "org.title": {
+    "ar": "المؤسسات",
+    "en": "Organisations",
+    "fr": "Établissements",
+    "es": "Establecimientos"
+   },
+   "org.tokenField": {
+    "ar": "رمز الدعوة",
+    "en": "Invitation code",
+    "fr": "Code d’invitation",
+    "es": "Código de invitación"
+   },
+   "org.tokenGo": {
+    "ar": "قبول الدعوة",
+    "en": "Accept invitation",
+    "fr": "Accepter l’invitation",
+    "es": "Aceptar invitación"
+   },
+   "pk.add": {
+    "ar": "إضافة مفتاح مرور",
+    "en": "Add a passkey",
+    "fr": "Ajouter une clé d’accès",
+    "es": "Añadir una llave de acceso"
+   },
+   "pk.added": {
+    "ar": "تمت إضافة مفتاح المرور.",
+    "en": "Passkey added.",
+    "fr": "Clé d’accès ajoutée.",
+    "es": "Llave de acceso añadida."
+   },
+   "pk.cancelled": {
+    "ar": "لم تتم إضافة مفتاح المرور.",
+    "en": "The passkey was not added.",
+    "fr": "La clé d’accès n’a pas été ajoutée.",
+    "es": "No se añadió la llave de acceso."
+   },
+   "pk.disabled": {
+    "ar": "مفاتيح المرور غير متاحة مؤقتًا.",
+    "en": "Passkeys are temporarily unavailable.",
+    "fr": "Les clés d’accès sont temporairement indisponibles.",
+    "es": "Las llaves de acceso no están disponibles temporalmente."
+   },
+   "pk.empty": {
+    "ar": "لا توجد مفاتيح مرور بعد.",
+    "en": "No passkeys yet.",
+    "fr": "Aucune clé d’accès pour le moment.",
+    "es": "Todavía no hay llaves de acceso."
+   },
+   "pk.removed": {
+    "ar": "تمت إزالة مفتاح المرور.",
+    "en": "Passkey removed.",
+    "fr": "Clé d’accès retirée.",
+    "es": "Llave de acceso eliminada."
+   },
+   "pk.unsupported": {
+    "ar": "هذا المتصفح أو الجهاز لا يدعم مفاتيح المرور.",
+    "en": "This browser or device does not support passkeys.",
+    "fr": "Ce navigateur ou cet appareil ne prend pas en charge les clés d’accès.",
+    "es": "Este navegador o dispositivo no admite llaves de acceso."
+   },
+   "ses.current": {
+    "ar": "هذه الجلسة",
+    "en": "This session",
+    "fr": "Cette session",
+    "es": "Esta sesión"
+   },
+   "ses.empty": {
+    "ar": "لا توجد جلسات.",
+    "en": "No sessions.",
+    "fr": "Aucune session.",
+    "es": "No hay sesiones."
+   },
+   "ses.revoke": {
+    "ar": "تسجيل الخروج",
+    "en": "Sign out",
+    "fr": "Se déconnecter",
+    "es": "Cerrar sesión"
+   },
+   "ses.revokeOthers": {
+    "ar": "تسجيل الخروج من كل الجلسات الأخرى",
+    "en": "Sign out all other sessions",
+    "fr": "Déconnecter toutes les autres sessions",
+    "es": "Cerrar todas las demás sesiones"
+   },
+   "ses.revoked": {
+    "ar": "تم تسجيل خروج الجلسة.",
+    "en": "Session signed out.",
+    "fr": "Session déconnectée.",
+    "es": "Sesión cerrada."
+   },
+   "ses.revokedOthers": {
+    "ar": "تم تسجيل الخروج من كل الجلسات الأخرى.",
+    "en": "All other sessions signed out.",
+    "fr": "Toutes les autres sessions ont été déconnectées.",
+    "es": "Se cerraron todas las demás sesiones."
+   },
+   "ses.title": {
+    "ar": "الجلسات النشطة",
+    "en": "Active sessions",
+    "fr": "Sessions actives",
+    "es": "Sesiones activas"
+   },
+   "totp.code": {
+    "ar": "رمز المصادقة",
+    "en": "Authenticator code",
+    "fr": "Code d’authentification",
+    "es": "Código de autenticación"
+   },
+   "totp.confirm": {
+    "ar": "تأكيد وتفعيل",
+    "en": "Confirm and turn on",
+    "fr": "Confirmer et activer",
+    "es": "Confirmar y activar"
+   },
+   "totp.disable": {
+    "ar": "إيقاف",
+    "en": "Turn off",
+    "fr": "Désactiver",
+    "es": "Desactivar"
+   },
+   "totp.disabled": {
+    "ar": "تم إيقاف تطبيق المصادقة.",
+    "en": "Authenticator app turned off.",
+    "fr": "Application d’authentification désactivée.",
+    "es": "Aplicación de autenticación desactivada."
+   },
+   "totp.enabled": {
+    "ar": "تم تفعيل تطبيق المصادقة.",
+    "en": "Authenticator app turned on.",
+    "fr": "Application d’authentification activée.",
+    "es": "Aplicación de autenticación activada."
+   },
+   "totp.enrol": {
+    "ar": "إعداد",
+    "en": "Set up",
+    "fr": "Configurer",
+    "es": "Configurar"
+   },
+   "totp.off": {
+    "ar": "تطبيق المصادقة غير مفعّل.",
+    "en": "Authenticator app is off.",
+    "fr": "L’application d’authentification est désactivée.",
+    "es": "La aplicación de autenticación está desactivada."
+   },
+   "totp.on": {
+    "ar": "تطبيق المصادقة مفعّل.",
+    "en": "Authenticator app is on.",
+    "fr": "L’application d’authentification est activée.",
+    "es": "La aplicación de autenticación está activada."
+   },
+   "totp.required": {
+    "ar": "دورك يتطلب التحقق بخطوتين، لذلك لا يمكن إيقافه.",
+    "en": "Your role requires two-step verification, so it cannot be turned off.",
+    "fr": "Votre rôle exige la vérification en deux étapes, elle ne peut donc pas être désactivée.",
+    "es": "Su función exige la verificación en dos pasos, por lo que no se puede desactivar."
+   },
+   "totp.requiredNotEnrolled": {
+    "ar": "التحقق بخطوتين مطلوب لحسابك. أعدّه الآن أو سيُرشدك تسجيل الدخول التالي لإعداده.",
+    "en": "Two-step verification is required for your account. Set it up now, or you will be guided through it at your next sign-in.",
+    "fr": "La vérification en deux étapes est obligatoire pour votre compte. Configurez-la maintenant, ou vous serez guidé à votre prochaine connexion.",
+    "es": "La verificación en dos pasos es obligatoria para su cuenta. Configúrela ahora o se le guiará en su próximo inicio de sesión."
+   },
+   "totp.requiredPolicy": {
+    "ar": "منشأتك تشترط التحقق بخطوتين، لذا لا يمكن إيقافه.",
+    "en": "Your organisation requires two-step verification, so it cannot be turned off.",
+    "fr": "Votre établissement exige la vérification en deux étapes, elle ne peut donc pas être désactivée.",
+    "es": "Su establecimiento exige la verificación en dos pasos, por lo que no se puede desactivar."
+   },
+   "totp.title": {
+    "ar": "تطبيق المصادقة (التحقق بخطوتين)",
+    "en": "Authenticator app (two-step verification)",
+    "fr": "Application d’authentification (vérification en deux étapes)",
+    "es": "Aplicación de autenticación (verificación en dos pasos)"
+   },
+   "ws.empty": {
+    "ar": "لا توجد مساحات عمل نشطة.",
+    "en": "You have no active workspaces.",
+    "fr": "Vous n’avez aucun espace de travail actif.",
+    "es": "No tiene espacios de trabajo activos."
+   },
+   "ws.open": {
+    "ar": "فتح",
+    "en": "Open",
+    "fr": "Ouvrir",
+    "es": "Abrir"
+   },
+   "ws.personalOpen": {
+    "ar": "فتح حسابي الشخصي",
+    "en": "Open my personal account",
+    "fr": "Ouvrir mon compte personnel",
+    "es": "Abrir mi cuenta personal"
+   },
+   "ws.stale": {
+    "ar": "تغيّرت صلاحياتك. تم تحديث القائمة.",
+    "en": "Your access changed. The list has been refreshed.",
+    "fr": "Vos accès ont changé. La liste a été actualisée.",
+    "es": "Su acceso ha cambiado. Se actualizó la lista."
+   }
+  }
+ },
+ "bm": {
+  "sourceVersion": "kiorly-business-mobile@76f47a2",
+  "keys": {
+   "lite.webPlan.title": {
+    "ar": "تُدار الخطط من الويب",
+    "en": "Plans are managed on the web",
+    "fr": "Les formules se gèrent sur le web",
+    "es": "Los planes se gestionan en la web"
+   },
+   "ws.addBusinessWeb": {
+    "ar": "تسجيل نشاط آخر يتم من الموقع حالياً.",
+    "en": "Registering another business is done on the web for now.",
+    "fr": "L’enregistrement d’une autre activité se fait pour l’instant sur le web.",
+    "es": "Por ahora, el registro de otro negocio se hace en la web."
+   }
+  }
+ },
+ "clinic": {
+  "sourceVersion": "kiorly-clinics-management@07f952e3",
+  "keys": {
+   "credits.balance": {
+    "ar": "الرصيد المتاح",
+    "en": "Available credit",
+    "fr": "Crédit disponible",
+    "es": "Crédito disponible"
+   },
+   "credits.canPay": {
+    "ar": "ما يمكن لرصيدك سداده",
+    "en": "What your credit can pay for",
+    "fr": "Ce que votre crédit peut payer",
+    "es": "Qué puede pagar su crédito"
+   },
+   "credits.history": {
+    "ar": "السجل",
+    "en": "History",
+    "fr": "Historique",
+    "es": "Historial"
+   },
+   "credits.loadError": {
+    "ar": "تعذّر تحميل رصيدك.",
+    "en": "Could not load your credit.",
+    "fr": "Impossible de charger votre crédit.",
+    "es": "No se pudo cargar su crédito."
+   },
+   "credits.lots": {
+    "ar": "الرصيد حسب تاريخ الانتهاء",
+    "en": "Credit by expiry",
+    "fr": "Crédit par date d’expiration",
+    "es": "Crédito por vencimiento"
+   },
+   "credits.lotsEmpty": {
+    "ar": "ليس لديك رصيد حاليًا.",
+    "en": "You have no credit right now.",
+    "fr": "Vous n’avez aucun crédit pour le moment.",
+    "es": "No tiene crédito en este momento."
+   },
+   "credits.reserved": {
+    "ar": "محجوز لخصومات المرضى",
+    "en": "Held for patient discounts",
+    "fr": "Réservé pour les remises patients",
+    "es": "Reservado para descuentos de pacientes"
+   },
+   "credits.retry": {
+    "ar": "حاول مرة أخرى",
+    "en": "Try again",
+    "fr": "Réessayer",
+    "es": "Intentar de nuevo"
+   },
+   "credits.stReconciles": {
+    "ar": "مطابق لسجل الرصيد",
+    "en": "Matches your credit history",
+    "fr": "Correspond à votre historique de crédit",
+    "es": "Coincide con su historial de crédito"
+   },
+   "credits.statement": {
+    "ar": "الرصيد في كشف الحساب",
+    "en": "Credit on your statement",
+    "fr": "Crédit sur votre relevé",
+    "es": "Crédito en su estado de cuenta"
+   },
+   "credits.title": {
+    "ar": "الرصيد",
+    "en": "Credit",
+    "fr": "Crédit",
+    "es": "Crédito"
+   },
+   "migrationHub.authorizationAck": {
+    "ar": "أؤكّد أن المنشأة تفوّض تقييم التخطيط، وأن الوصول الحقيقي للبيانات يتطلب اتفاق معالجة موقّعاً قبل الاستخراج.",
+    "en": "I confirm the organization authorizes a planning assessment and understands that real data access requires a signed processing arrangement before extraction.",
+    "fr": "Je confirme que l’organisation autorise une évaluation de planification et comprend que l’accès aux données réelles nécessite un accord de traitement signé avant toute extraction.",
+    "es": "Confirmo que la organización autoriza una evaluación de planificación y entiende que el acceso a datos reales requiere un acuerdo de procesamiento firmado antes de la extracción."
+   },
+   "migrationHub.back": {
+    "ar": "رجوع",
+    "en": "Back",
+    "fr": "Retour",
+    "es": "Atrás"
+   },
+   "migrationHub.backToSwitch": {
+    "ar": "العودة إلى كيورلي سويتش",
+    "en": "Back to Kiorly Switch",
+    "fr": "Retour à Kiorly Switch",
+    "es": "Volver a Kiorly Switch"
+   },
+   "migrationHub.completeBody": {
+    "ar": "تم تسجيل طلب التخطيط. سيتابع متخصص مركز الترحيل. السوق يبقى اختيارياً؛ لم يُرفع هنا أي قاعدة بيانات مرضى.",
+    "en": "Planning request captured. A Migration Hub specialist will follow up. Marketplace remains optional; no patient DB was uploaded here.",
+    "fr": "Demande de planification enregistrée. Un spécialiste Migration Hub vous contactera. Le marketplace reste facultatif ; aucune base de données de patients n’a été téléversée ici.",
+    "es": "Solicitud de planificación registrada. Un especialista de Migration Hub se pondrá en contacto con usted. El marketplace sigue siendo opcional; aquí no se subió ninguna base de datos de pacientes."
+   },
+   "migrationHub.environments.UNKNOWN": {
+    "ar": "غير متأكد بعد",
+    "en": "Not sure yet",
+    "fr": "Pas encore sûr",
+    "es": "Aún no estoy seguro"
+   },
+   "migrationHub.fields.businessType": {
+    "ar": "نوع النشاط",
+    "en": "Business type",
+    "fr": "Type d’activité",
+    "es": "Tipo de negocio"
+   },
+   "migrationHub.fields.contact": {
+    "ar": "اسم المسؤول",
+    "en": "Contact name",
+    "fr": "Nom du contact",
+    "es": "Nombre del contacto"
+   },
+   "migrationHub.fields.environment": {
+    "ar": "بيئة التشغيل",
+    "en": "Environment",
+    "fr": "Environnement",
+    "es": "Entorno"
+   },
+   "migrationHub.fields.method": {
+    "ar": "طريقة الترحيل",
+    "en": "Migration method",
+    "fr": "Méthode de migration",
+    "es": "Método de migración"
+   },
+   "migrationHub.fields.schedule": {
+    "ar": "النافذة المفضّلة للانتقال (تاريخ)",
+    "en": "Preferred cutover window (date)",
+    "fr": "Période de bascule souhaitée (date)",
+    "es": "Período de cambio preferido (fecha)"
+   },
+   "migrationHub.fields.scope": {
+    "ar": "نطاق الترحيل",
+    "en": "Migration scope",
+    "fr": "Périmètre de la migration",
+    "es": "Alcance de la migración"
+   },
+   "migrationHub.fields.software": {
+    "ar": "البرنامج الحالي",
+    "en": "Current software",
+    "fr": "Logiciel actuel",
+    "es": "Software actual"
+   },
+   "migrationHub.flagOff": {
+    "ar": "مركز الترحيل غير مفعّل بعد (clinic.migration_hub_v1). يمكنك إكمال معالج التخطيط؛ الاستخراج الحي يبقى متوقفاً.",
+    "en": "Migration Hub is not enabled yet (clinic.migration_hub_v1). You can still complete this planning wizard; live extraction stays off.",
+    "fr": "Migration Hub n’est pas encore activé (clinic.migration_hub_v1). Vous pouvez tout de même remplir cet assistant de planification ; l’extraction réelle reste désactivée.",
+    "es": "Migration Hub aún no está activado (clinic.migration_hub_v1). Aun así, puede completar este asistente de planificación; la extracción real sigue desactivada."
+   },
+   "migrationHub.links.importWizard": {
+    "ar": "فتح معالج الاستيراد",
+    "en": "Open import wizard",
+    "fr": "Ouvrir l’assistant d’import",
+    "es": "Abrir el asistente de importación"
+   },
+   "migrationHub.methods.OFFICIAL_EXPORT": {
+    "ar": "ملفات تصدير رسمية",
+    "en": "Official export files",
+    "fr": "Fichiers d’export officiels",
+    "es": "Archivos de exportación oficiales"
+   },
+   "migrationHub.next": {
+    "ar": "التالي",
+    "en": "Next",
+    "fr": "Suivant",
+    "es": "Siguiente"
+   },
+   "migrationHub.scopeOptions.DEMOGRAPHICS": {
+    "ar": "بيانات المرضى الأساسية",
+    "en": "Patient demographics",
+    "fr": "Données démographiques des patients",
+    "es": "Datos demográficos de pacientes"
+   },
+   "migrationHub.title": {
+    "ar": "معالج الترحيل",
+    "en": "Migration wizard",
+    "fr": "Assistant de migration",
+    "es": "Asistente de migración"
+   },
+   "planBilling.addCard": {
+    "ar": "إضافة أو تغيير البطاقة",
+    "en": "Add or change card",
+    "fr": "Ajouter ou changer de carte",
+    "es": "Agregar o cambiar tarjeta"
+   },
+   "planBilling.annual": {
+    "ar": "سنوي",
+    "en": "Annual",
+    "fr": "Annuel",
+    "es": "Anual"
+   },
+   "planBilling.autoRenew": {
+    "ar": "التجديد التلقائي",
+    "en": "Automatic renewal",
+    "fr": "Renouvellement automatique",
+    "es": "Renovación automática"
+   },
+   "planBilling.autoRenewForcedOff": {
+    "ar": "تم إيقافه من دعم كيورلي. تواصل مع الدعم لتغييره.",
+    "en": "Set to OFF by Kiorly support. Contact support to change it.",
+    "fr": "Désactivé par le support Kiorly. Contactez le support pour le modifier.",
+    "es": "Desactivada por el soporte de Kiorly. Comuníquese con el soporte para cambiarla."
+   },
+   "planBilling.autoRenewForcedOn": {
+    "ar": "تم تفعيله من دعم كيورلي. تواصل مع الدعم لتغييره.",
+    "en": "Set to ON by Kiorly support. Contact support to change it.",
+    "fr": "Activé par le support Kiorly. Contactez le support pour le modifier.",
+    "es": "Activada por el soporte de Kiorly. Comuníquese con el soporte para cambiarla."
+   },
+   "planBilling.confirmUpgrade": {
+    "ar": "تأكيد الترقية",
+    "en": "Confirm upgrade",
+    "fr": "Confirmer le changement de formule",
+    "es": "Confirmar mejora"
+   },
+   "planBilling.current": {
+    "ar": "الخطة الحالية",
+    "en": "Current plan",
+    "fr": "Formule actuelle",
+    "es": "Plan actual"
+   },
+   "planBilling.freeNow": {
+    "ar": "أنت على الخطة المجانية. قم بالترقية لاستعادة مزيد من المزايا.",
+    "en": "You are on the free plan. Upgrade to bring back more features.",
+    "fr": "Vous êtes sur la formule gratuite. Passez à une formule supérieure pour retrouver plus de fonctionnalités.",
+    "es": "Está en el plan gratuito. Mejore su plan para recuperar más funciones."
+   },
+   "planBilling.invoices": {
+    "ar": "سجل الفواتير",
+    "en": "Invoice history",
+    "fr": "Historique des factures",
+    "es": "Historial de facturas"
+   },
+   "planBilling.legalAccept": {
+    "ar": "أقبل وأتابع",
+    "en": "I accept and continue",
+    "fr": "J’accepte et je continue",
+    "es": "Acepto y continúo"
+   },
+   "planBilling.legalTitle": {
+    "ar": "اقبل الشروط أولاً",
+    "en": "Accept the terms first",
+    "fr": "Acceptez d’abord les conditions",
+    "es": "Acepte primero los términos"
+   },
+   "planBilling.loadError": {
+    "ar": "تعذّر تحميل خطتك.",
+    "en": "We could not load your plan.",
+    "fr": "Nous n’avons pas pu charger votre formule.",
+    "es": "No pudimos cargar su plan."
+   },
+   "planBilling.needsCard": {
+    "ar": "أضف بطاقة ليتم خصم أول تجديد.",
+    "en": "Add a card so the first renewal can be charged.",
+    "fr": "Ajoutez une carte pour que le premier renouvellement puisse être débité.",
+    "es": "Agregue una tarjeta para que se pueda cobrar la primera renovación."
+   },
+   "planBilling.noCard": {
+    "ar": "لا توجد بطاقة محفوظة. أضف واحدة ليتمكن النظام من تجديد خطتك.",
+    "en": "No saved card. Add one so your plan can renew.",
+    "fr": "Aucune carte enregistrée. Ajoutez-en une pour que votre formule puisse se renouveler.",
+    "es": "No hay ninguna tarjeta guardada. Agregue una para que su plan pueda renovarse."
+   },
+   "planBilling.offConfirm": {
+    "ar": "إيقاف التجديد",
+    "en": "Turn off renewal",
+    "fr": "Désactiver le renouvellement",
+    "es": "Desactivar la renovación"
+   },
+   "planBilling.offConfirmCheck": {
+    "ar": "أفهم أن خطتي تنتقل إلى الخطة المجانية في {{date}}.",
+    "en": "I understand that my plan moves to the free plan on {{date}}.",
+    "fr": "Je comprends que ma formule passe à la formule gratuite le {{date}}.",
+    "es": "Entiendo que mi plan pasa al plan gratuito el {{date}}."
+   },
+   "planBilling.offDone": {
+    "ar": "تم إيقاف التجديد التلقائي.",
+    "en": "Automatic renewal is off.",
+    "fr": "Le renouvellement automatique est désactivé.",
+    "es": "La renovación automática está desactivada."
+   },
+   "planBilling.onDone": {
+    "ar": "تم تفعيل التجديد التلقائي.",
+    "en": "Automatic renewal is on.",
+    "fr": "Le renouvellement automatique est activé.",
+    "es": "La renovación automática está activada."
+   },
+   "planBilling.ownerOnly": {
+    "ar": "يمكن لمالك المؤسسة أو مسؤولها فقط تغيير التجديد.",
+    "en": "Only the organization owner or an admin can change renewal.",
+    "fr": "Seul le propriétaire de l’organisation ou un administrateur peut modifier le renouvellement.",
+    "es": "Solo el propietario de la organización o un administrador puede cambiar la renovación."
+   },
+   "planBilling.priceTbd": {
+    "ar": "السعر سيُعلَن لاحقاً",
+    "en": "Price to be confirmed",
+    "fr": "Prix à confirmer",
+    "es": "Precio por confirmar"
+   },
+   "planBilling.retry": {
+    "ar": "حاول مرة أخرى",
+    "en": "Try again",
+    "fr": "Réessayer",
+    "es": "Intentar de nuevo"
+   },
+   "planBilling.status.PAST_DUE": {
+    "ar": "دفعة متأخرة",
+    "en": "Payment overdue",
+    "fr": "Paiement en retard",
+    "es": "Pago vencido"
+   },
+   "planBilling.title": {
+    "ar": "الخطة والاشتراك",
+    "en": "Plan and subscription",
+    "fr": "Formule et abonnement",
+    "es": "Plan y suscripción"
+   },
+   "planBilling.upgrade": {
+    "ar": "ترقية",
+    "en": "Upgrade",
+    "fr": "Passer à une formule supérieure",
+    "es": "Mejorar plan"
+   },
+   "planBilling.upgraded": {
+    "ar": "تم تحديث خطتك.",
+    "en": "Your plan is updated.",
+    "fr": "Votre formule a été mise à jour.",
+    "es": "Su plan se ha actualizado."
+   },
+   "planBilling.whatYouLose": {
+    "ar": "إذا انتقلت إلى هذه الخطة",
+    "en": "If you move to this plan",
+    "fr": "Si vous passez à cette formule",
+    "es": "Si cambia a este plan"
+   }
+  }
+ },
+ "apply": {
+  "sourceVersion": "kiorly-marketplace@d22df4fd",
+  "keys": {
+   "account.notVerified": {
+    "ar": "وثّق بريدك الإلكتروني أو رقم هاتفك في حساب كيورلي للمتابعة.",
+    "en": "Verify your e-mail or phone number in your Kiorly account to continue."
+   },
+   "appStatus.ACTIVATED": {
+    "ar": "مفعّل",
+    "en": "Live"
+   },
+   "appStatus.AWAITING_AGREEMENT": {
+    "ar": "اتفاقية للتوقيع",
+    "en": "Agreement to sign"
+   },
+   "appStatus.AWAITING_MANUAL_REVIEW": {
+    "ar": "لدى مراجع من كيورلي",
+    "en": "With a Kiorly reviewer"
+   },
+   "appStatus.AWAITING_PAYMENT": {
+    "ar": "بانتظار الدفع",
+    "en": "Waiting for payment"
+   },
+   "appStatus.AWAITING_PROVIDER_ACTION": {
+    "ar": "مطلوب تعديلات منك",
+    "en": "Changes needed from you"
+   },
+   "appStatus.DOCUMENTS_PROCESSING": {
+    "ar": "المستندات قيد الفحص",
+    "en": "Documents being checked"
+   },
+   "appStatus.REJECTED": {
+    "ar": "لم يُعتمد",
+    "en": "Not approved"
+   },
+   "appStatus.SUBMITTED": {
+    "ar": "تم الإرسال",
+    "en": "Sent"
+   },
+   "appStatus.VERIFICATION_IN_PROGRESS": {
+    "ar": "التراخيص قيد الفحص",
+    "en": "Licences being checked"
+   },
+   "appStatus.WITHDRAWN": {
+    "ar": "مسحوب",
+    "en": "Withdrawn"
+   },
+   "assist.code": {
+    "ar": "رمزك",
+    "en": "Your code"
+   },
+   "assist.getCode": {
+    "ar": "احصل على رمز مساعدة",
+    "en": "Get a help code"
+   },
+   "assist.helpers": {
+    "ar": "يساعدك الآن",
+    "en": "Helping you now"
+   },
+   "assist.stop": {
+    "ar": "إيقاف",
+    "en": "Stop"
+   },
+   "assist.title": {
+    "ar": "احصل على مساعدة من دعم كيورلي",
+    "en": "Get help from Kiorly support"
+   },
+   "common.next": {
+    "ar": "التالي",
+    "en": "Next"
+   },
+   "docState.UPLOADED": {
+    "ar": "تم الرفع",
+    "en": "Uploaded"
+   },
+   "documents.replace": {
+    "ar": "استبدال",
+    "en": "Replace"
+   },
+   "documents.upload": {
+    "ar": "رفع",
+    "en": "Upload"
+   },
+   "err.ACCOUNT_NOT_VERIFIED": {
+    "ar": "وثّق حسابك أولاً",
+    "en": "Verify your account first"
+   },
+   "err.APPLICATION_ALREADY_OPEN": {
+    "ar": "لديك طلب مفتوح بالفعل لهذه الخدمات",
+    "en": "You already have an open application for these services"
+   },
+   "err.APPLICATION_INCOMPLETE": {
+    "ar": "بعض الإجابات أو المستندات ناقصة",
+    "en": "Some answers or documents are missing"
+   },
+   "err.CORRECTIONS_MISSING": {
+    "ar": "ارفع المستندات التي طلبتها كيورلي أولاً",
+    "en": "Upload the documents Kiorly asked for first"
+   },
+   "err.FEATURE_DISABLED": {
+    "ar": "الطلبات متوقفة مؤقتاً. حاول لاحقاً.",
+    "en": "Applications are paused right now. Please try again later."
+   },
+   "err.FILE_REJECTED_BY_SCAN": {
+    "ar": "رُفض هذا الملف في الفحص الأمني. لم يُحفظ شيء.",
+    "en": "This file was rejected by the security scan. Nothing was stored."
+   },
+   "err.FILE_TOO_LARGE": {
+    "ar": "الملف أكبر من 5 ميجابايت",
+    "en": "This file is larger than 5 MB"
+   },
+   "err.FILE_TYPE_NOT_ALLOWED": {
+    "ar": "ارفع ملف PDF أو JPEG أو PNG أو HEIC",
+    "en": "Upload a PDF, JPEG, PNG or HEIC file"
+   },
+   "err.SETUP_NOT_SUPPORTED": {
+    "ar": "هذا المزيج غير متاح بعد",
+    "en": "This combination is not offered yet"
+   },
+   "landing.signIn": {
+    "ar": "سجّل الدخول للتقديم",
+    "en": "Sign in to apply"
+   },
+   "landing.start": {
+    "ar": "ابدأ طلبي",
+    "en": "Start my application"
+   },
+   "orgType.SINGLE_BRANCH": {
+    "ar": "فرع واحد",
+    "en": "Single branch"
+   },
+   "progress.label": {
+    "ar": "تقدّم الطلب",
+    "en": "Application progress"
+   },
+   "review.declaration": {
+    "ar": "أؤكد أن المعلومات والمستندات صحيحة وكاملة ويحق لي مشاركتها.",
+    "en": "I confirm that the information and documents are true, complete and mine to share."
+   },
+   "review.missing": {
+    "ar": "ما زال ناقصاً",
+    "en": "Still missing"
+   },
+   "review.ready": {
+    "ar": "كل شيء جاهز للإرسال.",
+    "en": "Everything is ready to send."
+   },
+   "review.submit": {
+    "ar": "أرسل طلبي",
+    "en": "Send my application"
+   },
+   "save.conflict": {
+    "ar": "تغيّر هذا الطلب في نافذة أخرى. حمّلنا أحدث نسخة.",
+    "en": "This application changed in another window. We loaded the latest version."
+   },
+   "save.failed": {
+    "ar": "لم يُحفظ. راجع الحقول المحددة.",
+    "en": "Not saved. Check the highlighted fields."
+   },
+   "save.saved": {
+    "ar": "تم حفظ كل التغييرات",
+    "en": "All changes saved"
+   },
+   "save.saving": {
+    "ar": "جارٍ الحفظ…",
+    "en": "Saving…"
+   },
+   "section.CREDENTIALS": {
+    "ar": "التراخيص والتسجيلات",
+    "en": "Licences and registrations"
+   },
+   "section.ORGANISATION": {
+    "ar": "عنك",
+    "en": "About you"
+   },
+   "setup.ORGANISATION": {
+    "ar": "منشأة",
+    "en": "An organisation"
+   },
+   "setup.PROFESSIONAL": {
+    "ar": "مهني مستقل",
+    "en": "An independent professional"
+   },
+   "setup.create": {
+    "ar": "متابعة",
+    "en": "Continue"
+   },
+   "setup.locked": {
+    "ar": "اختياراتك ثابتة لهذا الطلب. لتغييرها، اسحب الطلب وابدأ من جديد.",
+    "en": "Your choices are fixed for this application. To change them, withdraw it and start again."
+   },
+   "setup.mode": {
+    "ar": "كيف ستستخدم كيورلي",
+    "en": "How you will use Kiorly"
+   },
+   "setup.orgType": {
+    "ar": "نوع المنشأة",
+    "en": "Type of organisation"
+   },
+   "setup.providerType": {
+    "ar": "أنت",
+    "en": "You are"
+   },
+   "setup.verticals": {
+    "ar": "الخدمات",
+    "en": "Services"
+   },
+   "status.fixture": {
+    "ar": "بيئة اختبار: لا شيء هنا يعتمد مقدّم خدمة حقيقياً.",
+    "en": "Test environment: nothing here can approve a real provider."
+   },
+   "status.needs": {
+    "ar": "طلبت كيورلي تعديلات",
+    "en": "Kiorly asked for changes"
+   },
+   "status.needsList": {
+    "ar": "يُرجى استبدال أو إضافة:",
+    "en": "Please replace or add:"
+   },
+   "status.resubmit": {
+    "ar": "أرسل التعديلات",
+    "en": "Send my corrections"
+   },
+   "status.timeline": {
+    "ar": "ما حدث حتى الآن",
+    "en": "What happened so far"
+   },
+   "status.title": {
+    "ar": "طلبك",
+    "en": "Your application"
+   },
+   "status.withdraw": {
+    "ar": "سحب الطلب",
+    "en": "Withdraw application"
+   },
+   "status.withdrawConfirm": {
+    "ar": "نعم، اسحب الطلب",
+    "en": "Yes, withdraw"
+   },
+   "status.withdrawn": {
+    "ar": "تم سحب طلبك.",
+    "en": "Your application was withdrawn."
+   },
+   "step.ORGANISATION": {
+    "ar": "عنك",
+    "en": "About you"
+   },
+   "step.REVIEW": {
+    "ar": "المراجعة والإرسال",
+    "en": "Review and send"
+   },
+   "title": {
+    "ar": "انضم إلى كيورلي كمقدّم خدمة",
+    "en": "Join Kiorly as a provider"
+   }
+  }
+ }
+}
