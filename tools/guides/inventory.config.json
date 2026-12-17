@@ -1,0 +1,9 @@
+{
+  "surfaces": [
+    { "id": "passport", "product": "kiorly-passport", "module": "passport-account", "owner": "KFB-ACCOUNT-MOBILE", "source": "fs", "root": "apps/passport-ui/src", "prefixes": ["pages/Apps", "pages/Email", "pages/Family", "pages/Home", "pages/Linked", "pages/Orgs", "pages/Privacy", "pages/Security", "pages/StepUp", "pages/Workspaces", "App.tsx"], "exts": [".tsx"] },
+    { "id": "passport-internal", "product": "kiorly-passport (INTERNAL review screens, never in provider articles)", "module": "passport-ops", "owner": "excluded by rule", "source": "fs", "root": "apps/passport-ui/src", "prefixes": ["pages/Ops"], "exts": [".tsx"] },
+    { "id": "apply", "stripPrefix": "apply.", "product": "kiorly-provider-application", "module": "provider-application", "owner": "KFB-ACCOUNT-MOBILE", "source": "git", "root": "marketplace", "prefixes": ["apps/web/src/features/provider-application/"], "exts": [".tsx"] },
+    { "id": "clinic-plan", "product": "kiorly-clinic-web", "module": "plan-billing + credit", "owner": "KFB-ACCOUNT-MOBILE", "source": "git", "root": "clinic", "prefixes": ["apps/web/src/features/plan-billing/", "apps/web/src/features/credits/"], "exts": [".tsx"] },
+    { "id": "clinic-migration", "product": "kiorly-migration-hub (intake wizard in Clinic web)", "module": "migration-intake", "owner": "KFB-ACCOUNT-MOBILE", "source": "git", "root": "clinic", "prefixes": ["apps/web/src/features/migration-hub/migration-wizard-page"], "exts": [".tsx"] }
+  ]
+}

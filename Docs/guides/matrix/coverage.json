@@ -1,0 +1,981 @@
+{
+ "generatedFrom": "tools/guides/build.mjs",
+ "guides": 18,
+ "articlesPerLocale": {
+  "ar": 18,
+  "en": 18,
+  "fr": 18,
+  "es": 18
+ },
+ "matrix": {
+  "rows": 105,
+  "byProduct": {
+   "kiorly-passport": 48,
+   "kiorly-clinic-web": 11,
+   "kiorly-migration-hub (entry point in Kiorly Clinic web)": 20,
+   "kiorly-provider-application": 26
+  },
+  "byArea": {
+   "account": 9,
+   "owner-finance": 3,
+   "migration": 1,
+   "provider": 5
+  },
+  "byActionType": {
+   "open": 18,
+   "type": 12,
+   "tap": 50,
+   "confirm": 10,
+   "choose": 10,
+   "toggle": 5
+  }
+ },
+ "surfaces": [
+  {
+   "surface": "passport",
+   "product": "kiorly-passport",
+   "module": "passport-account",
+   "owner": "KFB-ACCOUNT-MOBILE",
+   "sourceVersion": "kfb-account@db80c88",
+   "internalExcluded": false,
+   "actionKeys": 177,
+   "dynamicKeys": 0,
+   "covered": 44,
+   "uncoveredKeys": [
+    "app.cancel",
+    "app.close",
+    "app.copied",
+    "app.copy",
+    "app.notFound",
+    "app.openKiorly",
+    "app.save",
+    "app.signOut",
+    "app2.current",
+    "app2.empty",
+    "app2.revoke",
+    "app2.revokeBody",
+    "app2.revokeTitle",
+    "app2.title",
+    "email.lead",
+    "email.removeBody",
+    "email.removeTitle",
+    "email.title",
+    "ev.lead",
+    "ev.title",
+    "fam.actAs",
+    "fam.actAs.start",
+    "fam.actAs.title",
+    "fam.add",
+    "fam.add.dob",
+    "fam.add.evidence",
+    "fam.add.name",
+    "fam.add.ref",
+    "fam.add.refHint",
+    "fam.add.rel",
+    "fam.add.submit",
+    "fam.co",
+    "fam.co.phone",
+    "fam.dependants",
+    "fam.empty",
+    "fam.history",
+    "fam.invites",
+    "fam.revoke",
+    "fam.revokeBody",
+    "fam.revokeTitle",
+    "fed.empty",
+    "fed.lead",
+    "fed.title",
+    "fed.unlink",
+    "fed.unlinked",
+    "home.allClear",
+    "home.attention",
+    "home.comm",
+    "home.commHint",
+    "home.commSame",
+    "home.language",
+    "home.manage",
+    "home.name",
+    "home.nameHint",
+    "home.phone",
+    "home.phoneHint",
+    "home.profile",
+    "home.sec.off",
+    "home.sec.on",
+    "home.security",
+    "home.unverified",
+    "home.verified",
+    "lnk.cancel",
+    "lnk.code",
+    "lnk.empty",
+    "lnk.phone",
+    "lnk.request",
+    "lnk.requests",
+    "lnk.resume",
+    "lnk.send",
+    "lnk.sentTo",
+    "lnk.verify",
+    "nav.apps",
+    "nav.family",
+    "nav.home",
+    "nav.linked",
+    "nav.privacy",
+    "org.create",
+    "org.edition.note",
+    "org.empty",
+    "org.invites",
+    "org.leaveTitle",
+    "org.removeTitle",
+    "org.sent.revokeBody",
+    "org.sent.revokeTitle",
+    "org.token",
+    "pk.adding",
+    "pk.lead",
+    "pk.removeBody",
+    "pk.removeTitle",
+    "pk.title",
+    "prv.consequences",
+    "prv.delete",
+    "prv.deleteBody",
+    "prv.deleteBtn",
+    "prv.deleteLead",
+    "prv.deleteTitle",
+    "prv.export",
+    "prv.exportBtn",
+    "prv.exportIncludes",
+    "prv.exportLead",
+    "prv.exportReady",
+    "prv.exportWorking",
+    "prv.typeWord",
+    "scim.create",
+    "scim.done",
+    "scim.label",
+    "scim.labelHint",
+    "scim.revoke",
+    "scim.revokeBody",
+    "scim.revokeTitle",
+    "ses.lead",
+    "ses.revokeBody",
+    "ses.revokeTitle",
+    "ses.title",
+    "signin.cta",
+    "signin.working",
+    "su.card",
+    "su.fresh",
+    "su.noMethod",
+    "su.passkey",
+    "su.setup",
+    "su.totp",
+    "su.verify",
+    "su.waiting",
+    "theme.dark",
+    "theme.light",
+    "theme.system",
+    "totp.disableBody",
+    "totp.disableTitle",
+    "totp.lead",
+    "totp.title",
+    "ws.personal"
+   ],
+   "percent": 25
+  },
+  {
+   "surface": "passport-internal",
+   "product": "kiorly-passport (INTERNAL review screens, never in provider articles)",
+   "module": "passport-ops",
+   "owner": "excluded by rule",
+   "sourceVersion": "kfb-account@db80c88",
+   "internalExcluded": true,
+   "actionKeys": 78,
+   "dynamicKeys": 6,
+   "covered": 0,
+   "uncoveredKeys": [],
+   "percent": null
+  },
+  {
+   "surface": "apply",
+   "product": "kiorly-provider-application",
+   "module": "provider-application",
+   "owner": "KFB-ACCOUNT-MOBILE",
+   "sourceVersion": "marketplace@d22df4fd",
+   "internalExcluded": false,
+   "actionKeys": 30,
+   "dynamicKeys": 4,
+   "covered": 16,
+   "uncoveredKeys": [
+    "assist.codeExpires",
+    "common.back",
+    "common.choose",
+    "consultant.aiHint",
+    "consultant.apply",
+    "consultant.discard",
+    "consultant.send",
+    "documents.uploading",
+    "documents.view",
+    "staff.hint",
+    "staff.open",
+    "staff.redeem",
+    "staff.title",
+    "status.cancel"
+   ],
+   "percent": 53
+  },
+  {
+   "surface": "clinic-plan",
+   "product": "kiorly-clinic-web",
+   "module": "plan-billing + credit",
+   "owner": "KFB-ACCOUNT-MOBILE",
+   "sourceVersion": "clinic@07f952e3",
+   "internalExcluded": false,
+   "actionKeys": 28,
+   "dynamicKeys": 1,
+   "covered": 12,
+   "uncoveredKeys": [
+    "credits.colAmount",
+    "credits.colCategory",
+    "credits.colDate",
+    "credits.colExpires",
+    "credits.colSource",
+    "credits.colWhat",
+    "credits.stClosing",
+    "credits.stConsumed",
+    "credits.stExpiries",
+    "credits.stGrants",
+    "credits.stOpening",
+    "credits.stReturns",
+    "planBilling.cancel",
+    "planBilling.compare",
+    "planBilling.keep",
+    "planBilling.reactivate"
+   ],
+   "percent": 43
+  },
+  {
+   "surface": "clinic-migration",
+   "product": "kiorly-migration-hub (intake wizard in Clinic web)",
+   "module": "migration-intake",
+   "owner": "KFB-ACCOUNT-MOBILE",
+   "sourceVersion": "clinic@07f952e3",
+   "internalExcluded": false,
+   "actionKeys": 8,
+   "dynamicKeys": 3,
+   "covered": 4,
+   "uncoveredKeys": [
+    "marketing.login",
+    "migrationHub.agentDownloadCta",
+    "migrationHub.brand",
+    "migrationHub.links.opsDepth"
+   ],
+   "percent": 50
+  }
+ ],
+ "perGuideLocale": [
+  {
+   "guideId": "acc-email",
+   "area": "account",
+   "product": "kiorly-passport",
+   "labelSurface": "passport",
+   "locales": {
+    "ar": {
+     "articleExists": true,
+     "status": [
+      "AUTHORED_UNREVIEWED",
+      "NEEDS_NATIVE_REVIEW"
+     ],
+     "stepLabelsShippedInLocale": "7/7"
+    },
+    "en": {
+     "articleExists": true,
+     "status": [
+      "AUTHORED_UNREVIEWED",
+      "NEEDS_NATIVE_REVIEW"
+     ],
+     "stepLabelsShippedInLocale": "7/7"
+    },
+    "fr": {
+     "articleExists": true,
+     "status": [
+      "MACHINE_DRAFT",
+      "NEEDS_NATIVE_REVIEW"
+     ],
+     "stepLabelsShippedInLocale": "7/7"
+    },
+    "es": {
+     "articleExists": true,
+     "status": [
+      "MACHINE_DRAFT",
+      "NEEDS_NATIVE_REVIEW"
+     ],
+     "stepLabelsShippedInLocale": "7/7"
+    }
+   }
+  },
+  {
+   "guideId": "acc-org-accept",
+   "area": "account",
+   "product": "kiorly-passport",
+   "labelSurface": "passport",
+   "locales": {
+    "ar": {
+     "articleExists": true,
+     "status": [
+      "AUTHORED_UNREVIEWED",
+      "NEEDS_NATIVE_REVIEW"
+     ],
+     "stepLabelsShippedInLocale": "5/5"
+    },
+    "en": {
+     "articleExists": true,
+     "status": [
+      "AUTHORED_UNREVIEWED",
+      "NEEDS_NATIVE_REVIEW"
+     ],
+     "stepLabelsShippedInLocale": "5/5"
+    },
+    "fr": {
+     "articleExists": true,
+     "status": [
+      "MACHINE_DRAFT",
+      "NEEDS_NATIVE_REVIEW"
+     ],
+     "stepLabelsShippedInLocale": "5/5"
+    },
+    "es": {
+     "articleExists": true,
+     "status": [
+      "MACHINE_DRAFT",
+      "NEEDS_NATIVE_REVIEW"
+     ],
+     "stepLabelsShippedInLocale": "5/5"
+    }
+   }
+  },
+  {
+   "guideId": "acc-org-create",
+   "area": "account",
+   "product": "kiorly-passport",
+   "labelSurface": "passport",
+   "locales": {
+    "ar": {
+     "articleExists": true,
+     "status": [
+      "AUTHORED_UNREVIEWED"
+     ],
+     "stepLabelsShippedInLocale": "5/5"
+    },
+    "en": {
+     "articleExists": true,
+     "status": [
+      "AUTHORED_UNREVIEWED"
+     ],
+     "stepLabelsShippedInLocale": "5/5"
+    },
+    "fr": {
+     "articleExists": true,
+     "status": [
+      "MACHINE_DRAFT"
+     ],
+     "stepLabelsShippedInLocale": "5/5"
+    },
+    "es": {
+     "articleExists": true,
+     "status": [
+      "MACHINE_DRAFT"
+     ],
+     "stepLabelsShippedInLocale": "5/5"
+    }
+   }
+  },
+  {
+   "guideId": "acc-org-invite",
+   "area": "account",
+   "product": "kiorly-passport",
+   "labelSurface": "passport",
+   "locales": {
+    "ar": {
+     "articleExists": true,
+     "status": [
+      "AUTHORED_UNREVIEWED",
+      "NEEDS_NATIVE_REVIEW"
+     ],
+     "stepLabelsShippedInLocale": "7/7"
+    },
+    "en": {
+     "articleExists": true,
+     "status": [
+      "AUTHORED_UNREVIEWED",
+      "NEEDS_NATIVE_REVIEW"
+     ],
+     "stepLabelsShippedInLocale": "7/7"
+    },
+    "fr": {
+     "articleExists": true,
+     "status": [
+      "MACHINE_DRAFT",
+      "NEEDS_NATIVE_REVIEW"
+     ],
+     "stepLabelsShippedInLocale": "7/7"
+    },
+    "es": {
+     "articleExists": true,
+     "status": [
+      "MACHINE_DRAFT",
+      "NEEDS_NATIVE_REVIEW"
+     ],
+     "stepLabelsShippedInLocale": "7/7"
+    }
+   }
+  },
+  {
+   "guideId": "acc-org-members",
+   "area": "account",
+   "product": "kiorly-passport",
+   "labelSurface": "passport",
+   "locales": {
+    "ar": {
+     "articleExists": true,
+     "status": [
+      "AUTHORED_UNREVIEWED",
+      "NEEDS_NATIVE_REVIEW"
+     ],
+     "stepLabelsShippedInLocale": "7/7"
+    },
+    "en": {
+     "articleExists": true,
+     "status": [
+      "AUTHORED_UNREVIEWED",
+      "NEEDS_NATIVE_REVIEW"
+     ],
+     "stepLabelsShippedInLocale": "7/7"
+    },
+    "fr": {
+     "articleExists": true,
+     "status": [
+      "MACHINE_DRAFT",
+      "NEEDS_NATIVE_REVIEW"
+     ],
+     "stepLabelsShippedInLocale": "7/7"
+    },
+    "es": {
+     "articleExists": true,
+     "status": [
+      "MACHINE_DRAFT",
+      "NEEDS_NATIVE_REVIEW"
+     ],
+     "stepLabelsShippedInLocale": "7/7"
+    }
+   }
+  },
+  {
+   "guideId": "acc-passkey",
+   "area": "account",
+   "product": "kiorly-passport",
+   "labelSurface": "passport",
+   "locales": {
+    "ar": {
+     "articleExists": true,
+     "status": [
+      "AUTHORED_UNREVIEWED",
+      "NEEDS_NATIVE_REVIEW"
+     ],
+     "stepLabelsShippedInLocale": "4/4"
+    },
+    "en": {
+     "articleExists": true,
+     "status": [
+      "AUTHORED_UNREVIEWED",
+      "NEEDS_NATIVE_REVIEW"
+     ],
+     "stepLabelsShippedInLocale": "4/4"
+    },
+    "fr": {
+     "articleExists": true,
+     "status": [
+      "MACHINE_DRAFT",
+      "NEEDS_NATIVE_REVIEW"
+     ],
+     "stepLabelsShippedInLocale": "4/4"
+    },
+    "es": {
+     "articleExists": true,
+     "status": [
+      "MACHINE_DRAFT",
+      "NEEDS_NATIVE_REVIEW"
+     ],
+     "stepLabelsShippedInLocale": "4/4"
+    }
+   }
+  },
+  {
+   "guideId": "acc-sessions",
+   "area": "account",
+   "product": "kiorly-passport",
+   "labelSurface": "passport",
+   "locales": {
+    "ar": {
+     "articleExists": true,
+     "status": [
+      "AUTHORED_UNREVIEWED",
+      "NEEDS_NATIVE_REVIEW"
+     ],
+     "stepLabelsShippedInLocale": "4/4"
+    },
+    "en": {
+     "articleExists": true,
+     "status": [
+      "AUTHORED_UNREVIEWED",
+      "NEEDS_NATIVE_REVIEW"
+     ],
+     "stepLabelsShippedInLocale": "4/4"
+    },
+    "fr": {
+     "articleExists": true,
+     "status": [
+      "MACHINE_DRAFT",
+      "NEEDS_NATIVE_REVIEW"
+     ],
+     "stepLabelsShippedInLocale": "4/4"
+    },
+    "es": {
+     "articleExists": true,
+     "status": [
+      "MACHINE_DRAFT",
+      "NEEDS_NATIVE_REVIEW"
+     ],
+     "stepLabelsShippedInLocale": "4/4"
+    }
+   }
+  },
+  {
+   "guideId": "acc-totp",
+   "area": "account",
+   "product": "kiorly-passport",
+   "labelSurface": "passport",
+   "locales": {
+    "ar": {
+     "articleExists": true,
+     "status": [
+      "AUTHORED_UNREVIEWED",
+      "NEEDS_NATIVE_REVIEW"
+     ],
+     "stepLabelsShippedInLocale": "6/6"
+    },
+    "en": {
+     "articleExists": true,
+     "status": [
+      "AUTHORED_UNREVIEWED",
+      "NEEDS_NATIVE_REVIEW"
+     ],
+     "stepLabelsShippedInLocale": "6/6"
+    },
+    "fr": {
+     "articleExists": true,
+     "status": [
+      "MACHINE_DRAFT",
+      "NEEDS_NATIVE_REVIEW"
+     ],
+     "stepLabelsShippedInLocale": "6/6"
+    },
+    "es": {
+     "articleExists": true,
+     "status": [
+      "MACHINE_DRAFT",
+      "NEEDS_NATIVE_REVIEW"
+     ],
+     "stepLabelsShippedInLocale": "6/6"
+    }
+   }
+  },
+  {
+   "guideId": "acc-workspace",
+   "area": "account",
+   "product": "kiorly-passport",
+   "labelSurface": "passport",
+   "locales": {
+    "ar": {
+     "articleExists": true,
+     "status": [
+      "AUTHORED_UNREVIEWED"
+     ],
+     "stepLabelsShippedInLocale": "3/3"
+    },
+    "en": {
+     "articleExists": true,
+     "status": [
+      "AUTHORED_UNREVIEWED"
+     ],
+     "stepLabelsShippedInLocale": "3/3"
+    },
+    "fr": {
+     "articleExists": true,
+     "status": [
+      "MACHINE_DRAFT"
+     ],
+     "stepLabelsShippedInLocale": "3/3"
+    },
+    "es": {
+     "articleExists": true,
+     "status": [
+      "MACHINE_DRAFT"
+     ],
+     "stepLabelsShippedInLocale": "3/3"
+    }
+   }
+  },
+  {
+   "guideId": "fin-credit",
+   "area": "owner-finance",
+   "product": "kiorly-clinic-web",
+   "labelSurface": "clinic",
+   "locales": {
+    "ar": {
+     "articleExists": true,
+     "status": [
+      "AUTHORED_UNREVIEWED",
+      "NEEDS_NATIVE_REVIEW"
+     ],
+     "stepLabelsShippedInLocale": "1/1"
+    },
+    "en": {
+     "articleExists": true,
+     "status": [
+      "AUTHORED_UNREVIEWED",
+      "NEEDS_NATIVE_REVIEW"
+     ],
+     "stepLabelsShippedInLocale": "1/1"
+    },
+    "fr": {
+     "articleExists": true,
+     "status": [
+      "MACHINE_DRAFT",
+      "NEEDS_NATIVE_REVIEW"
+     ],
+     "stepLabelsShippedInLocale": "1/1"
+    },
+    "es": {
+     "articleExists": true,
+     "status": [
+      "MACHINE_DRAFT",
+      "NEEDS_NATIVE_REVIEW"
+     ],
+     "stepLabelsShippedInLocale": "1/1"
+    }
+   }
+  },
+  {
+   "guideId": "fin-plan-upgrade",
+   "area": "owner-finance",
+   "product": "kiorly-clinic-web",
+   "labelSurface": "clinic",
+   "locales": {
+    "ar": {
+     "articleExists": true,
+     "status": [
+      "AUTHORED_UNREVIEWED",
+      "NEEDS_NATIVE_REVIEW"
+     ],
+     "stepLabelsShippedInLocale": "6/6"
+    },
+    "en": {
+     "articleExists": true,
+     "status": [
+      "AUTHORED_UNREVIEWED",
+      "NEEDS_NATIVE_REVIEW"
+     ],
+     "stepLabelsShippedInLocale": "6/6"
+    },
+    "fr": {
+     "articleExists": true,
+     "status": [
+      "MACHINE_DRAFT",
+      "NEEDS_NATIVE_REVIEW"
+     ],
+     "stepLabelsShippedInLocale": "6/6"
+    },
+    "es": {
+     "articleExists": true,
+     "status": [
+      "MACHINE_DRAFT",
+      "NEEDS_NATIVE_REVIEW"
+     ],
+     "stepLabelsShippedInLocale": "6/6"
+    }
+   }
+  },
+  {
+   "guideId": "fin-renewal",
+   "area": "owner-finance",
+   "product": "kiorly-clinic-web",
+   "labelSurface": "clinic",
+   "locales": {
+    "ar": {
+     "articleExists": true,
+     "status": [
+      "AUTHORED_UNREVIEWED",
+      "NEEDS_NATIVE_REVIEW"
+     ],
+     "stepLabelsShippedInLocale": "4/4"
+    },
+    "en": {
+     "articleExists": true,
+     "status": [
+      "AUTHORED_UNREVIEWED",
+      "NEEDS_NATIVE_REVIEW"
+     ],
+     "stepLabelsShippedInLocale": "4/4"
+    },
+    "fr": {
+     "articleExists": true,
+     "status": [
+      "MACHINE_DRAFT",
+      "NEEDS_NATIVE_REVIEW"
+     ],
+     "stepLabelsShippedInLocale": "4/4"
+    },
+    "es": {
+     "articleExists": true,
+     "status": [
+      "MACHINE_DRAFT",
+      "NEEDS_NATIVE_REVIEW"
+     ],
+     "stepLabelsShippedInLocale": "4/4"
+    }
+   }
+  },
+  {
+   "guideId": "mig-plan-intake",
+   "area": "migration",
+   "product": "kiorly-migration-hub (entry point in Kiorly Clinic web)",
+   "labelSurface": "clinic",
+   "locales": {
+    "ar": {
+     "articleExists": true,
+     "status": [
+      "AUTHORED_UNREVIEWED",
+      "NEEDS_NATIVE_REVIEW"
+     ],
+     "stepLabelsShippedInLocale": "20/20"
+    },
+    "en": {
+     "articleExists": true,
+     "status": [
+      "AUTHORED_UNREVIEWED",
+      "NEEDS_NATIVE_REVIEW"
+     ],
+     "stepLabelsShippedInLocale": "20/20"
+    },
+    "fr": {
+     "articleExists": true,
+     "status": [
+      "MACHINE_DRAFT",
+      "NEEDS_NATIVE_REVIEW"
+     ],
+     "stepLabelsShippedInLocale": "20/20"
+    },
+    "es": {
+     "articleExists": true,
+     "status": [
+      "MACHINE_DRAFT",
+      "NEEDS_NATIVE_REVIEW"
+     ],
+     "stepLabelsShippedInLocale": "20/20"
+    }
+   }
+  },
+  {
+   "guideId": "prov-apply-docs",
+   "area": "provider",
+   "product": "kiorly-provider-application",
+   "labelSurface": "apply",
+   "locales": {
+    "ar": {
+     "articleExists": true,
+     "status": [
+      "AUTHORED_UNREVIEWED",
+      "NEEDS_NATIVE_REVIEW"
+     ],
+     "stepLabelsShippedInLocale": "7/7"
+    },
+    "en": {
+     "articleExists": true,
+     "status": [
+      "AUTHORED_UNREVIEWED",
+      "NEEDS_NATIVE_REVIEW"
+     ],
+     "stepLabelsShippedInLocale": "7/7"
+    },
+    "fr": {
+     "articleExists": true,
+     "status": [
+      "MACHINE_DRAFT",
+      "NEEDS_NATIVE_REVIEW"
+     ],
+     "stepLabelsShippedInLocale": "0/7"
+    },
+    "es": {
+     "articleExists": true,
+     "status": [
+      "MACHINE_DRAFT",
+      "NEEDS_NATIVE_REVIEW"
+     ],
+     "stepLabelsShippedInLocale": "0/7"
+    }
+   }
+  },
+  {
+   "guideId": "prov-apply-setup",
+   "area": "provider",
+   "product": "kiorly-provider-application",
+   "labelSurface": "apply",
+   "locales": {
+    "ar": {
+     "articleExists": true,
+     "status": [
+      "AUTHORED_UNREVIEWED"
+     ],
+     "stepLabelsShippedInLocale": "8/8"
+    },
+    "en": {
+     "articleExists": true,
+     "status": [
+      "AUTHORED_UNREVIEWED"
+     ],
+     "stepLabelsShippedInLocale": "8/8"
+    },
+    "fr": {
+     "articleExists": true,
+     "status": [
+      "MACHINE_DRAFT"
+     ],
+     "stepLabelsShippedInLocale": "0/8"
+    },
+    "es": {
+     "articleExists": true,
+     "status": [
+      "MACHINE_DRAFT"
+     ],
+     "stepLabelsShippedInLocale": "0/8"
+    }
+   }
+  },
+  {
+   "guideId": "prov-apply-submit",
+   "area": "provider",
+   "product": "kiorly-provider-application",
+   "labelSurface": "apply",
+   "locales": {
+    "ar": {
+     "articleExists": true,
+     "status": [
+      "AUTHORED_UNREVIEWED",
+      "NEEDS_NATIVE_REVIEW"
+     ],
+     "stepLabelsShippedInLocale": "3/3"
+    },
+    "en": {
+     "articleExists": true,
+     "status": [
+      "AUTHORED_UNREVIEWED",
+      "NEEDS_NATIVE_REVIEW"
+     ],
+     "stepLabelsShippedInLocale": "3/3"
+    },
+    "fr": {
+     "articleExists": true,
+     "status": [
+      "MACHINE_DRAFT",
+      "NEEDS_NATIVE_REVIEW"
+     ],
+     "stepLabelsShippedInLocale": "0/3"
+    },
+    "es": {
+     "articleExists": true,
+     "status": [
+      "MACHINE_DRAFT",
+      "NEEDS_NATIVE_REVIEW"
+     ],
+     "stepLabelsShippedInLocale": "0/3"
+    }
+   }
+  },
+  {
+   "guideId": "prov-assist",
+   "area": "provider",
+   "product": "kiorly-provider-application",
+   "labelSurface": "apply",
+   "locales": {
+    "ar": {
+     "articleExists": true,
+     "status": [
+      "AUTHORED_UNREVIEWED",
+      "NEEDS_NATIVE_REVIEW"
+     ],
+     "stepLabelsShippedInLocale": "3/3"
+    },
+    "en": {
+     "articleExists": true,
+     "status": [
+      "AUTHORED_UNREVIEWED",
+      "NEEDS_NATIVE_REVIEW"
+     ],
+     "stepLabelsShippedInLocale": "3/3"
+    },
+    "fr": {
+     "articleExists": true,
+     "status": [
+      "MACHINE_DRAFT",
+      "NEEDS_NATIVE_REVIEW"
+     ],
+     "stepLabelsShippedInLocale": "0/3"
+    },
+    "es": {
+     "articleExists": true,
+     "status": [
+      "MACHINE_DRAFT",
+      "NEEDS_NATIVE_REVIEW"
+     ],
+     "stepLabelsShippedInLocale": "0/3"
+    }
+   }
+  },
+  {
+   "guideId": "prov-status",
+   "area": "provider",
+   "product": "kiorly-provider-application",
+   "labelSurface": "apply",
+   "locales": {
+    "ar": {
+     "articleExists": true,
+     "status": [
+      "AUTHORED_UNREVIEWED",
+      "NEEDS_NATIVE_REVIEW"
+     ],
+     "stepLabelsShippedInLocale": "5/5"
+    },
+    "en": {
+     "articleExists": true,
+     "status": [
+      "AUTHORED_UNREVIEWED",
+      "NEEDS_NATIVE_REVIEW"
+     ],
+     "stepLabelsShippedInLocale": "5/5"
+    },
+    "fr": {
+     "articleExists": true,
+     "status": [
+      "MACHINE_DRAFT",
+      "NEEDS_NATIVE_REVIEW"
+     ],
+     "stepLabelsShippedInLocale": "0/5"
+    },
+    "es": {
+     "articleExists": true,
+     "status": [
+      "MACHINE_DRAFT",
+      "NEEDS_NATIVE_REVIEW"
+     ],
+     "stepLabelsShippedInLocale": "0/5"
+    }
+   }
+  }
+ ]
+}

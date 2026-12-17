@@ -1,0 +1,4106 @@
+{
+ "schema": "KFB-CORE-interim-1",
+ "fields": [
+  "product",
+  "module",
+  "featureId",
+  "taskId",
+  "route",
+  "actionType",
+  "preconditions",
+  "persona",
+  "permissionPredicate",
+  "plan",
+  "orgBranchConstraints",
+  "gates",
+  "device",
+  "locale",
+  "riskTier",
+  "guideId",
+  "stepId",
+  "deepLink",
+  "screenshotIds",
+  "contentOwner",
+  "sourceVersion",
+  "lastVerifiedResult",
+  "labelRef"
+ ],
+ "rows": [
+  {
+   "product": "kiorly-passport",
+   "module": "passport-account",
+   "featureId": "passport.security.email",
+   "taskId": "acc-email",
+   "route": "/account/security",
+   "actionType": "open",
+   "preconditions": [
+    "You are signed in to Kiorly Passport.",
+    "You can open the mailbox you are adding. The code expires after 10 minutes."
+   ],
+   "persona": "any signed-in Kiorly Passport account holder",
+   "permissionPredicate": {
+    "keys": [],
+    "predicate": "signed-in account (own e-mail only)"
+   },
+   "plan": "any",
+   "orgBranchConstraints": "none",
+   "gates": [
+    "e-mail delivery depends on the environment (dev inbox in test)"
+   ],
+   "device": "web",
+   "locale": [
+    "ar",
+    "en",
+    "fr",
+    "es"
+   ],
+   "riskTier": "high",
+   "guideId": "acc-email",
+   "stepId": "s1",
+   "deepLink": "/account/security",
+   "screenshotIds": [],
+   "contentOwner": "KFB-ACCOUNT-MOBILE",
+   "sourceVersion": "kiorly-account@db80c88",
+   "lastVerifiedResult": "LABELS_VERIFIED_FROM_SOURCE; UI_NOT_RUN",
+   "labelRef": "passport:nav.security"
+  },
+  {
+   "product": "kiorly-passport",
+   "module": "passport-account",
+   "featureId": "passport.security.email.add",
+   "taskId": "acc-email",
+   "route": "/account/security",
+   "actionType": "type",
+   "preconditions": [
+    "You are signed in to Kiorly Passport.",
+    "You can open the mailbox you are adding. The code expires after 10 minutes."
+   ],
+   "persona": "any signed-in Kiorly Passport account holder",
+   "permissionPredicate": {
+    "keys": [],
+    "predicate": "signed-in account (own e-mail only)"
+   },
+   "plan": "any",
+   "orgBranchConstraints": "none",
+   "gates": [
+    "e-mail delivery depends on the environment (dev inbox in test)"
+   ],
+   "device": "web",
+   "locale": [
+    "ar",
+    "en",
+    "fr",
+    "es"
+   ],
+   "riskTier": "high",
+   "guideId": "acc-email",
+   "stepId": "s2",
+   "deepLink": "/account/security",
+   "screenshotIds": [],
+   "contentOwner": "KFB-ACCOUNT-MOBILE",
+   "sourceVersion": "kiorly-account@db80c88",
+   "lastVerifiedResult": "LABELS_VERIFIED_FROM_SOURCE; UI_NOT_RUN",
+   "labelRef": "passport:email.address"
+  },
+  {
+   "product": "kiorly-passport",
+   "module": "passport-account",
+   "featureId": "passport.security.email",
+   "taskId": "acc-email",
+   "route": "/account/security",
+   "actionType": "tap",
+   "preconditions": [
+    "You are signed in to Kiorly Passport.",
+    "You can open the mailbox you are adding. The code expires after 10 minutes."
+   ],
+   "persona": "any signed-in Kiorly Passport account holder",
+   "permissionPredicate": {
+    "keys": [],
+    "predicate": "signed-in account (own e-mail only)"
+   },
+   "plan": "any",
+   "orgBranchConstraints": "none",
+   "gates": [
+    "e-mail delivery depends on the environment (dev inbox in test)"
+   ],
+   "device": "web",
+   "locale": [
+    "ar",
+    "en",
+    "fr",
+    "es"
+   ],
+   "riskTier": "high",
+   "guideId": "acc-email",
+   "stepId": "s3",
+   "deepLink": "/account/security",
+   "screenshotIds": [],
+   "contentOwner": "KFB-ACCOUNT-MOBILE",
+   "sourceVersion": "kiorly-account@db80c88",
+   "lastVerifiedResult": "LABELS_VERIFIED_FROM_SOURCE; UI_NOT_RUN",
+   "labelRef": "passport:email.send"
+  },
+  {
+   "product": "kiorly-passport",
+   "module": "passport-account",
+   "featureId": "passport.security.email",
+   "taskId": "acc-email",
+   "route": "/account/security",
+   "actionType": "type",
+   "preconditions": [
+    "You are signed in to Kiorly Passport.",
+    "You can open the mailbox you are adding. The code expires after 10 minutes."
+   ],
+   "persona": "any signed-in Kiorly Passport account holder",
+   "permissionPredicate": {
+    "keys": [],
+    "predicate": "signed-in account (own e-mail only)"
+   },
+   "plan": "any",
+   "orgBranchConstraints": "none",
+   "gates": [
+    "e-mail delivery depends on the environment (dev inbox in test)"
+   ],
+   "device": "web",
+   "locale": [
+    "ar",
+    "en",
+    "fr",
+    "es"
+   ],
+   "riskTier": "high",
+   "guideId": "acc-email",
+   "stepId": "s4",
+   "deepLink": "/account/security",
+   "screenshotIds": [],
+   "contentOwner": "KFB-ACCOUNT-MOBILE",
+   "sourceVersion": "kiorly-account@db80c88",
+   "lastVerifiedResult": "LABELS_VERIFIED_FROM_SOURCE; UI_NOT_RUN",
+   "labelRef": "passport:email.code"
+  },
+  {
+   "product": "kiorly-passport",
+   "module": "passport-account",
+   "featureId": "passport.security.email",
+   "taskId": "acc-email",
+   "route": "/account/security",
+   "actionType": "tap",
+   "preconditions": [
+    "You are signed in to Kiorly Passport.",
+    "You can open the mailbox you are adding. The code expires after 10 minutes."
+   ],
+   "persona": "any signed-in Kiorly Passport account holder",
+   "permissionPredicate": {
+    "keys": [],
+    "predicate": "signed-in account (own e-mail only)"
+   },
+   "plan": "any",
+   "orgBranchConstraints": "none",
+   "gates": [
+    "e-mail delivery depends on the environment (dev inbox in test)"
+   ],
+   "device": "web",
+   "locale": [
+    "ar",
+    "en",
+    "fr",
+    "es"
+   ],
+   "riskTier": "high",
+   "guideId": "acc-email",
+   "stepId": "s5",
+   "deepLink": "/account/security",
+   "screenshotIds": [],
+   "contentOwner": "KFB-ACCOUNT-MOBILE",
+   "sourceVersion": "kiorly-account@db80c88",
+   "lastVerifiedResult": "LABELS_VERIFIED_FROM_SOURCE; UI_NOT_RUN",
+   "labelRef": "passport:email.verify"
+  },
+  {
+   "product": "kiorly-passport",
+   "module": "passport-account",
+   "featureId": "passport.security.email.remove",
+   "taskId": "acc-email",
+   "route": "/account/security",
+   "actionType": "tap",
+   "preconditions": [
+    "You are signed in to Kiorly Passport.",
+    "You can open the mailbox you are adding. The code expires after 10 minutes."
+   ],
+   "persona": "any signed-in Kiorly Passport account holder",
+   "permissionPredicate": {
+    "keys": [],
+    "predicate": "signed-in account (own e-mail only)"
+   },
+   "plan": "any",
+   "orgBranchConstraints": "none",
+   "gates": [
+    "e-mail delivery depends on the environment (dev inbox in test)"
+   ],
+   "device": "web",
+   "locale": [
+    "ar",
+    "en",
+    "fr",
+    "es"
+   ],
+   "riskTier": "high",
+   "guideId": "acc-email",
+   "stepId": "s6",
+   "deepLink": "/account/security",
+   "screenshotIds": [],
+   "contentOwner": "KFB-ACCOUNT-MOBILE",
+   "sourceVersion": "kiorly-account@db80c88",
+   "lastVerifiedResult": "LABELS_VERIFIED_FROM_SOURCE; UI_NOT_RUN",
+   "labelRef": "passport:email.remove"
+  },
+  {
+   "product": "kiorly-passport",
+   "module": "passport-account",
+   "featureId": "passport.security.email",
+   "taskId": "acc-email",
+   "route": "/account/security",
+   "actionType": "confirm",
+   "preconditions": [
+    "You are signed in to Kiorly Passport.",
+    "You can open the mailbox you are adding. The code expires after 10 minutes."
+   ],
+   "persona": "any signed-in Kiorly Passport account holder",
+   "permissionPredicate": {
+    "keys": [],
+    "predicate": "signed-in account (own e-mail only)"
+   },
+   "plan": "any",
+   "orgBranchConstraints": "none",
+   "gates": [
+    "e-mail delivery depends on the environment (dev inbox in test)"
+   ],
+   "device": "web",
+   "locale": [
+    "ar",
+    "en",
+    "fr",
+    "es"
+   ],
+   "riskTier": "high",
+   "guideId": "acc-email",
+   "stepId": "s7",
+   "deepLink": "/account/security",
+   "screenshotIds": [],
+   "contentOwner": "KFB-ACCOUNT-MOBILE",
+   "sourceVersion": "kiorly-account@db80c88",
+   "lastVerifiedResult": "LABELS_VERIFIED_FROM_SOURCE; UI_NOT_RUN",
+   "labelRef": "passport:email.remove"
+  },
+  {
+   "product": "kiorly-passport",
+   "module": "passport-account",
+   "featureId": "passport.orgs.accept",
+   "taskId": "acc-org-accept",
+   "route": "/account/orgs",
+   "actionType": "open",
+   "preconditions": [
+    "You are signed in to the Kiorly Passport that owns the invited mobile number.",
+    "The invitation has not expired or been withdrawn."
+   ],
+   "persona": "any signed-in Kiorly Passport account holder",
+   "permissionPredicate": {
+    "keys": [],
+    "predicate": "signed-in account that the invitation was sent to (server: invitation_not_for_this_account)"
+   },
+   "plan": "any",
+   "orgBranchConstraints": "joins one organisation with a role hint",
+   "gates": [],
+   "device": "web",
+   "locale": [
+    "ar",
+    "en",
+    "fr",
+    "es"
+   ],
+   "riskTier": "high",
+   "guideId": "acc-org-accept",
+   "stepId": "s1",
+   "deepLink": "/account/orgs",
+   "screenshotIds": [],
+   "contentOwner": "KFB-ACCOUNT-MOBILE",
+   "sourceVersion": "kiorly-account@db80c88",
+   "lastVerifiedResult": "LABELS_VERIFIED_FROM_SOURCE; UI_NOT_RUN",
+   "labelRef": "passport:nav.orgs"
+  },
+  {
+   "product": "kiorly-passport",
+   "module": "passport-account",
+   "featureId": "passport.orgs.accept.listed",
+   "taskId": "acc-org-accept",
+   "route": "/account/orgs",
+   "actionType": "tap",
+   "preconditions": [
+    "You are signed in to the Kiorly Passport that owns the invited mobile number.",
+    "The invitation has not expired or been withdrawn."
+   ],
+   "persona": "any signed-in Kiorly Passport account holder",
+   "permissionPredicate": {
+    "keys": [],
+    "predicate": "signed-in account that the invitation was sent to (server: invitation_not_for_this_account)"
+   },
+   "plan": "any",
+   "orgBranchConstraints": "joins one organisation with a role hint",
+   "gates": [],
+   "device": "web",
+   "locale": [
+    "ar",
+    "en",
+    "fr",
+    "es"
+   ],
+   "riskTier": "high",
+   "guideId": "acc-org-accept",
+   "stepId": "s2",
+   "deepLink": "/account/orgs",
+   "screenshotIds": [],
+   "contentOwner": "KFB-ACCOUNT-MOBILE",
+   "sourceVersion": "kiorly-account@db80c88",
+   "lastVerifiedResult": "LABELS_VERIFIED_FROM_SOURCE; UI_NOT_RUN",
+   "labelRef": "passport:app.accept"
+  },
+  {
+   "product": "kiorly-passport",
+   "module": "passport-account",
+   "featureId": "passport.orgs.accept.code",
+   "taskId": "acc-org-accept",
+   "route": "/account/orgs",
+   "actionType": "type",
+   "preconditions": [
+    "You are signed in to the Kiorly Passport that owns the invited mobile number.",
+    "The invitation has not expired or been withdrawn."
+   ],
+   "persona": "any signed-in Kiorly Passport account holder",
+   "permissionPredicate": {
+    "keys": [],
+    "predicate": "signed-in account that the invitation was sent to (server: invitation_not_for_this_account)"
+   },
+   "plan": "any",
+   "orgBranchConstraints": "joins one organisation with a role hint",
+   "gates": [],
+   "device": "web",
+   "locale": [
+    "ar",
+    "en",
+    "fr",
+    "es"
+   ],
+   "riskTier": "high",
+   "guideId": "acc-org-accept",
+   "stepId": "s3",
+   "deepLink": "/account/orgs",
+   "screenshotIds": [],
+   "contentOwner": "KFB-ACCOUNT-MOBILE",
+   "sourceVersion": "kiorly-account@db80c88",
+   "lastVerifiedResult": "LABELS_VERIFIED_FROM_SOURCE; UI_NOT_RUN",
+   "labelRef": "passport:org.tokenField"
+  },
+  {
+   "product": "kiorly-passport",
+   "module": "passport-account",
+   "featureId": "passport.orgs.accept",
+   "taskId": "acc-org-accept",
+   "route": "/account/orgs",
+   "actionType": "tap",
+   "preconditions": [
+    "You are signed in to the Kiorly Passport that owns the invited mobile number.",
+    "The invitation has not expired or been withdrawn."
+   ],
+   "persona": "any signed-in Kiorly Passport account holder",
+   "permissionPredicate": {
+    "keys": [],
+    "predicate": "signed-in account that the invitation was sent to (server: invitation_not_for_this_account)"
+   },
+   "plan": "any",
+   "orgBranchConstraints": "joins one organisation with a role hint",
+   "gates": [],
+   "device": "web",
+   "locale": [
+    "ar",
+    "en",
+    "fr",
+    "es"
+   ],
+   "riskTier": "high",
+   "guideId": "acc-org-accept",
+   "stepId": "s4",
+   "deepLink": "/account/orgs",
+   "screenshotIds": [],
+   "contentOwner": "KFB-ACCOUNT-MOBILE",
+   "sourceVersion": "kiorly-account@db80c88",
+   "lastVerifiedResult": "LABELS_VERIFIED_FROM_SOURCE; UI_NOT_RUN",
+   "labelRef": "passport:org.tokenGo"
+  },
+  {
+   "product": "kiorly-passport",
+   "module": "passport-account",
+   "featureId": "passport.orgs.decline",
+   "taskId": "acc-org-accept",
+   "route": "/account/orgs",
+   "actionType": "tap",
+   "preconditions": [
+    "You are signed in to the Kiorly Passport that owns the invited mobile number.",
+    "The invitation has not expired or been withdrawn."
+   ],
+   "persona": "any signed-in Kiorly Passport account holder",
+   "permissionPredicate": {
+    "keys": [],
+    "predicate": "signed-in account that the invitation was sent to (server: invitation_not_for_this_account)"
+   },
+   "plan": "any",
+   "orgBranchConstraints": "joins one organisation with a role hint",
+   "gates": [],
+   "device": "web",
+   "locale": [
+    "ar",
+    "en",
+    "fr",
+    "es"
+   ],
+   "riskTier": "high",
+   "guideId": "acc-org-accept",
+   "stepId": "s5",
+   "deepLink": "/account/orgs",
+   "screenshotIds": [],
+   "contentOwner": "KFB-ACCOUNT-MOBILE",
+   "sourceVersion": "kiorly-account@db80c88",
+   "lastVerifiedResult": "LABELS_VERIFIED_FROM_SOURCE; UI_NOT_RUN",
+   "labelRef": "passport:app.decline"
+  },
+  {
+   "product": "kiorly-passport",
+   "module": "passport-account",
+   "featureId": "passport.orgs.create",
+   "taskId": "acc-org-create",
+   "route": "/account/orgs",
+   "actionType": "open",
+   "preconditions": [
+    "You are signed in to Kiorly Passport.",
+    "You know the legal name of the practice as it appears on your official papers."
+   ],
+   "persona": "any signed-in Kiorly Passport account holder",
+   "permissionPredicate": {
+    "keys": [],
+    "predicate": "signed-in account; the creator becomes the owner (UI gate: none; server decides)"
+   },
+   "plan": "any",
+   "orgBranchConstraints": "creates a new organisation; branches are configured elsewhere",
+   "gates": [],
+   "device": "web",
+   "locale": [
+    "ar",
+    "en",
+    "fr",
+    "es"
+   ],
+   "riskTier": "medium",
+   "guideId": "acc-org-create",
+   "stepId": "s1",
+   "deepLink": "/account/orgs",
+   "screenshotIds": [],
+   "contentOwner": "KFB-ACCOUNT-MOBILE",
+   "sourceVersion": "kiorly-account@db80c88",
+   "lastVerifiedResult": "LABELS_VERIFIED_FROM_SOURCE; UI_NOT_RUN",
+   "labelRef": "passport:nav.orgs"
+  },
+  {
+   "product": "kiorly-passport",
+   "module": "passport-account",
+   "featureId": "passport.orgs.create.name",
+   "taskId": "acc-org-create",
+   "route": "/account/orgs",
+   "actionType": "type",
+   "preconditions": [
+    "You are signed in to Kiorly Passport.",
+    "You know the legal name of the practice as it appears on your official papers."
+   ],
+   "persona": "any signed-in Kiorly Passport account holder",
+   "permissionPredicate": {
+    "keys": [],
+    "predicate": "signed-in account; the creator becomes the owner (UI gate: none; server decides)"
+   },
+   "plan": "any",
+   "orgBranchConstraints": "creates a new organisation; branches are configured elsewhere",
+   "gates": [],
+   "device": "web",
+   "locale": [
+    "ar",
+    "en",
+    "fr",
+    "es"
+   ],
+   "riskTier": "medium",
+   "guideId": "acc-org-create",
+   "stepId": "s2",
+   "deepLink": "/account/orgs",
+   "screenshotIds": [],
+   "contentOwner": "KFB-ACCOUNT-MOBILE",
+   "sourceVersion": "kiorly-account@db80c88",
+   "lastVerifiedResult": "LABELS_VERIFIED_FROM_SOURCE; UI_NOT_RUN",
+   "labelRef": "passport:org.create.name"
+  },
+  {
+   "product": "kiorly-passport",
+   "module": "passport-account",
+   "featureId": "passport.orgs.create",
+   "taskId": "acc-org-create",
+   "route": "/account/orgs",
+   "actionType": "type",
+   "preconditions": [
+    "You are signed in to Kiorly Passport.",
+    "You know the legal name of the practice as it appears on your official papers."
+   ],
+   "persona": "any signed-in Kiorly Passport account holder",
+   "permissionPredicate": {
+    "keys": [],
+    "predicate": "signed-in account; the creator becomes the owner (UI gate: none; server decides)"
+   },
+   "plan": "any",
+   "orgBranchConstraints": "creates a new organisation; branches are configured elsewhere",
+   "gates": [],
+   "device": "web",
+   "locale": [
+    "ar",
+    "en",
+    "fr",
+    "es"
+   ],
+   "riskTier": "medium",
+   "guideId": "acc-org-create",
+   "stepId": "s3",
+   "deepLink": "/account/orgs",
+   "screenshotIds": [],
+   "contentOwner": "KFB-ACCOUNT-MOBILE",
+   "sourceVersion": "kiorly-account@db80c88",
+   "lastVerifiedResult": "LABELS_VERIFIED_FROM_SOURCE; UI_NOT_RUN",
+   "labelRef": "passport:org.create.country"
+  },
+  {
+   "product": "kiorly-passport",
+   "module": "passport-account",
+   "featureId": "passport.orgs.create",
+   "taskId": "acc-org-create",
+   "route": "/account/orgs",
+   "actionType": "choose",
+   "preconditions": [
+    "You are signed in to Kiorly Passport.",
+    "You know the legal name of the practice as it appears on your official papers."
+   ],
+   "persona": "any signed-in Kiorly Passport account holder",
+   "permissionPredicate": {
+    "keys": [],
+    "predicate": "signed-in account; the creator becomes the owner (UI gate: none; server decides)"
+   },
+   "plan": "any",
+   "orgBranchConstraints": "creates a new organisation; branches are configured elsewhere",
+   "gates": [],
+   "device": "web",
+   "locale": [
+    "ar",
+    "en",
+    "fr",
+    "es"
+   ],
+   "riskTier": "medium",
+   "guideId": "acc-org-create",
+   "stepId": "s4",
+   "deepLink": "/account/orgs",
+   "screenshotIds": [],
+   "contentOwner": "KFB-ACCOUNT-MOBILE",
+   "sourceVersion": "kiorly-account@db80c88",
+   "lastVerifiedResult": "LABELS_VERIFIED_FROM_SOURCE; UI_NOT_RUN",
+   "labelRef": "passport:org.edition.create"
+  },
+  {
+   "product": "kiorly-passport",
+   "module": "passport-account",
+   "featureId": "passport.orgs.create.submit",
+   "taskId": "acc-org-create",
+   "route": "/account/orgs",
+   "actionType": "tap",
+   "preconditions": [
+    "You are signed in to Kiorly Passport.",
+    "You know the legal name of the practice as it appears on your official papers."
+   ],
+   "persona": "any signed-in Kiorly Passport account holder",
+   "permissionPredicate": {
+    "keys": [],
+    "predicate": "signed-in account; the creator becomes the owner (UI gate: none; server decides)"
+   },
+   "plan": "any",
+   "orgBranchConstraints": "creates a new organisation; branches are configured elsewhere",
+   "gates": [],
+   "device": "web",
+   "locale": [
+    "ar",
+    "en",
+    "fr",
+    "es"
+   ],
+   "riskTier": "medium",
+   "guideId": "acc-org-create",
+   "stepId": "s5",
+   "deepLink": "/account/orgs",
+   "screenshotIds": [],
+   "contentOwner": "KFB-ACCOUNT-MOBILE",
+   "sourceVersion": "kiorly-account@db80c88",
+   "lastVerifiedResult": "LABELS_VERIFIED_FROM_SOURCE; UI_NOT_RUN",
+   "labelRef": "passport:org.create.submit"
+  },
+  {
+   "product": "kiorly-passport",
+   "module": "passport-account",
+   "featureId": "passport.orgs.invite",
+   "taskId": "acc-org-invite",
+   "route": "/account/orgs",
+   "actionType": "open",
+   "preconditions": [
+    "You are the owner or an admin of an active organisation. Other members do not see {{passport:org.manage}}.",
+    "The teammate has, or will create, a Kiorly Passport with that mobile number.",
+    "The mobile number is in international format."
+   ],
+   "persona": "any signed-in Kiorly Passport account holder",
+   "permissionPredicate": {
+    "keys": [],
+    "predicate": "membership active AND role_hint in {owner, admin} (UI gate \"Manage members\"); server also enforces (inviting an owner needs an owner)"
+   },
+   "plan": "any",
+   "orgBranchConstraints": "one organisation at a time; invitation carries a role hint, not branch access",
+   "gates": [],
+   "device": "web",
+   "locale": [
+    "ar",
+    "en",
+    "fr",
+    "es"
+   ],
+   "riskTier": "high",
+   "guideId": "acc-org-invite",
+   "stepId": "s1",
+   "deepLink": "/account/orgs",
+   "screenshotIds": [],
+   "contentOwner": "KFB-ACCOUNT-MOBILE",
+   "sourceVersion": "kiorly-account@db80c88",
+   "lastVerifiedResult": "LABELS_VERIFIED_FROM_SOURCE; UI_NOT_RUN",
+   "labelRef": "passport:nav.orgs"
+  },
+  {
+   "product": "kiorly-passport",
+   "module": "passport-account",
+   "featureId": "passport.orgs.invite",
+   "taskId": "acc-org-invite",
+   "route": "/account/orgs",
+   "actionType": "tap",
+   "preconditions": [
+    "You are the owner or an admin of an active organisation. Other members do not see {{passport:org.manage}}.",
+    "The teammate has, or will create, a Kiorly Passport with that mobile number.",
+    "The mobile number is in international format."
+   ],
+   "persona": "any signed-in Kiorly Passport account holder",
+   "permissionPredicate": {
+    "keys": [],
+    "predicate": "membership active AND role_hint in {owner, admin} (UI gate \"Manage members\"); server also enforces (inviting an owner needs an owner)"
+   },
+   "plan": "any",
+   "orgBranchConstraints": "one organisation at a time; invitation carries a role hint, not branch access",
+   "gates": [],
+   "device": "web",
+   "locale": [
+    "ar",
+    "en",
+    "fr",
+    "es"
+   ],
+   "riskTier": "high",
+   "guideId": "acc-org-invite",
+   "stepId": "s2",
+   "deepLink": "/account/orgs",
+   "screenshotIds": [],
+   "contentOwner": "KFB-ACCOUNT-MOBILE",
+   "sourceVersion": "kiorly-account@db80c88",
+   "lastVerifiedResult": "LABELS_VERIFIED_FROM_SOURCE; UI_NOT_RUN",
+   "labelRef": "passport:org.manage"
+  },
+  {
+   "product": "kiorly-passport",
+   "module": "passport-account",
+   "featureId": "passport.orgs.invite.phone",
+   "taskId": "acc-org-invite",
+   "route": "/account/orgs",
+   "actionType": "type",
+   "preconditions": [
+    "You are the owner or an admin of an active organisation. Other members do not see {{passport:org.manage}}.",
+    "The teammate has, or will create, a Kiorly Passport with that mobile number.",
+    "The mobile number is in international format."
+   ],
+   "persona": "any signed-in Kiorly Passport account holder",
+   "permissionPredicate": {
+    "keys": [],
+    "predicate": "membership active AND role_hint in {owner, admin} (UI gate \"Manage members\"); server also enforces (inviting an owner needs an owner)"
+   },
+   "plan": "any",
+   "orgBranchConstraints": "one organisation at a time; invitation carries a role hint, not branch access",
+   "gates": [],
+   "device": "web",
+   "locale": [
+    "ar",
+    "en",
+    "fr",
+    "es"
+   ],
+   "riskTier": "high",
+   "guideId": "acc-org-invite",
+   "stepId": "s3",
+   "deepLink": "/account/orgs",
+   "screenshotIds": [],
+   "contentOwner": "KFB-ACCOUNT-MOBILE",
+   "sourceVersion": "kiorly-account@db80c88",
+   "lastVerifiedResult": "LABELS_VERIFIED_FROM_SOURCE; UI_NOT_RUN",
+   "labelRef": "passport:org.invite.phone"
+  },
+  {
+   "product": "kiorly-passport",
+   "module": "passport-account",
+   "featureId": "passport.orgs.invite",
+   "taskId": "acc-org-invite",
+   "route": "/account/orgs",
+   "actionType": "choose",
+   "preconditions": [
+    "You are the owner or an admin of an active organisation. Other members do not see {{passport:org.manage}}.",
+    "The teammate has, or will create, a Kiorly Passport with that mobile number.",
+    "The mobile number is in international format."
+   ],
+   "persona": "any signed-in Kiorly Passport account holder",
+   "permissionPredicate": {
+    "keys": [],
+    "predicate": "membership active AND role_hint in {owner, admin} (UI gate \"Manage members\"); server also enforces (inviting an owner needs an owner)"
+   },
+   "plan": "any",
+   "orgBranchConstraints": "one organisation at a time; invitation carries a role hint, not branch access",
+   "gates": [],
+   "device": "web",
+   "locale": [
+    "ar",
+    "en",
+    "fr",
+    "es"
+   ],
+   "riskTier": "high",
+   "guideId": "acc-org-invite",
+   "stepId": "s4",
+   "deepLink": "/account/orgs",
+   "screenshotIds": [],
+   "contentOwner": "KFB-ACCOUNT-MOBILE",
+   "sourceVersion": "kiorly-account@db80c88",
+   "lastVerifiedResult": "LABELS_VERIFIED_FROM_SOURCE; UI_NOT_RUN",
+   "labelRef": "passport:org.invite.role"
+  },
+  {
+   "product": "kiorly-passport",
+   "module": "passport-account",
+   "featureId": "passport.orgs.invite.send",
+   "taskId": "acc-org-invite",
+   "route": "/account/orgs",
+   "actionType": "tap",
+   "preconditions": [
+    "You are the owner or an admin of an active organisation. Other members do not see {{passport:org.manage}}.",
+    "The teammate has, or will create, a Kiorly Passport with that mobile number.",
+    "The mobile number is in international format."
+   ],
+   "persona": "any signed-in Kiorly Passport account holder",
+   "permissionPredicate": {
+    "keys": [],
+    "predicate": "membership active AND role_hint in {owner, admin} (UI gate \"Manage members\"); server also enforces (inviting an owner needs an owner)"
+   },
+   "plan": "any",
+   "orgBranchConstraints": "one organisation at a time; invitation carries a role hint, not branch access",
+   "gates": [],
+   "device": "web",
+   "locale": [
+    "ar",
+    "en",
+    "fr",
+    "es"
+   ],
+   "riskTier": "high",
+   "guideId": "acc-org-invite",
+   "stepId": "s5",
+   "deepLink": "/account/orgs",
+   "screenshotIds": [],
+   "contentOwner": "KFB-ACCOUNT-MOBILE",
+   "sourceVersion": "kiorly-account@db80c88",
+   "lastVerifiedResult": "LABELS_VERIFIED_FROM_SOURCE; UI_NOT_RUN",
+   "labelRef": "passport:org.invite.send"
+  },
+  {
+   "product": "kiorly-passport",
+   "module": "passport-account",
+   "featureId": "passport.orgs.invite.revoke",
+   "taskId": "acc-org-invite",
+   "route": "/account/orgs",
+   "actionType": "tap",
+   "preconditions": [
+    "You are the owner or an admin of an active organisation. Other members do not see {{passport:org.manage}}.",
+    "The teammate has, or will create, a Kiorly Passport with that mobile number.",
+    "The mobile number is in international format."
+   ],
+   "persona": "any signed-in Kiorly Passport account holder",
+   "permissionPredicate": {
+    "keys": [],
+    "predicate": "membership active AND role_hint in {owner, admin} (UI gate \"Manage members\"); server also enforces (inviting an owner needs an owner)"
+   },
+   "plan": "any",
+   "orgBranchConstraints": "one organisation at a time; invitation carries a role hint, not branch access",
+   "gates": [],
+   "device": "web",
+   "locale": [
+    "ar",
+    "en",
+    "fr",
+    "es"
+   ],
+   "riskTier": "high",
+   "guideId": "acc-org-invite",
+   "stepId": "s6",
+   "deepLink": "/account/orgs",
+   "screenshotIds": [],
+   "contentOwner": "KFB-ACCOUNT-MOBILE",
+   "sourceVersion": "kiorly-account@db80c88",
+   "lastVerifiedResult": "LABELS_VERIFIED_FROM_SOURCE; UI_NOT_RUN",
+   "labelRef": "passport:org.sent.revoke"
+  },
+  {
+   "product": "kiorly-passport",
+   "module": "passport-account",
+   "featureId": "passport.orgs.invite",
+   "taskId": "acc-org-invite",
+   "route": "/account/orgs",
+   "actionType": "confirm",
+   "preconditions": [
+    "You are the owner or an admin of an active organisation. Other members do not see {{passport:org.manage}}.",
+    "The teammate has, or will create, a Kiorly Passport with that mobile number.",
+    "The mobile number is in international format."
+   ],
+   "persona": "any signed-in Kiorly Passport account holder",
+   "permissionPredicate": {
+    "keys": [],
+    "predicate": "membership active AND role_hint in {owner, admin} (UI gate \"Manage members\"); server also enforces (inviting an owner needs an owner)"
+   },
+   "plan": "any",
+   "orgBranchConstraints": "one organisation at a time; invitation carries a role hint, not branch access",
+   "gates": [],
+   "device": "web",
+   "locale": [
+    "ar",
+    "en",
+    "fr",
+    "es"
+   ],
+   "riskTier": "high",
+   "guideId": "acc-org-invite",
+   "stepId": "s7",
+   "deepLink": "/account/orgs",
+   "screenshotIds": [],
+   "contentOwner": "KFB-ACCOUNT-MOBILE",
+   "sourceVersion": "kiorly-account@db80c88",
+   "lastVerifiedResult": "LABELS_VERIFIED_FROM_SOURCE; UI_NOT_RUN",
+   "labelRef": "passport:org.sent.revoke"
+  },
+  {
+   "product": "kiorly-passport",
+   "module": "passport-account",
+   "featureId": "passport.orgs.members",
+   "taskId": "acc-org-members",
+   "route": "/account/orgs",
+   "actionType": "open",
+   "preconditions": [
+    "For role change or removal you are the owner or an admin of an active organisation.",
+    "Members you remove stay in your records as ended memberships."
+   ],
+   "persona": "any signed-in Kiorly Passport account holder",
+   "permissionPredicate": {
+    "keys": [],
+    "predicate": "role change and removal: active membership AND role_hint in {owner, admin}; leaving: any active member; server blocks removing or changing an owner unless the actor is an owner"
+   },
+   "plan": "any",
+   "orgBranchConstraints": "one organisation at a time",
+   "gates": [],
+   "device": "web",
+   "locale": [
+    "ar",
+    "en",
+    "fr",
+    "es"
+   ],
+   "riskTier": "high",
+   "guideId": "acc-org-members",
+   "stepId": "s1",
+   "deepLink": "/account/orgs",
+   "screenshotIds": [],
+   "contentOwner": "KFB-ACCOUNT-MOBILE",
+   "sourceVersion": "kiorly-account@db80c88",
+   "lastVerifiedResult": "LABELS_VERIFIED_FROM_SOURCE; UI_NOT_RUN",
+   "labelRef": "passport:nav.orgs"
+  },
+  {
+   "product": "kiorly-passport",
+   "module": "passport-account",
+   "featureId": "passport.orgs.members",
+   "taskId": "acc-org-members",
+   "route": "/account/orgs",
+   "actionType": "tap",
+   "preconditions": [
+    "For role change or removal you are the owner or an admin of an active organisation.",
+    "Members you remove stay in your records as ended memberships."
+   ],
+   "persona": "any signed-in Kiorly Passport account holder",
+   "permissionPredicate": {
+    "keys": [],
+    "predicate": "role change and removal: active membership AND role_hint in {owner, admin}; leaving: any active member; server blocks removing or changing an owner unless the actor is an owner"
+   },
+   "plan": "any",
+   "orgBranchConstraints": "one organisation at a time",
+   "gates": [],
+   "device": "web",
+   "locale": [
+    "ar",
+    "en",
+    "fr",
+    "es"
+   ],
+   "riskTier": "high",
+   "guideId": "acc-org-members",
+   "stepId": "s2",
+   "deepLink": "/account/orgs",
+   "screenshotIds": [],
+   "contentOwner": "KFB-ACCOUNT-MOBILE",
+   "sourceVersion": "kiorly-account@db80c88",
+   "lastVerifiedResult": "LABELS_VERIFIED_FROM_SOURCE; UI_NOT_RUN",
+   "labelRef": "passport:org.manage"
+  },
+  {
+   "product": "kiorly-passport",
+   "module": "passport-account",
+   "featureId": "passport.orgs.members.role",
+   "taskId": "acc-org-members",
+   "route": "/account/orgs",
+   "actionType": "choose",
+   "preconditions": [
+    "For role change or removal you are the owner or an admin of an active organisation.",
+    "Members you remove stay in your records as ended memberships."
+   ],
+   "persona": "any signed-in Kiorly Passport account holder",
+   "permissionPredicate": {
+    "keys": [],
+    "predicate": "role change and removal: active membership AND role_hint in {owner, admin}; leaving: any active member; server blocks removing or changing an owner unless the actor is an owner"
+   },
+   "plan": "any",
+   "orgBranchConstraints": "one organisation at a time",
+   "gates": [],
+   "device": "web",
+   "locale": [
+    "ar",
+    "en",
+    "fr",
+    "es"
+   ],
+   "riskTier": "high",
+   "guideId": "acc-org-members",
+   "stepId": "s3",
+   "deepLink": "/account/orgs",
+   "screenshotIds": [],
+   "contentOwner": "KFB-ACCOUNT-MOBILE",
+   "sourceVersion": "kiorly-account@db80c88",
+   "lastVerifiedResult": "LABELS_VERIFIED_FROM_SOURCE; UI_NOT_RUN",
+   "labelRef": "passport:org.role"
+  },
+  {
+   "product": "kiorly-passport",
+   "module": "passport-account",
+   "featureId": "passport.orgs.members.remove",
+   "taskId": "acc-org-members",
+   "route": "/account/orgs",
+   "actionType": "tap",
+   "preconditions": [
+    "For role change or removal you are the owner or an admin of an active organisation.",
+    "Members you remove stay in your records as ended memberships."
+   ],
+   "persona": "any signed-in Kiorly Passport account holder",
+   "permissionPredicate": {
+    "keys": [],
+    "predicate": "role change and removal: active membership AND role_hint in {owner, admin}; leaving: any active member; server blocks removing or changing an owner unless the actor is an owner"
+   },
+   "plan": "any",
+   "orgBranchConstraints": "one organisation at a time",
+   "gates": [],
+   "device": "web",
+   "locale": [
+    "ar",
+    "en",
+    "fr",
+    "es"
+   ],
+   "riskTier": "high",
+   "guideId": "acc-org-members",
+   "stepId": "s4",
+   "deepLink": "/account/orgs",
+   "screenshotIds": [],
+   "contentOwner": "KFB-ACCOUNT-MOBILE",
+   "sourceVersion": "kiorly-account@db80c88",
+   "lastVerifiedResult": "LABELS_VERIFIED_FROM_SOURCE; UI_NOT_RUN",
+   "labelRef": "passport:org.removeMember"
+  },
+  {
+   "product": "kiorly-passport",
+   "module": "passport-account",
+   "featureId": "passport.orgs.members",
+   "taskId": "acc-org-members",
+   "route": "/account/orgs",
+   "actionType": "confirm",
+   "preconditions": [
+    "For role change or removal you are the owner or an admin of an active organisation.",
+    "Members you remove stay in your records as ended memberships."
+   ],
+   "persona": "any signed-in Kiorly Passport account holder",
+   "permissionPredicate": {
+    "keys": [],
+    "predicate": "role change and removal: active membership AND role_hint in {owner, admin}; leaving: any active member; server blocks removing or changing an owner unless the actor is an owner"
+   },
+   "plan": "any",
+   "orgBranchConstraints": "one organisation at a time",
+   "gates": [],
+   "device": "web",
+   "locale": [
+    "ar",
+    "en",
+    "fr",
+    "es"
+   ],
+   "riskTier": "high",
+   "guideId": "acc-org-members",
+   "stepId": "s5",
+   "deepLink": "/account/orgs",
+   "screenshotIds": [],
+   "contentOwner": "KFB-ACCOUNT-MOBILE",
+   "sourceVersion": "kiorly-account@db80c88",
+   "lastVerifiedResult": "LABELS_VERIFIED_FROM_SOURCE; UI_NOT_RUN",
+   "labelRef": "passport:org.removeMember"
+  },
+  {
+   "product": "kiorly-passport",
+   "module": "passport-account",
+   "featureId": "passport.orgs.leave",
+   "taskId": "acc-org-members",
+   "route": "/account/orgs",
+   "actionType": "tap",
+   "preconditions": [
+    "For role change or removal you are the owner or an admin of an active organisation.",
+    "Members you remove stay in your records as ended memberships."
+   ],
+   "persona": "any signed-in Kiorly Passport account holder",
+   "permissionPredicate": {
+    "keys": [],
+    "predicate": "role change and removal: active membership AND role_hint in {owner, admin}; leaving: any active member; server blocks removing or changing an owner unless the actor is an owner"
+   },
+   "plan": "any",
+   "orgBranchConstraints": "one organisation at a time",
+   "gates": [],
+   "device": "web",
+   "locale": [
+    "ar",
+    "en",
+    "fr",
+    "es"
+   ],
+   "riskTier": "high",
+   "guideId": "acc-org-members",
+   "stepId": "s6",
+   "deepLink": "/account/orgs",
+   "screenshotIds": [],
+   "contentOwner": "KFB-ACCOUNT-MOBILE",
+   "sourceVersion": "kiorly-account@db80c88",
+   "lastVerifiedResult": "LABELS_VERIFIED_FROM_SOURCE; UI_NOT_RUN",
+   "labelRef": "passport:org.leave"
+  },
+  {
+   "product": "kiorly-passport",
+   "module": "passport-account",
+   "featureId": "passport.orgs.members",
+   "taskId": "acc-org-members",
+   "route": "/account/orgs",
+   "actionType": "confirm",
+   "preconditions": [
+    "For role change or removal you are the owner or an admin of an active organisation.",
+    "Members you remove stay in your records as ended memberships."
+   ],
+   "persona": "any signed-in Kiorly Passport account holder",
+   "permissionPredicate": {
+    "keys": [],
+    "predicate": "role change and removal: active membership AND role_hint in {owner, admin}; leaving: any active member; server blocks removing or changing an owner unless the actor is an owner"
+   },
+   "plan": "any",
+   "orgBranchConstraints": "one organisation at a time",
+   "gates": [],
+   "device": "web",
+   "locale": [
+    "ar",
+    "en",
+    "fr",
+    "es"
+   ],
+   "riskTier": "high",
+   "guideId": "acc-org-members",
+   "stepId": "s7",
+   "deepLink": "/account/orgs",
+   "screenshotIds": [],
+   "contentOwner": "KFB-ACCOUNT-MOBILE",
+   "sourceVersion": "kiorly-account@db80c88",
+   "lastVerifiedResult": "LABELS_VERIFIED_FROM_SOURCE; UI_NOT_RUN",
+   "labelRef": "passport:org.leave"
+  },
+  {
+   "product": "kiorly-passport",
+   "module": "passport-account",
+   "featureId": "passport.security.passkeys",
+   "taskId": "acc-passkey",
+   "route": "/account/security",
+   "actionType": "open",
+   "preconditions": [
+    "You are signed in to Kiorly Passport.",
+    "Your browser and device support passkeys. If not, the page says so and shows no add button.",
+    "To remove a passkey, keep another way to sign in (a code sent to your mobile number still works)."
+   ],
+   "persona": "any signed-in Kiorly Passport account holder",
+   "permissionPredicate": {
+    "keys": [],
+    "predicate": "signed-in account (no permission key; every account holder may manage own passkeys)"
+   },
+   "plan": "any",
+   "orgBranchConstraints": "none",
+   "gates": [
+    "passport meta.passkeys_enabled (server flag; page shows \"Passkeys are temporarily unavailable\" when off)"
+   ],
+   "device": "web",
+   "locale": [
+    "ar",
+    "en",
+    "fr",
+    "es"
+   ],
+   "riskTier": "high",
+   "guideId": "acc-passkey",
+   "stepId": "s1",
+   "deepLink": "/account/security",
+   "screenshotIds": [],
+   "contentOwner": "KFB-ACCOUNT-MOBILE",
+   "sourceVersion": "kiorly-account@db80c88",
+   "lastVerifiedResult": "LABELS_VERIFIED_FROM_SOURCE; UI_NOT_RUN",
+   "labelRef": "passport:nav.security"
+  },
+  {
+   "product": "kiorly-passport",
+   "module": "passport-account",
+   "featureId": "passport.security.passkeys.add",
+   "taskId": "acc-passkey",
+   "route": "/account/security",
+   "actionType": "tap",
+   "preconditions": [
+    "You are signed in to Kiorly Passport.",
+    "Your browser and device support passkeys. If not, the page says so and shows no add button.",
+    "To remove a passkey, keep another way to sign in (a code sent to your mobile number still works)."
+   ],
+   "persona": "any signed-in Kiorly Passport account holder",
+   "permissionPredicate": {
+    "keys": [],
+    "predicate": "signed-in account (no permission key; every account holder may manage own passkeys)"
+   },
+   "plan": "any",
+   "orgBranchConstraints": "none",
+   "gates": [
+    "passport meta.passkeys_enabled (server flag; page shows \"Passkeys are temporarily unavailable\" when off)"
+   ],
+   "device": "web",
+   "locale": [
+    "ar",
+    "en",
+    "fr",
+    "es"
+   ],
+   "riskTier": "high",
+   "guideId": "acc-passkey",
+   "stepId": "s2",
+   "deepLink": "/account/security",
+   "screenshotIds": [],
+   "contentOwner": "KFB-ACCOUNT-MOBILE",
+   "sourceVersion": "kiorly-account@db80c88",
+   "lastVerifiedResult": "LABELS_VERIFIED_FROM_SOURCE; UI_NOT_RUN",
+   "labelRef": "passport:pk.add"
+  },
+  {
+   "product": "kiorly-passport",
+   "module": "passport-account",
+   "featureId": "passport.security.passkeys.remove",
+   "taskId": "acc-passkey",
+   "route": "/account/security",
+   "actionType": "tap",
+   "preconditions": [
+    "You are signed in to Kiorly Passport.",
+    "Your browser and device support passkeys. If not, the page says so and shows no add button.",
+    "To remove a passkey, keep another way to sign in (a code sent to your mobile number still works)."
+   ],
+   "persona": "any signed-in Kiorly Passport account holder",
+   "permissionPredicate": {
+    "keys": [],
+    "predicate": "signed-in account (no permission key; every account holder may manage own passkeys)"
+   },
+   "plan": "any",
+   "orgBranchConstraints": "none",
+   "gates": [
+    "passport meta.passkeys_enabled (server flag; page shows \"Passkeys are temporarily unavailable\" when off)"
+   ],
+   "device": "web",
+   "locale": [
+    "ar",
+    "en",
+    "fr",
+    "es"
+   ],
+   "riskTier": "high",
+   "guideId": "acc-passkey",
+   "stepId": "s4",
+   "deepLink": "/account/security",
+   "screenshotIds": [],
+   "contentOwner": "KFB-ACCOUNT-MOBILE",
+   "sourceVersion": "kiorly-account@db80c88",
+   "lastVerifiedResult": "LABELS_VERIFIED_FROM_SOURCE; UI_NOT_RUN",
+   "labelRef": "passport:app.remove"
+  },
+  {
+   "product": "kiorly-passport",
+   "module": "passport-account",
+   "featureId": "passport.security.passkeys",
+   "taskId": "acc-passkey",
+   "route": "/account/security",
+   "actionType": "confirm",
+   "preconditions": [
+    "You are signed in to Kiorly Passport.",
+    "Your browser and device support passkeys. If not, the page says so and shows no add button.",
+    "To remove a passkey, keep another way to sign in (a code sent to your mobile number still works)."
+   ],
+   "persona": "any signed-in Kiorly Passport account holder",
+   "permissionPredicate": {
+    "keys": [],
+    "predicate": "signed-in account (no permission key; every account holder may manage own passkeys)"
+   },
+   "plan": "any",
+   "orgBranchConstraints": "none",
+   "gates": [
+    "passport meta.passkeys_enabled (server flag; page shows \"Passkeys are temporarily unavailable\" when off)"
+   ],
+   "device": "web",
+   "locale": [
+    "ar",
+    "en",
+    "fr",
+    "es"
+   ],
+   "riskTier": "high",
+   "guideId": "acc-passkey",
+   "stepId": "s5",
+   "deepLink": "/account/security",
+   "screenshotIds": [],
+   "contentOwner": "KFB-ACCOUNT-MOBILE",
+   "sourceVersion": "kiorly-account@db80c88",
+   "lastVerifiedResult": "LABELS_VERIFIED_FROM_SOURCE; UI_NOT_RUN",
+   "labelRef": "passport:app.remove"
+  },
+  {
+   "product": "kiorly-passport",
+   "module": "passport-account",
+   "featureId": "passport.security.sessions",
+   "taskId": "acc-sessions",
+   "route": "/account/security",
+   "actionType": "open",
+   "preconditions": [
+    "You are signed in to Kiorly Passport.",
+    "At least one other session is listed. Your own session is marked and cannot be ended here."
+   ],
+   "persona": "any signed-in Kiorly Passport account holder",
+   "permissionPredicate": {
+    "keys": [],
+    "predicate": "signed-in account (own sessions only)"
+   },
+   "plan": "any",
+   "orgBranchConstraints": "none",
+   "gates": [],
+   "device": "web",
+   "locale": [
+    "ar",
+    "en",
+    "fr",
+    "es"
+   ],
+   "riskTier": "medium",
+   "guideId": "acc-sessions",
+   "stepId": "s1",
+   "deepLink": "/account/security",
+   "screenshotIds": [],
+   "contentOwner": "KFB-ACCOUNT-MOBILE",
+   "sourceVersion": "kiorly-account@db80c88",
+   "lastVerifiedResult": "LABELS_VERIFIED_FROM_SOURCE; UI_NOT_RUN",
+   "labelRef": "passport:nav.security"
+  },
+  {
+   "product": "kiorly-passport",
+   "module": "passport-account",
+   "featureId": "passport.security.sessions.revoke-one",
+   "taskId": "acc-sessions",
+   "route": "/account/security",
+   "actionType": "tap",
+   "preconditions": [
+    "You are signed in to Kiorly Passport.",
+    "At least one other session is listed. Your own session is marked and cannot be ended here."
+   ],
+   "persona": "any signed-in Kiorly Passport account holder",
+   "permissionPredicate": {
+    "keys": [],
+    "predicate": "signed-in account (own sessions only)"
+   },
+   "plan": "any",
+   "orgBranchConstraints": "none",
+   "gates": [],
+   "device": "web",
+   "locale": [
+    "ar",
+    "en",
+    "fr",
+    "es"
+   ],
+   "riskTier": "medium",
+   "guideId": "acc-sessions",
+   "stepId": "s2",
+   "deepLink": "/account/security",
+   "screenshotIds": [],
+   "contentOwner": "KFB-ACCOUNT-MOBILE",
+   "sourceVersion": "kiorly-account@db80c88",
+   "lastVerifiedResult": "LABELS_VERIFIED_FROM_SOURCE; UI_NOT_RUN",
+   "labelRef": "passport:ses.revoke"
+  },
+  {
+   "product": "kiorly-passport",
+   "module": "passport-account",
+   "featureId": "passport.security.sessions",
+   "taskId": "acc-sessions",
+   "route": "/account/security",
+   "actionType": "confirm",
+   "preconditions": [
+    "You are signed in to Kiorly Passport.",
+    "At least one other session is listed. Your own session is marked and cannot be ended here."
+   ],
+   "persona": "any signed-in Kiorly Passport account holder",
+   "permissionPredicate": {
+    "keys": [],
+    "predicate": "signed-in account (own sessions only)"
+   },
+   "plan": "any",
+   "orgBranchConstraints": "none",
+   "gates": [],
+   "device": "web",
+   "locale": [
+    "ar",
+    "en",
+    "fr",
+    "es"
+   ],
+   "riskTier": "medium",
+   "guideId": "acc-sessions",
+   "stepId": "s3",
+   "deepLink": "/account/security",
+   "screenshotIds": [],
+   "contentOwner": "KFB-ACCOUNT-MOBILE",
+   "sourceVersion": "kiorly-account@db80c88",
+   "lastVerifiedResult": "LABELS_VERIFIED_FROM_SOURCE; UI_NOT_RUN",
+   "labelRef": "passport:ses.revoke"
+  },
+  {
+   "product": "kiorly-passport",
+   "module": "passport-account",
+   "featureId": "passport.security.sessions.revoke-others",
+   "taskId": "acc-sessions",
+   "route": "/account/security",
+   "actionType": "tap",
+   "preconditions": [
+    "You are signed in to Kiorly Passport.",
+    "At least one other session is listed. Your own session is marked and cannot be ended here."
+   ],
+   "persona": "any signed-in Kiorly Passport account holder",
+   "permissionPredicate": {
+    "keys": [],
+    "predicate": "signed-in account (own sessions only)"
+   },
+   "plan": "any",
+   "orgBranchConstraints": "none",
+   "gates": [],
+   "device": "web",
+   "locale": [
+    "ar",
+    "en",
+    "fr",
+    "es"
+   ],
+   "riskTier": "medium",
+   "guideId": "acc-sessions",
+   "stepId": "s4",
+   "deepLink": "/account/security",
+   "screenshotIds": [],
+   "contentOwner": "KFB-ACCOUNT-MOBILE",
+   "sourceVersion": "kiorly-account@db80c88",
+   "lastVerifiedResult": "LABELS_VERIFIED_FROM_SOURCE; UI_NOT_RUN",
+   "labelRef": "passport:ses.revokeOthers"
+  },
+  {
+   "product": "kiorly-passport",
+   "module": "passport-account",
+   "featureId": "passport.security.totp",
+   "taskId": "acc-totp",
+   "route": "/account/security",
+   "actionType": "open",
+   "preconditions": [
+    "You are signed in to Kiorly Passport.",
+    "An authenticator app is installed on a phone or other device.",
+    "To turn it off you can complete a fresh verification (a step-up page opens first)."
+   ],
+   "persona": "any signed-in Kiorly Passport account holder",
+   "permissionPredicate": {
+    "keys": [],
+    "predicate": "signed-in account; turning off needs a fresh step-up code and is blocked when account.mfa_required"
+   },
+   "plan": "any",
+   "orgBranchConstraints": "none",
+   "gates": [
+    "step-up for turning off"
+   ],
+   "device": "web",
+   "locale": [
+    "ar",
+    "en",
+    "fr",
+    "es"
+   ],
+   "riskTier": "high",
+   "guideId": "acc-totp",
+   "stepId": "s1",
+   "deepLink": "/account/security",
+   "screenshotIds": [],
+   "contentOwner": "KFB-ACCOUNT-MOBILE",
+   "sourceVersion": "kiorly-account@db80c88",
+   "lastVerifiedResult": "LABELS_VERIFIED_FROM_SOURCE; UI_NOT_RUN",
+   "labelRef": "passport:nav.security"
+  },
+  {
+   "product": "kiorly-passport",
+   "module": "passport-account",
+   "featureId": "passport.security.totp.enrol",
+   "taskId": "acc-totp",
+   "route": "/account/security",
+   "actionType": "tap",
+   "preconditions": [
+    "You are signed in to Kiorly Passport.",
+    "An authenticator app is installed on a phone or other device.",
+    "To turn it off you can complete a fresh verification (a step-up page opens first)."
+   ],
+   "persona": "any signed-in Kiorly Passport account holder",
+   "permissionPredicate": {
+    "keys": [],
+    "predicate": "signed-in account; turning off needs a fresh step-up code and is blocked when account.mfa_required"
+   },
+   "plan": "any",
+   "orgBranchConstraints": "none",
+   "gates": [
+    "step-up for turning off"
+   ],
+   "device": "web",
+   "locale": [
+    "ar",
+    "en",
+    "fr",
+    "es"
+   ],
+   "riskTier": "high",
+   "guideId": "acc-totp",
+   "stepId": "s2",
+   "deepLink": "/account/security",
+   "screenshotIds": [],
+   "contentOwner": "KFB-ACCOUNT-MOBILE",
+   "sourceVersion": "kiorly-account@db80c88",
+   "lastVerifiedResult": "LABELS_VERIFIED_FROM_SOURCE; UI_NOT_RUN",
+   "labelRef": "passport:totp.enrol"
+  },
+  {
+   "product": "kiorly-passport",
+   "module": "passport-account",
+   "featureId": "passport.security.totp",
+   "taskId": "acc-totp",
+   "route": "/account/security",
+   "actionType": "type",
+   "preconditions": [
+    "You are signed in to Kiorly Passport.",
+    "An authenticator app is installed on a phone or other device.",
+    "To turn it off you can complete a fresh verification (a step-up page opens first)."
+   ],
+   "persona": "any signed-in Kiorly Passport account holder",
+   "permissionPredicate": {
+    "keys": [],
+    "predicate": "signed-in account; turning off needs a fresh step-up code and is blocked when account.mfa_required"
+   },
+   "plan": "any",
+   "orgBranchConstraints": "none",
+   "gates": [
+    "step-up for turning off"
+   ],
+   "device": "web",
+   "locale": [
+    "ar",
+    "en",
+    "fr",
+    "es"
+   ],
+   "riskTier": "high",
+   "guideId": "acc-totp",
+   "stepId": "s4",
+   "deepLink": "/account/security",
+   "screenshotIds": [],
+   "contentOwner": "KFB-ACCOUNT-MOBILE",
+   "sourceVersion": "kiorly-account@db80c88",
+   "lastVerifiedResult": "LABELS_VERIFIED_FROM_SOURCE; UI_NOT_RUN",
+   "labelRef": "passport:totp.code"
+  },
+  {
+   "product": "kiorly-passport",
+   "module": "passport-account",
+   "featureId": "passport.security.totp",
+   "taskId": "acc-totp",
+   "route": "/account/security",
+   "actionType": "tap",
+   "preconditions": [
+    "You are signed in to Kiorly Passport.",
+    "An authenticator app is installed on a phone or other device.",
+    "To turn it off you can complete a fresh verification (a step-up page opens first)."
+   ],
+   "persona": "any signed-in Kiorly Passport account holder",
+   "permissionPredicate": {
+    "keys": [],
+    "predicate": "signed-in account; turning off needs a fresh step-up code and is blocked when account.mfa_required"
+   },
+   "plan": "any",
+   "orgBranchConstraints": "none",
+   "gates": [
+    "step-up for turning off"
+   ],
+   "device": "web",
+   "locale": [
+    "ar",
+    "en",
+    "fr",
+    "es"
+   ],
+   "riskTier": "high",
+   "guideId": "acc-totp",
+   "stepId": "s5",
+   "deepLink": "/account/security",
+   "screenshotIds": [],
+   "contentOwner": "KFB-ACCOUNT-MOBILE",
+   "sourceVersion": "kiorly-account@db80c88",
+   "lastVerifiedResult": "LABELS_VERIFIED_FROM_SOURCE; UI_NOT_RUN",
+   "labelRef": "passport:totp.confirm"
+  },
+  {
+   "product": "kiorly-passport",
+   "module": "passport-account",
+   "featureId": "passport.security.totp.disable",
+   "taskId": "acc-totp",
+   "route": "/account/security",
+   "actionType": "tap",
+   "preconditions": [
+    "You are signed in to Kiorly Passport.",
+    "An authenticator app is installed on a phone or other device.",
+    "To turn it off you can complete a fresh verification (a step-up page opens first)."
+   ],
+   "persona": "any signed-in Kiorly Passport account holder",
+   "permissionPredicate": {
+    "keys": [],
+    "predicate": "signed-in account; turning off needs a fresh step-up code and is blocked when account.mfa_required"
+   },
+   "plan": "any",
+   "orgBranchConstraints": "none",
+   "gates": [
+    "step-up for turning off"
+   ],
+   "device": "web",
+   "locale": [
+    "ar",
+    "en",
+    "fr",
+    "es"
+   ],
+   "riskTier": "high",
+   "guideId": "acc-totp",
+   "stepId": "s6",
+   "deepLink": "/account/security",
+   "screenshotIds": [],
+   "contentOwner": "KFB-ACCOUNT-MOBILE",
+   "sourceVersion": "kiorly-account@db80c88",
+   "lastVerifiedResult": "LABELS_VERIFIED_FROM_SOURCE; UI_NOT_RUN",
+   "labelRef": "passport:totp.disable"
+  },
+  {
+   "product": "kiorly-passport",
+   "module": "passport-account",
+   "featureId": "passport.security.totp",
+   "taskId": "acc-totp",
+   "route": "/account/security",
+   "actionType": "confirm",
+   "preconditions": [
+    "You are signed in to Kiorly Passport.",
+    "An authenticator app is installed on a phone or other device.",
+    "To turn it off you can complete a fresh verification (a step-up page opens first)."
+   ],
+   "persona": "any signed-in Kiorly Passport account holder",
+   "permissionPredicate": {
+    "keys": [],
+    "predicate": "signed-in account; turning off needs a fresh step-up code and is blocked when account.mfa_required"
+   },
+   "plan": "any",
+   "orgBranchConstraints": "none",
+   "gates": [
+    "step-up for turning off"
+   ],
+   "device": "web",
+   "locale": [
+    "ar",
+    "en",
+    "fr",
+    "es"
+   ],
+   "riskTier": "high",
+   "guideId": "acc-totp",
+   "stepId": "s7",
+   "deepLink": "/account/security",
+   "screenshotIds": [],
+   "contentOwner": "KFB-ACCOUNT-MOBILE",
+   "sourceVersion": "kiorly-account@db80c88",
+   "lastVerifiedResult": "LABELS_VERIFIED_FROM_SOURCE; UI_NOT_RUN",
+   "labelRef": "passport:totp.disable"
+  },
+  {
+   "product": "kiorly-passport",
+   "module": "passport-account",
+   "featureId": "passport.workspaces.switch",
+   "taskId": "acc-workspace",
+   "route": "/account/workspaces",
+   "actionType": "open",
+   "preconditions": [
+    "You are signed in to Kiorly Passport.",
+    "You belong to at least one organisation. If not, you see {{passport:ws.empty}} and only your personal account."
+   ],
+   "persona": "any signed-in Kiorly Passport account holder",
+   "permissionPredicate": {
+    "keys": [],
+    "predicate": "signed-in account with at least one active membership (list is built from memberships; Passport re-checks on open)"
+   },
+   "plan": "any",
+   "orgBranchConstraints": "one workspace = one organisation + one product; nothing carries over between workspaces",
+   "gates": [
+    "Passport workspace context (kx_workspace_context handed to the product)"
+   ],
+   "device": "web",
+   "locale": [
+    "ar",
+    "en",
+    "fr",
+    "es"
+   ],
+   "riskTier": "medium",
+   "guideId": "acc-workspace",
+   "stepId": "s1",
+   "deepLink": "/account/workspaces",
+   "screenshotIds": [],
+   "contentOwner": "KFB-ACCOUNT-MOBILE",
+   "sourceVersion": "kiorly-account@db80c88",
+   "lastVerifiedResult": "LABELS_VERIFIED_FROM_SOURCE; UI_NOT_RUN",
+   "labelRef": "passport:nav.workspaces"
+  },
+  {
+   "product": "kiorly-passport",
+   "module": "passport-account",
+   "featureId": "passport.workspaces.open",
+   "taskId": "acc-workspace",
+   "route": "/account/workspaces",
+   "actionType": "tap",
+   "preconditions": [
+    "You are signed in to Kiorly Passport.",
+    "You belong to at least one organisation. If not, you see {{passport:ws.empty}} and only your personal account."
+   ],
+   "persona": "any signed-in Kiorly Passport account holder",
+   "permissionPredicate": {
+    "keys": [],
+    "predicate": "signed-in account with at least one active membership (list is built from memberships; Passport re-checks on open)"
+   },
+   "plan": "any",
+   "orgBranchConstraints": "one workspace = one organisation + one product; nothing carries over between workspaces",
+   "gates": [
+    "Passport workspace context (kx_workspace_context handed to the product)"
+   ],
+   "device": "web",
+   "locale": [
+    "ar",
+    "en",
+    "fr",
+    "es"
+   ],
+   "riskTier": "medium",
+   "guideId": "acc-workspace",
+   "stepId": "s2",
+   "deepLink": "/account/workspaces",
+   "screenshotIds": [],
+   "contentOwner": "KFB-ACCOUNT-MOBILE",
+   "sourceVersion": "kiorly-account@db80c88",
+   "lastVerifiedResult": "LABELS_VERIFIED_FROM_SOURCE; UI_NOT_RUN",
+   "labelRef": "passport:ws.open"
+  },
+  {
+   "product": "kiorly-passport",
+   "module": "passport-account",
+   "featureId": "passport.workspaces.personal",
+   "taskId": "acc-workspace",
+   "route": "/account/workspaces",
+   "actionType": "tap",
+   "preconditions": [
+    "You are signed in to Kiorly Passport.",
+    "You belong to at least one organisation. If not, you see {{passport:ws.empty}} and only your personal account."
+   ],
+   "persona": "any signed-in Kiorly Passport account holder",
+   "permissionPredicate": {
+    "keys": [],
+    "predicate": "signed-in account with at least one active membership (list is built from memberships; Passport re-checks on open)"
+   },
+   "plan": "any",
+   "orgBranchConstraints": "one workspace = one organisation + one product; nothing carries over between workspaces",
+   "gates": [
+    "Passport workspace context (kx_workspace_context handed to the product)"
+   ],
+   "device": "web",
+   "locale": [
+    "ar",
+    "en",
+    "fr",
+    "es"
+   ],
+   "riskTier": "medium",
+   "guideId": "acc-workspace",
+   "stepId": "s3",
+   "deepLink": "/account/workspaces",
+   "screenshotIds": [],
+   "contentOwner": "KFB-ACCOUNT-MOBILE",
+   "sourceVersion": "kiorly-account@db80c88",
+   "lastVerifiedResult": "LABELS_VERIFIED_FROM_SOURCE; UI_NOT_RUN",
+   "labelRef": "passport:ws.personalOpen"
+  },
+  {
+   "product": "kiorly-clinic-web",
+   "module": "credit",
+   "featureId": "clinic.credit.wallet",
+   "taskId": "fin-credit",
+   "route": "/credit",
+   "actionType": "open",
+   "preconditions": [
+    "You can open the Admin area.",
+    "There is no top-up button on this page. Credit is added by Kiorly (welcome credit, returned fees, promotions, referrals, adjustments)."
+   ],
+   "persona": "the organisation owner, group admin or clinic admin",
+   "permissionPredicate": {
+    "keys": [
+     "nav-tab:admin"
+    ],
+    "predicate": "nav tab \"admin\" granted (view only; no top-up action exists on this page)"
+   },
+   "plan": "any",
+   "orgBranchConstraints": "whole organisation; credit cannot be moved to another clinic",
+   "gates": [],
+   "device": "web",
+   "locale": [
+    "ar",
+    "en",
+    "fr",
+    "es"
+   ],
+   "riskTier": "medium",
+   "guideId": "fin-credit",
+   "stepId": "s1",
+   "deepLink": "/credit",
+   "screenshotIds": [],
+   "contentOwner": "KFB-ACCOUNT-MOBILE (shared with KFB-CLINIC)",
+   "sourceVersion": "kiorly-clinics-management@07f952e3",
+   "lastVerifiedResult": "LABELS_VERIFIED_FROM_SOURCE; UI_NOT_RUN",
+   "labelRef": "clinic:credits.title"
+  },
+  {
+   "product": "kiorly-clinic-web",
+   "module": "plan-billing",
+   "featureId": "clinic.plan-billing.upgrade",
+   "taskId": "fin-plan-upgrade",
+   "route": "/plan",
+   "actionType": "open",
+   "preconditions": [
+    "You can open the Admin area.",
+    "To change anything you are the owner, group admin or clinic admin; otherwise the buttons are off and you see {{clinic:planBilling.ownerOnly}}",
+    "Have a card ready: the first renewal is charged to the saved card or by the options on the invoice."
+   ],
+   "persona": "the organisation owner, group admin or clinic admin",
+   "permissionPredicate": {
+    "keys": [
+     "nav-tab:admin"
+    ],
+    "predicate": "nav tab \"admin\" granted AND (user.isTenantOwner OR role in {group_admin, clinic_admin}); others see the page read-only with \"Only the organization owner or an admin can change renewal.\""
+   },
+   "plan": "upgrade targets come from the plan catalogue; prices are never quoted in this guide",
+   "orgBranchConstraints": "applies to the whole organisation",
+   "gates": [
+    "accepting current legal terms before the first paid plan",
+    "saved card needed for the first renewal"
+   ],
+   "device": "web",
+   "locale": [
+    "ar",
+    "en",
+    "fr",
+    "es"
+   ],
+   "riskTier": "high",
+   "guideId": "fin-plan-upgrade",
+   "stepId": "s1",
+   "deepLink": "/plan",
+   "screenshotIds": [],
+   "contentOwner": "KFB-ACCOUNT-MOBILE (shared with KFB-CLINIC)",
+   "sourceVersion": "kiorly-clinics-management@07f952e3",
+   "lastVerifiedResult": "LABELS_VERIFIED_FROM_SOURCE; UI_NOT_RUN",
+   "labelRef": "clinic:planBilling.title"
+  },
+  {
+   "product": "kiorly-clinic-web",
+   "module": "plan-billing",
+   "featureId": "clinic.plan-billing.interval",
+   "taskId": "fin-plan-upgrade",
+   "route": "/plan",
+   "actionType": "tap",
+   "preconditions": [
+    "You can open the Admin area.",
+    "To change anything you are the owner, group admin or clinic admin; otherwise the buttons are off and you see {{clinic:planBilling.ownerOnly}}",
+    "Have a card ready: the first renewal is charged to the saved card or by the options on the invoice."
+   ],
+   "persona": "the organisation owner, group admin or clinic admin",
+   "permissionPredicate": {
+    "keys": [
+     "nav-tab:admin"
+    ],
+    "predicate": "nav tab \"admin\" granted AND (user.isTenantOwner OR role in {group_admin, clinic_admin}); others see the page read-only with \"Only the organization owner or an admin can change renewal.\""
+   },
+   "plan": "upgrade targets come from the plan catalogue; prices are never quoted in this guide",
+   "orgBranchConstraints": "applies to the whole organisation",
+   "gates": [
+    "accepting current legal terms before the first paid plan",
+    "saved card needed for the first renewal"
+   ],
+   "device": "web",
+   "locale": [
+    "ar",
+    "en",
+    "fr",
+    "es"
+   ],
+   "riskTier": "high",
+   "guideId": "fin-plan-upgrade",
+   "stepId": "s2",
+   "deepLink": "/plan",
+   "screenshotIds": [],
+   "contentOwner": "KFB-ACCOUNT-MOBILE (shared with KFB-CLINIC)",
+   "sourceVersion": "kiorly-clinics-management@07f952e3",
+   "lastVerifiedResult": "LABELS_VERIFIED_FROM_SOURCE; UI_NOT_RUN",
+   "labelRef": "clinic:planBilling.annual"
+  },
+  {
+   "product": "kiorly-clinic-web",
+   "module": "plan-billing",
+   "featureId": "clinic.plan-billing.upgrade",
+   "taskId": "fin-plan-upgrade",
+   "route": "/plan",
+   "actionType": "tap",
+   "preconditions": [
+    "You can open the Admin area.",
+    "To change anything you are the owner, group admin or clinic admin; otherwise the buttons are off and you see {{clinic:planBilling.ownerOnly}}",
+    "Have a card ready: the first renewal is charged to the saved card or by the options on the invoice."
+   ],
+   "persona": "the organisation owner, group admin or clinic admin",
+   "permissionPredicate": {
+    "keys": [
+     "nav-tab:admin"
+    ],
+    "predicate": "nav tab \"admin\" granted AND (user.isTenantOwner OR role in {group_admin, clinic_admin}); others see the page read-only with \"Only the organization owner or an admin can change renewal.\""
+   },
+   "plan": "upgrade targets come from the plan catalogue; prices are never quoted in this guide",
+   "orgBranchConstraints": "applies to the whole organisation",
+   "gates": [
+    "accepting current legal terms before the first paid plan",
+    "saved card needed for the first renewal"
+   ],
+   "device": "web",
+   "locale": [
+    "ar",
+    "en",
+    "fr",
+    "es"
+   ],
+   "riskTier": "high",
+   "guideId": "fin-plan-upgrade",
+   "stepId": "s3",
+   "deepLink": "/plan",
+   "screenshotIds": [],
+   "contentOwner": "KFB-ACCOUNT-MOBILE (shared with KFB-CLINIC)",
+   "sourceVersion": "kiorly-clinics-management@07f952e3",
+   "lastVerifiedResult": "LABELS_VERIFIED_FROM_SOURCE; UI_NOT_RUN",
+   "labelRef": "clinic:planBilling.upgrade"
+  },
+  {
+   "product": "kiorly-clinic-web",
+   "module": "plan-billing",
+   "featureId": "clinic.plan-billing.legal",
+   "taskId": "fin-plan-upgrade",
+   "route": "/plan",
+   "actionType": "tap",
+   "preconditions": [
+    "You can open the Admin area.",
+    "To change anything you are the owner, group admin or clinic admin; otherwise the buttons are off and you see {{clinic:planBilling.ownerOnly}}",
+    "Have a card ready: the first renewal is charged to the saved card or by the options on the invoice."
+   ],
+   "persona": "the organisation owner, group admin or clinic admin",
+   "permissionPredicate": {
+    "keys": [
+     "nav-tab:admin"
+    ],
+    "predicate": "nav tab \"admin\" granted AND (user.isTenantOwner OR role in {group_admin, clinic_admin}); others see the page read-only with \"Only the organization owner or an admin can change renewal.\""
+   },
+   "plan": "upgrade targets come from the plan catalogue; prices are never quoted in this guide",
+   "orgBranchConstraints": "applies to the whole organisation",
+   "gates": [
+    "accepting current legal terms before the first paid plan",
+    "saved card needed for the first renewal"
+   ],
+   "device": "web",
+   "locale": [
+    "ar",
+    "en",
+    "fr",
+    "es"
+   ],
+   "riskTier": "high",
+   "guideId": "fin-plan-upgrade",
+   "stepId": "s4",
+   "deepLink": "/plan",
+   "screenshotIds": [],
+   "contentOwner": "KFB-ACCOUNT-MOBILE (shared with KFB-CLINIC)",
+   "sourceVersion": "kiorly-clinics-management@07f952e3",
+   "lastVerifiedResult": "LABELS_VERIFIED_FROM_SOURCE; UI_NOT_RUN",
+   "labelRef": "clinic:planBilling.legalAccept"
+  },
+  {
+   "product": "kiorly-clinic-web",
+   "module": "plan-billing",
+   "featureId": "clinic.plan-billing.upgrade",
+   "taskId": "fin-plan-upgrade",
+   "route": "/plan",
+   "actionType": "confirm",
+   "preconditions": [
+    "You can open the Admin area.",
+    "To change anything you are the owner, group admin or clinic admin; otherwise the buttons are off and you see {{clinic:planBilling.ownerOnly}}",
+    "Have a card ready: the first renewal is charged to the saved card or by the options on the invoice."
+   ],
+   "persona": "the organisation owner, group admin or clinic admin",
+   "permissionPredicate": {
+    "keys": [
+     "nav-tab:admin"
+    ],
+    "predicate": "nav tab \"admin\" granted AND (user.isTenantOwner OR role in {group_admin, clinic_admin}); others see the page read-only with \"Only the organization owner or an admin can change renewal.\""
+   },
+   "plan": "upgrade targets come from the plan catalogue; prices are never quoted in this guide",
+   "orgBranchConstraints": "applies to the whole organisation",
+   "gates": [
+    "accepting current legal terms before the first paid plan",
+    "saved card needed for the first renewal"
+   ],
+   "device": "web",
+   "locale": [
+    "ar",
+    "en",
+    "fr",
+    "es"
+   ],
+   "riskTier": "high",
+   "guideId": "fin-plan-upgrade",
+   "stepId": "s5",
+   "deepLink": "/plan",
+   "screenshotIds": [],
+   "contentOwner": "KFB-ACCOUNT-MOBILE (shared with KFB-CLINIC)",
+   "sourceVersion": "kiorly-clinics-management@07f952e3",
+   "lastVerifiedResult": "LABELS_VERIFIED_FROM_SOURCE; UI_NOT_RUN",
+   "labelRef": "clinic:planBilling.confirmUpgrade"
+  },
+  {
+   "product": "kiorly-clinic-web",
+   "module": "plan-billing",
+   "featureId": "clinic.plan-billing.card",
+   "taskId": "fin-plan-upgrade",
+   "route": "/plan",
+   "actionType": "tap",
+   "preconditions": [
+    "You can open the Admin area.",
+    "To change anything you are the owner, group admin or clinic admin; otherwise the buttons are off and you see {{clinic:planBilling.ownerOnly}}",
+    "Have a card ready: the first renewal is charged to the saved card or by the options on the invoice."
+   ],
+   "persona": "the organisation owner, group admin or clinic admin",
+   "permissionPredicate": {
+    "keys": [
+     "nav-tab:admin"
+    ],
+    "predicate": "nav tab \"admin\" granted AND (user.isTenantOwner OR role in {group_admin, clinic_admin}); others see the page read-only with \"Only the organization owner or an admin can change renewal.\""
+   },
+   "plan": "upgrade targets come from the plan catalogue; prices are never quoted in this guide",
+   "orgBranchConstraints": "applies to the whole organisation",
+   "gates": [
+    "accepting current legal terms before the first paid plan",
+    "saved card needed for the first renewal"
+   ],
+   "device": "web",
+   "locale": [
+    "ar",
+    "en",
+    "fr",
+    "es"
+   ],
+   "riskTier": "high",
+   "guideId": "fin-plan-upgrade",
+   "stepId": "s6",
+   "deepLink": "/plan",
+   "screenshotIds": [],
+   "contentOwner": "KFB-ACCOUNT-MOBILE (shared with KFB-CLINIC)",
+   "sourceVersion": "kiorly-clinics-management@07f952e3",
+   "lastVerifiedResult": "LABELS_VERIFIED_FROM_SOURCE; UI_NOT_RUN",
+   "labelRef": "clinic:planBilling.addCard"
+  },
+  {
+   "product": "kiorly-clinic-web",
+   "module": "plan-billing",
+   "featureId": "clinic.plan-billing.auto-renew",
+   "taskId": "fin-renewal",
+   "route": "/plan",
+   "actionType": "open",
+   "preconditions": [
+    "You are the owner, group admin or clinic admin. Otherwise you see {{clinic:planBilling.ownerOnly}}",
+    "The switch is not locked. If support set it you see {{clinic:planBilling.autoRenewForcedOn}} or {{clinic:planBilling.autoRenewForcedOff}}",
+    "Read what changes on the free plan before you turn it off."
+   ],
+   "persona": "the organisation owner, group admin or clinic admin",
+   "permissionPredicate": {
+    "keys": [
+     "nav-tab:admin"
+    ],
+    "predicate": "nav tab \"admin\" AND (user.isTenantOwner OR role in {group_admin, clinic_admin}) AND state.canChangeAutoRenew (support can force ON/OFF, then the switch is locked)"
+   },
+   "plan": "any paid plan; the free plan has nothing to renew",
+   "orgBranchConstraints": "whole organisation",
+   "gates": [
+    "renewal state canChangeAutoRenew"
+   ],
+   "device": "web",
+   "locale": [
+    "ar",
+    "en",
+    "fr",
+    "es"
+   ],
+   "riskTier": "high",
+   "guideId": "fin-renewal",
+   "stepId": "s1",
+   "deepLink": "/plan",
+   "screenshotIds": [],
+   "contentOwner": "KFB-ACCOUNT-MOBILE (shared with KFB-CLINIC)",
+   "sourceVersion": "kiorly-clinics-management@07f952e3",
+   "lastVerifiedResult": "LABELS_VERIFIED_FROM_SOURCE; UI_NOT_RUN",
+   "labelRef": "clinic:planBilling.title"
+  },
+  {
+   "product": "kiorly-clinic-web",
+   "module": "plan-billing",
+   "featureId": "clinic.plan-billing.auto-renew.toggle",
+   "taskId": "fin-renewal",
+   "route": "/plan",
+   "actionType": "toggle",
+   "preconditions": [
+    "You are the owner, group admin or clinic admin. Otherwise you see {{clinic:planBilling.ownerOnly}}",
+    "The switch is not locked. If support set it you see {{clinic:planBilling.autoRenewForcedOn}} or {{clinic:planBilling.autoRenewForcedOff}}",
+    "Read what changes on the free plan before you turn it off."
+   ],
+   "persona": "the organisation owner, group admin or clinic admin",
+   "permissionPredicate": {
+    "keys": [
+     "nav-tab:admin"
+    ],
+    "predicate": "nav tab \"admin\" AND (user.isTenantOwner OR role in {group_admin, clinic_admin}) AND state.canChangeAutoRenew (support can force ON/OFF, then the switch is locked)"
+   },
+   "plan": "any paid plan; the free plan has nothing to renew",
+   "orgBranchConstraints": "whole organisation",
+   "gates": [
+    "renewal state canChangeAutoRenew"
+   ],
+   "device": "web",
+   "locale": [
+    "ar",
+    "en",
+    "fr",
+    "es"
+   ],
+   "riskTier": "high",
+   "guideId": "fin-renewal",
+   "stepId": "s2",
+   "deepLink": "/plan",
+   "screenshotIds": [],
+   "contentOwner": "KFB-ACCOUNT-MOBILE (shared with KFB-CLINIC)",
+   "sourceVersion": "kiorly-clinics-management@07f952e3",
+   "lastVerifiedResult": "LABELS_VERIFIED_FROM_SOURCE; UI_NOT_RUN",
+   "labelRef": "clinic:planBilling.autoRenew"
+  },
+  {
+   "product": "kiorly-clinic-web",
+   "module": "plan-billing",
+   "featureId": "clinic.plan-billing.auto-renew",
+   "taskId": "fin-renewal",
+   "route": "/plan",
+   "actionType": "toggle",
+   "preconditions": [
+    "You are the owner, group admin or clinic admin. Otherwise you see {{clinic:planBilling.ownerOnly}}",
+    "The switch is not locked. If support set it you see {{clinic:planBilling.autoRenewForcedOn}} or {{clinic:planBilling.autoRenewForcedOff}}",
+    "Read what changes on the free plan before you turn it off."
+   ],
+   "persona": "the organisation owner, group admin or clinic admin",
+   "permissionPredicate": {
+    "keys": [
+     "nav-tab:admin"
+    ],
+    "predicate": "nav tab \"admin\" AND (user.isTenantOwner OR role in {group_admin, clinic_admin}) AND state.canChangeAutoRenew (support can force ON/OFF, then the switch is locked)"
+   },
+   "plan": "any paid plan; the free plan has nothing to renew",
+   "orgBranchConstraints": "whole organisation",
+   "gates": [
+    "renewal state canChangeAutoRenew"
+   ],
+   "device": "web",
+   "locale": [
+    "ar",
+    "en",
+    "fr",
+    "es"
+   ],
+   "riskTier": "high",
+   "guideId": "fin-renewal",
+   "stepId": "s3",
+   "deepLink": "/plan",
+   "screenshotIds": [],
+   "contentOwner": "KFB-ACCOUNT-MOBILE (shared with KFB-CLINIC)",
+   "sourceVersion": "kiorly-clinics-management@07f952e3",
+   "lastVerifiedResult": "LABELS_VERIFIED_FROM_SOURCE; UI_NOT_RUN",
+   "labelRef": "clinic:planBilling.offConfirmCheck"
+  },
+  {
+   "product": "kiorly-clinic-web",
+   "module": "plan-billing",
+   "featureId": "clinic.plan-billing.auto-renew",
+   "taskId": "fin-renewal",
+   "route": "/plan",
+   "actionType": "confirm",
+   "preconditions": [
+    "You are the owner, group admin or clinic admin. Otherwise you see {{clinic:planBilling.ownerOnly}}",
+    "The switch is not locked. If support set it you see {{clinic:planBilling.autoRenewForcedOn}} or {{clinic:planBilling.autoRenewForcedOff}}",
+    "Read what changes on the free plan before you turn it off."
+   ],
+   "persona": "the organisation owner, group admin or clinic admin",
+   "permissionPredicate": {
+    "keys": [
+     "nav-tab:admin"
+    ],
+    "predicate": "nav tab \"admin\" AND (user.isTenantOwner OR role in {group_admin, clinic_admin}) AND state.canChangeAutoRenew (support can force ON/OFF, then the switch is locked)"
+   },
+   "plan": "any paid plan; the free plan has nothing to renew",
+   "orgBranchConstraints": "whole organisation",
+   "gates": [
+    "renewal state canChangeAutoRenew"
+   ],
+   "device": "web",
+   "locale": [
+    "ar",
+    "en",
+    "fr",
+    "es"
+   ],
+   "riskTier": "high",
+   "guideId": "fin-renewal",
+   "stepId": "s4",
+   "deepLink": "/plan",
+   "screenshotIds": [],
+   "contentOwner": "KFB-ACCOUNT-MOBILE (shared with KFB-CLINIC)",
+   "sourceVersion": "kiorly-clinics-management@07f952e3",
+   "lastVerifiedResult": "LABELS_VERIFIED_FROM_SOURCE; UI_NOT_RUN",
+   "labelRef": "clinic:planBilling.offConfirm"
+  },
+  {
+   "product": "kiorly-migration-hub (entry point in Kiorly Clinic web)",
+   "module": "migration-intake",
+   "featureId": "migration-hub.intake-wizard",
+   "taskId": "mig-plan-intake",
+   "route": "/migration",
+   "actionType": "open",
+   "preconditions": [
+    "You know the name of your current software (or that it is paper or a spreadsheet).",
+    "You are authorised to speak for the organisation. Real data access later needs a signed processing arrangement.",
+    "Do not upload patient databases here. The page says specialists handle secure extraction after authorisation."
+   ],
+   "persona": "an owner or manager planning to move data from another system",
+   "permissionPredicate": {
+    "keys": [],
+    "predicate": "public planning form (no sign-in needed to complete it); no permission key"
+   },
+   "plan": "n/a",
+   "orgBranchConstraints": "one planning request per run",
+   "gates": [
+    "flag clinic.migration_hub_v1 (when off the page still works as planning only and says so)",
+    "real data access needs provider authorisation and a signed processing arrangement (outside this wizard)"
+   ],
+   "device": "web",
+   "locale": [
+    "ar",
+    "en",
+    "fr",
+    "es"
+   ],
+   "riskTier": "high",
+   "guideId": "mig-plan-intake",
+   "stepId": "s1",
+   "deepLink": "/migration",
+   "screenshotIds": [],
+   "contentOwner": "KFB-ACCOUNT-MOBILE",
+   "sourceVersion": "kiorly-clinics-management@07f952e3",
+   "lastVerifiedResult": "LABELS_VERIFIED_FROM_SOURCE; UI_NOT_RUN",
+   "labelRef": "clinic:migrationHub.title"
+  },
+  {
+   "product": "kiorly-migration-hub (entry point in Kiorly Clinic web)",
+   "module": "migration-intake",
+   "featureId": "migration-hub.intake.business-type",
+   "taskId": "mig-plan-intake",
+   "route": "/migration",
+   "actionType": "choose",
+   "preconditions": [
+    "You know the name of your current software (or that it is paper or a spreadsheet).",
+    "You are authorised to speak for the organisation. Real data access later needs a signed processing arrangement.",
+    "Do not upload patient databases here. The page says specialists handle secure extraction after authorisation."
+   ],
+   "persona": "an owner or manager planning to move data from another system",
+   "permissionPredicate": {
+    "keys": [],
+    "predicate": "public planning form (no sign-in needed to complete it); no permission key"
+   },
+   "plan": "n/a",
+   "orgBranchConstraints": "one planning request per run",
+   "gates": [
+    "flag clinic.migration_hub_v1 (when off the page still works as planning only and says so)",
+    "real data access needs provider authorisation and a signed processing arrangement (outside this wizard)"
+   ],
+   "device": "web",
+   "locale": [
+    "ar",
+    "en",
+    "fr",
+    "es"
+   ],
+   "riskTier": "high",
+   "guideId": "mig-plan-intake",
+   "stepId": "s2",
+   "deepLink": "/migration",
+   "screenshotIds": [],
+   "contentOwner": "KFB-ACCOUNT-MOBILE",
+   "sourceVersion": "kiorly-clinics-management@07f952e3",
+   "lastVerifiedResult": "LABELS_VERIFIED_FROM_SOURCE; UI_NOT_RUN",
+   "labelRef": "clinic:migrationHub.fields.businessType"
+  },
+  {
+   "product": "kiorly-migration-hub (entry point in Kiorly Clinic web)",
+   "module": "migration-intake",
+   "featureId": "migration-hub.intake-wizard",
+   "taskId": "mig-plan-intake",
+   "route": "/migration",
+   "actionType": "tap",
+   "preconditions": [
+    "You know the name of your current software (or that it is paper or a spreadsheet).",
+    "You are authorised to speak for the organisation. Real data access later needs a signed processing arrangement.",
+    "Do not upload patient databases here. The page says specialists handle secure extraction after authorisation."
+   ],
+   "persona": "an owner or manager planning to move data from another system",
+   "permissionPredicate": {
+    "keys": [],
+    "predicate": "public planning form (no sign-in needed to complete it); no permission key"
+   },
+   "plan": "n/a",
+   "orgBranchConstraints": "one planning request per run",
+   "gates": [
+    "flag clinic.migration_hub_v1 (when off the page still works as planning only and says so)",
+    "real data access needs provider authorisation and a signed processing arrangement (outside this wizard)"
+   ],
+   "device": "web",
+   "locale": [
+    "ar",
+    "en",
+    "fr",
+    "es"
+   ],
+   "riskTier": "high",
+   "guideId": "mig-plan-intake",
+   "stepId": "s3",
+   "deepLink": "/migration",
+   "screenshotIds": [],
+   "contentOwner": "KFB-ACCOUNT-MOBILE",
+   "sourceVersion": "kiorly-clinics-management@07f952e3",
+   "lastVerifiedResult": "LABELS_VERIFIED_FROM_SOURCE; UI_NOT_RUN",
+   "labelRef": "clinic:migrationHub.next"
+  },
+  {
+   "product": "kiorly-migration-hub (entry point in Kiorly Clinic web)",
+   "module": "migration-intake",
+   "featureId": "migration-hub.intake.software",
+   "taskId": "mig-plan-intake",
+   "route": "/migration",
+   "actionType": "type",
+   "preconditions": [
+    "You know the name of your current software (or that it is paper or a spreadsheet).",
+    "You are authorised to speak for the organisation. Real data access later needs a signed processing arrangement.",
+    "Do not upload patient databases here. The page says specialists handle secure extraction after authorisation."
+   ],
+   "persona": "an owner or manager planning to move data from another system",
+   "permissionPredicate": {
+    "keys": [],
+    "predicate": "public planning form (no sign-in needed to complete it); no permission key"
+   },
+   "plan": "n/a",
+   "orgBranchConstraints": "one planning request per run",
+   "gates": [
+    "flag clinic.migration_hub_v1 (when off the page still works as planning only and says so)",
+    "real data access needs provider authorisation and a signed processing arrangement (outside this wizard)"
+   ],
+   "device": "web",
+   "locale": [
+    "ar",
+    "en",
+    "fr",
+    "es"
+   ],
+   "riskTier": "high",
+   "guideId": "mig-plan-intake",
+   "stepId": "s4",
+   "deepLink": "/migration",
+   "screenshotIds": [],
+   "contentOwner": "KFB-ACCOUNT-MOBILE",
+   "sourceVersion": "kiorly-clinics-management@07f952e3",
+   "lastVerifiedResult": "LABELS_VERIFIED_FROM_SOURCE; UI_NOT_RUN",
+   "labelRef": "clinic:migrationHub.fields.software"
+  },
+  {
+   "product": "kiorly-migration-hub (entry point in Kiorly Clinic web)",
+   "module": "migration-intake",
+   "featureId": "migration-hub.intake-wizard",
+   "taskId": "mig-plan-intake",
+   "route": "/migration",
+   "actionType": "tap",
+   "preconditions": [
+    "You know the name of your current software (or that it is paper or a spreadsheet).",
+    "You are authorised to speak for the organisation. Real data access later needs a signed processing arrangement.",
+    "Do not upload patient databases here. The page says specialists handle secure extraction after authorisation."
+   ],
+   "persona": "an owner or manager planning to move data from another system",
+   "permissionPredicate": {
+    "keys": [],
+    "predicate": "public planning form (no sign-in needed to complete it); no permission key"
+   },
+   "plan": "n/a",
+   "orgBranchConstraints": "one planning request per run",
+   "gates": [
+    "flag clinic.migration_hub_v1 (when off the page still works as planning only and says so)",
+    "real data access needs provider authorisation and a signed processing arrangement (outside this wizard)"
+   ],
+   "device": "web",
+   "locale": [
+    "ar",
+    "en",
+    "fr",
+    "es"
+   ],
+   "riskTier": "high",
+   "guideId": "mig-plan-intake",
+   "stepId": "s5",
+   "deepLink": "/migration",
+   "screenshotIds": [],
+   "contentOwner": "KFB-ACCOUNT-MOBILE",
+   "sourceVersion": "kiorly-clinics-management@07f952e3",
+   "lastVerifiedResult": "LABELS_VERIFIED_FROM_SOURCE; UI_NOT_RUN",
+   "labelRef": "clinic:migrationHub.next"
+  },
+  {
+   "product": "kiorly-migration-hub (entry point in Kiorly Clinic web)",
+   "module": "migration-intake",
+   "featureId": "migration-hub.intake-wizard",
+   "taskId": "mig-plan-intake",
+   "route": "/migration",
+   "actionType": "choose",
+   "preconditions": [
+    "You know the name of your current software (or that it is paper or a spreadsheet).",
+    "You are authorised to speak for the organisation. Real data access later needs a signed processing arrangement.",
+    "Do not upload patient databases here. The page says specialists handle secure extraction after authorisation."
+   ],
+   "persona": "an owner or manager planning to move data from another system",
+   "permissionPredicate": {
+    "keys": [],
+    "predicate": "public planning form (no sign-in needed to complete it); no permission key"
+   },
+   "plan": "n/a",
+   "orgBranchConstraints": "one planning request per run",
+   "gates": [
+    "flag clinic.migration_hub_v1 (when off the page still works as planning only and says so)",
+    "real data access needs provider authorisation and a signed processing arrangement (outside this wizard)"
+   ],
+   "device": "web",
+   "locale": [
+    "ar",
+    "en",
+    "fr",
+    "es"
+   ],
+   "riskTier": "high",
+   "guideId": "mig-plan-intake",
+   "stepId": "s6",
+   "deepLink": "/migration",
+   "screenshotIds": [],
+   "contentOwner": "KFB-ACCOUNT-MOBILE",
+   "sourceVersion": "kiorly-clinics-management@07f952e3",
+   "lastVerifiedResult": "LABELS_VERIFIED_FROM_SOURCE; UI_NOT_RUN",
+   "labelRef": "clinic:migrationHub.fields.environment"
+  },
+  {
+   "product": "kiorly-migration-hub (entry point in Kiorly Clinic web)",
+   "module": "migration-intake",
+   "featureId": "migration-hub.intake-wizard",
+   "taskId": "mig-plan-intake",
+   "route": "/migration",
+   "actionType": "tap",
+   "preconditions": [
+    "You know the name of your current software (or that it is paper or a spreadsheet).",
+    "You are authorised to speak for the organisation. Real data access later needs a signed processing arrangement.",
+    "Do not upload patient databases here. The page says specialists handle secure extraction after authorisation."
+   ],
+   "persona": "an owner or manager planning to move data from another system",
+   "permissionPredicate": {
+    "keys": [],
+    "predicate": "public planning form (no sign-in needed to complete it); no permission key"
+   },
+   "plan": "n/a",
+   "orgBranchConstraints": "one planning request per run",
+   "gates": [
+    "flag clinic.migration_hub_v1 (when off the page still works as planning only and says so)",
+    "real data access needs provider authorisation and a signed processing arrangement (outside this wizard)"
+   ],
+   "device": "web",
+   "locale": [
+    "ar",
+    "en",
+    "fr",
+    "es"
+   ],
+   "riskTier": "high",
+   "guideId": "mig-plan-intake",
+   "stepId": "s7",
+   "deepLink": "/migration",
+   "screenshotIds": [],
+   "contentOwner": "KFB-ACCOUNT-MOBILE",
+   "sourceVersion": "kiorly-clinics-management@07f952e3",
+   "lastVerifiedResult": "LABELS_VERIFIED_FROM_SOURCE; UI_NOT_RUN",
+   "labelRef": "clinic:migrationHub.next"
+  },
+  {
+   "product": "kiorly-migration-hub (entry point in Kiorly Clinic web)",
+   "module": "migration-intake",
+   "featureId": "migration-hub.intake-wizard",
+   "taskId": "mig-plan-intake",
+   "route": "/migration",
+   "actionType": "choose",
+   "preconditions": [
+    "You know the name of your current software (or that it is paper or a spreadsheet).",
+    "You are authorised to speak for the organisation. Real data access later needs a signed processing arrangement.",
+    "Do not upload patient databases here. The page says specialists handle secure extraction after authorisation."
+   ],
+   "persona": "an owner or manager planning to move data from another system",
+   "permissionPredicate": {
+    "keys": [],
+    "predicate": "public planning form (no sign-in needed to complete it); no permission key"
+   },
+   "plan": "n/a",
+   "orgBranchConstraints": "one planning request per run",
+   "gates": [
+    "flag clinic.migration_hub_v1 (when off the page still works as planning only and says so)",
+    "real data access needs provider authorisation and a signed processing arrangement (outside this wizard)"
+   ],
+   "device": "web",
+   "locale": [
+    "ar",
+    "en",
+    "fr",
+    "es"
+   ],
+   "riskTier": "high",
+   "guideId": "mig-plan-intake",
+   "stepId": "s8",
+   "deepLink": "/migration",
+   "screenshotIds": [],
+   "contentOwner": "KFB-ACCOUNT-MOBILE",
+   "sourceVersion": "kiorly-clinics-management@07f952e3",
+   "lastVerifiedResult": "LABELS_VERIFIED_FROM_SOURCE; UI_NOT_RUN",
+   "labelRef": "clinic:migrationHub.fields.method"
+  },
+  {
+   "product": "kiorly-migration-hub (entry point in Kiorly Clinic web)",
+   "module": "migration-intake",
+   "featureId": "migration-hub.intake-wizard",
+   "taskId": "mig-plan-intake",
+   "route": "/migration",
+   "actionType": "tap",
+   "preconditions": [
+    "You know the name of your current software (or that it is paper or a spreadsheet).",
+    "You are authorised to speak for the organisation. Real data access later needs a signed processing arrangement.",
+    "Do not upload patient databases here. The page says specialists handle secure extraction after authorisation."
+   ],
+   "persona": "an owner or manager planning to move data from another system",
+   "permissionPredicate": {
+    "keys": [],
+    "predicate": "public planning form (no sign-in needed to complete it); no permission key"
+   },
+   "plan": "n/a",
+   "orgBranchConstraints": "one planning request per run",
+   "gates": [
+    "flag clinic.migration_hub_v1 (when off the page still works as planning only and says so)",
+    "real data access needs provider authorisation and a signed processing arrangement (outside this wizard)"
+   ],
+   "device": "web",
+   "locale": [
+    "ar",
+    "en",
+    "fr",
+    "es"
+   ],
+   "riskTier": "high",
+   "guideId": "mig-plan-intake",
+   "stepId": "s9",
+   "deepLink": "/migration",
+   "screenshotIds": [],
+   "contentOwner": "KFB-ACCOUNT-MOBILE",
+   "sourceVersion": "kiorly-clinics-management@07f952e3",
+   "lastVerifiedResult": "LABELS_VERIFIED_FROM_SOURCE; UI_NOT_RUN",
+   "labelRef": "clinic:migrationHub.next"
+  },
+  {
+   "product": "kiorly-migration-hub (entry point in Kiorly Clinic web)",
+   "module": "migration-intake",
+   "featureId": "migration-hub.intake.scope",
+   "taskId": "mig-plan-intake",
+   "route": "/migration",
+   "actionType": "toggle",
+   "preconditions": [
+    "You know the name of your current software (or that it is paper or a spreadsheet).",
+    "You are authorised to speak for the organisation. Real data access later needs a signed processing arrangement.",
+    "Do not upload patient databases here. The page says specialists handle secure extraction after authorisation."
+   ],
+   "persona": "an owner or manager planning to move data from another system",
+   "permissionPredicate": {
+    "keys": [],
+    "predicate": "public planning form (no sign-in needed to complete it); no permission key"
+   },
+   "plan": "n/a",
+   "orgBranchConstraints": "one planning request per run",
+   "gates": [
+    "flag clinic.migration_hub_v1 (when off the page still works as planning only and says so)",
+    "real data access needs provider authorisation and a signed processing arrangement (outside this wizard)"
+   ],
+   "device": "web",
+   "locale": [
+    "ar",
+    "en",
+    "fr",
+    "es"
+   ],
+   "riskTier": "high",
+   "guideId": "mig-plan-intake",
+   "stepId": "s10",
+   "deepLink": "/migration",
+   "screenshotIds": [],
+   "contentOwner": "KFB-ACCOUNT-MOBILE",
+   "sourceVersion": "kiorly-clinics-management@07f952e3",
+   "lastVerifiedResult": "LABELS_VERIFIED_FROM_SOURCE; UI_NOT_RUN",
+   "labelRef": "clinic:migrationHub.fields.scope"
+  },
+  {
+   "product": "kiorly-migration-hub (entry point in Kiorly Clinic web)",
+   "module": "migration-intake",
+   "featureId": "migration-hub.intake-wizard",
+   "taskId": "mig-plan-intake",
+   "route": "/migration",
+   "actionType": "tap",
+   "preconditions": [
+    "You know the name of your current software (or that it is paper or a spreadsheet).",
+    "You are authorised to speak for the organisation. Real data access later needs a signed processing arrangement.",
+    "Do not upload patient databases here. The page says specialists handle secure extraction after authorisation."
+   ],
+   "persona": "an owner or manager planning to move data from another system",
+   "permissionPredicate": {
+    "keys": [],
+    "predicate": "public planning form (no sign-in needed to complete it); no permission key"
+   },
+   "plan": "n/a",
+   "orgBranchConstraints": "one planning request per run",
+   "gates": [
+    "flag clinic.migration_hub_v1 (when off the page still works as planning only and says so)",
+    "real data access needs provider authorisation and a signed processing arrangement (outside this wizard)"
+   ],
+   "device": "web",
+   "locale": [
+    "ar",
+    "en",
+    "fr",
+    "es"
+   ],
+   "riskTier": "high",
+   "guideId": "mig-plan-intake",
+   "stepId": "s11",
+   "deepLink": "/migration",
+   "screenshotIds": [],
+   "contentOwner": "KFB-ACCOUNT-MOBILE",
+   "sourceVersion": "kiorly-clinics-management@07f952e3",
+   "lastVerifiedResult": "LABELS_VERIFIED_FROM_SOURCE; UI_NOT_RUN",
+   "labelRef": "clinic:migrationHub.next"
+  },
+  {
+   "product": "kiorly-migration-hub (entry point in Kiorly Clinic web)",
+   "module": "migration-intake",
+   "featureId": "migration-hub.intake.authorisation",
+   "taskId": "mig-plan-intake",
+   "route": "/migration",
+   "actionType": "toggle",
+   "preconditions": [
+    "You know the name of your current software (or that it is paper or a spreadsheet).",
+    "You are authorised to speak for the organisation. Real data access later needs a signed processing arrangement.",
+    "Do not upload patient databases here. The page says specialists handle secure extraction after authorisation."
+   ],
+   "persona": "an owner or manager planning to move data from another system",
+   "permissionPredicate": {
+    "keys": [],
+    "predicate": "public planning form (no sign-in needed to complete it); no permission key"
+   },
+   "plan": "n/a",
+   "orgBranchConstraints": "one planning request per run",
+   "gates": [
+    "flag clinic.migration_hub_v1 (when off the page still works as planning only and says so)",
+    "real data access needs provider authorisation and a signed processing arrangement (outside this wizard)"
+   ],
+   "device": "web",
+   "locale": [
+    "ar",
+    "en",
+    "fr",
+    "es"
+   ],
+   "riskTier": "high",
+   "guideId": "mig-plan-intake",
+   "stepId": "s12",
+   "deepLink": "/migration",
+   "screenshotIds": [],
+   "contentOwner": "KFB-ACCOUNT-MOBILE",
+   "sourceVersion": "kiorly-clinics-management@07f952e3",
+   "lastVerifiedResult": "LABELS_VERIFIED_FROM_SOURCE; UI_NOT_RUN",
+   "labelRef": "clinic:migrationHub.authorizationAck"
+  },
+  {
+   "product": "kiorly-migration-hub (entry point in Kiorly Clinic web)",
+   "module": "migration-intake",
+   "featureId": "migration-hub.intake-wizard",
+   "taskId": "mig-plan-intake",
+   "route": "/migration",
+   "actionType": "tap",
+   "preconditions": [
+    "You know the name of your current software (or that it is paper or a spreadsheet).",
+    "You are authorised to speak for the organisation. Real data access later needs a signed processing arrangement.",
+    "Do not upload patient databases here. The page says specialists handle secure extraction after authorisation."
+   ],
+   "persona": "an owner or manager planning to move data from another system",
+   "permissionPredicate": {
+    "keys": [],
+    "predicate": "public planning form (no sign-in needed to complete it); no permission key"
+   },
+   "plan": "n/a",
+   "orgBranchConstraints": "one planning request per run",
+   "gates": [
+    "flag clinic.migration_hub_v1 (when off the page still works as planning only and says so)",
+    "real data access needs provider authorisation and a signed processing arrangement (outside this wizard)"
+   ],
+   "device": "web",
+   "locale": [
+    "ar",
+    "en",
+    "fr",
+    "es"
+   ],
+   "riskTier": "high",
+   "guideId": "mig-plan-intake",
+   "stepId": "s13",
+   "deepLink": "/migration",
+   "screenshotIds": [],
+   "contentOwner": "KFB-ACCOUNT-MOBILE",
+   "sourceVersion": "kiorly-clinics-management@07f952e3",
+   "lastVerifiedResult": "LABELS_VERIFIED_FROM_SOURCE; UI_NOT_RUN",
+   "labelRef": "clinic:migrationHub.next"
+  },
+  {
+   "product": "kiorly-migration-hub (entry point in Kiorly Clinic web)",
+   "module": "migration-intake",
+   "featureId": "migration-hub.intake.contact",
+   "taskId": "mig-plan-intake",
+   "route": "/migration",
+   "actionType": "type",
+   "preconditions": [
+    "You know the name of your current software (or that it is paper or a spreadsheet).",
+    "You are authorised to speak for the organisation. Real data access later needs a signed processing arrangement.",
+    "Do not upload patient databases here. The page says specialists handle secure extraction after authorisation."
+   ],
+   "persona": "an owner or manager planning to move data from another system",
+   "permissionPredicate": {
+    "keys": [],
+    "predicate": "public planning form (no sign-in needed to complete it); no permission key"
+   },
+   "plan": "n/a",
+   "orgBranchConstraints": "one planning request per run",
+   "gates": [
+    "flag clinic.migration_hub_v1 (when off the page still works as planning only and says so)",
+    "real data access needs provider authorisation and a signed processing arrangement (outside this wizard)"
+   ],
+   "device": "web",
+   "locale": [
+    "ar",
+    "en",
+    "fr",
+    "es"
+   ],
+   "riskTier": "high",
+   "guideId": "mig-plan-intake",
+   "stepId": "s14",
+   "deepLink": "/migration",
+   "screenshotIds": [],
+   "contentOwner": "KFB-ACCOUNT-MOBILE",
+   "sourceVersion": "kiorly-clinics-management@07f952e3",
+   "lastVerifiedResult": "LABELS_VERIFIED_FROM_SOURCE; UI_NOT_RUN",
+   "labelRef": "clinic:migrationHub.fields.contact"
+  },
+  {
+   "product": "kiorly-migration-hub (entry point in Kiorly Clinic web)",
+   "module": "migration-intake",
+   "featureId": "migration-hub.intake-wizard",
+   "taskId": "mig-plan-intake",
+   "route": "/migration",
+   "actionType": "tap",
+   "preconditions": [
+    "You know the name of your current software (or that it is paper or a spreadsheet).",
+    "You are authorised to speak for the organisation. Real data access later needs a signed processing arrangement.",
+    "Do not upload patient databases here. The page says specialists handle secure extraction after authorisation."
+   ],
+   "persona": "an owner or manager planning to move data from another system",
+   "permissionPredicate": {
+    "keys": [],
+    "predicate": "public planning form (no sign-in needed to complete it); no permission key"
+   },
+   "plan": "n/a",
+   "orgBranchConstraints": "one planning request per run",
+   "gates": [
+    "flag clinic.migration_hub_v1 (when off the page still works as planning only and says so)",
+    "real data access needs provider authorisation and a signed processing arrangement (outside this wizard)"
+   ],
+   "device": "web",
+   "locale": [
+    "ar",
+    "en",
+    "fr",
+    "es"
+   ],
+   "riskTier": "high",
+   "guideId": "mig-plan-intake",
+   "stepId": "s15",
+   "deepLink": "/migration",
+   "screenshotIds": [],
+   "contentOwner": "KFB-ACCOUNT-MOBILE",
+   "sourceVersion": "kiorly-clinics-management@07f952e3",
+   "lastVerifiedResult": "LABELS_VERIFIED_FROM_SOURCE; UI_NOT_RUN",
+   "labelRef": "clinic:migrationHub.next"
+  },
+  {
+   "product": "kiorly-migration-hub (entry point in Kiorly Clinic web)",
+   "module": "migration-intake",
+   "featureId": "migration-hub.intake-wizard",
+   "taskId": "mig-plan-intake",
+   "route": "/migration",
+   "actionType": "tap",
+   "preconditions": [
+    "You know the name of your current software (or that it is paper or a spreadsheet).",
+    "You are authorised to speak for the organisation. Real data access later needs a signed processing arrangement.",
+    "Do not upload patient databases here. The page says specialists handle secure extraction after authorisation."
+   ],
+   "persona": "an owner or manager planning to move data from another system",
+   "permissionPredicate": {
+    "keys": [],
+    "predicate": "public planning form (no sign-in needed to complete it); no permission key"
+   },
+   "plan": "n/a",
+   "orgBranchConstraints": "one planning request per run",
+   "gates": [
+    "flag clinic.migration_hub_v1 (when off the page still works as planning only and says so)",
+    "real data access needs provider authorisation and a signed processing arrangement (outside this wizard)"
+   ],
+   "device": "web",
+   "locale": [
+    "ar",
+    "en",
+    "fr",
+    "es"
+   ],
+   "riskTier": "high",
+   "guideId": "mig-plan-intake",
+   "stepId": "s17",
+   "deepLink": "/migration",
+   "screenshotIds": [],
+   "contentOwner": "KFB-ACCOUNT-MOBILE",
+   "sourceVersion": "kiorly-clinics-management@07f952e3",
+   "lastVerifiedResult": "LABELS_VERIFIED_FROM_SOURCE; UI_NOT_RUN",
+   "labelRef": "clinic:migrationHub.next"
+  },
+  {
+   "product": "kiorly-migration-hub (entry point in Kiorly Clinic web)",
+   "module": "migration-intake",
+   "featureId": "migration-hub.intake-wizard",
+   "taskId": "mig-plan-intake",
+   "route": "/migration",
+   "actionType": "tap",
+   "preconditions": [
+    "You know the name of your current software (or that it is paper or a spreadsheet).",
+    "You are authorised to speak for the organisation. Real data access later needs a signed processing arrangement.",
+    "Do not upload patient databases here. The page says specialists handle secure extraction after authorisation."
+   ],
+   "persona": "an owner or manager planning to move data from another system",
+   "permissionPredicate": {
+    "keys": [],
+    "predicate": "public planning form (no sign-in needed to complete it); no permission key"
+   },
+   "plan": "n/a",
+   "orgBranchConstraints": "one planning request per run",
+   "gates": [
+    "flag clinic.migration_hub_v1 (when off the page still works as planning only and says so)",
+    "real data access needs provider authorisation and a signed processing arrangement (outside this wizard)"
+   ],
+   "device": "web",
+   "locale": [
+    "ar",
+    "en",
+    "fr",
+    "es"
+   ],
+   "riskTier": "high",
+   "guideId": "mig-plan-intake",
+   "stepId": "s18",
+   "deepLink": "/migration",
+   "screenshotIds": [],
+   "contentOwner": "KFB-ACCOUNT-MOBILE",
+   "sourceVersion": "kiorly-clinics-management@07f952e3",
+   "lastVerifiedResult": "LABELS_VERIFIED_FROM_SOURCE; UI_NOT_RUN",
+   "labelRef": "clinic:migrationHub.next"
+  },
+  {
+   "product": "kiorly-migration-hub (entry point in Kiorly Clinic web)",
+   "module": "migration-intake",
+   "featureId": "migration-hub.intake-wizard",
+   "taskId": "mig-plan-intake",
+   "route": "/migration",
+   "actionType": "tap",
+   "preconditions": [
+    "You know the name of your current software (or that it is paper or a spreadsheet).",
+    "You are authorised to speak for the organisation. Real data access later needs a signed processing arrangement.",
+    "Do not upload patient databases here. The page says specialists handle secure extraction after authorisation."
+   ],
+   "persona": "an owner or manager planning to move data from another system",
+   "permissionPredicate": {
+    "keys": [],
+    "predicate": "public planning form (no sign-in needed to complete it); no permission key"
+   },
+   "plan": "n/a",
+   "orgBranchConstraints": "one planning request per run",
+   "gates": [
+    "flag clinic.migration_hub_v1 (when off the page still works as planning only and says so)",
+    "real data access needs provider authorisation and a signed processing arrangement (outside this wizard)"
+   ],
+   "device": "web",
+   "locale": [
+    "ar",
+    "en",
+    "fr",
+    "es"
+   ],
+   "riskTier": "high",
+   "guideId": "mig-plan-intake",
+   "stepId": "s19",
+   "deepLink": "/migration",
+   "screenshotIds": [],
+   "contentOwner": "KFB-ACCOUNT-MOBILE",
+   "sourceVersion": "kiorly-clinics-management@07f952e3",
+   "lastVerifiedResult": "LABELS_VERIFIED_FROM_SOURCE; UI_NOT_RUN",
+   "labelRef": "clinic:migrationHub.next"
+  },
+  {
+   "product": "kiorly-migration-hub (entry point in Kiorly Clinic web)",
+   "module": "migration-intake",
+   "featureId": "migration-hub.intake.schedule",
+   "taskId": "mig-plan-intake",
+   "route": "/migration",
+   "actionType": "type",
+   "preconditions": [
+    "You know the name of your current software (or that it is paper or a spreadsheet).",
+    "You are authorised to speak for the organisation. Real data access later needs a signed processing arrangement.",
+    "Do not upload patient databases here. The page says specialists handle secure extraction after authorisation."
+   ],
+   "persona": "an owner or manager planning to move data from another system",
+   "permissionPredicate": {
+    "keys": [],
+    "predicate": "public planning form (no sign-in needed to complete it); no permission key"
+   },
+   "plan": "n/a",
+   "orgBranchConstraints": "one planning request per run",
+   "gates": [
+    "flag clinic.migration_hub_v1 (when off the page still works as planning only and says so)",
+    "real data access needs provider authorisation and a signed processing arrangement (outside this wizard)"
+   ],
+   "device": "web",
+   "locale": [
+    "ar",
+    "en",
+    "fr",
+    "es"
+   ],
+   "riskTier": "high",
+   "guideId": "mig-plan-intake",
+   "stepId": "s20",
+   "deepLink": "/migration",
+   "screenshotIds": [],
+   "contentOwner": "KFB-ACCOUNT-MOBILE",
+   "sourceVersion": "kiorly-clinics-management@07f952e3",
+   "lastVerifiedResult": "LABELS_VERIFIED_FROM_SOURCE; UI_NOT_RUN",
+   "labelRef": "clinic:migrationHub.fields.schedule"
+  },
+  {
+   "product": "kiorly-migration-hub (entry point in Kiorly Clinic web)",
+   "module": "migration-intake",
+   "featureId": "migration-hub.intake-wizard",
+   "taskId": "mig-plan-intake",
+   "route": "/migration",
+   "actionType": "tap",
+   "preconditions": [
+    "You know the name of your current software (or that it is paper or a spreadsheet).",
+    "You are authorised to speak for the organisation. Real data access later needs a signed processing arrangement.",
+    "Do not upload patient databases here. The page says specialists handle secure extraction after authorisation."
+   ],
+   "persona": "an owner or manager planning to move data from another system",
+   "permissionPredicate": {
+    "keys": [],
+    "predicate": "public planning form (no sign-in needed to complete it); no permission key"
+   },
+   "plan": "n/a",
+   "orgBranchConstraints": "one planning request per run",
+   "gates": [
+    "flag clinic.migration_hub_v1 (when off the page still works as planning only and says so)",
+    "real data access needs provider authorisation and a signed processing arrangement (outside this wizard)"
+   ],
+   "device": "web",
+   "locale": [
+    "ar",
+    "en",
+    "fr",
+    "es"
+   ],
+   "riskTier": "high",
+   "guideId": "mig-plan-intake",
+   "stepId": "s21",
+   "deepLink": "/migration",
+   "screenshotIds": [],
+   "contentOwner": "KFB-ACCOUNT-MOBILE",
+   "sourceVersion": "kiorly-clinics-management@07f952e3",
+   "lastVerifiedResult": "LABELS_VERIFIED_FROM_SOURCE; UI_NOT_RUN",
+   "labelRef": "clinic:migrationHub.next"
+  },
+  {
+   "product": "kiorly-provider-application",
+   "module": "provider-application",
+   "featureId": "apply.answers-documents",
+   "taskId": "prov-apply-docs",
+   "route": "/apply",
+   "actionType": "open",
+   "preconditions": [
+    "You finished the setup choices (guide prov-apply-setup).",
+    "You have your licence numbers and expiry dates, and the documents as files or photos.",
+    "A licence must still be valid: dates in the past are rejected."
+   ],
+   "persona": "a provider applicant (independent professional or organisation owner)",
+   "permissionPredicate": {
+    "keys": [],
+    "predicate": "applicant (OWNER) of the draft, or a Kiorly support assistant helping with a one-time code (answers and documents only)"
+   },
+   "plan": "n/a",
+   "orgBranchConstraints": "questions depend on provider type and services chosen; each licence is asked once",
+   "gates": [
+    "feature flag kiorly.provider_applicant_portal (page shows \"Applications are paused right now\" when off)",
+    "verified Kiorly account"
+   ],
+   "device": "web",
+   "locale": [
+    "ar",
+    "en",
+    "fr",
+    "es"
+   ],
+   "riskTier": "high",
+   "guideId": "prov-apply-docs",
+   "stepId": "s1",
+   "deepLink": "/apply",
+   "screenshotIds": [],
+   "contentOwner": "KFB-ACCOUNT-MOBILE",
+   "sourceVersion": "kiorly-marketplace@d22df4fd",
+   "lastVerifiedResult": "LABELS_VERIFIED_FROM_SOURCE; UI_NOT_RUN",
+   "labelRef": "apply:title"
+  },
+  {
+   "product": "kiorly-provider-application",
+   "module": "provider-application",
+   "featureId": "apply.answers.organisation",
+   "taskId": "prov-apply-docs",
+   "route": "/apply",
+   "actionType": "type",
+   "preconditions": [
+    "You finished the setup choices (guide prov-apply-setup).",
+    "You have your licence numbers and expiry dates, and the documents as files or photos.",
+    "A licence must still be valid: dates in the past are rejected."
+   ],
+   "persona": "a provider applicant (independent professional or organisation owner)",
+   "permissionPredicate": {
+    "keys": [],
+    "predicate": "applicant (OWNER) of the draft, or a Kiorly support assistant helping with a one-time code (answers and documents only)"
+   },
+   "plan": "n/a",
+   "orgBranchConstraints": "questions depend on provider type and services chosen; each licence is asked once",
+   "gates": [
+    "feature flag kiorly.provider_applicant_portal (page shows \"Applications are paused right now\" when off)",
+    "verified Kiorly account"
+   ],
+   "device": "web",
+   "locale": [
+    "ar",
+    "en",
+    "fr",
+    "es"
+   ],
+   "riskTier": "high",
+   "guideId": "prov-apply-docs",
+   "stepId": "s2",
+   "deepLink": "/apply",
+   "screenshotIds": [],
+   "contentOwner": "KFB-ACCOUNT-MOBILE",
+   "sourceVersion": "kiorly-marketplace@d22df4fd",
+   "lastVerifiedResult": "LABELS_VERIFIED_FROM_SOURCE; UI_NOT_RUN",
+   "labelRef": "apply:section.ORGANISATION"
+  },
+  {
+   "product": "kiorly-provider-application",
+   "module": "provider-application",
+   "featureId": "apply.answers-documents",
+   "taskId": "prov-apply-docs",
+   "route": "/apply",
+   "actionType": "tap",
+   "preconditions": [
+    "You finished the setup choices (guide prov-apply-setup).",
+    "You have your licence numbers and expiry dates, and the documents as files or photos.",
+    "A licence must still be valid: dates in the past are rejected."
+   ],
+   "persona": "a provider applicant (independent professional or organisation owner)",
+   "permissionPredicate": {
+    "keys": [],
+    "predicate": "applicant (OWNER) of the draft, or a Kiorly support assistant helping with a one-time code (answers and documents only)"
+   },
+   "plan": "n/a",
+   "orgBranchConstraints": "questions depend on provider type and services chosen; each licence is asked once",
+   "gates": [
+    "feature flag kiorly.provider_applicant_portal (page shows \"Applications are paused right now\" when off)",
+    "verified Kiorly account"
+   ],
+   "device": "web",
+   "locale": [
+    "ar",
+    "en",
+    "fr",
+    "es"
+   ],
+   "riskTier": "high",
+   "guideId": "prov-apply-docs",
+   "stepId": "s3",
+   "deepLink": "/apply",
+   "screenshotIds": [],
+   "contentOwner": "KFB-ACCOUNT-MOBILE",
+   "sourceVersion": "kiorly-marketplace@d22df4fd",
+   "lastVerifiedResult": "LABELS_VERIFIED_FROM_SOURCE; UI_NOT_RUN",
+   "labelRef": "apply:common.next"
+  },
+  {
+   "product": "kiorly-provider-application",
+   "module": "provider-application",
+   "featureId": "apply.answers.credentials",
+   "taskId": "prov-apply-docs",
+   "route": "/apply",
+   "actionType": "type",
+   "preconditions": [
+    "You finished the setup choices (guide prov-apply-setup).",
+    "You have your licence numbers and expiry dates, and the documents as files or photos.",
+    "A licence must still be valid: dates in the past are rejected."
+   ],
+   "persona": "a provider applicant (independent professional or organisation owner)",
+   "permissionPredicate": {
+    "keys": [],
+    "predicate": "applicant (OWNER) of the draft, or a Kiorly support assistant helping with a one-time code (answers and documents only)"
+   },
+   "plan": "n/a",
+   "orgBranchConstraints": "questions depend on provider type and services chosen; each licence is asked once",
+   "gates": [
+    "feature flag kiorly.provider_applicant_portal (page shows \"Applications are paused right now\" when off)",
+    "verified Kiorly account"
+   ],
+   "device": "web",
+   "locale": [
+    "ar",
+    "en",
+    "fr",
+    "es"
+   ],
+   "riskTier": "high",
+   "guideId": "prov-apply-docs",
+   "stepId": "s4",
+   "deepLink": "/apply",
+   "screenshotIds": [],
+   "contentOwner": "KFB-ACCOUNT-MOBILE",
+   "sourceVersion": "kiorly-marketplace@d22df4fd",
+   "lastVerifiedResult": "LABELS_VERIFIED_FROM_SOURCE; UI_NOT_RUN",
+   "labelRef": "apply:section.CREDENTIALS"
+  },
+  {
+   "product": "kiorly-provider-application",
+   "module": "provider-application",
+   "featureId": "apply.answers-documents",
+   "taskId": "prov-apply-docs",
+   "route": "/apply",
+   "actionType": "tap",
+   "preconditions": [
+    "You finished the setup choices (guide prov-apply-setup).",
+    "You have your licence numbers and expiry dates, and the documents as files or photos.",
+    "A licence must still be valid: dates in the past are rejected."
+   ],
+   "persona": "a provider applicant (independent professional or organisation owner)",
+   "permissionPredicate": {
+    "keys": [],
+    "predicate": "applicant (OWNER) of the draft, or a Kiorly support assistant helping with a one-time code (answers and documents only)"
+   },
+   "plan": "n/a",
+   "orgBranchConstraints": "questions depend on provider type and services chosen; each licence is asked once",
+   "gates": [
+    "feature flag kiorly.provider_applicant_portal (page shows \"Applications are paused right now\" when off)",
+    "verified Kiorly account"
+   ],
+   "device": "web",
+   "locale": [
+    "ar",
+    "en",
+    "fr",
+    "es"
+   ],
+   "riskTier": "high",
+   "guideId": "prov-apply-docs",
+   "stepId": "s5",
+   "deepLink": "/apply",
+   "screenshotIds": [],
+   "contentOwner": "KFB-ACCOUNT-MOBILE",
+   "sourceVersion": "kiorly-marketplace@d22df4fd",
+   "lastVerifiedResult": "LABELS_VERIFIED_FROM_SOURCE; UI_NOT_RUN",
+   "labelRef": "apply:common.next"
+  },
+  {
+   "product": "kiorly-provider-application",
+   "module": "provider-application",
+   "featureId": "apply.documents.upload",
+   "taskId": "prov-apply-docs",
+   "route": "/apply",
+   "actionType": "tap",
+   "preconditions": [
+    "You finished the setup choices (guide prov-apply-setup).",
+    "You have your licence numbers and expiry dates, and the documents as files or photos.",
+    "A licence must still be valid: dates in the past are rejected."
+   ],
+   "persona": "a provider applicant (independent professional or organisation owner)",
+   "permissionPredicate": {
+    "keys": [],
+    "predicate": "applicant (OWNER) of the draft, or a Kiorly support assistant helping with a one-time code (answers and documents only)"
+   },
+   "plan": "n/a",
+   "orgBranchConstraints": "questions depend on provider type and services chosen; each licence is asked once",
+   "gates": [
+    "feature flag kiorly.provider_applicant_portal (page shows \"Applications are paused right now\" when off)",
+    "verified Kiorly account"
+   ],
+   "device": "web",
+   "locale": [
+    "ar",
+    "en",
+    "fr",
+    "es"
+   ],
+   "riskTier": "high",
+   "guideId": "prov-apply-docs",
+   "stepId": "s6",
+   "deepLink": "/apply",
+   "screenshotIds": [],
+   "contentOwner": "KFB-ACCOUNT-MOBILE",
+   "sourceVersion": "kiorly-marketplace@d22df4fd",
+   "lastVerifiedResult": "LABELS_VERIFIED_FROM_SOURCE; UI_NOT_RUN",
+   "labelRef": "apply:documents.upload"
+  },
+  {
+   "product": "kiorly-provider-application",
+   "module": "provider-application",
+   "featureId": "apply.documents.replace",
+   "taskId": "prov-apply-docs",
+   "route": "/apply",
+   "actionType": "tap",
+   "preconditions": [
+    "You finished the setup choices (guide prov-apply-setup).",
+    "You have your licence numbers and expiry dates, and the documents as files or photos.",
+    "A licence must still be valid: dates in the past are rejected."
+   ],
+   "persona": "a provider applicant (independent professional or organisation owner)",
+   "permissionPredicate": {
+    "keys": [],
+    "predicate": "applicant (OWNER) of the draft, or a Kiorly support assistant helping with a one-time code (answers and documents only)"
+   },
+   "plan": "n/a",
+   "orgBranchConstraints": "questions depend on provider type and services chosen; each licence is asked once",
+   "gates": [
+    "feature flag kiorly.provider_applicant_portal (page shows \"Applications are paused right now\" when off)",
+    "verified Kiorly account"
+   ],
+   "device": "web",
+   "locale": [
+    "ar",
+    "en",
+    "fr",
+    "es"
+   ],
+   "riskTier": "high",
+   "guideId": "prov-apply-docs",
+   "stepId": "s7",
+   "deepLink": "/apply",
+   "screenshotIds": [],
+   "contentOwner": "KFB-ACCOUNT-MOBILE",
+   "sourceVersion": "kiorly-marketplace@d22df4fd",
+   "lastVerifiedResult": "LABELS_VERIFIED_FROM_SOURCE; UI_NOT_RUN",
+   "labelRef": "apply:documents.replace"
+  },
+  {
+   "product": "kiorly-provider-application",
+   "module": "provider-application",
+   "featureId": "apply.setup",
+   "taskId": "prov-apply-setup",
+   "route": "/apply",
+   "actionType": "open",
+   "preconditions": [
+    "A Kiorly account with a verified e-mail or mobile number. Otherwise you see {{apply:account.notVerified}}",
+    "You know whether you apply as an independent professional or as an organisation.",
+    "The choices are fixed once you continue. To change them you withdraw and start again."
+   ],
+   "persona": "a provider applicant (independent professional or organisation owner)",
+   "permissionPredicate": {
+    "keys": [],
+    "predicate": "signed-in verified account; the applicant is the OWNER of their own draft (assistants cannot send or withdraw)"
+   },
+   "plan": "n/a (before subscription)",
+   "orgBranchConstraints": "choices are fixed once you continue; branches are not configured in this application",
+   "gates": [
+    "feature flag kiorly.provider_applicant_portal (page shows \"Applications are paused right now\" when off)",
+    "verified Kiorly account"
+   ],
+   "device": "web",
+   "locale": [
+    "ar",
+    "en",
+    "fr",
+    "es"
+   ],
+   "riskTier": "medium",
+   "guideId": "prov-apply-setup",
+   "stepId": "s1",
+   "deepLink": "/apply",
+   "screenshotIds": [],
+   "contentOwner": "KFB-ACCOUNT-MOBILE",
+   "sourceVersion": "kiorly-marketplace@d22df4fd",
+   "lastVerifiedResult": "LABELS_VERIFIED_FROM_SOURCE; UI_NOT_RUN",
+   "labelRef": "apply:title"
+  },
+  {
+   "product": "kiorly-provider-application",
+   "module": "provider-application",
+   "featureId": "apply.signin",
+   "taskId": "prov-apply-setup",
+   "route": "/apply",
+   "actionType": "tap",
+   "preconditions": [
+    "A Kiorly account with a verified e-mail or mobile number. Otherwise you see {{apply:account.notVerified}}",
+    "You know whether you apply as an independent professional or as an organisation.",
+    "The choices are fixed once you continue. To change them you withdraw and start again."
+   ],
+   "persona": "a provider applicant (independent professional or organisation owner)",
+   "permissionPredicate": {
+    "keys": [],
+    "predicate": "signed-in verified account; the applicant is the OWNER of their own draft (assistants cannot send or withdraw)"
+   },
+   "plan": "n/a (before subscription)",
+   "orgBranchConstraints": "choices are fixed once you continue; branches are not configured in this application",
+   "gates": [
+    "feature flag kiorly.provider_applicant_portal (page shows \"Applications are paused right now\" when off)",
+    "verified Kiorly account"
+   ],
+   "device": "web",
+   "locale": [
+    "ar",
+    "en",
+    "fr",
+    "es"
+   ],
+   "riskTier": "medium",
+   "guideId": "prov-apply-setup",
+   "stepId": "s2",
+   "deepLink": "/apply",
+   "screenshotIds": [],
+   "contentOwner": "KFB-ACCOUNT-MOBILE",
+   "sourceVersion": "kiorly-marketplace@d22df4fd",
+   "lastVerifiedResult": "LABELS_VERIFIED_FROM_SOURCE; UI_NOT_RUN",
+   "labelRef": "apply:landing.signIn"
+  },
+  {
+   "product": "kiorly-provider-application",
+   "module": "provider-application",
+   "featureId": "apply.start",
+   "taskId": "prov-apply-setup",
+   "route": "/apply",
+   "actionType": "tap",
+   "preconditions": [
+    "A Kiorly account with a verified e-mail or mobile number. Otherwise you see {{apply:account.notVerified}}",
+    "You know whether you apply as an independent professional or as an organisation.",
+    "The choices are fixed once you continue. To change them you withdraw and start again."
+   ],
+   "persona": "a provider applicant (independent professional or organisation owner)",
+   "permissionPredicate": {
+    "keys": [],
+    "predicate": "signed-in verified account; the applicant is the OWNER of their own draft (assistants cannot send or withdraw)"
+   },
+   "plan": "n/a (before subscription)",
+   "orgBranchConstraints": "choices are fixed once you continue; branches are not configured in this application",
+   "gates": [
+    "feature flag kiorly.provider_applicant_portal (page shows \"Applications are paused right now\" when off)",
+    "verified Kiorly account"
+   ],
+   "device": "web",
+   "locale": [
+    "ar",
+    "en",
+    "fr",
+    "es"
+   ],
+   "riskTier": "medium",
+   "guideId": "prov-apply-setup",
+   "stepId": "s3",
+   "deepLink": "/apply",
+   "screenshotIds": [],
+   "contentOwner": "KFB-ACCOUNT-MOBILE",
+   "sourceVersion": "kiorly-marketplace@d22df4fd",
+   "lastVerifiedResult": "LABELS_VERIFIED_FROM_SOURCE; UI_NOT_RUN",
+   "labelRef": "apply:landing.start"
+  },
+  {
+   "product": "kiorly-provider-application",
+   "module": "provider-application",
+   "featureId": "apply.setup.providerType",
+   "taskId": "prov-apply-setup",
+   "route": "/apply",
+   "actionType": "choose",
+   "preconditions": [
+    "A Kiorly account with a verified e-mail or mobile number. Otherwise you see {{apply:account.notVerified}}",
+    "You know whether you apply as an independent professional or as an organisation.",
+    "The choices are fixed once you continue. To change them you withdraw and start again."
+   ],
+   "persona": "a provider applicant (independent professional or organisation owner)",
+   "permissionPredicate": {
+    "keys": [],
+    "predicate": "signed-in verified account; the applicant is the OWNER of their own draft (assistants cannot send or withdraw)"
+   },
+   "plan": "n/a (before subscription)",
+   "orgBranchConstraints": "choices are fixed once you continue; branches are not configured in this application",
+   "gates": [
+    "feature flag kiorly.provider_applicant_portal (page shows \"Applications are paused right now\" when off)",
+    "verified Kiorly account"
+   ],
+   "device": "web",
+   "locale": [
+    "ar",
+    "en",
+    "fr",
+    "es"
+   ],
+   "riskTier": "medium",
+   "guideId": "prov-apply-setup",
+   "stepId": "s4",
+   "deepLink": "/apply",
+   "screenshotIds": [],
+   "contentOwner": "KFB-ACCOUNT-MOBILE",
+   "sourceVersion": "kiorly-marketplace@d22df4fd",
+   "lastVerifiedResult": "LABELS_VERIFIED_FROM_SOURCE; UI_NOT_RUN",
+   "labelRef": "apply:setup.providerType"
+  },
+  {
+   "product": "kiorly-provider-application",
+   "module": "provider-application",
+   "featureId": "apply.setup.mode",
+   "taskId": "prov-apply-setup",
+   "route": "/apply",
+   "actionType": "choose",
+   "preconditions": [
+    "A Kiorly account with a verified e-mail or mobile number. Otherwise you see {{apply:account.notVerified}}",
+    "You know whether you apply as an independent professional or as an organisation.",
+    "The choices are fixed once you continue. To change them you withdraw and start again."
+   ],
+   "persona": "a provider applicant (independent professional or organisation owner)",
+   "permissionPredicate": {
+    "keys": [],
+    "predicate": "signed-in verified account; the applicant is the OWNER of their own draft (assistants cannot send or withdraw)"
+   },
+   "plan": "n/a (before subscription)",
+   "orgBranchConstraints": "choices are fixed once you continue; branches are not configured in this application",
+   "gates": [
+    "feature flag kiorly.provider_applicant_portal (page shows \"Applications are paused right now\" when off)",
+    "verified Kiorly account"
+   ],
+   "device": "web",
+   "locale": [
+    "ar",
+    "en",
+    "fr",
+    "es"
+   ],
+   "riskTier": "medium",
+   "guideId": "prov-apply-setup",
+   "stepId": "s5",
+   "deepLink": "/apply",
+   "screenshotIds": [],
+   "contentOwner": "KFB-ACCOUNT-MOBILE",
+   "sourceVersion": "kiorly-marketplace@d22df4fd",
+   "lastVerifiedResult": "LABELS_VERIFIED_FROM_SOURCE; UI_NOT_RUN",
+   "labelRef": "apply:setup.mode"
+  },
+  {
+   "product": "kiorly-provider-application",
+   "module": "provider-application",
+   "featureId": "apply.setup.orgType",
+   "taskId": "prov-apply-setup",
+   "route": "/apply",
+   "actionType": "choose",
+   "preconditions": [
+    "A Kiorly account with a verified e-mail or mobile number. Otherwise you see {{apply:account.notVerified}}",
+    "You know whether you apply as an independent professional or as an organisation.",
+    "The choices are fixed once you continue. To change them you withdraw and start again."
+   ],
+   "persona": "a provider applicant (independent professional or organisation owner)",
+   "permissionPredicate": {
+    "keys": [],
+    "predicate": "signed-in verified account; the applicant is the OWNER of their own draft (assistants cannot send or withdraw)"
+   },
+   "plan": "n/a (before subscription)",
+   "orgBranchConstraints": "choices are fixed once you continue; branches are not configured in this application",
+   "gates": [
+    "feature flag kiorly.provider_applicant_portal (page shows \"Applications are paused right now\" when off)",
+    "verified Kiorly account"
+   ],
+   "device": "web",
+   "locale": [
+    "ar",
+    "en",
+    "fr",
+    "es"
+   ],
+   "riskTier": "medium",
+   "guideId": "prov-apply-setup",
+   "stepId": "s6",
+   "deepLink": "/apply",
+   "screenshotIds": [],
+   "contentOwner": "KFB-ACCOUNT-MOBILE",
+   "sourceVersion": "kiorly-marketplace@d22df4fd",
+   "lastVerifiedResult": "LABELS_VERIFIED_FROM_SOURCE; UI_NOT_RUN",
+   "labelRef": "apply:setup.orgType"
+  },
+  {
+   "product": "kiorly-provider-application",
+   "module": "provider-application",
+   "featureId": "apply.setup.verticals",
+   "taskId": "prov-apply-setup",
+   "route": "/apply",
+   "actionType": "choose",
+   "preconditions": [
+    "A Kiorly account with a verified e-mail or mobile number. Otherwise you see {{apply:account.notVerified}}",
+    "You know whether you apply as an independent professional or as an organisation.",
+    "The choices are fixed once you continue. To change them you withdraw and start again."
+   ],
+   "persona": "a provider applicant (independent professional or organisation owner)",
+   "permissionPredicate": {
+    "keys": [],
+    "predicate": "signed-in verified account; the applicant is the OWNER of their own draft (assistants cannot send or withdraw)"
+   },
+   "plan": "n/a (before subscription)",
+   "orgBranchConstraints": "choices are fixed once you continue; branches are not configured in this application",
+   "gates": [
+    "feature flag kiorly.provider_applicant_portal (page shows \"Applications are paused right now\" when off)",
+    "verified Kiorly account"
+   ],
+   "device": "web",
+   "locale": [
+    "ar",
+    "en",
+    "fr",
+    "es"
+   ],
+   "riskTier": "medium",
+   "guideId": "prov-apply-setup",
+   "stepId": "s7",
+   "deepLink": "/apply",
+   "screenshotIds": [],
+   "contentOwner": "KFB-ACCOUNT-MOBILE",
+   "sourceVersion": "kiorly-marketplace@d22df4fd",
+   "lastVerifiedResult": "LABELS_VERIFIED_FROM_SOURCE; UI_NOT_RUN",
+   "labelRef": "apply:setup.verticals"
+  },
+  {
+   "product": "kiorly-provider-application",
+   "module": "provider-application",
+   "featureId": "apply.setup.continue",
+   "taskId": "prov-apply-setup",
+   "route": "/apply",
+   "actionType": "tap",
+   "preconditions": [
+    "A Kiorly account with a verified e-mail or mobile number. Otherwise you see {{apply:account.notVerified}}",
+    "You know whether you apply as an independent professional or as an organisation.",
+    "The choices are fixed once you continue. To change them you withdraw and start again."
+   ],
+   "persona": "a provider applicant (independent professional or organisation owner)",
+   "permissionPredicate": {
+    "keys": [],
+    "predicate": "signed-in verified account; the applicant is the OWNER of their own draft (assistants cannot send or withdraw)"
+   },
+   "plan": "n/a (before subscription)",
+   "orgBranchConstraints": "choices are fixed once you continue; branches are not configured in this application",
+   "gates": [
+    "feature flag kiorly.provider_applicant_portal (page shows \"Applications are paused right now\" when off)",
+    "verified Kiorly account"
+   ],
+   "device": "web",
+   "locale": [
+    "ar",
+    "en",
+    "fr",
+    "es"
+   ],
+   "riskTier": "medium",
+   "guideId": "prov-apply-setup",
+   "stepId": "s8",
+   "deepLink": "/apply",
+   "screenshotIds": [],
+   "contentOwner": "KFB-ACCOUNT-MOBILE",
+   "sourceVersion": "kiorly-marketplace@d22df4fd",
+   "lastVerifiedResult": "LABELS_VERIFIED_FROM_SOURCE; UI_NOT_RUN",
+   "labelRef": "apply:setup.create"
+  },
+  {
+   "product": "kiorly-provider-application",
+   "module": "provider-application",
+   "featureId": "apply.review-submit",
+   "taskId": "prov-apply-submit",
+   "route": "/apply",
+   "actionType": "open",
+   "preconditions": [
+    "Every required answer and document is complete (guide prov-apply-docs).",
+    "You are the applicant. A support helper can fill answers but cannot send.",
+    "The information and documents are true, complete and yours to share."
+   ],
+   "persona": "a provider applicant (independent professional or organisation owner)",
+   "permissionPredicate": {
+    "keys": [],
+    "predicate": "applicant (OWNER) only; assistants cannot send (page shows a notice instead of the send button)"
+   },
+   "plan": "n/a",
+   "orgBranchConstraints": "one application per set of services",
+   "gates": [
+    "feature flag kiorly.provider_applicant_portal (page shows \"Applications are paused right now\" when off)",
+    "verified Kiorly account"
+   ],
+   "device": "web",
+   "locale": [
+    "ar",
+    "en",
+    "fr",
+    "es"
+   ],
+   "riskTier": "high",
+   "guideId": "prov-apply-submit",
+   "stepId": "s1",
+   "deepLink": "/apply",
+   "screenshotIds": [],
+   "contentOwner": "KFB-ACCOUNT-MOBILE",
+   "sourceVersion": "kiorly-marketplace@d22df4fd",
+   "lastVerifiedResult": "LABELS_VERIFIED_FROM_SOURCE; UI_NOT_RUN",
+   "labelRef": "apply:step.REVIEW"
+  },
+  {
+   "product": "kiorly-provider-application",
+   "module": "provider-application",
+   "featureId": "apply.review-submit",
+   "taskId": "prov-apply-submit",
+   "route": "/apply",
+   "actionType": "toggle",
+   "preconditions": [
+    "Every required answer and document is complete (guide prov-apply-docs).",
+    "You are the applicant. A support helper can fill answers but cannot send.",
+    "The information and documents are true, complete and yours to share."
+   ],
+   "persona": "a provider applicant (independent professional or organisation owner)",
+   "permissionPredicate": {
+    "keys": [],
+    "predicate": "applicant (OWNER) only; assistants cannot send (page shows a notice instead of the send button)"
+   },
+   "plan": "n/a",
+   "orgBranchConstraints": "one application per set of services",
+   "gates": [
+    "feature flag kiorly.provider_applicant_portal (page shows \"Applications are paused right now\" when off)",
+    "verified Kiorly account"
+   ],
+   "device": "web",
+   "locale": [
+    "ar",
+    "en",
+    "fr",
+    "es"
+   ],
+   "riskTier": "high",
+   "guideId": "prov-apply-submit",
+   "stepId": "s3",
+   "deepLink": "/apply",
+   "screenshotIds": [],
+   "contentOwner": "KFB-ACCOUNT-MOBILE",
+   "sourceVersion": "kiorly-marketplace@d22df4fd",
+   "lastVerifiedResult": "LABELS_VERIFIED_FROM_SOURCE; UI_NOT_RUN",
+   "labelRef": "apply:review.declaration"
+  },
+  {
+   "product": "kiorly-provider-application",
+   "module": "provider-application",
+   "featureId": "apply.review.submit",
+   "taskId": "prov-apply-submit",
+   "route": "/apply",
+   "actionType": "tap",
+   "preconditions": [
+    "Every required answer and document is complete (guide prov-apply-docs).",
+    "You are the applicant. A support helper can fill answers but cannot send.",
+    "The information and documents are true, complete and yours to share."
+   ],
+   "persona": "a provider applicant (independent professional or organisation owner)",
+   "permissionPredicate": {
+    "keys": [],
+    "predicate": "applicant (OWNER) only; assistants cannot send (page shows a notice instead of the send button)"
+   },
+   "plan": "n/a",
+   "orgBranchConstraints": "one application per set of services",
+   "gates": [
+    "feature flag kiorly.provider_applicant_portal (page shows \"Applications are paused right now\" when off)",
+    "verified Kiorly account"
+   ],
+   "device": "web",
+   "locale": [
+    "ar",
+    "en",
+    "fr",
+    "es"
+   ],
+   "riskTier": "high",
+   "guideId": "prov-apply-submit",
+   "stepId": "s4",
+   "deepLink": "/apply",
+   "screenshotIds": [],
+   "contentOwner": "KFB-ACCOUNT-MOBILE",
+   "sourceVersion": "kiorly-marketplace@d22df4fd",
+   "lastVerifiedResult": "LABELS_VERIFIED_FROM_SOURCE; UI_NOT_RUN",
+   "labelRef": "apply:review.submit"
+  },
+  {
+   "product": "kiorly-provider-application",
+   "module": "provider-application",
+   "featureId": "apply.assisted-setup",
+   "taskId": "prov-assist",
+   "route": "/apply",
+   "actionType": "open",
+   "preconditions": [
+    "You have an application (guide prov-apply-setup).",
+    "You are on the phone with Kiorly support. Never share the code in writing with anyone else."
+   ],
+   "persona": "a provider applicant (independent professional or organisation owner)",
+   "permissionPredicate": {
+    "keys": [],
+    "predicate": "applicant (OWNER) creates and stops help codes; a Kiorly support person redeems the code and acts as themselves (never as the applicant)"
+   },
+   "plan": "n/a",
+   "orgBranchConstraints": "one application",
+   "gates": [
+    "feature flag kiorly.provider_applicant_portal (page shows \"Applications are paused right now\" when off)",
+    "verified Kiorly account"
+   ],
+   "device": "web",
+   "locale": [
+    "ar",
+    "en",
+    "fr",
+    "es"
+   ],
+   "riskTier": "high",
+   "guideId": "prov-assist",
+   "stepId": "s1",
+   "deepLink": "/apply",
+   "screenshotIds": [],
+   "contentOwner": "KFB-ACCOUNT-MOBILE",
+   "sourceVersion": "kiorly-marketplace@d22df4fd",
+   "lastVerifiedResult": "LABELS_VERIFIED_FROM_SOURCE; UI_NOT_RUN",
+   "labelRef": "apply:title"
+  },
+  {
+   "product": "kiorly-provider-application",
+   "module": "provider-application",
+   "featureId": "apply.assist.get-code",
+   "taskId": "prov-assist",
+   "route": "/apply",
+   "actionType": "tap",
+   "preconditions": [
+    "You have an application (guide prov-apply-setup).",
+    "You are on the phone with Kiorly support. Never share the code in writing with anyone else."
+   ],
+   "persona": "a provider applicant (independent professional or organisation owner)",
+   "permissionPredicate": {
+    "keys": [],
+    "predicate": "applicant (OWNER) creates and stops help codes; a Kiorly support person redeems the code and acts as themselves (never as the applicant)"
+   },
+   "plan": "n/a",
+   "orgBranchConstraints": "one application",
+   "gates": [
+    "feature flag kiorly.provider_applicant_portal (page shows \"Applications are paused right now\" when off)",
+    "verified Kiorly account"
+   ],
+   "device": "web",
+   "locale": [
+    "ar",
+    "en",
+    "fr",
+    "es"
+   ],
+   "riskTier": "high",
+   "guideId": "prov-assist",
+   "stepId": "s2",
+   "deepLink": "/apply",
+   "screenshotIds": [],
+   "contentOwner": "KFB-ACCOUNT-MOBILE",
+   "sourceVersion": "kiorly-marketplace@d22df4fd",
+   "lastVerifiedResult": "LABELS_VERIFIED_FROM_SOURCE; UI_NOT_RUN",
+   "labelRef": "apply:assist.getCode"
+  },
+  {
+   "product": "kiorly-provider-application",
+   "module": "provider-application",
+   "featureId": "apply.assist.stop",
+   "taskId": "prov-assist",
+   "route": "/apply",
+   "actionType": "tap",
+   "preconditions": [
+    "You have an application (guide prov-apply-setup).",
+    "You are on the phone with Kiorly support. Never share the code in writing with anyone else."
+   ],
+   "persona": "a provider applicant (independent professional or organisation owner)",
+   "permissionPredicate": {
+    "keys": [],
+    "predicate": "applicant (OWNER) creates and stops help codes; a Kiorly support person redeems the code and acts as themselves (never as the applicant)"
+   },
+   "plan": "n/a",
+   "orgBranchConstraints": "one application",
+   "gates": [
+    "feature flag kiorly.provider_applicant_portal (page shows \"Applications are paused right now\" when off)",
+    "verified Kiorly account"
+   ],
+   "device": "web",
+   "locale": [
+    "ar",
+    "en",
+    "fr",
+    "es"
+   ],
+   "riskTier": "high",
+   "guideId": "prov-assist",
+   "stepId": "s4",
+   "deepLink": "/apply",
+   "screenshotIds": [],
+   "contentOwner": "KFB-ACCOUNT-MOBILE",
+   "sourceVersion": "kiorly-marketplace@d22df4fd",
+   "lastVerifiedResult": "LABELS_VERIFIED_FROM_SOURCE; UI_NOT_RUN",
+   "labelRef": "apply:assist.stop"
+  },
+  {
+   "product": "kiorly-provider-application",
+   "module": "provider-application",
+   "featureId": "apply.status-corrections",
+   "taskId": "prov-status",
+   "route": "/apply",
+   "actionType": "open",
+   "preconditions": [
+    "You sent the application (guide prov-apply-submit).",
+    "To send corrections, the status is {{apply:appStatus.AWAITING_PROVIDER_ACTION}}.",
+    "To withdraw, the application is not already Not approved, Withdrawn or Live."
+   ],
+   "persona": "a provider applicant (independent professional or organisation owner)",
+   "permissionPredicate": {
+    "keys": [],
+    "predicate": "applicant (OWNER): resubmit and withdraw; assistants only fill answers and documents"
+   },
+   "plan": "n/a",
+   "orgBranchConstraints": "one application",
+   "gates": [
+    "feature flag kiorly.provider_applicant_portal (page shows \"Applications are paused right now\" when off)",
+    "verified Kiorly account"
+   ],
+   "device": "web",
+   "locale": [
+    "ar",
+    "en",
+    "fr",
+    "es"
+   ],
+   "riskTier": "high",
+   "guideId": "prov-status",
+   "stepId": "s1",
+   "deepLink": "/apply",
+   "screenshotIds": [],
+   "contentOwner": "KFB-ACCOUNT-MOBILE",
+   "sourceVersion": "kiorly-marketplace@d22df4fd",
+   "lastVerifiedResult": "LABELS_VERIFIED_FROM_SOURCE; UI_NOT_RUN",
+   "labelRef": "apply:status.title"
+  },
+  {
+   "product": "kiorly-provider-application",
+   "module": "provider-application",
+   "featureId": "apply.status.replace-document",
+   "taskId": "prov-status",
+   "route": "/apply",
+   "actionType": "tap",
+   "preconditions": [
+    "You sent the application (guide prov-apply-submit).",
+    "To send corrections, the status is {{apply:appStatus.AWAITING_PROVIDER_ACTION}}.",
+    "To withdraw, the application is not already Not approved, Withdrawn or Live."
+   ],
+   "persona": "a provider applicant (independent professional or organisation owner)",
+   "permissionPredicate": {
+    "keys": [],
+    "predicate": "applicant (OWNER): resubmit and withdraw; assistants only fill answers and documents"
+   },
+   "plan": "n/a",
+   "orgBranchConstraints": "one application",
+   "gates": [
+    "feature flag kiorly.provider_applicant_portal (page shows \"Applications are paused right now\" when off)",
+    "verified Kiorly account"
+   ],
+   "device": "web",
+   "locale": [
+    "ar",
+    "en",
+    "fr",
+    "es"
+   ],
+   "riskTier": "high",
+   "guideId": "prov-status",
+   "stepId": "s3",
+   "deepLink": "/apply",
+   "screenshotIds": [],
+   "contentOwner": "KFB-ACCOUNT-MOBILE",
+   "sourceVersion": "kiorly-marketplace@d22df4fd",
+   "lastVerifiedResult": "LABELS_VERIFIED_FROM_SOURCE; UI_NOT_RUN",
+   "labelRef": "apply:documents.replace"
+  },
+  {
+   "product": "kiorly-provider-application",
+   "module": "provider-application",
+   "featureId": "apply.status.resubmit",
+   "taskId": "prov-status",
+   "route": "/apply",
+   "actionType": "tap",
+   "preconditions": [
+    "You sent the application (guide prov-apply-submit).",
+    "To send corrections, the status is {{apply:appStatus.AWAITING_PROVIDER_ACTION}}.",
+    "To withdraw, the application is not already Not approved, Withdrawn or Live."
+   ],
+   "persona": "a provider applicant (independent professional or organisation owner)",
+   "permissionPredicate": {
+    "keys": [],
+    "predicate": "applicant (OWNER): resubmit and withdraw; assistants only fill answers and documents"
+   },
+   "plan": "n/a",
+   "orgBranchConstraints": "one application",
+   "gates": [
+    "feature flag kiorly.provider_applicant_portal (page shows \"Applications are paused right now\" when off)",
+    "verified Kiorly account"
+   ],
+   "device": "web",
+   "locale": [
+    "ar",
+    "en",
+    "fr",
+    "es"
+   ],
+   "riskTier": "high",
+   "guideId": "prov-status",
+   "stepId": "s4",
+   "deepLink": "/apply",
+   "screenshotIds": [],
+   "contentOwner": "KFB-ACCOUNT-MOBILE",
+   "sourceVersion": "kiorly-marketplace@d22df4fd",
+   "lastVerifiedResult": "LABELS_VERIFIED_FROM_SOURCE; UI_NOT_RUN",
+   "labelRef": "apply:status.resubmit"
+  },
+  {
+   "product": "kiorly-provider-application",
+   "module": "provider-application",
+   "featureId": "apply.status.withdraw",
+   "taskId": "prov-status",
+   "route": "/apply",
+   "actionType": "tap",
+   "preconditions": [
+    "You sent the application (guide prov-apply-submit).",
+    "To send corrections, the status is {{apply:appStatus.AWAITING_PROVIDER_ACTION}}.",
+    "To withdraw, the application is not already Not approved, Withdrawn or Live."
+   ],
+   "persona": "a provider applicant (independent professional or organisation owner)",
+   "permissionPredicate": {
+    "keys": [],
+    "predicate": "applicant (OWNER): resubmit and withdraw; assistants only fill answers and documents"
+   },
+   "plan": "n/a",
+   "orgBranchConstraints": "one application",
+   "gates": [
+    "feature flag kiorly.provider_applicant_portal (page shows \"Applications are paused right now\" when off)",
+    "verified Kiorly account"
+   ],
+   "device": "web",
+   "locale": [
+    "ar",
+    "en",
+    "fr",
+    "es"
+   ],
+   "riskTier": "high",
+   "guideId": "prov-status",
+   "stepId": "s5",
+   "deepLink": "/apply",
+   "screenshotIds": [],
+   "contentOwner": "KFB-ACCOUNT-MOBILE",
+   "sourceVersion": "kiorly-marketplace@d22df4fd",
+   "lastVerifiedResult": "LABELS_VERIFIED_FROM_SOURCE; UI_NOT_RUN",
+   "labelRef": "apply:status.withdraw"
+  },
+  {
+   "product": "kiorly-provider-application",
+   "module": "provider-application",
+   "featureId": "apply.status-corrections",
+   "taskId": "prov-status",
+   "route": "/apply",
+   "actionType": "confirm",
+   "preconditions": [
+    "You sent the application (guide prov-apply-submit).",
+    "To send corrections, the status is {{apply:appStatus.AWAITING_PROVIDER_ACTION}}.",
+    "To withdraw, the application is not already Not approved, Withdrawn or Live."
+   ],
+   "persona": "a provider applicant (independent professional or organisation owner)",
+   "permissionPredicate": {
+    "keys": [],
+    "predicate": "applicant (OWNER): resubmit and withdraw; assistants only fill answers and documents"
+   },
+   "plan": "n/a",
+   "orgBranchConstraints": "one application",
+   "gates": [
+    "feature flag kiorly.provider_applicant_portal (page shows \"Applications are paused right now\" when off)",
+    "verified Kiorly account"
+   ],
+   "device": "web",
+   "locale": [
+    "ar",
+    "en",
+    "fr",
+    "es"
+   ],
+   "riskTier": "high",
+   "guideId": "prov-status",
+   "stepId": "s6",
+   "deepLink": "/apply",
+   "screenshotIds": [],
+   "contentOwner": "KFB-ACCOUNT-MOBILE",
+   "sourceVersion": "kiorly-marketplace@d22df4fd",
+   "lastVerifiedResult": "LABELS_VERIFIED_FROM_SOURCE; UI_NOT_RUN",
+   "labelRef": "apply:status.withdrawConfirm"
+  }
+ ]
+}

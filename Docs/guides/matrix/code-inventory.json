@@ -1,0 +1,2405 @@
+{
+ "generatedFrom": "tools/guides/inventory.mjs",
+ "surfaces": [
+  {
+   "id": "passport",
+   "product": "kiorly-passport",
+   "module": "passport-account",
+   "owner": "KFB-ACCOUNT-MOBILE",
+   "sourceVersion": "kfb-account@db80c88",
+   "filesScanned": 11,
+   "actionKeys": [
+    {
+     "key": "app.accept",
+     "dynamic": false,
+     "files": [
+      "apps/passport-ui/src/pages/Family.tsx",
+      "apps/passport-ui/src/pages/Orgs.tsx"
+     ]
+    },
+    {
+     "key": "app.cancel",
+     "dynamic": false,
+     "files": [
+      "apps/passport-ui/src/pages/Family.tsx"
+     ]
+    },
+    {
+     "key": "app.close",
+     "dynamic": false,
+     "files": [
+      "apps/passport-ui/src/pages/Family.tsx"
+     ]
+    },
+    {
+     "key": "app.copied",
+     "dynamic": false,
+     "files": [
+      "apps/passport-ui/src/pages/Family.tsx"
+     ]
+    },
+    {
+     "key": "app.copy",
+     "dynamic": false,
+     "files": [
+      "apps/passport-ui/src/pages/Family.tsx"
+     ]
+    },
+    {
+     "key": "app.decline",
+     "dynamic": false,
+     "files": [
+      "apps/passport-ui/src/pages/Family.tsx",
+      "apps/passport-ui/src/pages/Orgs.tsx"
+     ]
+    },
+    {
+     "key": "app.notFound",
+     "dynamic": false,
+     "files": [
+      "apps/passport-ui/src/App.tsx"
+     ]
+    },
+    {
+     "key": "app.openKiorly",
+     "dynamic": false,
+     "files": [
+      "apps/passport-ui/src/pages/Home.tsx"
+     ]
+    },
+    {
+     "key": "app.remove",
+     "dynamic": false,
+     "files": [
+      "apps/passport-ui/src/pages/Email.tsx",
+      "apps/passport-ui/src/pages/Security.tsx"
+     ]
+    },
+    {
+     "key": "app.save",
+     "dynamic": false,
+     "files": [
+      "apps/passport-ui/src/pages/Home.tsx"
+     ]
+    },
+    {
+     "key": "app.signOut",
+     "dynamic": false,
+     "files": [
+      "apps/passport-ui/src/App.tsx"
+     ]
+    },
+    {
+     "key": "app2.current",
+     "dynamic": false,
+     "files": [
+      "apps/passport-ui/src/pages/Apps.tsx"
+     ]
+    },
+    {
+     "key": "app2.empty",
+     "dynamic": false,
+     "files": [
+      "apps/passport-ui/src/pages/Apps.tsx"
+     ]
+    },
+    {
+     "key": "app2.revoke",
+     "dynamic": false,
+     "files": [
+      "apps/passport-ui/src/pages/Apps.tsx"
+     ]
+    },
+    {
+     "key": "app2.revokeBody",
+     "dynamic": false,
+     "files": [
+      "apps/passport-ui/src/pages/Apps.tsx"
+     ]
+    },
+    {
+     "key": "app2.revokeTitle",
+     "dynamic": false,
+     "files": [
+      "apps/passport-ui/src/pages/Apps.tsx"
+     ]
+    },
+    {
+     "key": "app2.title",
+     "dynamic": false,
+     "files": [
+      "apps/passport-ui/src/pages/Apps.tsx"
+     ]
+    },
+    {
+     "key": "email.address",
+     "dynamic": false,
+     "files": [
+      "apps/passport-ui/src/pages/Email.tsx"
+     ]
+    },
+    {
+     "key": "email.change",
+     "dynamic": false,
+     "files": [
+      "apps/passport-ui/src/pages/Email.tsx"
+     ]
+    },
+    {
+     "key": "email.code",
+     "dynamic": false,
+     "files": [
+      "apps/passport-ui/src/pages/Email.tsx"
+     ]
+    },
+    {
+     "key": "email.lead",
+     "dynamic": false,
+     "files": [
+      "apps/passport-ui/src/pages/Email.tsx"
+     ]
+    },
+    {
+     "key": "email.remove",
+     "dynamic": false,
+     "files": [
+      "apps/passport-ui/src/pages/Email.tsx"
+     ]
+    },
+    {
+     "key": "email.removeBody",
+     "dynamic": false,
+     "files": [
+      "apps/passport-ui/src/pages/Email.tsx"
+     ]
+    },
+    {
+     "key": "email.removeTitle",
+     "dynamic": false,
+     "files": [
+      "apps/passport-ui/src/pages/Email.tsx"
+     ]
+    },
+    {
+     "key": "email.resend",
+     "dynamic": false,
+     "files": [
+      "apps/passport-ui/src/pages/Email.tsx"
+     ]
+    },
+    {
+     "key": "email.send",
+     "dynamic": false,
+     "files": [
+      "apps/passport-ui/src/pages/Email.tsx"
+     ]
+    },
+    {
+     "key": "email.title",
+     "dynamic": false,
+     "files": [
+      "apps/passport-ui/src/pages/Email.tsx"
+     ]
+    },
+    {
+     "key": "email.verify",
+     "dynamic": false,
+     "files": [
+      "apps/passport-ui/src/pages/Email.tsx"
+     ]
+    },
+    {
+     "key": "ev.lead",
+     "dynamic": false,
+     "files": [
+      "apps/passport-ui/src/pages/Security.tsx"
+     ]
+    },
+    {
+     "key": "ev.title",
+     "dynamic": false,
+     "files": [
+      "apps/passport-ui/src/pages/Security.tsx"
+     ]
+    },
+    {
+     "key": "fam.actAs",
+     "dynamic": false,
+     "files": [
+      "apps/passport-ui/src/pages/Family.tsx"
+     ]
+    },
+    {
+     "key": "fam.actAs.start",
+     "dynamic": false,
+     "files": [
+      "apps/passport-ui/src/pages/Family.tsx"
+     ]
+    },
+    {
+     "key": "fam.actAs.title",
+     "dynamic": false,
+     "files": [
+      "apps/passport-ui/src/pages/Family.tsx"
+     ]
+    },
+    {
+     "key": "fam.add",
+     "dynamic": false,
+     "files": [
+      "apps/passport-ui/src/pages/Family.tsx"
+     ]
+    },
+    {
+     "key": "fam.add.dob",
+     "dynamic": false,
+     "files": [
+      "apps/passport-ui/src/pages/Family.tsx"
+     ]
+    },
+    {
+     "key": "fam.add.evidence",
+     "dynamic": false,
+     "files": [
+      "apps/passport-ui/src/pages/Family.tsx"
+     ]
+    },
+    {
+     "key": "fam.add.name",
+     "dynamic": false,
+     "files": [
+      "apps/passport-ui/src/pages/Family.tsx"
+     ]
+    },
+    {
+     "key": "fam.add.ref",
+     "dynamic": false,
+     "files": [
+      "apps/passport-ui/src/pages/Family.tsx"
+     ]
+    },
+    {
+     "key": "fam.add.refHint",
+     "dynamic": false,
+     "files": [
+      "apps/passport-ui/src/pages/Family.tsx"
+     ]
+    },
+    {
+     "key": "fam.add.rel",
+     "dynamic": false,
+     "files": [
+      "apps/passport-ui/src/pages/Family.tsx"
+     ]
+    },
+    {
+     "key": "fam.add.submit",
+     "dynamic": false,
+     "files": [
+      "apps/passport-ui/src/pages/Family.tsx"
+     ]
+    },
+    {
+     "key": "fam.co",
+     "dynamic": false,
+     "files": [
+      "apps/passport-ui/src/pages/Family.tsx"
+     ]
+    },
+    {
+     "key": "fam.co.phone",
+     "dynamic": false,
+     "files": [
+      "apps/passport-ui/src/pages/Family.tsx"
+     ]
+    },
+    {
+     "key": "fam.dependants",
+     "dynamic": false,
+     "files": [
+      "apps/passport-ui/src/pages/Family.tsx"
+     ]
+    },
+    {
+     "key": "fam.empty",
+     "dynamic": false,
+     "files": [
+      "apps/passport-ui/src/pages/Family.tsx"
+     ]
+    },
+    {
+     "key": "fam.history",
+     "dynamic": false,
+     "files": [
+      "apps/passport-ui/src/pages/Family.tsx"
+     ]
+    },
+    {
+     "key": "fam.invites",
+     "dynamic": false,
+     "files": [
+      "apps/passport-ui/src/pages/Family.tsx"
+     ]
+    },
+    {
+     "key": "fam.revoke",
+     "dynamic": false,
+     "files": [
+      "apps/passport-ui/src/pages/Family.tsx"
+     ]
+    },
+    {
+     "key": "fam.revokeBody",
+     "dynamic": false,
+     "files": [
+      "apps/passport-ui/src/pages/Family.tsx"
+     ]
+    },
+    {
+     "key": "fam.revokeTitle",
+     "dynamic": false,
+     "files": [
+      "apps/passport-ui/src/pages/Family.tsx"
+     ]
+    },
+    {
+     "key": "fed.empty",
+     "dynamic": false,
+     "files": [
+      "apps/passport-ui/src/pages/Linked.tsx"
+     ]
+    },
+    {
+     "key": "fed.lead",
+     "dynamic": false,
+     "files": [
+      "apps/passport-ui/src/pages/Linked.tsx"
+     ]
+    },
+    {
+     "key": "fed.title",
+     "dynamic": false,
+     "files": [
+      "apps/passport-ui/src/pages/Linked.tsx"
+     ]
+    },
+    {
+     "key": "fed.unlink",
+     "dynamic": false,
+     "files": [
+      "apps/passport-ui/src/pages/Linked.tsx"
+     ]
+    },
+    {
+     "key": "fed.unlinked",
+     "dynamic": false,
+     "files": [
+      "apps/passport-ui/src/pages/Linked.tsx"
+     ]
+    },
+    {
+     "key": "home.allClear",
+     "dynamic": false,
+     "files": [
+      "apps/passport-ui/src/pages/Home.tsx"
+     ]
+    },
+    {
+     "key": "home.attention",
+     "dynamic": false,
+     "files": [
+      "apps/passport-ui/src/pages/Home.tsx"
+     ]
+    },
+    {
+     "key": "home.comm",
+     "dynamic": false,
+     "files": [
+      "apps/passport-ui/src/pages/Home.tsx"
+     ]
+    },
+    {
+     "key": "home.commHint",
+     "dynamic": false,
+     "files": [
+      "apps/passport-ui/src/pages/Home.tsx"
+     ]
+    },
+    {
+     "key": "home.commSame",
+     "dynamic": false,
+     "files": [
+      "apps/passport-ui/src/pages/Home.tsx"
+     ]
+    },
+    {
+     "key": "home.language",
+     "dynamic": false,
+     "files": [
+      "apps/passport-ui/src/pages/Home.tsx"
+     ]
+    },
+    {
+     "key": "home.manage",
+     "dynamic": false,
+     "files": [
+      "apps/passport-ui/src/pages/Home.tsx"
+     ]
+    },
+    {
+     "key": "home.name",
+     "dynamic": false,
+     "files": [
+      "apps/passport-ui/src/pages/Home.tsx"
+     ]
+    },
+    {
+     "key": "home.nameHint",
+     "dynamic": false,
+     "files": [
+      "apps/passport-ui/src/pages/Home.tsx"
+     ]
+    },
+    {
+     "key": "home.phone",
+     "dynamic": false,
+     "files": [
+      "apps/passport-ui/src/pages/Home.tsx"
+     ]
+    },
+    {
+     "key": "home.phoneHint",
+     "dynamic": false,
+     "files": [
+      "apps/passport-ui/src/pages/Home.tsx"
+     ]
+    },
+    {
+     "key": "home.profile",
+     "dynamic": false,
+     "files": [
+      "apps/passport-ui/src/pages/Home.tsx"
+     ]
+    },
+    {
+     "key": "home.sec.off",
+     "dynamic": false,
+     "files": [
+      "apps/passport-ui/src/pages/Security.tsx"
+     ]
+    },
+    {
+     "key": "home.sec.on",
+     "dynamic": false,
+     "files": [
+      "apps/passport-ui/src/pages/Security.tsx"
+     ]
+    },
+    {
+     "key": "home.security",
+     "dynamic": false,
+     "files": [
+      "apps/passport-ui/src/pages/Home.tsx"
+     ]
+    },
+    {
+     "key": "home.unverified",
+     "dynamic": false,
+     "files": [
+      "apps/passport-ui/src/pages/Home.tsx"
+     ]
+    },
+    {
+     "key": "home.verified",
+     "dynamic": false,
+     "files": [
+      "apps/passport-ui/src/pages/Home.tsx"
+     ]
+    },
+    {
+     "key": "lnk.cancel",
+     "dynamic": false,
+     "files": [
+      "apps/passport-ui/src/pages/Linked.tsx"
+     ]
+    },
+    {
+     "key": "lnk.code",
+     "dynamic": false,
+     "files": [
+      "apps/passport-ui/src/pages/Linked.tsx"
+     ]
+    },
+    {
+     "key": "lnk.empty",
+     "dynamic": false,
+     "files": [
+      "apps/passport-ui/src/pages/Linked.tsx"
+     ]
+    },
+    {
+     "key": "lnk.phone",
+     "dynamic": false,
+     "files": [
+      "apps/passport-ui/src/pages/Linked.tsx"
+     ]
+    },
+    {
+     "key": "lnk.request",
+     "dynamic": false,
+     "files": [
+      "apps/passport-ui/src/pages/Linked.tsx"
+     ]
+    },
+    {
+     "key": "lnk.requests",
+     "dynamic": false,
+     "files": [
+      "apps/passport-ui/src/pages/Linked.tsx"
+     ]
+    },
+    {
+     "key": "lnk.resume",
+     "dynamic": false,
+     "files": [
+      "apps/passport-ui/src/pages/Linked.tsx"
+     ]
+    },
+    {
+     "key": "lnk.send",
+     "dynamic": false,
+     "files": [
+      "apps/passport-ui/src/pages/Linked.tsx"
+     ]
+    },
+    {
+     "key": "lnk.sentTo",
+     "dynamic": false,
+     "files": [
+      "apps/passport-ui/src/pages/Linked.tsx"
+     ]
+    },
+    {
+     "key": "lnk.verify",
+     "dynamic": false,
+     "files": [
+      "apps/passport-ui/src/pages/Linked.tsx"
+     ]
+    },
+    {
+     "key": "nav.apps",
+     "dynamic": false,
+     "files": [
+      "apps/passport-ui/src/pages/Home.tsx"
+     ]
+    },
+    {
+     "key": "nav.family",
+     "dynamic": false,
+     "files": [
+      "apps/passport-ui/src/pages/Home.tsx"
+     ]
+    },
+    {
+     "key": "nav.home",
+     "dynamic": false,
+     "files": [
+      "apps/passport-ui/src/App.tsx"
+     ]
+    },
+    {
+     "key": "nav.linked",
+     "dynamic": false,
+     "files": [
+      "apps/passport-ui/src/pages/Home.tsx"
+     ]
+    },
+    {
+     "key": "nav.orgs",
+     "dynamic": false,
+     "files": [
+      "apps/passport-ui/src/pages/Home.tsx"
+     ]
+    },
+    {
+     "key": "nav.privacy",
+     "dynamic": false,
+     "files": [
+      "apps/passport-ui/src/pages/Home.tsx"
+     ]
+    },
+    {
+     "key": "nav.workspaces",
+     "dynamic": false,
+     "files": [
+      "apps/passport-ui/src/pages/Workspaces.tsx"
+     ]
+    },
+    {
+     "key": "org.create",
+     "dynamic": false,
+     "files": [
+      "apps/passport-ui/src/pages/Orgs.tsx"
+     ]
+    },
+    {
+     "key": "org.create.country",
+     "dynamic": false,
+     "files": [
+      "apps/passport-ui/src/pages/Orgs.tsx"
+     ]
+    },
+    {
+     "key": "org.create.name",
+     "dynamic": false,
+     "files": [
+      "apps/passport-ui/src/pages/Orgs.tsx"
+     ]
+    },
+    {
+     "key": "org.create.submit",
+     "dynamic": false,
+     "files": [
+      "apps/passport-ui/src/pages/Orgs.tsx"
+     ]
+    },
+    {
+     "key": "org.edition.create",
+     "dynamic": false,
+     "files": [
+      "apps/passport-ui/src/pages/Orgs.tsx"
+     ]
+    },
+    {
+     "key": "org.edition.note",
+     "dynamic": false,
+     "files": [
+      "apps/passport-ui/src/pages/Orgs.tsx"
+     ]
+    },
+    {
+     "key": "org.empty",
+     "dynamic": false,
+     "files": [
+      "apps/passport-ui/src/pages/Orgs.tsx"
+     ]
+    },
+    {
+     "key": "org.invite.phone",
+     "dynamic": false,
+     "files": [
+      "apps/passport-ui/src/pages/Orgs.tsx"
+     ]
+    },
+    {
+     "key": "org.invite.role",
+     "dynamic": false,
+     "files": [
+      "apps/passport-ui/src/pages/Orgs.tsx"
+     ]
+    },
+    {
+     "key": "org.invite.send",
+     "dynamic": false,
+     "files": [
+      "apps/passport-ui/src/pages/Orgs.tsx"
+     ]
+    },
+    {
+     "key": "org.invites",
+     "dynamic": false,
+     "files": [
+      "apps/passport-ui/src/pages/Orgs.tsx"
+     ]
+    },
+    {
+     "key": "org.leave",
+     "dynamic": false,
+     "files": [
+      "apps/passport-ui/src/pages/Orgs.tsx"
+     ]
+    },
+    {
+     "key": "org.leaveTitle",
+     "dynamic": false,
+     "files": [
+      "apps/passport-ui/src/pages/Orgs.tsx"
+     ]
+    },
+    {
+     "key": "org.manage",
+     "dynamic": false,
+     "files": [
+      "apps/passport-ui/src/pages/Orgs.tsx"
+     ]
+    },
+    {
+     "key": "org.removeMember",
+     "dynamic": false,
+     "files": [
+      "apps/passport-ui/src/pages/Orgs.tsx"
+     ]
+    },
+    {
+     "key": "org.removeTitle",
+     "dynamic": false,
+     "files": [
+      "apps/passport-ui/src/pages/Orgs.tsx"
+     ]
+    },
+    {
+     "key": "org.role",
+     "dynamic": false,
+     "files": [
+      "apps/passport-ui/src/pages/Orgs.tsx"
+     ]
+    },
+    {
+     "key": "org.sent.revoke",
+     "dynamic": false,
+     "files": [
+      "apps/passport-ui/src/pages/Orgs.tsx"
+     ]
+    },
+    {
+     "key": "org.sent.revokeBody",
+     "dynamic": false,
+     "files": [
+      "apps/passport-ui/src/pages/Orgs.tsx"
+     ]
+    },
+    {
+     "key": "org.sent.revokeTitle",
+     "dynamic": false,
+     "files": [
+      "apps/passport-ui/src/pages/Orgs.tsx"
+     ]
+    },
+    {
+     "key": "org.title",
+     "dynamic": false,
+     "files": [
+      "apps/passport-ui/src/pages/Orgs.tsx"
+     ]
+    },
+    {
+     "key": "org.token",
+     "dynamic": false,
+     "files": [
+      "apps/passport-ui/src/pages/Orgs.tsx"
+     ]
+    },
+    {
+     "key": "org.tokenField",
+     "dynamic": false,
+     "files": [
+      "apps/passport-ui/src/pages/Orgs.tsx"
+     ]
+    },
+    {
+     "key": "org.tokenGo",
+     "dynamic": false,
+     "files": [
+      "apps/passport-ui/src/pages/Orgs.tsx"
+     ]
+    },
+    {
+     "key": "pk.add",
+     "dynamic": false,
+     "files": [
+      "apps/passport-ui/src/pages/Security.tsx"
+     ]
+    },
+    {
+     "key": "pk.adding",
+     "dynamic": false,
+     "files": [
+      "apps/passport-ui/src/pages/Security.tsx"
+     ]
+    },
+    {
+     "key": "pk.disabled",
+     "dynamic": false,
+     "files": [
+      "apps/passport-ui/src/pages/Security.tsx"
+     ]
+    },
+    {
+     "key": "pk.lead",
+     "dynamic": false,
+     "files": [
+      "apps/passport-ui/src/pages/Security.tsx"
+     ]
+    },
+    {
+     "key": "pk.removeBody",
+     "dynamic": false,
+     "files": [
+      "apps/passport-ui/src/pages/Security.tsx"
+     ]
+    },
+    {
+     "key": "pk.removeTitle",
+     "dynamic": false,
+     "files": [
+      "apps/passport-ui/src/pages/Security.tsx"
+     ]
+    },
+    {
+     "key": "pk.title",
+     "dynamic": false,
+     "files": [
+      "apps/passport-ui/src/pages/Security.tsx"
+     ]
+    },
+    {
+     "key": "pk.unsupported",
+     "dynamic": false,
+     "files": [
+      "apps/passport-ui/src/pages/Security.tsx"
+     ]
+    },
+    {
+     "key": "prv.consequences",
+     "dynamic": false,
+     "files": [
+      "apps/passport-ui/src/pages/Privacy.tsx"
+     ]
+    },
+    {
+     "key": "prv.delete",
+     "dynamic": false,
+     "files": [
+      "apps/passport-ui/src/pages/Privacy.tsx"
+     ]
+    },
+    {
+     "key": "prv.deleteBody",
+     "dynamic": false,
+     "files": [
+      "apps/passport-ui/src/pages/Privacy.tsx"
+     ]
+    },
+    {
+     "key": "prv.deleteBtn",
+     "dynamic": false,
+     "files": [
+      "apps/passport-ui/src/pages/Privacy.tsx"
+     ]
+    },
+    {
+     "key": "prv.deleteLead",
+     "dynamic": false,
+     "files": [
+      "apps/passport-ui/src/pages/Privacy.tsx"
+     ]
+    },
+    {
+     "key": "prv.deleteTitle",
+     "dynamic": false,
+     "files": [
+      "apps/passport-ui/src/pages/Privacy.tsx"
+     ]
+    },
+    {
+     "key": "prv.export",
+     "dynamic": false,
+     "files": [
+      "apps/passport-ui/src/pages/Privacy.tsx"
+     ]
+    },
+    {
+     "key": "prv.exportBtn",
+     "dynamic": false,
+     "files": [
+      "apps/passport-ui/src/pages/Privacy.tsx"
+     ]
+    },
+    {
+     "key": "prv.exportIncludes",
+     "dynamic": false,
+     "files": [
+      "apps/passport-ui/src/pages/Privacy.tsx"
+     ]
+    },
+    {
+     "key": "prv.exportLead",
+     "dynamic": false,
+     "files": [
+      "apps/passport-ui/src/pages/Privacy.tsx"
+     ]
+    },
+    {
+     "key": "prv.exportReady",
+     "dynamic": false,
+     "files": [
+      "apps/passport-ui/src/pages/Privacy.tsx"
+     ]
+    },
+    {
+     "key": "prv.exportWorking",
+     "dynamic": false,
+     "files": [
+      "apps/passport-ui/src/pages/Privacy.tsx"
+     ]
+    },
+    {
+     "key": "prv.typeWord",
+     "dynamic": false,
+     "files": [
+      "apps/passport-ui/src/pages/Privacy.tsx"
+     ]
+    },
+    {
+     "key": "scim.create",
+     "dynamic": false,
+     "files": [
+      "apps/passport-ui/src/pages/Orgs.tsx"
+     ]
+    },
+    {
+     "key": "scim.done",
+     "dynamic": false,
+     "files": [
+      "apps/passport-ui/src/pages/Orgs.tsx"
+     ]
+    },
+    {
+     "key": "scim.label",
+     "dynamic": false,
+     "files": [
+      "apps/passport-ui/src/pages/Orgs.tsx"
+     ]
+    },
+    {
+     "key": "scim.labelHint",
+     "dynamic": false,
+     "files": [
+      "apps/passport-ui/src/pages/Orgs.tsx"
+     ]
+    },
+    {
+     "key": "scim.revoke",
+     "dynamic": false,
+     "files": [
+      "apps/passport-ui/src/pages/Orgs.tsx"
+     ]
+    },
+    {
+     "key": "scim.revokeBody",
+     "dynamic": false,
+     "files": [
+      "apps/passport-ui/src/pages/Orgs.tsx"
+     ]
+    },
+    {
+     "key": "scim.revokeTitle",
+     "dynamic": false,
+     "files": [
+      "apps/passport-ui/src/pages/Orgs.tsx"
+     ]
+    },
+    {
+     "key": "ses.empty",
+     "dynamic": false,
+     "files": [
+      "apps/passport-ui/src/pages/Security.tsx"
+     ]
+    },
+    {
+     "key": "ses.lead",
+     "dynamic": false,
+     "files": [
+      "apps/passport-ui/src/pages/Security.tsx"
+     ]
+    },
+    {
+     "key": "ses.revoke",
+     "dynamic": false,
+     "files": [
+      "apps/passport-ui/src/pages/Security.tsx"
+     ]
+    },
+    {
+     "key": "ses.revokeBody",
+     "dynamic": false,
+     "files": [
+      "apps/passport-ui/src/pages/Security.tsx"
+     ]
+    },
+    {
+     "key": "ses.revokeOthers",
+     "dynamic": false,
+     "files": [
+      "apps/passport-ui/src/pages/Security.tsx"
+     ]
+    },
+    {
+     "key": "ses.revokeTitle",
+     "dynamic": false,
+     "files": [
+      "apps/passport-ui/src/pages/Security.tsx"
+     ]
+    },
+    {
+     "key": "ses.title",
+     "dynamic": false,
+     "files": [
+      "apps/passport-ui/src/pages/Security.tsx"
+     ]
+    },
+    {
+     "key": "signin.cta",
+     "dynamic": false,
+     "files": [
+      "apps/passport-ui/src/App.tsx"
+     ]
+    },
+    {
+     "key": "signin.working",
+     "dynamic": false,
+     "files": [
+      "apps/passport-ui/src/App.tsx"
+     ]
+    },
+    {
+     "key": "su.card",
+     "dynamic": false,
+     "files": [
+      "apps/passport-ui/src/pages/StepUp.tsx"
+     ]
+    },
+    {
+     "key": "su.fresh",
+     "dynamic": false,
+     "files": [
+      "apps/passport-ui/src/pages/StepUp.tsx"
+     ]
+    },
+    {
+     "key": "su.noMethod",
+     "dynamic": false,
+     "files": [
+      "apps/passport-ui/src/pages/StepUp.tsx"
+     ]
+    },
+    {
+     "key": "su.passkey",
+     "dynamic": false,
+     "files": [
+      "apps/passport-ui/src/pages/StepUp.tsx"
+     ]
+    },
+    {
+     "key": "su.setup",
+     "dynamic": false,
+     "files": [
+      "apps/passport-ui/src/pages/StepUp.tsx"
+     ]
+    },
+    {
+     "key": "su.totp",
+     "dynamic": false,
+     "files": [
+      "apps/passport-ui/src/pages/StepUp.tsx"
+     ]
+    },
+    {
+     "key": "su.verify",
+     "dynamic": false,
+     "files": [
+      "apps/passport-ui/src/pages/StepUp.tsx"
+     ]
+    },
+    {
+     "key": "su.waiting",
+     "dynamic": false,
+     "files": [
+      "apps/passport-ui/src/pages/StepUp.tsx"
+     ]
+    },
+    {
+     "key": "theme.dark",
+     "dynamic": false,
+     "files": [
+      "apps/passport-ui/src/App.tsx"
+     ]
+    },
+    {
+     "key": "theme.light",
+     "dynamic": false,
+     "files": [
+      "apps/passport-ui/src/App.tsx"
+     ]
+    },
+    {
+     "key": "theme.system",
+     "dynamic": false,
+     "files": [
+      "apps/passport-ui/src/App.tsx"
+     ]
+    },
+    {
+     "key": "totp.code",
+     "dynamic": false,
+     "files": [
+      "apps/passport-ui/src/pages/Security.tsx"
+     ]
+    },
+    {
+     "key": "totp.confirm",
+     "dynamic": false,
+     "files": [
+      "apps/passport-ui/src/pages/Security.tsx"
+     ]
+    },
+    {
+     "key": "totp.disable",
+     "dynamic": false,
+     "files": [
+      "apps/passport-ui/src/pages/Security.tsx"
+     ]
+    },
+    {
+     "key": "totp.disableBody",
+     "dynamic": false,
+     "files": [
+      "apps/passport-ui/src/pages/Security.tsx"
+     ]
+    },
+    {
+     "key": "totp.disableTitle",
+     "dynamic": false,
+     "files": [
+      "apps/passport-ui/src/pages/Security.tsx"
+     ]
+    },
+    {
+     "key": "totp.enrol",
+     "dynamic": false,
+     "files": [
+      "apps/passport-ui/src/pages/Security.tsx"
+     ]
+    },
+    {
+     "key": "totp.lead",
+     "dynamic": false,
+     "files": [
+      "apps/passport-ui/src/pages/Security.tsx"
+     ]
+    },
+    {
+     "key": "totp.off",
+     "dynamic": false,
+     "files": [
+      "apps/passport-ui/src/pages/Security.tsx"
+     ]
+    },
+    {
+     "key": "totp.required",
+     "dynamic": false,
+     "files": [
+      "apps/passport-ui/src/pages/Security.tsx"
+     ]
+    },
+    {
+     "key": "totp.requiredNotEnrolled",
+     "dynamic": false,
+     "files": [
+      "apps/passport-ui/src/pages/Security.tsx"
+     ]
+    },
+    {
+     "key": "totp.requiredPolicy",
+     "dynamic": false,
+     "files": [
+      "apps/passport-ui/src/pages/Security.tsx"
+     ]
+    },
+    {
+     "key": "totp.title",
+     "dynamic": false,
+     "files": [
+      "apps/passport-ui/src/pages/Security.tsx"
+     ]
+    },
+    {
+     "key": "ws.empty",
+     "dynamic": false,
+     "files": [
+      "apps/passport-ui/src/pages/Workspaces.tsx"
+     ]
+    },
+    {
+     "key": "ws.open",
+     "dynamic": false,
+     "files": [
+      "apps/passport-ui/src/pages/Workspaces.tsx"
+     ]
+    },
+    {
+     "key": "ws.personal",
+     "dynamic": false,
+     "files": [
+      "apps/passport-ui/src/pages/Workspaces.tsx"
+     ]
+    },
+    {
+     "key": "ws.personalOpen",
+     "dynamic": false,
+     "files": [
+      "apps/passport-ui/src/pages/Workspaces.tsx"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "passport-internal",
+   "product": "kiorly-passport (INTERNAL review screens, never in provider articles)",
+   "module": "passport-ops",
+   "owner": "excluded by rule",
+   "sourceVersion": "kfb-account@db80c88",
+   "filesScanned": 5,
+   "actionKeys": [
+    {
+     "key": "app.remove",
+     "dynamic": false,
+     "files": [
+      "apps/passport-ui/src/pages/OpsMfa.tsx"
+     ]
+    },
+    {
+     "key": "err.limit_out_of_range",
+     "dynamic": false,
+     "files": [
+      "apps/passport-ui/src/pages/OpsLimits.tsx"
+     ]
+    },
+    {
+     "key": "idp.health",
+     "dynamic": false,
+     "files": [
+      "apps/passport-ui/src/pages/OpsIdp.tsx"
+     ]
+    },
+    {
+     "key": "idp.lead",
+     "dynamic": false,
+     "files": [
+      "apps/passport-ui/src/pages/OpsIdp.tsx"
+     ]
+    },
+    {
+     "key": "idp.modes",
+     "dynamic": false,
+     "files": [
+      "apps/passport-ui/src/pages/OpsIdp.tsx"
+     ]
+    },
+    {
+     "key": "idp.ok",
+     "dynamic": false,
+     "files": [
+      "apps/passport-ui/src/pages/OpsIdp.tsx"
+     ]
+    },
+    {
+     "key": "idp.summary",
+     "dynamic": false,
+     "files": [
+      "apps/passport-ui/src/pages/OpsIdp.tsx"
+     ]
+    },
+    {
+     "key": "idp.title",
+     "dynamic": false,
+     "files": [
+      "apps/passport-ui/src/pages/OpsIdp.tsx"
+     ]
+    },
+    {
+     "key": "kr.confirmBody",
+     "dynamic": false,
+     "files": [
+      "apps/passport-ui/src/pages/OpsKiorlyRoles.tsx"
+     ]
+    },
+    {
+     "key": "kr.confirmTitle",
+     "dynamic": false,
+     "files": [
+      "apps/passport-ui/src/pages/OpsKiorlyRoles.tsx"
+     ]
+    },
+    {
+     "key": "kr.grant",
+     "dynamic": false,
+     "files": [
+      "apps/passport-ui/src/pages/OpsKiorlyRoles.tsx"
+     ]
+    },
+    {
+     "key": "kr.history",
+     "dynamic": false,
+     "files": [
+      "apps/passport-ui/src/pages/OpsKiorlyRoles.tsx"
+     ]
+    },
+    {
+     "key": "kr.historyNone",
+     "dynamic": false,
+     "files": [
+      "apps/passport-ui/src/pages/OpsKiorlyRoles.tsx"
+     ]
+    },
+    {
+     "key": "kr.holders",
+     "dynamic": false,
+     "files": [
+      "apps/passport-ui/src/pages/OpsKiorlyRoles.tsx"
+     ]
+    },
+    {
+     "key": "kr.holdersNone",
+     "dynamic": false,
+     "files": [
+      "apps/passport-ui/src/pages/OpsKiorlyRoles.tsx"
+     ]
+    },
+    {
+     "key": "kr.note",
+     "dynamic": false,
+     "files": [
+      "apps/passport-ui/src/pages/OpsKiorlyRoles.tsx"
+     ]
+    },
+    {
+     "key": "kr.phone",
+     "dynamic": false,
+     "files": [
+      "apps/passport-ui/src/pages/OpsKiorlyRoles.tsx"
+     ]
+    },
+    {
+     "key": "kr.revoke",
+     "dynamic": false,
+     "files": [
+      "apps/passport-ui/src/pages/OpsKiorlyRoles.tsx"
+     ]
+    },
+    {
+     "key": "kr.revokeBody",
+     "dynamic": false,
+     "files": [
+      "apps/passport-ui/src/pages/OpsKiorlyRoles.tsx"
+     ]
+    },
+    {
+     "key": "kr.revokeTitle",
+     "dynamic": false,
+     "files": [
+      "apps/passport-ui/src/pages/OpsKiorlyRoles.tsx"
+     ]
+    },
+    {
+     "key": "kr.role",
+     "dynamic": false,
+     "files": [
+      "apps/passport-ui/src/pages/OpsKiorlyRoles.tsx"
+     ]
+    },
+    {
+     "key": "kr.role.${r}",
+     "dynamic": true,
+     "files": [
+      "apps/passport-ui/src/pages/OpsKiorlyRoles.tsx"
+     ]
+    },
+    {
+     "key": "kr.rules",
+     "dynamic": false,
+     "files": [
+      "apps/passport-ui/src/pages/OpsKiorlyRoles.tsx"
+     ]
+    },
+    {
+     "key": "kr.submit",
+     "dynamic": false,
+     "files": [
+      "apps/passport-ui/src/pages/OpsKiorlyRoles.tsx"
+     ]
+    },
+    {
+     "key": "lim.${k}",
+     "dynamic": true,
+     "files": [
+      "apps/passport-ui/src/pages/OpsLimits.tsx"
+     ]
+    },
+    {
+     "key": "lim.applyBody",
+     "dynamic": false,
+     "files": [
+      "apps/passport-ui/src/pages/OpsLimits.tsx"
+     ]
+    },
+    {
+     "key": "lim.applyNow",
+     "dynamic": false,
+     "files": [
+      "apps/passport-ui/src/pages/OpsLimits.tsx"
+     ]
+    },
+    {
+     "key": "lim.applyTitle",
+     "dynamic": false,
+     "files": [
+      "apps/passport-ui/src/pages/OpsLimits.tsx"
+     ]
+    },
+    {
+     "key": "lim.approve",
+     "dynamic": false,
+     "files": [
+      "apps/passport-ui/src/pages/OpsLimits.tsx"
+     ]
+    },
+    {
+     "key": "lim.confirmApprove",
+     "dynamic": false,
+     "files": [
+      "apps/passport-ui/src/pages/OpsLimits.tsx"
+     ]
+    },
+    {
+     "key": "lim.confirmApproveBody",
+     "dynamic": false,
+     "files": [
+      "apps/passport-ui/src/pages/OpsLimits.tsx"
+     ]
+    },
+    {
+     "key": "lim.current",
+     "dynamic": false,
+     "files": [
+      "apps/passport-ui/src/pages/OpsLimits.tsx"
+     ]
+    },
+    {
+     "key": "lim.editor",
+     "dynamic": false,
+     "files": [
+      "apps/passport-ui/src/pages/OpsLimits.tsx"
+     ]
+    },
+    {
+     "key": "lim.editorLead",
+     "dynamic": false,
+     "files": [
+      "apps/passport-ui/src/pages/OpsLimits.tsx"
+     ]
+    },
+    {
+     "key": "lim.history",
+     "dynamic": false,
+     "files": [
+      "apps/passport-ui/src/pages/OpsLimits.tsx"
+     ]
+    },
+    {
+     "key": "lim.historyNone",
+     "dynamic": false,
+     "files": [
+      "apps/passport-ui/src/pages/OpsLimits.tsx"
+     ]
+    },
+    {
+     "key": "lim.note",
+     "dynamic": false,
+     "files": [
+      "apps/passport-ui/src/pages/OpsLimits.tsx"
+     ]
+    },
+    {
+     "key": "lim.pending",
+     "dynamic": false,
+     "files": [
+      "apps/passport-ui/src/pages/OpsLimits.tsx"
+     ]
+    },
+    {
+     "key": "lim.pendingNone",
+     "dynamic": false,
+     "files": [
+      "apps/passport-ui/src/pages/OpsLimits.tsx"
+     ]
+    },
+    {
+     "key": "lim.range",
+     "dynamic": false,
+     "files": [
+      "apps/passport-ui/src/pages/OpsLimits.tsx"
+     ]
+    },
+    {
+     "key": "lim.reject",
+     "dynamic": false,
+     "files": [
+      "apps/passport-ui/src/pages/OpsLimits.tsx"
+     ]
+    },
+    {
+     "key": "lim.reset",
+     "dynamic": false,
+     "files": [
+      "apps/passport-ui/src/pages/OpsLimits.tsx"
+     ]
+    },
+    {
+     "key": "lim.submit",
+     "dynamic": false,
+     "files": [
+      "apps/passport-ui/src/pages/OpsLimits.tsx"
+     ]
+    },
+    {
+     "key": "lim.withdraw",
+     "dynamic": false,
+     "files": [
+      "apps/passport-ui/src/pages/OpsLimits.tsx"
+     ]
+    },
+    {
+     "key": "mfa.addRule",
+     "dynamic": false,
+     "files": [
+      "apps/passport-ui/src/pages/OpsMfa.tsx"
+     ]
+    },
+    {
+     "key": "mfa.applyBody",
+     "dynamic": false,
+     "files": [
+      "apps/passport-ui/src/pages/OpsMfa.tsx"
+     ]
+    },
+    {
+     "key": "mfa.applyNow",
+     "dynamic": false,
+     "files": [
+      "apps/passport-ui/src/pages/OpsMfa.tsx"
+     ]
+    },
+    {
+     "key": "mfa.applyTitle",
+     "dynamic": false,
+     "files": [
+      "apps/passport-ui/src/pages/OpsMfa.tsx"
+     ]
+    },
+    {
+     "key": "mfa.approve",
+     "dynamic": false,
+     "files": [
+      "apps/passport-ui/src/pages/OpsMfa.tsx"
+     ]
+    },
+    {
+     "key": "mfa.confirmApprove",
+     "dynamic": false,
+     "files": [
+      "apps/passport-ui/src/pages/OpsMfa.tsx"
+     ]
+    },
+    {
+     "key": "mfa.confirmApproveBody",
+     "dynamic": false,
+     "files": [
+      "apps/passport-ui/src/pages/OpsMfa.tsx"
+     ]
+    },
+    {
+     "key": "mfa.current",
+     "dynamic": false,
+     "files": [
+      "apps/passport-ui/src/pages/OpsMfa.tsx"
+     ]
+    },
+    {
+     "key": "mfa.editor",
+     "dynamic": false,
+     "files": [
+      "apps/passport-ui/src/pages/OpsMfa.tsx"
+     ]
+    },
+    {
+     "key": "mfa.editorLead",
+     "dynamic": false,
+     "files": [
+      "apps/passport-ui/src/pages/OpsMfa.tsx"
+     ]
+    },
+    {
+     "key": "mfa.history",
+     "dynamic": false,
+     "files": [
+      "apps/passport-ui/src/pages/OpsMfa.tsx"
+     ]
+    },
+    {
+     "key": "mfa.historyNone",
+     "dynamic": false,
+     "files": [
+      "apps/passport-ui/src/pages/OpsMfa.tsx"
+     ]
+    },
+    {
+     "key": "mfa.note",
+     "dynamic": false,
+     "files": [
+      "apps/passport-ui/src/pages/OpsMfa.tsx"
+     ]
+    },
+    {
+     "key": "mfa.org",
+     "dynamic": false,
+     "files": [
+      "apps/passport-ui/src/pages/OpsMfa.tsx"
+     ]
+    },
+    {
+     "key": "mfa.orgType",
+     "dynamic": false,
+     "files": [
+      "apps/passport-ui/src/pages/OpsMfa.tsx"
+     ]
+    },
+    {
+     "key": "mfa.orgType.${o}",
+     "dynamic": true,
+     "files": [
+      "apps/passport-ui/src/pages/OpsMfa.tsx"
+     ]
+    },
+    {
+     "key": "mfa.orgType.${x}",
+     "dynamic": true,
+     "files": [
+      "apps/passport-ui/src/pages/OpsMfa.tsx"
+     ]
+    },
+    {
+     "key": "mfa.pending",
+     "dynamic": false,
+     "files": [
+      "apps/passport-ui/src/pages/OpsMfa.tsx"
+     ]
+    },
+    {
+     "key": "mfa.pendingNone",
+     "dynamic": false,
+     "files": [
+      "apps/passport-ui/src/pages/OpsMfa.tsx"
+     ]
+    },
+    {
+     "key": "mfa.pickOrg",
+     "dynamic": false,
+     "files": [
+      "apps/passport-ui/src/pages/OpsMfa.tsx"
+     ]
+    },
+    {
+     "key": "mfa.preview",
+     "dynamic": false,
+     "files": [
+      "apps/passport-ui/src/pages/OpsMfa.tsx"
+     ]
+    },
+    {
+     "key": "mfa.reject",
+     "dynamic": false,
+     "files": [
+      "apps/passport-ui/src/pages/OpsMfa.tsx"
+     ]
+    },
+    {
+     "key": "mfa.roles",
+     "dynamic": false,
+     "files": [
+      "apps/passport-ui/src/pages/OpsMfa.tsx"
+     ]
+    },
+    {
+     "key": "mfa.scope",
+     "dynamic": false,
+     "files": [
+      "apps/passport-ui/src/pages/OpsMfa.tsx"
+     ]
+    },
+    {
+     "key": "mfa.scope.all",
+     "dynamic": false,
+     "files": [
+      "apps/passport-ui/src/pages/OpsMfa.tsx"
+     ]
+    },
+    {
+     "key": "mfa.scope.org",
+     "dynamic": false,
+     "files": [
+      "apps/passport-ui/src/pages/OpsMfa.tsx"
+     ]
+    },
+    {
+     "key": "mfa.scope.org_type",
+     "dynamic": false,
+     "files": [
+      "apps/passport-ui/src/pages/OpsMfa.tsx"
+     ]
+    },
+    {
+     "key": "mfa.submit",
+     "dynamic": false,
+     "files": [
+      "apps/passport-ui/src/pages/OpsMfa.tsx"
+     ]
+    },
+    {
+     "key": "mfa.withdraw",
+     "dynamic": false,
+     "files": [
+      "apps/passport-ui/src/pages/OpsMfa.tsx"
+     ]
+    },
+    {
+     "key": "ops.approve",
+     "dynamic": false,
+     "files": [
+      "apps/passport-ui/src/pages/OpsLinks.tsx"
+     ]
+    },
+    {
+     "key": "ops.confirmApproveBody",
+     "dynamic": false,
+     "files": [
+      "apps/passport-ui/src/pages/OpsLinks.tsx"
+     ]
+    },
+    {
+     "key": "ops.confirmReverseBody",
+     "dynamic": false,
+     "files": [
+      "apps/passport-ui/src/pages/OpsLinks.tsx"
+     ]
+    },
+    {
+     "key": "ops.empty",
+     "dynamic": false,
+     "files": [
+      "apps/passport-ui/src/pages/OpsLinks.tsx"
+     ]
+    },
+    {
+     "key": "ops.nameKeep",
+     "dynamic": false,
+     "files": [
+      "apps/passport-ui/src/pages/OpsLinks.tsx"
+     ]
+    },
+    {
+     "key": "ops.note",
+     "dynamic": false,
+     "files": [
+      "apps/passport-ui/src/pages/OpsLinks.tsx"
+     ]
+    },
+    {
+     "key": "ops.reject",
+     "dynamic": false,
+     "files": [
+      "apps/passport-ui/src/pages/OpsLinks.tsx"
+     ]
+    },
+    {
+     "key": "ops.reverse",
+     "dynamic": false,
+     "files": [
+      "apps/passport-ui/src/pages/OpsLinks.tsx"
+     ]
+    },
+    {
+     "key": "ops.roleKeep",
+     "dynamic": false,
+     "files": [
+      "apps/passport-ui/src/pages/OpsLinks.tsx"
+     ]
+    },
+    {
+     "key": "ops.tab.${s}",
+     "dynamic": true,
+     "files": [
+      "apps/passport-ui/src/pages/OpsLinks.tsx"
+     ]
+    },
+    {
+     "key": "ops.tab.${tab}",
+     "dynamic": true,
+     "files": [
+      "apps/passport-ui/src/pages/OpsLinks.tsx"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "apply",
+   "product": "kiorly-provider-application",
+   "module": "provider-application",
+   "owner": "KFB-ACCOUNT-MOBILE",
+   "sourceVersion": "marketplace@d22df4fd",
+   "filesScanned": 4,
+   "actionKeys": [
+    {
+     "key": "assist.codeExpires",
+     "dynamic": false,
+     "files": [
+      "apps/web/src/features/provider-application/ApplyPage.tsx"
+     ]
+    },
+    {
+     "key": "assist.getCode",
+     "dynamic": false,
+     "files": [
+      "apps/web/src/features/provider-application/ApplyPage.tsx"
+     ]
+    },
+    {
+     "key": "assist.stop",
+     "dynamic": false,
+     "files": [
+      "apps/web/src/features/provider-application/ApplyPage.tsx"
+     ]
+    },
+    {
+     "key": "common.back",
+     "dynamic": false,
+     "files": [
+      "apps/web/src/features/provider-application/ApplyPage.tsx"
+     ]
+    },
+    {
+     "key": "common.choose",
+     "dynamic": false,
+     "files": [
+      "apps/web/src/features/provider-application/ApplyPage.tsx",
+      "apps/web/src/features/provider-application/parts.tsx"
+     ]
+    },
+    {
+     "key": "common.next",
+     "dynamic": false,
+     "files": [
+      "apps/web/src/features/provider-application/ApplyPage.tsx",
+      "apps/web/src/features/provider-application/ConsultantPanel.tsx"
+     ]
+    },
+    {
+     "key": "consultant.aiHint",
+     "dynamic": false,
+     "files": [
+      "apps/web/src/features/provider-application/ConsultantPanel.tsx"
+     ]
+    },
+    {
+     "key": "consultant.apply",
+     "dynamic": false,
+     "files": [
+      "apps/web/src/features/provider-application/ConsultantPanel.tsx"
+     ]
+    },
+    {
+     "key": "consultant.discard",
+     "dynamic": false,
+     "files": [
+      "apps/web/src/features/provider-application/ConsultantPanel.tsx"
+     ]
+    },
+    {
+     "key": "consultant.send",
+     "dynamic": false,
+     "files": [
+      "apps/web/src/features/provider-application/ConsultantPanel.tsx"
+     ]
+    },
+    {
+     "key": "doc.${doc.key}",
+     "dynamic": true,
+     "files": [
+      "apps/web/src/features/provider-application/parts.tsx"
+     ]
+    },
+    {
+     "key": "doc.${x.key}",
+     "dynamic": true,
+     "files": [
+      "apps/web/src/features/provider-application/ApplyPage.tsx"
+     ]
+    },
+    {
+     "key": "documents.replace",
+     "dynamic": false,
+     "files": [
+      "apps/web/src/features/provider-application/parts.tsx"
+     ]
+    },
+    {
+     "key": "documents.upload",
+     "dynamic": false,
+     "files": [
+      "apps/web/src/features/provider-application/parts.tsx"
+     ]
+    },
+    {
+     "key": "documents.uploading",
+     "dynamic": false,
+     "files": [
+      "apps/web/src/features/provider-application/parts.tsx"
+     ]
+    },
+    {
+     "key": "documents.view",
+     "dynamic": false,
+     "files": [
+      "apps/web/src/features/provider-application/parts.tsx"
+     ]
+    },
+    {
+     "key": "landing.signIn",
+     "dynamic": false,
+     "files": [
+      "apps/web/src/features/provider-application/ApplyPage.tsx"
+     ]
+    },
+    {
+     "key": "landing.start",
+     "dynamic": false,
+     "files": [
+      "apps/web/src/features/provider-application/ApplyPage.tsx"
+     ]
+    },
+    {
+     "key": "orgType.${o}",
+     "dynamic": true,
+     "files": [
+      "apps/web/src/features/provider-application/ApplyPage.tsx"
+     ]
+    },
+    {
+     "key": "q.${q.key}",
+     "dynamic": true,
+     "files": [
+      "apps/web/src/features/provider-application/ApplyPage.tsx"
+     ]
+    },
+    {
+     "key": "review.declaration",
+     "dynamic": false,
+     "files": [
+      "apps/web/src/features/provider-application/ApplyPage.tsx"
+     ]
+    },
+    {
+     "key": "review.missing",
+     "dynamic": false,
+     "files": [
+      "apps/web/src/features/provider-application/ApplyPage.tsx"
+     ]
+    },
+    {
+     "key": "review.submit",
+     "dynamic": false,
+     "files": [
+      "apps/web/src/features/provider-application/ApplyPage.tsx"
+     ]
+    },
+    {
+     "key": "setup.create",
+     "dynamic": false,
+     "files": [
+      "apps/web/src/features/provider-application/ApplyPage.tsx"
+     ]
+    },
+    {
+     "key": "staff.hint",
+     "dynamic": false,
+     "files": [
+      "apps/web/src/features/provider-application/AssistPage.tsx"
+     ]
+    },
+    {
+     "key": "staff.open",
+     "dynamic": false,
+     "files": [
+      "apps/web/src/features/provider-application/AssistPage.tsx"
+     ]
+    },
+    {
+     "key": "staff.redeem",
+     "dynamic": false,
+     "files": [
+      "apps/web/src/features/provider-application/AssistPage.tsx"
+     ]
+    },
+    {
+     "key": "staff.title",
+     "dynamic": false,
+     "files": [
+      "apps/web/src/features/provider-application/AssistPage.tsx"
+     ]
+    },
+    {
+     "key": "status.cancel",
+     "dynamic": false,
+     "files": [
+      "apps/web/src/features/provider-application/ApplyPage.tsx"
+     ]
+    },
+    {
+     "key": "status.needs",
+     "dynamic": false,
+     "files": [
+      "apps/web/src/features/provider-application/ApplyPage.tsx"
+     ]
+    },
+    {
+     "key": "status.resubmit",
+     "dynamic": false,
+     "files": [
+      "apps/web/src/features/provider-application/ApplyPage.tsx"
+     ]
+    },
+    {
+     "key": "status.withdraw",
+     "dynamic": false,
+     "files": [
+      "apps/web/src/features/provider-application/ApplyPage.tsx"
+     ]
+    },
+    {
+     "key": "status.withdrawConfirm",
+     "dynamic": false,
+     "files": [
+      "apps/web/src/features/provider-application/ApplyPage.tsx"
+     ]
+    },
+    {
+     "key": "title",
+     "dynamic": false,
+     "files": [
+      "apps/web/src/features/provider-application/ApplyPage.tsx"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "clinic-plan",
+   "product": "kiorly-clinic-web",
+   "module": "plan-billing + credit",
+   "owner": "KFB-ACCOUNT-MOBILE",
+   "sourceVersion": "clinic@07f952e3",
+   "filesScanned": 5,
+   "actionKeys": [
+    {
+     "key": "credits.colAmount",
+     "dynamic": false,
+     "files": [
+      "apps/web/src/features/credits/CreditWalletPage.tsx"
+     ]
+    },
+    {
+     "key": "credits.colCategory",
+     "dynamic": false,
+     "files": [
+      "apps/web/src/features/credits/CreditWalletPage.tsx"
+     ]
+    },
+    {
+     "key": "credits.colDate",
+     "dynamic": false,
+     "files": [
+      "apps/web/src/features/credits/CreditWalletPage.tsx"
+     ]
+    },
+    {
+     "key": "credits.colExpires",
+     "dynamic": false,
+     "files": [
+      "apps/web/src/features/credits/CreditWalletPage.tsx"
+     ]
+    },
+    {
+     "key": "credits.colSource",
+     "dynamic": false,
+     "files": [
+      "apps/web/src/features/credits/CreditWalletPage.tsx"
+     ]
+    },
+    {
+     "key": "credits.colWhat",
+     "dynamic": false,
+     "files": [
+      "apps/web/src/features/credits/CreditWalletPage.tsx"
+     ]
+    },
+    {
+     "key": "credits.history",
+     "dynamic": false,
+     "files": [
+      "apps/web/src/features/credits/CreditWalletPage.tsx"
+     ]
+    },
+    {
+     "key": "credits.loadError",
+     "dynamic": false,
+     "files": [
+      "apps/web/src/features/credits/CreditWalletPage.tsx"
+     ]
+    },
+    {
+     "key": "credits.lots",
+     "dynamic": false,
+     "files": [
+      "apps/web/src/features/credits/CreditWalletPage.tsx"
+     ]
+    },
+    {
+     "key": "credits.retry",
+     "dynamic": false,
+     "files": [
+      "apps/web/src/features/credits/CreditWalletPage.tsx"
+     ]
+    },
+    {
+     "key": "credits.stClosing",
+     "dynamic": false,
+     "files": [
+      "apps/web/src/features/credits/CreditStatementPanel.tsx"
+     ]
+    },
+    {
+     "key": "credits.stConsumed",
+     "dynamic": false,
+     "files": [
+      "apps/web/src/features/credits/CreditStatementPanel.tsx"
+     ]
+    },
+    {
+     "key": "credits.stExpiries",
+     "dynamic": false,
+     "files": [
+      "apps/web/src/features/credits/CreditStatementPanel.tsx"
+     ]
+    },
+    {
+     "key": "credits.stGrants",
+     "dynamic": false,
+     "files": [
+      "apps/web/src/features/credits/CreditStatementPanel.tsx"
+     ]
+    },
+    {
+     "key": "credits.stOpening",
+     "dynamic": false,
+     "files": [
+      "apps/web/src/features/credits/CreditStatementPanel.tsx"
+     ]
+    },
+    {
+     "key": "credits.stReturns",
+     "dynamic": false,
+     "files": [
+      "apps/web/src/features/credits/CreditStatementPanel.tsx"
+     ]
+    },
+    {
+     "key": "credits.uses.${u}",
+     "dynamic": true,
+     "files": [
+      "apps/web/src/features/credits/CreditStatementPanel.tsx"
+     ]
+    },
+    {
+     "key": "planBilling.addCard",
+     "dynamic": false,
+     "files": [
+      "apps/web/src/features/plan-billing/UpgradePlanPage.tsx"
+     ]
+    },
+    {
+     "key": "planBilling.cancel",
+     "dynamic": false,
+     "files": [
+      "apps/web/src/features/plan-billing/UpgradePlanPage.tsx"
+     ]
+    },
+    {
+     "key": "planBilling.compare",
+     "dynamic": false,
+     "files": [
+      "apps/web/src/features/plan-billing/UpgradePlanPage.tsx"
+     ]
+    },
+    {
+     "key": "planBilling.confirmUpgrade",
+     "dynamic": false,
+     "files": [
+      "apps/web/src/features/plan-billing/UpgradePlanPage.tsx"
+     ]
+    },
+    {
+     "key": "planBilling.invoices",
+     "dynamic": false,
+     "files": [
+      "apps/web/src/features/plan-billing/UpgradePlanPage.tsx"
+     ]
+    },
+    {
+     "key": "planBilling.keep",
+     "dynamic": false,
+     "files": [
+      "apps/web/src/features/plan-billing/UpgradePlanPage.tsx"
+     ]
+    },
+    {
+     "key": "planBilling.legalAccept",
+     "dynamic": false,
+     "files": [
+      "apps/web/src/features/plan-billing/UpgradePlanPage.tsx"
+     ]
+    },
+    {
+     "key": "planBilling.loadError",
+     "dynamic": false,
+     "files": [
+      "apps/web/src/features/plan-billing/UpgradePlanPage.tsx"
+     ]
+    },
+    {
+     "key": "planBilling.offConfirm",
+     "dynamic": false,
+     "files": [
+      "apps/web/src/features/plan-billing/UpgradePlanPage.tsx"
+     ]
+    },
+    {
+     "key": "planBilling.reactivate",
+     "dynamic": false,
+     "files": [
+      "apps/web/src/features/plan-billing/UpgradePlanPage.tsx"
+     ]
+    },
+    {
+     "key": "planBilling.retry",
+     "dynamic": false,
+     "files": [
+      "apps/web/src/features/plan-billing/UpgradePlanPage.tsx"
+     ]
+    },
+    {
+     "key": "planBilling.upgrade",
+     "dynamic": false,
+     "files": [
+      "apps/web/src/features/plan-billing/UpgradePlanPage.tsx"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "clinic-migration",
+   "product": "kiorly-migration-hub (intake wizard in Clinic web)",
+   "module": "migration-intake",
+   "owner": "KFB-ACCOUNT-MOBILE",
+   "sourceVersion": "clinic@07f952e3",
+   "filesScanned": 1,
+   "actionKeys": [
+    {
+     "key": "marketing.login",
+     "dynamic": false,
+     "files": [
+      "apps/web/src/features/migration-hub/migration-wizard-page.tsx"
+     ]
+    },
+    {
+     "key": "migrationHub.agentDownloadCta",
+     "dynamic": false,
+     "files": [
+      "apps/web/src/features/migration-hub/migration-wizard-page.tsx"
+     ]
+    },
+    {
+     "key": "migrationHub.back",
+     "dynamic": false,
+     "files": [
+      "apps/web/src/features/migration-hub/migration-wizard-page.tsx"
+     ]
+    },
+    {
+     "key": "migrationHub.backToSwitch",
+     "dynamic": false,
+     "files": [
+      "apps/web/src/features/migration-hub/migration-wizard-page.tsx"
+     ]
+    },
+    {
+     "key": "migrationHub.brand",
+     "dynamic": false,
+     "files": [
+      "apps/web/src/features/migration-hub/migration-wizard-page.tsx"
+     ]
+    },
+    {
+     "key": "migrationHub.businessTypes.${v}",
+     "dynamic": true,
+     "files": [
+      "apps/web/src/features/migration-hub/migration-wizard-page.tsx"
+     ]
+    },
+    {
+     "key": "migrationHub.environments.${v}",
+     "dynamic": true,
+     "files": [
+      "apps/web/src/features/migration-hub/migration-wizard-page.tsx"
+     ]
+    },
+    {
+     "key": "migrationHub.links.importWizard",
+     "dynamic": false,
+     "files": [
+      "apps/web/src/features/migration-hub/migration-wizard-page.tsx"
+     ]
+    },
+    {
+     "key": "migrationHub.links.opsDepth",
+     "dynamic": false,
+     "files": [
+      "apps/web/src/features/migration-hub/migration-wizard-page.tsx"
+     ]
+    },
+    {
+     "key": "migrationHub.methods.${v}",
+     "dynamic": true,
+     "files": [
+      "apps/web/src/features/migration-hub/migration-wizard-page.tsx"
+     ]
+    },
+    {
+     "key": "migrationHub.next",
+     "dynamic": false,
+     "files": [
+      "apps/web/src/features/migration-hub/migration-wizard-page.tsx"
+     ]
+    }
+   ]
+  }
+ ]
+}
