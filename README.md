@@ -14,7 +14,7 @@
 ![Status](https://img.shields.io/badge/status-dev%20complete-E8735E)
 ![License](https://img.shields.io/badge/license-private-lightgrey)
 
-[Quick start](#quick-start) · [Architecture](#architecture) · [Sign-in flow](#sign-in-flow) · [Screens](#screens) · [Docs](#where-to-read-next) · [Ecosystem map](https://github.com/mshall/kiorex-workspace)
+[Quick start](#quick-start) · [Architecture](#architecture) · [Sign-in flow](#sign-in-flow) · [Screens](#screens) · [Docs](#where-to-read-next) · [Ecosystem map](https://github.com/mshall/kiorly-workspace)
 
 </div>
 
@@ -254,7 +254,7 @@ Work on `main` through pull requests. Use Conventional Commits with requirement 
 | **SCIM** | Standard for provisioning users and groups from an organisation's directory |
 | **KA-xx** | Requirement IDs from KX-04 |
 
-<div align="center"><sub>Private repository. Part of <a href="https://github.com/mshall/kiorex-workspace">Kiorly v2</a>.</sub></div>
+<div align="center"><sub>Private repository. Part of <a href="https://github.com/mshall/kiorly-workspace">Kiorly v2</a>.</sub></div>
 
 
 ---
