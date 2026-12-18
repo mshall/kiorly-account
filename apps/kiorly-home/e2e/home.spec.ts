@@ -286,6 +286,15 @@ test.describe('Arabic, theme, accessibility, responsive', () => {
       await stubApi(page, 'clinic', { status: 401, body: { message: 'Invalid credentials' } });
       await page.goto('/signin'); await setup(page);
       if (name === 'arabic with error') await expect(page.getByTestId('signin-error')).toBeVisible();
+      if (name === 'arabic dark' || name === 'dark password') {
+        await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+        // Sample once, with no retry: a lagging background-color transition must fail here the same way axe does.
+        const paint = await page.locator('.lm-btn').evaluate((el) => {
+          const s = getComputedStyle(el);
+          return { color: s.color, backgroundColor: s.backgroundColor };
+        });
+        expect(paint).toEqual({ color: 'rgb(244, 244, 245)', backgroundColor: 'rgb(42, 42, 42)' });
+      }
       expect(blockers(await new AxeBuilder({ page }).analyze())).toEqual([]);
     });
   }

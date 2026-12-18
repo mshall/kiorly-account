@@ -20,7 +20,8 @@ body{margin:0;background:var(--kx-bg);color:var(--kx-text);font-family:var(--kx-
 .tagline{margin:4px auto 0;max-width:var(--col);font-size:.9rem;color:var(--kx-text-muted)}
 /* language menu (one control) */
 .lm{position:relative;display:inline-flex}
-.lm-btn{font:inherit;display:inline-flex;align-items:center;gap:6px;min-height:44px;min-width:44px;padding:0 12px;border-radius:999px;border:1px solid var(--kx-border);background:var(--kx-surface);color:var(--kx-text);font-weight:600;font-size:.8125rem;cursor:pointer;transition:border-color .15s,background-color .15s,transform .15s}
+/* Do not transition background-color: theme flips change color immediately, and a lagging white fill fails axe (.lm-btn .code #F4F4F5 on #fff). */
+.lm-btn{font:inherit;display:inline-flex;align-items:center;gap:6px;min-height:44px;min-width:44px;padding:0 12px;border-radius:999px;border:1px solid var(--kx-border);background:var(--kx-surface);color:var(--kx-text);font-weight:600;font-size:.8125rem;cursor:pointer;transition:border-color .15s,transform .15s}
 .lm-btn:hover{border-color:var(--kx-primary);background:var(--kx-bg-subtle)}.lm-btn:active{transform:scale(.97)}
 .lm-btn .code{letter-spacing:.06em;color:inherit}.lm-btn .chev{color:var(--kx-text-muted)}
 [data-theme=dark] .lm-btn{background:#2A2A2A;border-color:#6B6B6B;color:#F4F4F5}
