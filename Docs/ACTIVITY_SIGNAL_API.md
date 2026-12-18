@@ -40,6 +40,22 @@ Headers: `x-kiorly-service`, `x-kiorly-timestamp`, `x-kiorly-nonce`, `x-kiorly-s
 
 Service keys: `KX_ACTIVITY_SERVICE_KEYS` JSON map (falls back to `KX_IDP_SERVICE_KEYS`). Replay: nonce cache + ±5 minute skew.
 
+### kx-test injection (no committed values)
+
+Hosted Test reads Passport env from the existing host render, not from GitHub Actions:
+
+1. Founder/operator stores a **flat JSON bag** in Secrets Manager `/kx/test/passport` (same bag as `KX_COOKIE_KEYS` / `KX_CLIENT_OVERRIDES_JSON`).
+2. `kx-render-env.sh` copies every string key into `/opt/kx/env/passport.env`.
+3. Compose `passport` loads that file. After a bag change, re-render (deploy or host env refresh) so the container restarts.
+
+Put **one** of these keys in the bag (JSON object of service id → HMAC secret). Prefer the dedicated activity map:
+
+```json
+{ "KX_ACTIVITY_SERVICE_KEYS": "{\"kiorly-marketplace\":\"<operator-generated HMAC secret>\"}" }
+```
+
+Fallback: `KX_IDP_SERVICE_KEYS` with the same shape. Marketplace must hold the matching secret as `KX_SECRET_PASSPORT_ACTIVITY_MARKETPLACE_SERVICE` in `/kx/test/platform`. Never commit either value. Missing both keys keeps `GET /api/v1/internal/activity/health` at **503** `ACTIVITY_SERVICE_KEYS_NOT_CONFIGURED`. FA-18 live cutover stays OFF; Cognito remains default.
+
 Optional `Authorization: Bearer` → operator role check (`platform_owner` / `super_admin` / `identity_provider_steward` / `ops_admin`).
 
 ### Contract
@@ -67,4 +83,5 @@ Schema: `kiorly.activity-signal.v1` (aligned with Marketplace ActivitySignalPort
 
 - `activity-contract.unit.test.ts` — coverage + meaningful-kind exclusions + synthetic org gate
 - `activity-hmac.unit.test.ts` — sign/verify + skew + replay
+- `activity-keys.unit.test.ts` — `KX_ACTIVITY_SERVICE_KEYS` parse + `KX_IDP_SERVICE_KEYS` fallback
 - `activity-api.int.test.ts` — capture + batch + negative auth/replay + org-context isolation

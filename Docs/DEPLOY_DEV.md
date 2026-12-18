@@ -47,6 +47,8 @@ Required (public mode):
 
 Optional: `KX_DEV_OTP_BYPASS_PHONES` (comma separated E.164 numbers; with `KX_DEV_OTP_BYPASS=true` the fixed code `000000` is accepted for those seeded numbers only, never for ops or staff numbers; kx-test uses the demo patients `+201000001001` to `+201000001012`), `KX_DEV_OTP_BYPASS`, `KX_DEV_ENDPOINTS`, `KX_DEV_TEST_USERS`, `KX_RUN_DEMO_SEED` (also set `KIOREX_ENV=dev` so the seed guard can see a non-production environment), `KX_FLAG_ACCOUNT_PASSKEYS`, `KX_FLAG_ACCOUNT_PROVIDER_SSO`, `OTP_TEST_NUMBERS`, `SMS_*`, `WHATSAPP_*`, `HOST`, `PORT`.
 
+R11-04 Activity API (synthetic Test only): `KX_ACTIVITY_SERVICE_KEYS` JSON map of service id → HMAC secret, falling back to `KX_IDP_SERVICE_KEYS`. On kx-test these are **not** GitHub secrets; they are string keys on the existing `/kx/test/passport` Secrets Manager bag, rendered into `/opt/kx/env/passport.env`. Never commit the JSON or the HMAC values. See [ACTIVITY_SIGNAL_API.md](ACTIVITY_SIGNAL_API.md).
+
 ### Client URIs without editing code
 
 `config/idp.json` `environments.local` keeps its localhost defaults. A deployment replaces them per client with one JSON value:
