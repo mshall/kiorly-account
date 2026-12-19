@@ -21,6 +21,7 @@ import type { Guardianship } from './guardian.js';
 import type { AccountLinking } from './links.js';
 import type { Orgs } from './orgs.js';
 import type { Totp } from './totp.js';
+import type { TotpFirstFactor } from './totp-first-factor.js';
 import type { MfaPolicy } from './mfa-policy.js';
 import type { SigninLimits } from './signin-limits.js';
 import type { Federation } from './federation.js';
@@ -41,7 +42,7 @@ export interface Services { guardian: Guardianship; linking: AccountLinking; org
 
 export interface ApiDeps {
   provider: Provider; pool: Pool; accounts: Accounts; dispatcher: LogoutDispatcher; passkeys: Passkeys; passkeyNotices: PasskeyNotices;
-  audit: Audit; key: SigningKey; issuer: string; audience: string; passkeysEnabled: boolean; i18nSupport?: Support;
+  audit: Audit; key: SigningKey; issuer: string; audience: string; passkeysEnabled: boolean; passkeySigninEnabled?: boolean; stepUpAltFactorsEnabled?: boolean; totpFirstFactorEnabled?: boolean; totpFirst?: TotpFirstFactor; i18nSupport?: Support;
   suppressedSessions: Set<string>;
   cfg: IdpConfig; svc: Services; ctx: Ctx; trustProxy: boolean; now: () => number;
   stats: requestStats.ApiStats;

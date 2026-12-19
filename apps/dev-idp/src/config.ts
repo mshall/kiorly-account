@@ -194,7 +194,18 @@ export interface RuntimeOptions {
   schema: string;
   nodeEnv: string | undefined;
   trustProxy: boolean;
+  /**
+   * Passkey surfaces (founder decision 19 Dec 2026): ONE launch-locked flag per surface, each OFF by default everywhere. `account.passkeys` is the umbrella key kept as a
+   * dependency: a surface is effective only when the umbrella AND its own flag are on, so setting only the old key can never switch a surface on.
+   * `passkeysEnabled` keeps its meaning for registration and management (any passkey surface on); the three below are the surfaces themselves.
+   */
   passkeysEnabled: boolean;
+  /** account.passkey_signin: sign in with a passkey, and the passkey offer after a code sign-in. */
+  passkeySigninEnabled?: boolean;
+  /** account.stepup_alt_factors: step-up with a passkey (TOTP step-up for required MFA is unchanged). */
+  stepUpAltFactorsEnabled?: boolean;
+  /** account.totp_first_factor: authenticator-app code instead of waiting for a code, for an account that opted in after a fresh strong factor. */
+  totpFirstFactorEnabled?: boolean;
   providerSsoEnabled: boolean;
   /** Language rollout (platform.i18n_fr, platform.i18n_es: KX_FLAG_PLATFORM_I18N_FR / _ES = true). Absent or OFF: Arabic and English only. */
   i18nSupport?: Support;
@@ -215,9 +226,19 @@ export interface RuntimeOptions {
   cookieKeys?: string[];
 }
 
+const flagOf = (cfg: IdpConfig, env: NodeJS.ProcessEnv, key: string, envName: string): boolean => (env[envName] !== undefined ? env[envName] === 'true' : cfg.flags[key] ?? false);
+
+/** Effective alternative-factor surfaces: umbrella `account.passkeys` AND the surface's own key (env KX_FLAG_*, else config, else OFF). Nothing here is ever ON by default. */
+export function altFactorFlags(cfg: IdpConfig, env: NodeJS.ProcessEnv): Pick<RuntimeOptions, 'passkeysEnabled' | 'passkeySigninEnabled' | 'stepUpAltFactorsEnabled' | 'totpFirstFactorEnabled'> {
+  const umbrella = flagOf(cfg, env, 'account.passkeys', 'KX_FLAG_ACCOUNT_PASSKEYS');
+  const signin = umbrella && flagOf(cfg, env, 'account.passkey_signin', 'KX_FLAG_ACCOUNT_PASSKEY_SIGNIN');
+  const stepUp = umbrella && flagOf(cfg, env, 'account.stepup_alt_factors', 'KX_FLAG_ACCOUNT_STEPUP_ALT_FACTORS');
+  const totpFirst = umbrella && flagOf(cfg, env, 'account.totp_first_factor', 'KX_FLAG_ACCOUNT_TOTP_FIRST_FACTOR');
+  return { passkeysEnabled: signin || stepUp, passkeySigninEnabled: signin, stepUpAltFactorsEnabled: stepUp, totpFirstFactorEnabled: totpFirst };
+}
+
 export function runtimeFromEnv(cfg: IdpConfig, env: NodeJS.ProcessEnv = process.env): RuntimeOptions {
   const port = Number(env.PORT ?? 4400);
-  const flagEnv = env.KX_FLAG_ACCOUNT_PASSKEYS;
   const ssoEnv = env.KX_FLAG_ACCOUNT_PROVIDER_SSO;
   const issuer = env.ISSUER ?? (port === 4400 ? cfg.issuer.local : `http://localhost:${port}`);
   const publicMode = isPublicDeployment(env, issuer);
@@ -229,7 +250,7 @@ export function runtimeFromEnv(cfg: IdpConfig, env: NodeJS.ProcessEnv = process.
     schema: env.KX_DB_SCHEMA ?? 'public',
     nodeEnv: env.NODE_ENV,
     trustProxy: env.KX_TRUST_PROXY === 'true',
-    passkeysEnabled: flagEnv !== undefined ? flagEnv === 'true' : cfg.flags['account.passkeys'] ?? false,
+    ...altFactorFlags(cfg, env),
     // the fake hospital IdP is a local-dev convenience: a hosted (public) deployment shows it only when KX_FLAG_ACCOUNT_PROVIDER_SSO=true is set explicitly
     providerSsoEnabled: ssoEnv !== undefined ? ssoEnv === 'true' : publicMode ? false : cfg.flags['account.provider_sso'] ?? false,
     i18nSupport: supportFromEnv(env),
