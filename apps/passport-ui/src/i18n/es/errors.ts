@@ -7,6 +7,7 @@ export const esErrors: Record<string, string> = {
   "err.401": "Su sesión ha terminado. Inicie sesión de nuevo.",
   "err.feature_disabled": "Esta función no está disponible temporalmente.",
   "err.step_up_required": "Se necesita una verificación adicional.",
+  "err.fresh_auth_required": "Vuelve a iniciar sesión para hacer esto.",
   "err.invalid_email": "Introduzca una dirección de correo electrónico válida.",
   "err.email_code_resend_too_soon": "Se envió un código hace un momento. Espere un minuto antes de pedir otro.",
   "err.email_in_use": "Esta dirección de correo electrónico ya está verificada en otra cuenta.",

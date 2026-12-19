@@ -15,6 +15,7 @@ import { requestStats } from '@kiorly/engines';
 import { loadOrCreateSigningKey, type SigningKey } from './keys.js';
 import { OtpService } from './otp.js';
 import { Passkeys } from './passkeys.js';
+import { PasskeyNotices } from './passkey-notices.js';
 import { createProvider } from './provider.js';
 import { LogoutDispatcher } from './logout.js';
 import { handleInteraction } from './interactions.js';
@@ -188,7 +189,10 @@ export async function createApp(o: CreateAppOptions): Promise<DevIdp> {
   otp.limitsSource = () => signinLimits.effective();
   const svc = { guardian: new Guardianship(ctx), linking: new AccountLinking(ctx, otp), orgs, totp, mfaPolicy, signinLimits, federation, scim, email: new EmailVerification(pool, inbox, audit, now) };
   const origin = new URL(rt.issuer);
-  const passkeys = new Passkeys(pool, { id: origin.hostname, name: cfg.passwordless.passkeys.rpName, origin: origin.origin });
+  const passkeyNotices = new PasskeyNotices(accounts, audit, notifier, inbox);
+  const passkeys = new Passkeys(pool, { id: origin.hostname, name: cfg.passwordless.passkeys.rpName, origin: origin.origin }, {
+    suspended: async (sub, credentialId, reason) => { await audit.record('passkey.clone_suspected', sub, { reason, credential: credentialId.slice(0, 8) }); await passkeyNotices.notify(sub, 'passkey_suspended', credentialId, { reason }); },
+  });
   idpControlPlane.setPasskeys(passkeys);
   const suppressedSessions = new Set<string>();
 
@@ -300,14 +304,14 @@ export async function createApp(o: CreateAppOptions): Promise<DevIdp> {
     },
   });
   const apiDeps: ApiDeps = {
-    provider, pool, accounts, dispatcher, passkeys, audit, key, issuer: rt.issuer,
+    provider, pool, accounts, dispatcher, passkeys, passkeyNotices, audit, key, issuer: rt.issuer,
     audience: cfg.defaultAudience, passkeysEnabled: rt.passkeysEnabled, i18nSupport: rt.i18nSupport, suppressedSessions,
     cfg, svc, ctx, trustProxy: rt.trustProxy, now, stats, idpPersistence, idpControlPlane,
     keycloakPhoneOtpBridge,
     activityApi,
   };
   hooks.revokeSessions = (sub) => revokeAllSessions(apiDeps, sub);
-  const iDeps = { provider, accounts, otp, passkeys, audit, passkeysEnabled: rt.passkeysEnabled, i18nSupport: rt.i18nSupport, trustProxy: rt.trustProxy, pool, cfg, totp, mfaPolicy, federation };
+  const iDeps = { provider, accounts, otp, passkeys, passkeyNotices, audit, passkeysEnabled: rt.passkeysEnabled, i18nSupport: rt.i18nSupport, trustProxy: rt.trustProxy, pool, cfg, totp, mfaPolicy, federation };
 
   const swBrowser = path.join(REPO_ROOT, 'node_modules/@simplewebauthn/browser/dist/bundle/index.umd.min.js');
   const swScript = readFileSync(swBrowser, 'utf8');

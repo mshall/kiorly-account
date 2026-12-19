@@ -9,6 +9,9 @@ import type { Accounts } from './accounts.js';
 import { identityClaims } from './accounts.js';
 import type { LogoutDelivery, LogoutDispatcher } from './logout.js';
 import type { Passkeys } from './passkeys.js';
+import type { PasskeyNotices } from './passkey-notices.js';
+import { enrolmentGate, freshAuthentication, revocationGate } from './alt-factor-policy.js';
+import { isFreshStepUp } from './routes.js';
 import type { Audit } from './audit.js';
 import type { requestStats } from '@kiorly/engines';
 import type { SigningKey } from './keys.js';
@@ -37,7 +40,7 @@ import { handleActivityApi, isActivityPath, type ActivityApiDeps } from './activ
 export interface Services { guardian: Guardianship; linking: AccountLinking; orgs: Orgs; totp: Totp; mfaPolicy: MfaPolicy; signinLimits: SigninLimits; federation: Federation; scim: Scim; email: EmailVerification }
 
 export interface ApiDeps {
-  provider: Provider; pool: Pool; accounts: Accounts; dispatcher: LogoutDispatcher; passkeys: Passkeys;
+  provider: Provider; pool: Pool; accounts: Accounts; dispatcher: LogoutDispatcher; passkeys: Passkeys; passkeyNotices: PasskeyNotices;
   audit: Audit; key: SigningKey; issuer: string; audience: string; passkeysEnabled: boolean; i18nSupport?: Support;
   suppressedSessions: Set<string>;
   cfg: IdpConfig; svc: Services; ctx: Ctx; trustProxy: boolean; now: () => number;
@@ -322,19 +325,39 @@ export async function handleApi(d: ApiDeps, req: IncomingMessage, res: ServerRes
     const a = await d.accounts.findBySub(caller.sub);
     if (!a) return send(res, 404, { error: 'not_found' });
     if (p === '/api/passkeys' && method === 'GET') return send(res, 200, { passkeys: await d.passkeys.list(a.sub) });
+    const su = d.cfg.stepUp; const nowS = d.now();
+    const freshAuth = freshAuthentication(caller, su.freshnessSeconds, nowS);
     const pk = p.match(/^\/api\/passkeys\/([^/]+)$/);
     if (pk && method === 'DELETE') {
-      const gone = await d.passkeys.remove(a.sub, decodeURIComponent(pk[1]));
-      if (!gone) return send(res, 404, { error: 'passkey_not_found' });
-      await d.audit.record('passkey.removed', a.sub);
+      // Revoking needs a fresh sign-in of any kind (a lost device must be revocable with a code); the revoked passkey can never assert again.
+      if (revocationGate({ freshAuth }) !== 'ok') return send(res, 403, { error: 'fresh_auth_required', max_age: su.freshnessSeconds });
+      const id = decodeURIComponent(pk[1]);
+      if (!(await d.passkeys.revoke(a.sub, id, 'user_revoked'))) return send(res, 404, { error: 'passkey_not_found' });
+      await d.audit.record('passkey.removed', a.sub, { credential: id.slice(0, 8), by: 'user' });
+      await d.passkeyNotices.notify(a.sub, 'passkey_removed', id);
       return send(res, 200, { removed: true });
     }
-    if (p === '/api/passkeys/register/options' && method === 'POST') return send(res, 200, await d.passkeys.options(a, `sub:${a.sub}`));
+    // Adding a factor: a fresh sign-in when the person has no second factor yet, a fresh step-up (their existing factor) when they have one.
+    const enrolOk = async (): Promise<boolean> => {
+      const hasSecondFactor = (await d.passkeys.activeCount(a.sub)) > 0 || (await d.svc.totp.isEnrolled(a.sub));
+      const v = enrolmentGate({ hasSecondFactor, freshAuth, freshStepUp: isFreshStepUp(caller, su, nowS) });
+      if (v === 'ok') return true;
+      send(res, 403, v === 'step_up_required' ? { error: 'step_up_required', acr_values: su.acr.mfa, max_age: su.freshnessSeconds } : { error: 'fresh_auth_required', max_age: su.freshnessSeconds });
+      return false;
+    };
+    if (p === '/api/passkeys/register/options' && method === 'POST') {
+      if (!(await enrolOk())) return;
+      return send(res, 200, await d.passkeys.options(a, `sub:${a.sub}`));
+    }
     if (p === '/api/passkeys/register/verify' && method === 'POST') {
+      if (!(await enrolOk())) return;
       try {
         const body = JSON.parse((await readBody(req)).toString('utf8')) as RegistrationResponseJSON;
         const ok = await d.passkeys.verify(a, `sub:${a.sub}`, body);
-        if (ok) await d.audit.record('passkey.registered', a.sub);
+        if (ok) {
+          await d.audit.record('passkey.registered', a.sub, { credential: String(body.id).slice(0, 8), via: 'api' });
+          await d.passkeyNotices.notify(a.sub, 'passkey_added', String(body.id));
+        }
         return send(res, ok ? 200 : 400, { verified: ok });
       } catch {
         return send(res, 400, { verified: false });

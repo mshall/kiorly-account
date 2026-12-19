@@ -53,6 +53,13 @@ export async function migrate(pool: Pool, schema: string): Promise<void> {
       transports jsonb, device_type text, backed_up boolean, created_at timestamptz NOT NULL DEFAULT now()
     );
     CREATE INDEX IF NOT EXISTS passkeys_sub ON passkeys (sub);
+    -- Passkey lifecycle (additive): a credential is revoked or suspended instead of deleted, so the evidence stays and it can never assert again.
+    ALTER TABLE passkeys ADD COLUMN IF NOT EXISTS status text NOT NULL DEFAULT 'active';
+    ALTER TABLE passkeys ADD COLUMN IF NOT EXISTS revoked_at timestamptz;
+    ALTER TABLE passkeys ADD COLUMN IF NOT EXISTS revoked_reason text;
+    ALTER TABLE passkeys ADD COLUMN IF NOT EXISTS last_used_at timestamptz;
+    CREATE TABLE IF NOT EXISTS passkey_attempts (key text NOT NULL, at timestamptz NOT NULL DEFAULT now());
+    CREATE INDEX IF NOT EXISTS passkey_attempts_key ON passkey_attempts (key, at);
     CREATE TABLE IF NOT EXISTS passkey_challenges (key text PRIMARY KEY, challenge text NOT NULL, expires_at timestamptz NOT NULL);
 
     CREATE TABLE IF NOT EXISTS signing_keys (kid text PRIMARY KEY, jwk jsonb NOT NULL, created_at timestamptz NOT NULL DEFAULT now());

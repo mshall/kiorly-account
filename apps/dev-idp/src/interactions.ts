@@ -5,6 +5,7 @@ import type { RegistrationResponseJSON, AuthenticationResponseJSON } from '@simp
 import type { Account, Accounts } from './accounts.js';
 import type { OtpService } from './otp.js';
 import type { Passkeys } from './passkeys.js';
+import type { PasskeyNotices } from './passkey-notices.js';
 import type { Audit } from './audit.js';
 import { maskPhone } from '@kiorly/otp-sender';
 import { clientIp, readBody, readForm, redirect, send } from './http.js';
@@ -19,7 +20,7 @@ import { clearStates, delState, getState, setState } from './istate.js';
 
 export interface InteractionDeps {
   provider: Provider; accounts: Accounts; otp: OtpService; passkeys: Passkeys; audit: Audit;
-  passkeysEnabled: boolean; trustProxy: boolean; i18nSupport?: Support;
+  passkeyNotices: PasskeyNotices; passkeysEnabled: boolean; trustProxy: boolean; i18nSupport?: Support;
   pool: Pool; cfg: IdpConfig; totp: Totp; mfaPolicy: MfaPolicy; federation: Federation;
 }
 
@@ -415,10 +416,16 @@ export async function handleInteraction(d: InteractionDeps, req: IncomingMessage
     if (!d.passkeysEnabled) return send(res, 404, { error: 'feature_disabled', key: 'account.passkeys' });
     const a = await otpAccount();
     if (!a || !isJson) return send(res, 401, { error: 'not_verified' });
+    // A person who already holds a second factor adds another only after using it in THIS sign-in; a code alone cannot plant a factor.
+    const hasSecondFactor = (await d.passkeys.activeCount(a.sub)) > 0 || (await d.totp.isEnrolled(a.sub));
+    if (hasSecondFactor && !(await secondFactorDone({ account: a, method: 'otp', amr: ['otp'], mfa: false }))) return send(res, 403, { error: 'step_up_required' });
     try {
       const body = JSON.parse((await readBody(req)).toString('utf8')) as RegistrationResponseJSON;
       const ok = await d.passkeys.verify(a, `uid:${uid}`, body);
-      if (ok) await d.audit.record('passkey.registered', a.sub);
+      if (ok) {
+        await d.audit.record('passkey.registered', a.sub, { credential: String(body.id).slice(0, 8), via: 'sign_in' });
+        await d.passkeyNotices.notify(a.sub, 'passkey_added', String(body.id));
+      }
       return send(res, ok ? 200 : 400, { verified: ok });
     } catch {
       return send(res, 400, { verified: false });
