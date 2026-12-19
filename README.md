@@ -178,7 +178,8 @@ npm run db:reset       # clear dev sessions, tokens and OTP rate limits
 | `PORT` | Dev IdP port (default 4400) |
 | `ISSUER` | Issuer URL (default `http://localhost:4400`) |
 | `DATABASE_URL`, `KX_DB_SCHEMA` | Postgres connection and schema (tests use a throwaway schema) |
-| `KX_FLAG_ACCOUNT_PASSKEYS` | `true`/`false`: passkey registration and login |
+| `KX_FLAG_ACCOUNT_PASSKEYS` | umbrella (default false): a passkey or authenticator surface is on only when this AND its own key are `true` |
+| `KX_FLAG_ACCOUNT_PASSKEY_SIGNIN`, `KX_FLAG_ACCOUNT_STEPUP_ALT_FACTORS`, `KX_FLAG_ACCOUNT_TOTP_FIRST_FACTOR` | one per surface (default false; launch-locked, the founder records the gate) |
 | `KX_FLAG_ACCOUNT_PROVIDER_SSO` | `true`/`false`: OIDC federation |
 | `KX_FAKE_UPSTREAM_PORT` | Fake upstream IdP port (default 4401) |
 | `KX_TRUST_PROXY` | Trust `X-Forwarded-*` behind a proxy |

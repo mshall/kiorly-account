@@ -11,7 +11,7 @@ import type { DevInbox, Notifier, NotifyTemplate } from './notify.js';
 export class PasskeyNotices {
   constructor(private readonly accounts: Accounts, private readonly audit: Audit, private readonly notifier: Notifier, private readonly inbox: DevInbox) {}
 
-  async notify(sub: string, template: Extract<NotifyTemplate, 'passkey_added' | 'passkey_removed' | 'passkey_suspended'>, credentialId: string, extra: Record<string, unknown> = {}): Promise<string[]> {
+  async notify(sub: string, template: Extract<NotifyTemplate, 'passkey_added' | 'passkey_removed' | 'passkey_suspended' | 'totp_first_factor_enabled' | 'totp_first_factor_disabled'>, credentialId: string, extra: Record<string, unknown> = {}): Promise<string[]> {
     const channels: string[] = [];
     const a: Account | undefined = await this.accounts.findBySub(sub);
     if (a) {
