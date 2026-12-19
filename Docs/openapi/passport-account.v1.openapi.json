@@ -1939,6 +1939,9 @@
           },
           "404": {
             "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "description": "Adding a passkey needs a fresh sign-in; a person who already has a second factor needs a fresh step-up (acr mfa) with it. Body: { error: fresh_auth_required | step_up_required, max_age }"
           }
         }
       }
@@ -1975,6 +1978,9 @@
           },
           "404": {
             "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "description": "Same gate as register/options; every added passkey notifies the person on their verified channels and is audited. Body: { error: fresh_auth_required | step_up_required, max_age }"
           }
         },
         "requestBody": {
@@ -2022,6 +2028,9 @@
           },
           "404": {
             "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "description": "Revokes (does not delete) the passkey; needs a fresh sign-in; notifies the person; a revoked passkey can never assert again. Body: { error: fresh_auth_required | step_up_required, max_age }"
           }
         },
         "parameters": [
