@@ -111,3 +111,18 @@ Everything below is already written: clients `kiorly` (staff app, native scheme)
 | D12 | Kiorly Home password handoff go-live: set `KIORLY_HOME_ORIGINS` (and the web URL variable) on the Clinic, Pharmacy and Lab APIs per environment from `config/domains.json`; apply the `HandoffCode` migrations; allow `POST /auth/handoff/*` through the API CDN/WAF with a stricter rate limit on `handoff/login`; confirm the api.* host names (ADR-038). Nothing applied. | platform admin | env + WAF rule |
 | D14 | Identity carry-over: decide `IDENTITY_PROMOTION_MODE` (`carry` or `separate`; default `ask` makes the promotion tools refuse) and which IdP runs pilot and production (the dev IdP refuses production by design). See `Docs/IDENTITY_PROMOTION.md`. | founder | promotion tooling can run |
 | D15 | Kiorly Radiology and Kiorly Dental staff sign-in: **kx-test DONE (5 Dec 2026)** — Home tiles + Passport redirects for `radiology.test.kiorly.com` / `dental.test.kiorly.com` via registry overrides in `/kx/test/passport`; APIs already had `RM_/KD_PASSPORT_*`. Still open: staging/production hostnames, replace `TODO_NEEDS_HUMAN` in `config/idp.json` for those envs, then redeploy. | founder + ops | staff sign in with Passport on staging/production |
+
+## Brand rename cutover (owner actions, 20 Dec 2026)
+
+| Item | Exact current identifier | Action |
+|---|---|---|
+| DNS (new) | `patient.kiorly.com`, `patient.staging.kiorly.com` | create records and certificates; nothing depends on them before they exist (config only) |
+| Patient app scheme | shipped scheme plus `kiorly-app://` | ship the app with `kiorly-app`, then remove the shipped scheme from `config/idp.json` and `NATIVE_APP_SCHEMES` (drop date to be set in the coordinated window) |
+| Tofu state buckets | `kiorex-tofu-state-prod-euc1`, `kiorex-tofu-state-staging-euc1` | create new buckets, migrate state, remove old |
+| KMS alias | `alias/kiorex-tofu-state` | new alias, re-encrypt, remove old |
+| Stack directories and state keys | `infra/tofu/live/{prod,staging}/frankfurt/kiorex-account`, `{prod,staging}/frankfurt/kiorex-account/terraform.tfstate` | rename with the state migration |
+| Resource name prefixes | `kiorex-account-prod`, `kiorex-account-staging`, `kiorex-passport-staging`, `kiorex-ops` | recreate under Kiorly names |
+| Custom IdP domain | `account.kiorex.com` | replace with `account.kiorly.com` (ACM us-east-1 plus alias) |
+| SSM parameter | `/kiorex/account/<env>/backchannel-logout-clients` | create the Kiorly path, copy, switch the Lambda, remove old |
+| AWS profile | `aws-kiorex-profile` | local operator profile rename |
+| Service secrets | `/kiorly/<env>/passport-kiorly-platform-service` | create in Secrets Manager |
