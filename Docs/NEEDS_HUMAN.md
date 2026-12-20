@@ -122,6 +122,7 @@ Everything below is already written: clients `kiorly` (staff app, native scheme)
 | KMS alias | `alias/kiorex-tofu-state` | new alias, re-encrypt, remove old |
 | Stack directories and state keys | `infra/tofu/live/{prod,staging}/frankfurt/kiorex-account`, `{prod,staging}/frankfurt/kiorex-account/terraform.tfstate` | rename with the state migration |
 | Resource name prefixes | `kiorex-account-prod`, `kiorex-account-staging`, `kiorex-passport-staging`, `kiorex-ops` | recreate under Kiorly names |
+| Cognito privileged app-client map key | `kiorex-ops` renamed to `kiorly-ops` in `privileged.tf` (matches config/idp.json); the key change replaces that app client on apply (new client id, secrets and callbacks re-issued) | tofu apply is NOT part of this PR; plan and apply only in the coordinated window |
 | Custom IdP domain | `account.kiorex.com` | replace with `account.kiorly.com` (ACM us-east-1 plus alias) |
 | SSM parameter | `/kiorex/account/<env>/backchannel-logout-clients` | create the Kiorly path, copy, switch the Lambda, remove old |
 | AWS profile | `aws-kiorex-profile` | local operator profile rename |

@@ -12,7 +12,7 @@ module "identity_privileged" {
   name          = "${local.name}-privileged"
   prefix_domain = "${local.name}-privileged"
   clients = {
-    "kiorex-ops" = { callback_urls = local.clients["kiorex-ops"].callback_urls, logout_urls = local.clients["kiorex-ops"].logout_urls }
+    "kiorly-ops" = { callback_urls = local.clients["kiorly-ops"].callback_urls, logout_urls = local.clients["kiorly-ops"].logout_urls }
   }
   deletion_protection = var.deletion_protection
   log_retention_days  = var.log_retention_days
