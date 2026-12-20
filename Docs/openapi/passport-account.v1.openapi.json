@@ -2505,6 +2505,70 @@
         }
       }
     },
+    "/api/totp/first-factor": {
+      "put": {
+        "operationId": "setTotpFirstFactor",
+        "summary": "Switch sign-in with the authenticator app on or off (404 feature_disabled while account.totp_first_factor is off; on needs a fresh step-up)",
+        "tags": [
+          "MFA"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "enabled": {
+                    "type": "boolean"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "description": "step_up_required or fresh_auth_required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
     "/api/workspaces": {
       "get": {
         "operationId": "listWorkspaces",

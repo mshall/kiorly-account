@@ -8,6 +8,7 @@ export const frErrors: Record<string, string> = {
   "err.feature_disabled": "Cette fonctionnalité est temporairement indisponible.",
   "err.step_up_required": "Une vérification supplémentaire est nécessaire.",
   "err.fresh_auth_required": "Connectez-vous à nouveau pour effectuer cette action.",
+  "err.not_available_for_required_mfa": "Votre compte exige déjà une vérification en deux étapes, cette option n'est donc pas disponible.",
   "err.invalid_email": "Saisissez une adresse e-mail valide.",
   "err.email_code_resend_too_soon": "Un code a été envoyé à l’instant. Patientez une minute avant d’en demander un autre.",
   "err.email_in_use": "Cette adresse e-mail est déjà vérifiée sur un autre compte.",

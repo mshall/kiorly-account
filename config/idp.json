@@ -1138,7 +1138,10 @@
     }
   },
   "flags": {
-    "account.passkeys": true,
+    "account.passkeys": false,
+    "account.passkey_signin": false,
+    "account.stepup_alt_factors": false,
+    "account.totp_first_factor": false,
     "account.provider_sso": true,
     "account.otp_via_hub": false
   },

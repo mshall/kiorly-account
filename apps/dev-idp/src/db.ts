@@ -158,6 +158,11 @@ export async function migrate(pool: Pool, schema: string): Promise<void> {
       created_at timestamptz NOT NULL DEFAULT now()
     );
     CREATE TABLE IF NOT EXISTS totp_attempts (key text NOT NULL, at timestamptz NOT NULL DEFAULT now());
+    -- TOTP as a first factor (additive): opt-in per credential, counters keyed by a keyed hash of the identifier (never the number) and by IP.
+    ALTER TABLE totp_credentials ADD COLUMN IF NOT EXISTS first_factor_enabled boolean NOT NULL DEFAULT false;
+    ALTER TABLE totp_credentials ADD COLUMN IF NOT EXISTS first_factor_enabled_at timestamptz;
+    CREATE TABLE IF NOT EXISTS totp_first_attempts (key text NOT NULL, kind text NOT NULL, at timestamptz NOT NULL DEFAULT now());
+    CREATE INDEX IF NOT EXISTS totp_first_attempts_key ON totp_first_attempts (key, kind, at);
     CREATE INDEX IF NOT EXISTS totp_attempts_key ON totp_attempts (key, at);
     CREATE TABLE IF NOT EXISTS interaction_state (
       uid text NOT NULL, kind text NOT NULL, sub text NOT NULL, data jsonb NOT NULL DEFAULT '{}',
