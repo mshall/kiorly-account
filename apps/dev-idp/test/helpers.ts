@@ -139,7 +139,7 @@ export interface Tokens { access_token: string; id_token: string; refresh_token?
 const REDIRECTS: Record<string, string> = {
   'kiorly-web': 'http://localhost:5180/auth/callback',
   'kiorly-ops': 'http://localhost:5181/auth/callback',
-  'kiorly-mobile': 'kiorly://auth/callback',
+  'kiorly-mobile': 'kiorly-patient://auth/callback',
   kiorly: 'kiorly://auth/callback',
   'kiorly-team': 'kiorlyteam://auth/callback',
   'kiorly-clinic': 'http://localhost:5174/auth/kiorex/callback',

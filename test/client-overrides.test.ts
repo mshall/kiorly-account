@@ -12,7 +12,7 @@ const fixtureRows = JSON.parse(readFileSync(path.join(here, 'fixtures/redirect-r
 const REGISTRY = process.env.KX_REGISTRY_FILE || path.resolve(here, '../../_docs/registry/service-url-registry.yaml');
 const hasRegistry = existsSync(REGISTRY) && existsSync(path.join(path.dirname(REGISTRY), 'validate-registry.mjs'));
 const SECRET = 'a-generated-secret-of-32-characters';
-const natives = [{ id: 'kiorly', schemes: ['kiorly'], redirect_paths: ['kiorly://auth/callback'] }, { id: 'kiorly-mobile', schemes: ['kiorly'], redirect_paths: ['kiorly://auth/callback'] }];
+const natives = [{ id: 'kiorly', schemes: ['kiorly'], redirect_paths: ['kiorly://auth/callback'] }, { id: 'kiorly-mobile', schemes: ['kiorly-patient'], redirect_paths: ['kiorly-patient://auth/callback'] }];
 
 describe('buildClientOverrides (pure)', () => {
   const o = buildClientOverrides(fixtureRows, { env: 'test', issuerEnv: 'test', nativeClients: natives });

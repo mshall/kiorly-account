@@ -626,25 +626,25 @@
       "environments": {
         "local": {
           "redirectUris": [
-            "kiorly://auth/callback",
+            "kiorly-patient://auth/callback",
             "http://localhost:8081/auth/callback"
           ],
           "postLogoutRedirectUris": [
-            "kiorly://auth/logout",
+            "kiorly-patient://auth/logout",
             "http://localhost:8081/"
           ],
           "backchannelLogoutUri": "http://localhost:4000/api/v1/auth/backchannel-logout"
         },
         "staging": {
           "redirectUris": [
-            "kiorly://auth/callback"
+            "kiorly-patient://auth/callback"
           ],
           "postLogoutRedirectUris": [],
           "backchannelLogoutUri": "TODO_NEEDS_HUMAN"
         },
         "production": {
           "redirectUris": [
-            "kiorly://auth/callback"
+            "kiorly-patient://auth/callback"
           ],
           "postLogoutRedirectUris": [],
           "backchannelLogoutUri": "TODO_NEEDS_HUMAN"

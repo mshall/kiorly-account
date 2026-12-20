@@ -20,9 +20,9 @@ export async function readForm(req: IncomingMessage): Promise<Record<string, str
 }
 
 /**
- * Custom URL schemes of the registered native clients (kiorly://, kiorly://, exp+kiorly://, plus legacy kiorlyteam://, exp+kiorly-team://). CSP `form-action` also governs the
+ * Custom URL schemes of the registered native clients (kiorly://, kiorly-patient://, exp+kiorly://, plus legacy kiorlyteam://, exp+kiorly-team://). CSP `form-action` also governs the
  * redirect chain that follows a form POST, and without these schemes iOS Safari / ASWebAuthenticationSession refuses the final
- * 302 to `kiorly://auth/callback` after "Not now"/Verify: the sign-in sheet then sits on the last screen and the app never gets its code.
+ * 302 to `kiorly-patient://auth/callback` after "Not now"/Verify: the sign-in sheet then sits on the last screen and the app never gets its code.
  */
 let nativeSchemes: string[] = [];
 export function setNativeFormActionSchemes(uris: Iterable<string>): void {
