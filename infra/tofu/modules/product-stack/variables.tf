@@ -121,9 +121,9 @@ variable "waf_enabled" {
 }
 
 variable "waf_rules" {
-  description = "Decoded platform/waf-rules.json."
+  description = "Decoded platform/waf-rules.json (an object with a rules list). The empty default only keeps static analysis evaluating."
   type        = any
-  default     = null
+  default     = { rules = [] }
 }
 
 variable "waf_geo_count_countries" {
