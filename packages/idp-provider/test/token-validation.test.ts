@@ -33,7 +33,7 @@ describe('token issuer/audience rejection helpers', () => {
   it('Cognito adapter validateToken enforces issuer and audience', async () => {
     const adapter = new CognitoAdapter({ issuer: 'https://account.kiorly.com' });
     const good = fakeJwt({
-      iss: 'https://account.kiorex.com',
+      iss: 'https://account.kiorly.com',
       aud: 'kiorly-api',
       sub: 'canonical-or-provider-sub',
       exp: Math.floor(Date.now() / 1000) + 600,
@@ -41,7 +41,7 @@ describe('token issuer/audience rejection helpers', () => {
     await expect(
       adapter.validateToken({
         token: good,
-        expectedIssuers: ['https://account.kiorex.com'],
+        expectedIssuers: ['https://account.kiorly.com'],
         expectedAudiences: ['kiorly-api'],
       }),
     ).resolves.toMatchObject({ iss: 'https://account.kiorly.com' });
@@ -50,15 +50,15 @@ describe('token issuer/audience rejection helpers', () => {
     await expect(
       adapter.validateToken({
         token: badIss,
-        expectedIssuers: ['https://account.kiorex.com'],
+        expectedIssuers: ['https://account.kiorly.com'],
         expectedAudiences: ['kiorly-api'],
       }),
     ).rejects.toMatchObject({ code: 'ISSUER_REJECTED' });
 
     expect(() =>
       rejectUntrustedTokenClaims(
-        { iss: 'https://account.kiorex.com', aud: 'other' },
-        { expectedIssuers: ['https://account.kiorex.com'], expectedAudiences: ['kiorly-api'] },
+        { iss: 'https://account.kiorly.com', aud: 'other' },
+        { expectedIssuers: ['https://account.kiorly.com'], expectedAudiences: ['kiorly-api'] },
       ),
     ).toThrow(TokenTrustError);
   });

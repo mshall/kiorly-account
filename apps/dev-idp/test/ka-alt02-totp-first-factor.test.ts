@@ -140,7 +140,7 @@ describe('TOTP as the first factor: who may use it and how it is switched on', (
 
   it('an account under a required-MFA rule can neither switch it on nor sign in with it, even if the row were forced on', async () => {
     const ops = seedOps(h);
-    const a = await login(h, { clientId: 'kiorex-ops', phone: ops.phone, code: '000000' });
+    const a = await login(h, { clientId: 'kiorly-ops', phone: ops.phone, code: '000000' });
     const res = await call(h, a.tokens.access_token, 'PUT', '/api/totp/first-factor', { enabled: true });
     expect(res.status).toBe(409);
     expect(res.json.error).toBe('not_available_for_required_mfa');

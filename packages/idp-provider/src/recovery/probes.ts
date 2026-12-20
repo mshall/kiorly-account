@@ -504,7 +504,6 @@ function resolveClientRedirects(client: OidcClientRegistration, env: string): {
 const NATIVE_APP_SCHEMES = new Set([
   'kiorly-patient:',
   'kiorly:',
-  'kiorly-app:',
   'kiorex:',
   'kiorlyteam:',
   'exp+kiorly:',

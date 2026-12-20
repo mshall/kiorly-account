@@ -31,7 +31,7 @@ describe('buildClientOverrides (pure)', () => {
     expect(o['kiorly-clinic']!.backchannelLogoutUri).toBe('https://gw.test.example.org/clinics/api/v1/auth/kiorly/backchannel-logout');
     expect(o['kiorly-home']!.backchannelLogoutUri).toBeUndefined();
     const s = buildClientOverrides(fixtureRows, { env: 'test', issuerEnv: 'test', backchannel: 'same-origin' });
-    expect(s['kiorly-clinic']!.backchannelLogoutUri).toBe('https://clinic.test.example.org/api/v1/auth/kiorex/backchannel-logout');
+    expect(s['kiorly-clinic']!.backchannelLogoutUri).toBe('https://clinic.test.example.org/api/v1/auth/kiorly/backchannel-logout');
     expect(s['kiorly-web']!.backchannelLogoutUri).toBe('https://site.test.example.org/api/v1/auth/backchannel-logout');
   });
   it('--origin-map adds another origin next to the registry one (and same-origin back-channel follows it)', () => {
