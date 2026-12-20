@@ -2,6 +2,7 @@ import { qrSvg } from './qr.js';
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import { I18N_CLIENT_HEADER, messageLocale, LANGS, SUPPORT_OFF, clientAcceptsWidened, parseCommunicationLanguage, parseProfileLanguage, profileLanguageView, selectableLangs, type Lang } from '@kiorly/locale';
 import { ORG_TYPES } from './mfa-policy.js';
+import { freshAuthentication } from './alt-factor-policy.js';
 import type { AuthenticationResponseJSON } from '@simplewebauthn/server';
 import type { Account } from './accounts.js';
 import { identityClaims } from './accounts.js';
@@ -148,6 +149,7 @@ export async function handleExtended(d: ApiDeps, caller: Caller, req: IncomingMe
     const g = d.cfg.guardianship; const su = d.cfg.stepUp;
     return ok(200, {
       passkeys_enabled: d.passkeysEnabled,
+      alt_factors: { passkey_signin: !!d.passkeySigninEnabled, stepup_passkey: !!d.stepUpAltFactorsEnabled, totp_first_factor: !!d.totpFirstFactorEnabled },
       i18n: { selectable: selectableLangs(d.i18nSupport ?? SUPPORT_OFF), messaging: [...LANGS].filter((l) => (d.i18nSupport ?? SUPPORT_OFF)[l]?.messaging === true), contract: '1.91.0' },
       guardian: { age_of_majority: g.ageOfMajority, default_market: g.defaultMarket, evidence_types: g.evidenceTypes, relationships: ['parent', 'legal_guardian', 'grandparent', 'other_relative'], act_scopes: g.actScopes, max_dependants: g.maxDependantsPerGuardian, act_as_ttl_seconds: g.scopedTokenSeconds },
       orgs: { role_hints: d.cfg.orgs.roleHints, product_role_hints: d.cfg.orgs.productRoleHints ?? {}, product_ref_keys: d.cfg.orgs.productRefKeys, editions: d.cfg.orgs.editions, default_edition: d.cfg.orgs.defaultEdition, invitation_ttl_days: d.cfg.orgs.invitationTtlDays },
@@ -404,7 +406,23 @@ export async function handleExtended(d: ApiDeps, caller: Caller, req: IncomingMe
   }
 
   // ---------------- KA-10 TOTP + step-up ----------------
-  if (p === '/api/totp' && m === 'GET') return ok(200, { enrolled: await svc.totp.isEnrolled(caller.sub), required: (await svc.mfaPolicy.requirement(await account(d, caller))).required });
+  if (p === '/api/totp' && m === 'GET') return ok(200, { enrolled: await svc.totp.isEnrolled(caller.sub), required: (await svc.mfaPolicy.requirement(await account(d, caller))).required, ...(d.totpFirstFactorEnabled && d.totpFirst ? { first_factor: { available: true, enabled: await d.totpFirst.isEnabled(caller.sub) } } : {}) });
+  // TOTP as a first factor (flag account.totp_first_factor): the person switches it on for themselves, only after a FRESH strong factor (step-up) and never for a required-MFA account; off needs fresh sign-in of any kind.
+  if (p === '/api/totp/first-factor' && m === 'PUT') {
+    if (!d.totpFirstFactorEnabled || !d.totpFirst) throw new HttpError(404, 'feature_disabled', { key: 'account.totp_first_factor' });
+    const a = await account(d, caller);
+    const enabled = (await json(req)).enabled === true;
+    if (enabled) {
+      if ((await svc.mfaPolicy.requirement(a)).required) throw new HttpError(409, 'not_available_for_required_mfa');
+      if (!(await svc.totp.isEnrolled(a.sub))) throw new HttpError(409, 'not_enrolled');
+      const ch = stepUpChallenge(d, caller);
+      if (ch) throw ch;
+    } else if (!freshAuthentication(caller, d.cfg.stepUp.freshnessSeconds, d.now())) throw new HttpError(403, 'fresh_auth_required', { max_age: d.cfg.stepUp.freshnessSeconds });
+    if (!(await d.totpFirst.setEnabled(a.sub, enabled))) throw new HttpError(404, 'not_enrolled');
+    await d.audit.record(enabled ? 'totp.first_factor.enabled' : 'totp.first_factor.disabled', a.sub, {});
+    await d.passkeyNotices.notify(a.sub, enabled ? 'totp_first_factor_enabled' : 'totp_first_factor_disabled', 'totp');
+    return ok(200, { first_factor: { enabled } });
+  }
   if (p === '/api/totp/enroll' && m === 'POST') {
     const e = await svc.totp.enrolStart(await account(d, caller));
     if (!e) throw new HttpError(409, 'already_enrolled');
@@ -433,7 +451,7 @@ export async function handleExtended(d: ApiDeps, caller: Caller, req: IncomingMe
     return ok(200, { action, step_up_required: required, satisfied: required ? !ch : true, acr_values: su.acr.mfa, max_age: su.freshnessSeconds, sensitive_actions: su.sensitiveActions });
   }
   if (p === '/api/step-up/passkey/options' && m === 'POST') {
-    if (!d.passkeysEnabled) throw new HttpError(404, 'feature_disabled', { key: 'account.passkeys' });
+    if (!d.stepUpAltFactorsEnabled) throw new HttpError(404, 'feature_disabled', { key: 'account.stepup_alt_factors' });
     return ok(200, await d.passkeys.loginOptions(`stepup:${caller.sub}`, caller.sub));
   }
   if (p === '/api/step-up' && m === 'POST') {
@@ -449,7 +467,7 @@ export async function handleExtended(d: ApiDeps, caller: Caller, req: IncomingMe
       }
       method = 'totp'; extra = ['totp', 'mfa'];
     } else if (b.method === 'passkey') {
-      if (!d.passkeysEnabled) throw new HttpError(404, 'feature_disabled', { key: 'account.passkeys' });
+      if (!d.stepUpAltFactorsEnabled) throw new HttpError(404, 'feature_disabled', { key: 'account.stepup_alt_factors' });
       let r;
       try { r = await d.passkeys.loginVerify(`stepup:${a.sub}`, b.response as AuthenticationResponseJSON, a.sub); } catch { r = undefined; }
       if (!r) { await d.audit.record('step_up.failed', a.sub, { method: 'passkey' }); throw new HttpError(400, 'passkey_invalid'); }

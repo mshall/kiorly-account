@@ -9,10 +9,12 @@ import type { PasskeyNotices } from './passkey-notices.js';
 import type { Audit } from './audit.js';
 import { maskPhone } from '@kiorly/otp-sender';
 import { clientIp, readBody, readForm, redirect, send } from './http.js';
-import { codePage, errorText, expiredPage, noticePage, passkeyPage, phonePage, productFor, totpPage, t, t2, esc, type Ctx, type Lang, type Mode } from './views.js';
+import { codePage, errorText, expiredPage, noticePage, passkeyPage, phonePage, productFor, totpFirstPage, totpPage, t, t2, esc, type Ctx, type Lang, type Mode } from './views.js';
 import type { Pool } from './db.js';
 import type { IdpConfig } from './config.js';
 import type { Totp } from './totp.js';
+import type { TotpFirstFactor } from './totp-first-factor.js';
+import { E164 } from '@kiorly/otp-sender';
 import type { MfaPolicy } from './mfa-policy.js';
 import type { Federation, FederatedResult } from './federation.js';
 import { HttpError } from './services.js';
@@ -20,7 +22,7 @@ import { clearStates, delState, getState, setState } from './istate.js';
 
 export interface InteractionDeps {
   provider: Provider; accounts: Accounts; otp: OtpService; passkeys: Passkeys; audit: Audit;
-  passkeyNotices: PasskeyNotices; passkeysEnabled: boolean; trustProxy: boolean; i18nSupport?: Support;
+  passkeyNotices: PasskeyNotices; passkeysEnabled: boolean; passkeySigninEnabled?: boolean; totpFirstFactorEnabled?: boolean; totpFirst?: TotpFirstFactor; trustProxy: boolean; i18nSupport?: Support;
   pool: Pool; cfg: IdpConfig; totp: Totp; mfaPolicy: MfaPolicy; federation: Federation;
 }
 
@@ -59,7 +61,7 @@ export function backTarget(clientId: string, registered: { redirectUris: string[
 }
 
 /** The first factor that is currently satisfied for an interaction. */
-interface FirstFactor { account: Account; method: 'otp' | 'passkey' | 'fed'; amr: string[]; mfa: boolean; fedPending?: FederatedResult }
+interface FirstFactor { account: Account; method: 'otp' | 'passkey' | 'fed' | 'totp'; amr: string[]; mfa: boolean; fedPending?: FederatedResult }
 
 export async function handleInteraction(d: InteractionDeps, req: IncomingMessage, res: ServerResponse, url: URL): Promise<void> {
   const m = url.pathname.match(/^\/interaction\/([^/]+)(?:\/(.*))?$/);
@@ -131,6 +133,13 @@ export async function handleInteraction(d: InteractionDeps, req: IncomingMessage
       const account = await d.accounts.findBySub(fl.sub);
       if (account) return { account, method: 'fed', amr: ['fed'], mfa: false };
     }
+    const tf = d.totpFirstFactorEnabled ? await getState(d.pool, uid, 'totp_first_login') : undefined;
+    if (tf) {
+      // TOTP as the first factor is a single factor and never meets a required-MFA rule: if a rule started to apply meanwhile, the proof is void
+      const account = await d.accounts.findBySub(tf.sub);
+      if (account && !(await d.mfaPolicy.requirement(account)).required) return { account, method: 'totp', amr: ['totp'], mfa: false };
+      await delState(d.pool, uid, 'totp_first_login');
+    }
     const account = await otpAccount();
     if (!account) return undefined;
     const fp = await getState(d.pool, uid, 'fed_pending');
@@ -171,6 +180,7 @@ export async function handleInteraction(d: InteractionDeps, req: IncomingMessage
 
   /** After a first factor (and any required TOTP): offer passkey registration after phone OTP, else finish. */
   const afterFactors = async (ff: FirstFactor) => {
+    if (ff.method === 'totp') return finishLogin(); // the authenticator code was the one factor: it is not asked a second time, and the level stays basic
     if (!(await secondFactorDone(ff))) {
       if (await needsMfa(ff)) return renderTotp(ff);
       // optional: an enrolled person is offered the authenticator code (the MFA claim is issued only when it is used); skipping keeps the basic level
@@ -187,7 +197,7 @@ export async function handleInteraction(d: InteractionDeps, req: IncomingMessage
   const phoneView = async (o: { error?: string; phone?: string; name?: string; mode?: Mode; consent?: boolean } = {}, status = 200) => {
     const fedPending = await getState(d.pool, uid, 'fed_pending');
     const { mode, ...rest } = o;
-    return send(res, status, phonePage(lang, uid, { ...rest, passkeyLogin: d.passkeysEnabled, federation: d.federation.available(), fedLinkNotice: !!fedPending, ctx: ctxOf(mode ?? intentMode), allowRegister }));
+    return send(res, status, phonePage(lang, uid, { ...rest, passkeyLogin: !!d.passkeySigninEnabled, totpFirst: !!d.totpFirstFactorEnabled && !!d.totpFirst, federation: d.federation.available(), fedLinkNotice: !!fedPending, ctx: ctxOf(mode ?? intentMode), allowRegister }));
   };
 
   const noticeView = async (kind: 'dup' | 'new', o: { error?: string; name?: string; status?: number } = {}) => {
@@ -265,6 +275,14 @@ export async function handleInteraction(d: InteractionDeps, req: IncomingMessage
     const phone = westernDigits(form.phone ?? '').replace(/[\s-]/g, '');
     const mode = modeOf(form.mode);
     if (mode === 'register' && form.consent !== '1') return phoneView({ error: errorText(lang, 'consent_required'), phone, name: form.name, mode }, 400);
+    // TOTP as a first factor (flag account.totp_first_factor): the SAME page for every well-formed number, no lookup here (enumeration-safe), then the normal code flow is one click away.
+    if (form.factor === 'totp' && d.totpFirstFactorEnabled && d.totpFirst && mode !== 'register') {
+      if (!E164.test(phone)) return phoneView({ error: errorText(lang, 'invalid_phone'), phone, mode }, 400);
+      const s = await d.totpFirst.start(phone, ip);
+      await d.audit.record('totp.first.started', null, { id: d.totpFirst.idKey(phone).slice(3, 15), allowed: s.allowed });
+      await setState(d.pool, uid, 'totp_first', '', { phone });
+      return send(res, s.allowed ? 200 : 429, totpFirstPage(lang, uid, s.allowed ? {} : { error: t2(lang).totpFirstErr.limited }));
+    }
     const r = await d.otp.send({ interactionUid: uid, phone, ip, locale: lang, name: form.name });
     if (!r.ok) {
       await d.audit.record('otp.send.denied', null, { reason: r.reason, phone: maskPhone(phone) });
@@ -275,6 +293,41 @@ export async function handleInteraction(d: InteractionDeps, req: IncomingMessage
     await d.audit.record('otp.sent', null, { phone: maskPhone(phone) });
     await delState(d.pool, uid, 'signup', 'signup_ack');
     if (mode) await setState(d.pool, uid, 'signup', '', { mode, consent: mode === 'register', consent_version: CONSENT_VERSION, name: (form.name ?? '').trim().slice(0, 80) || null });
+    return codeView(phone);
+  }
+
+  // TOTP first factor: the proof. Same work and same answer for every identifier until the code is right (see totp-first-factor.ts).
+  if (isPost && action === 'totp-first/verify') {
+    const st = d.totpFirstFactorEnabled && d.totpFirst ? await getState(d.pool, uid, 'totp_first') : undefined;
+    if (!st || !d.totpFirst) return back();
+    const phone = String(st.data.phone ?? '');
+    const r = await d.totpFirst.prove(phone, westernDigits(form.totp ?? ''), ip);
+    if (!r.ok) {
+      await d.audit.record('totp.first.failed', r.sub ?? null, { id: d.totpFirst.idKey(phone).slice(3, 15), limited: r.limited });
+      return send(res, r.limited ? 429 : 400, totpFirstPage(lang, uid, { error: r.limited ? t2(lang).totpFirstErr.limited : t2(lang).totpFirstErr.generic }));
+    }
+    await delState(d.pool, uid, 'totp_first');
+    await setState(d.pool, uid, 'totp_first_login', r.sub, { step: r.step });
+    await d.audit.record('totp.first.verified', r.sub);
+    const ff = await firstFactor();
+    if (!ff) return back();
+    return afterFactors(ff);
+  }
+  // TOTP first factor: "send me a code instead" runs the normal code flow for the same number (nothing about the number was looked up before).
+  if (isPost && action === 'totp-first/fallback') {
+    const st = await getState(d.pool, uid, 'totp_first');
+    if (!st) return back();
+    const phone = String(st.data.phone ?? '');
+    await delState(d.pool, uid, 'totp_first');
+    const r = await d.otp.send({ interactionUid: uid, phone, ip, locale: lang });
+    if (!r.ok) {
+      await d.audit.record('otp.send.denied', null, { reason: r.reason, phone: maskPhone(phone) });
+      if (r.retryAfterSeconds) res.setHeader('retry-after', String(r.retryAfterSeconds));
+      return phoneView({ error: errorText(lang, r.reason), phone }, r.reason === 'invalid_phone' ? 400 : r.reason === 'send_failed' ? 502 : 429);
+    }
+    await d.audit.record('otp.sent', null, { phone: maskPhone(phone), via: 'totp_first_fallback' });
+    await delState(d.pool, uid, 'signup', 'signup_ack');
+    await setState(d.pool, uid, 'signup', '', { mode: 'login', consent: false, consent_version: CONSENT_VERSION, name: null });
     return codeView(phone);
   }
 
@@ -290,7 +343,7 @@ export async function handleInteraction(d: InteractionDeps, req: IncomingMessage
 
   if (isPost && action === 'change') {
     await d.otp.abandon(uid).catch(() => undefined);
-    await delState(d.pool, uid, 'totp', 'totp_skip', 'signup_ack', 'passkey_login', 'fed_login');
+    await delState(d.pool, uid, 'totp', 'totp_skip', 'signup_ack', 'passkey_login', 'fed_login', 'totp_first', 'totp_first_login');
     const sg = await getState(d.pool, uid, 'signup');
     return phoneView({ mode: sg?.data.mode === 'register' ? 'register' : undefined });
   }
@@ -300,16 +353,16 @@ export async function handleInteraction(d: InteractionDeps, req: IncomingMessage
     const ch = await d.otp.latest(uid);
     const live = !!ch && !ch.consumed_at && !ch.locked && ch.expires_at.getTime() > Date.now();
     const sg = await getState(d.pool, uid, 'signup');
-    const hasFactorState = !!(await getState(d.pool, uid, 'passkey_login')) || !!(await getState(d.pool, uid, 'fed_login'));
+    const hasFactorState = !!(await getState(d.pool, uid, 'passkey_login')) || !!(await getState(d.pool, uid, 'fed_login')) || !!(await getState(d.pool, uid, 'totp_first')) || !!(await getState(d.pool, uid, 'totp_first_login'));
     if (action === 'cancel' || (!live && !hasFactorState)) return cancelToApp();
     if (live && ch!.verified_at) { // second factor, notice or passkey offer -> the code step
-      await delState(d.pool, uid, 'totp', 'totp_skip', 'signup_ack', 'passkey_login', 'fed_login');
+      await delState(d.pool, uid, 'totp', 'totp_skip', 'signup_ack', 'passkey_login', 'fed_login', 'totp_first', 'totp_first_login');
       await d.otp.unverify(uid);
       return codeView(ch!.phone);
     }
     // code step (or a factor that has no code) -> the phone step, nothing typed is kept
     await d.otp.abandon(uid).catch(() => undefined);
-    await delState(d.pool, uid, 'totp', 'totp_skip', 'signup_ack', 'passkey_login', 'fed_login');
+    await delState(d.pool, uid, 'totp', 'totp_skip', 'signup_ack', 'passkey_login', 'fed_login', 'totp_first', 'totp_first_login');
     return phoneView({ mode: sg?.data.mode === 'register' ? 'register' : undefined });
   }
 
@@ -381,12 +434,12 @@ export async function handleInteraction(d: InteractionDeps, req: IncomingMessage
 
   // ---- KA-03 passkey LOGIN (WebAuthn assertion) ----
   if (isPost && action === 'passkey/login/options') {
-    if (!d.passkeysEnabled) return send(res, 404, { error: 'feature_disabled', key: 'account.passkeys' });
+    if (!d.passkeySigninEnabled) return send(res, 404, { error: 'feature_disabled', key: 'account.passkey_signin' });
     await readBody(req).catch(() => undefined);
     return send(res, 200, await d.passkeys.loginOptions(`login:${uid}`));
   }
   if (isPost && action === 'passkey/login/verify') {
-    if (!d.passkeysEnabled) return send(res, 404, { error: 'feature_disabled', key: 'account.passkeys' });
+    if (!d.passkeySigninEnabled) return send(res, 404, { error: 'feature_disabled', key: 'account.passkey_signin' });
     if (!isJson) return send(res, 400, { verified: false });
     try {
       const body = JSON.parse((await readBody(req)).toString('utf8')) as AuthenticationResponseJSON;

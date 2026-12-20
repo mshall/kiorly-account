@@ -13,7 +13,7 @@ const fixtureRows = JSON.parse(readFileSync(path.join(here, 'fixtures/redirect-r
 const REGISTRY = process.env.KX_REGISTRY_FILE || path.resolve(here, '../../_docs/registry/service-url-registry.yaml');
 const hasRegistry = existsSync(REGISTRY) && existsSync(path.join(path.dirname(REGISTRY), 'validate-registry.mjs'));
 const SECRET = 'a-generated-secret-of-32-characters';
-const natives = [{ id: 'kiorly', schemes: ['kiorly'], redirect_paths: ['kiorly://auth/callback'] }, { id: PATIENT_NATIVE_REGISTRY_ID, schemes: ['kiorex'], redirect_paths: ['kiorex://auth/callback'] }];
+const natives = [{ id: 'kiorly', schemes: ['kiorly'], redirect_paths: ['kiorly://auth/callback'] }, { id: 'kiorly-mobile', schemes: ['kiorly-patient'], redirect_paths: ['kiorly-patient://auth/callback'] }];
 
 describe('buildClientOverrides (pure)', () => {
   const o = buildClientOverrides(fixtureRows, { env: 'test', issuerEnv: 'test', nativeClients: natives });
@@ -31,7 +31,7 @@ describe('buildClientOverrides (pure)', () => {
     expect(o['kiorly-clinic']!.backchannelLogoutUri).toBe('https://gw.test.example.org/clinics/api/v1/auth/kiorly/backchannel-logout');
     expect(o['kiorly-home']!.backchannelLogoutUri).toBeUndefined();
     const s = buildClientOverrides(fixtureRows, { env: 'test', issuerEnv: 'test', backchannel: 'same-origin' });
-    expect(s['kiorly-clinic']!.backchannelLogoutUri).toBe('https://clinic.test.example.org/api/v1/auth/kiorly/backchannel-logout');
+    expect(s['kiorly-clinic']!.backchannelLogoutUri).toBe('https://clinic.test.example.org/api/v1/auth/kiorex/backchannel-logout');
     expect(s['kiorly-web']!.backchannelLogoutUri).toBe('https://site.test.example.org/api/v1/auth/backchannel-logout');
   });
   it('--origin-map adds another origin next to the registry one (and same-origin back-channel follows it)', () => {
@@ -113,7 +113,7 @@ describe.skipIf(!hasRegistry)('against the real registry (workspace checkout)', 
     expect(out['kiorly-home'].redirectUris.every((u: string) => /^https:\/\/app\.test\./.test(u))).toBe(true);
     expect(out.kiorly.redirectUris).toContain('kiorly-test://auth/callback');
   });
-  it('the Kiorly admin host registers on the kiorly-ops client (one Ops console)', async () => {
+  it('the Kiorly admin host registers on the kiorly-ops client (one Ops console, one host family)', async () => {
     const { m, reg } = await load();
     const out = JSON.parse(run(['--env', 'test']).stdout);
     const kiorly = m.hostOf(reg, 'kiorly.admin', 'test');

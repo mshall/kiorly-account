@@ -153,7 +153,7 @@ describe('Go back', () => {
     expect(backTarget('x', reg, 'https://evil.example/')).toBe('https://www.example.com/');
     expect(backTarget('x', reg, 'https://www.example.com.evil.example/')).toBe('https://www.example.com/');
     expect(backTarget('kiorly-widget', reg, 'https://evil.example/')).toBeUndefined();
-    expect(backTarget('x', { redirectUris: ['kiorex://auth/callback'], postLogoutRedirectUris: [] }, 'https://evil.example/')).toBeUndefined();
+    expect(backTarget('x', { redirectUris: ['kiorly://auth/callback'], postLogoutRedirectUris: [] }, 'https://evil.example/')).toBeUndefined();
   });
 });
 
