@@ -17,7 +17,7 @@ const natives = [{ id: 'kiorly', schemes: ['kiorly'], redirect_paths: ['kiorly:/
 describe('buildClientOverrides (pure)', () => {
   const o = buildClientOverrides(fixtureRows, { env: 'test', issuerEnv: 'test', nativeClients: natives });
   it('maps registry clients to Passport clients; Nurse shares the Clinic client; the Passport SPA client is skipped', () => {
-    expect(Object.keys(o).sort()).toEqual(['kiorly-mobile', 'kiorly-web', 'kiorly', 'kiorly-clinic', 'kiorly-home']);
+    expect(Object.keys(o).sort()).toEqual(['kiorly', 'kiorly-clinic', 'kiorly-home', 'kiorly-mobile', 'kiorly-web']);
     expect(o['kiorly-clinic']!.redirectUris).toEqual([
       'https://clinic.test.example.org/auth/kiorex/callback', 'https://legacy-cdn.example.net/auth/kiorex/callback', 'https://nurse.test.example.org/auth/kiorex/callback',
     ]);

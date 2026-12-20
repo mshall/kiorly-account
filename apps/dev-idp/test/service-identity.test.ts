@@ -15,8 +15,8 @@ const token = (body: Record<string, string>, auth = Buffer.from(`kiorly-platform
   fetch(`${h.issuer}/token`, { method: 'POST', headers: { 'content-type': 'application/x-www-form-urlencoded', authorization: `Basic ${auth}` }, body: new URLSearchParams(body) });
 
 describe('G-XP-01 Passport service identity (client credentials)', () => {
-  beforeAll(async () => { process.env.KX_SECRET_PASSPORT_KIOREX_PLATFORM_SERVICE = SECRET; h = await startHarness(); });
-  afterAll(async () => { delete process.env.KX_SECRET_PASSPORT_KIOREX_PLATFORM_SERVICE; await h.stop(); });
+  beforeAll(async () => { process.env.KX_SECRET_PASSPORT_KIORLY_PLATFORM_SERVICE = SECRET; h = await startHarness(); });
+  afterAll(async () => { delete process.env.KX_SECRET_PASSPORT_KIORLY_PLATFORM_SERVICE; await h.stop(); });
 
   it('issues a short-lived JWT for audience kiorly-radiology with the radiology scopes only', async () => {
     const r = await token({ grant_type: 'client_credentials', scope: 'radiology.partner.read radiology.partner.book', resource: 'urn:kiorly:radiology' });
@@ -50,8 +50,8 @@ describe('G-XP-01 Passport service identity (client credentials)', () => {
     const svc = cfg.clients.find((c) => c.clientId === 'kiorly-platform-service')!;
     for (const e of Object.values(svc.environments) as Array<{ clientSecret?: string; clientSecretRef?: string }>) { expect(e.clientSecret).toBeUndefined(); expect(e.clientSecretRef).toMatch(/^(env:|aws-sm:)/); }
     expect(buildClients(cfg, {}).some((c) => c.client_id === 'kiorly-platform-service')).toBe(false);
-    expect(buildClients(cfg, { KX_SECRET_PASSPORT_KIOREX_PLATFORM_SERVICE: SECRET }).some((c) => c.client_id === 'kiorly-platform-service')).toBe(true);
-    expect(resolveSecretRef('aws-sm:/kiorly/prod/passport-kiorly-platform-service', { _KIOREX_PROD_PASSPORT_KIOREX_PLATFORM_SERVICE: 'x'.repeat(20) })).toBe('x'.repeat(20));
+    expect(buildClients(cfg, { KX_SECRET_PASSPORT_KIORLY_PLATFORM_SERVICE: SECRET }).some((c) => c.client_id === 'kiorly-platform-service')).toBe(true);
+    expect(resolveSecretRef('aws-sm:/kiorly/prod/passport-kiorly-platform-service', { _KIORLY_PROD_PASSPORT_KIORLY_PLATFORM_SERVICE: 'x'.repeat(20) })).toBe('x'.repeat(20));
     expect(resolveSecretRef('env:SHORT', { SHORT: 'tiny' })).toBeNull();
   });
 });

@@ -1100,7 +1100,7 @@
       "tokenEndpointAuthMethod": "client_secret_basic",
       "environments": {
         "local": {
-          "clientSecretRef": "env:KX_SECRET_PASSPORT_KIOREX_PLATFORM_SERVICE",
+          "clientSecretRef": "env:KX_SECRET_PASSPORT_KIORLY_PLATFORM_SERVICE",
           "redirectUris": []
         },
         "staging": {
