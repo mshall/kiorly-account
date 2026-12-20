@@ -35,8 +35,8 @@ function pickLang(req: IncomingMessage, url: URL, form: Record<string, string>, 
 const westernDigits = (v: string): string => v.replace(/[\u0660-\u0669]/g, (c) => String(c.charCodeAt(0) - 0x660)).replace(/[\u06F0-\u06F9]/g, (c) => String(c.charCodeAt(0) - 0x6f0));
 const CONSENT_VERSION = 'draft-1';
 /** Where the product's home is, derived ONLY from its registered URIs (never from the request). The widget popup and native apps get the OAuth access_denied answer instead. */
-/** kiorex-web answers access_denied itself (PASSPORT_ENTRY_CONTRACT.md: it lands the person on its entry page with a calm "cancelled" message); the booking widget popup closes on it. */
-const HOME_PATH: Record<string, string | null> = { 'kiorex-passport-web': '/account', 'kiorex-widget': null, 'kiorex-web': null };
+/** kiorly-web answers access_denied itself (PASSPORT_ENTRY_CONTRACT.md: it lands the person on its entry page with a calm "cancelled" message); the booking widget popup closes on it. */
+const HOME_PATH: Record<string, string | null> = { 'kiorly-passport-web': '/account', 'kiorly-widget': null, 'kiorly-web': null };
 
 /** Go back to the app: the validated `return_to` (same origin as one of the client's registered redirect or post-logout URIs, http(s) only), else the product home (origin of the request's http(s) redirect URI) for products that have no cancel handling of their own. Undefined: answer the app with the OAuth access_denied error. */
 export function backTarget(clientId: string, registered: { redirectUris: string[]; postLogoutRedirectUris: string[] }, returnTo: unknown, requestRedirectUri?: string): string | undefined {
@@ -84,7 +84,7 @@ export async function handleInteraction(d: InteractionDeps, req: IncomingMessage
   const clientId = String(details.params.client_id ?? '');
   let product = productFor(clientId, lang);
   // The Kiorly admin is the Ops console build on a Kiorly host (same client, one more redirect URI): it gets its own name on the page.
-  try { if (clientId === 'kiorex-ops' && /(^|\.)kiorly\.(com|link)$/.test(new URL(String(details.params.redirect_uri ?? '')).hostname)) product = { name: lang === 'ar' ? 'إدارة كيورلي' : 'Kiorly Admin', audience: 'ops' }; } catch { /* no redirect uri: keep the client name */ }
+  try { if (clientId === 'kiorly-ops' && /(^|\.)kiorly\.(com|link)$/.test(new URL(String(details.params.redirect_uri ?? '')).hostname)) product = { name: lang === 'ar' ? 'إدارة كيورلي' : 'Kiorly Admin', audience: 'ops' }; } catch { /* no redirect uri: keep the client name */ }
   const allowRegister = product.audience !== 'ops'; // operations staff are provisioned by administrators, never self-registered
   const modeOf = (v: unknown): Mode | undefined => (v === 'register' && allowRegister ? 'register' : v === 'login' || v === 'register' ? 'login' : undefined);
   const intentMode: Mode = modeOf(String(url.searchParams.get('intent') ?? details.params.intent ?? '').toLowerCase()) ?? 'login';

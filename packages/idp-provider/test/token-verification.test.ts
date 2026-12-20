@@ -16,11 +16,11 @@ describe('CoexistenceTokenVerifier (CLOSE-013)', () => {
       provider: 'cognito',
       status: 'active',
     });
-    const token = await new SignJWT({ client_id: 'kiorex-api', token_use: 'access' })
+    const token = await new SignJWT({ client_id: 'kiorly-api', token_use: 'access' })
       .setProtectedHeader({ alg: 'RS256' })
       .setIssuer(issuer)
       .setSubject('synth-cognito-1')
-      .setAudience('kiorex-api')
+      .setAudience('kiorly-api')
       .setIssuedAt()
       .setExpirationTime('1h')
       .sign(privateKey);
@@ -31,7 +31,7 @@ describe('CoexistenceTokenVerifier (CLOSE-013)', () => {
         {
           issuer,
           provider: 'cognito',
-          audiences: ['kiorex-api'],
+          audiences: ['kiorly-api'],
           getKey: async () => publicKey,
         },
       ],

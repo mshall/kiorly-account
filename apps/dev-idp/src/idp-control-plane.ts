@@ -614,7 +614,7 @@ export class IdpControlPlane {
 
   assertServiceAttestation(req: { headers: Record<string, string | string[] | undefined> }, clientId: string): void {
     if (!this.serviceKeys.size) return;
-    if (clientId === 'kiorex-passport-web') return;
+    if (clientId === 'kiorly-passport-web') return;
     const svc = String(req.headers[IDP_SERVICE_KEY_HEADER] ?? '');
     const key = String(req.headers[IDP_SERVICE_SECRET_HEADER] ?? '');
     const expect = this.serviceKeys.get(svc);

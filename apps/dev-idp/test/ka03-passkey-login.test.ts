@@ -15,7 +15,7 @@ async function registerPasskey(token: string, va: VirtualAuthenticator, uv = tru
   return call(h, token, 'POST', '/api/passkeys/register/verify', va.register(o.json.challenge, { uv }));
 }
 
-async function startPasskeyLogin(clientId = 'kiorex-web') {
+async function startPasskeyLogin(clientId = 'kiorly-web') {
   const a = await startAuth(h, { phone: '+201000000000', clientId });
   const uid = new URL(a.url).pathname.split('/')[2];
   const page = await (await a.b.req(`${h.issuer}/interaction/${uid}`)).text();
@@ -99,16 +99,16 @@ describe('KA-03 passkey LOGIN (WebAuthn assertion)', () => {
 
   it('a privileged account with a UV passkey skips TOTP; without UV it still must pass TOTP', async () => {
     const ops = seedOps(h);
-    const first = await login(h, { clientId: 'kiorex-ops', phone: ops.phone, code: '000000' });
+    const first = await login(h, { clientId: 'kiorly-ops', phone: ops.phone, code: '000000' });
     const va = new VirtualAuthenticator(h.issuer);
     expect((await registerPasskey(first.tokens.access_token, va)).json.verified).toBe(true);
 
-    let s = await startPasskeyLogin('kiorex-ops');
+    let s = await startPasskeyLogin('kiorly-ops');
     await s.a.b.req(`${h.issuer}/interaction/${s.uid}/passkey/login/verify`, { method: 'POST', json: va.assert(s.opts.challenge, { uv: true }) });
     const t1 = await completeLogin(h, s.a, await s.a.b.req(`${h.issuer}/interaction/${s.uid}/passkey/login/finish`, { method: 'POST', form: {} }));
     expect(decodeJwt(t1.access_token)).toMatchObject({ acr: MFA, kx_roles: ['ops_admin', 'super_admin'] });
 
-    s = await startPasskeyLogin('kiorex-ops');
+    s = await startPasskeyLogin('kiorly-ops');
     await s.a.b.req(`${h.issuer}/interaction/${s.uid}/passkey/login/verify`, { method: 'POST', json: va.assert(s.opts.challenge, { uv: false }) });
     const fin = await s.a.b.req(`${h.issuer}/interaction/${s.uid}/passkey/login/finish`, { method: 'POST', form: {} });
     expect(fin.headers.get('location')).toContain(`/interaction/${s.uid}`); // bounced: TOTP still required

@@ -8,7 +8,7 @@ import { I18nProvider } from './i18n';
 import { supportFromSelectable } from '@kiorly/locale';
 
 const raw = document.getElementById('kx-config')?.textContent;
-const cfg: AuthConfig = raw ? JSON.parse(raw) : { issuer: window.location.origin, clientId: 'kiorex-passport-web' };
+const cfg: AuthConfig = raw ? JSON.parse(raw) : { issuer: window.location.origin, clientId: 'kiorly-passport-web' };
 const auth = new Auth(cfg);
 const api = createApi(cfg.issuer, auth);
 

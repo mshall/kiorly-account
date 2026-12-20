@@ -4,27 +4,27 @@ Generated 2026-12-13. Clients: **14**. One row per client × environment. This t
 
 | client | env | type | grants | pkce | redirects | post-logout | backchannel | notes |
 |---|---|---|---|---|---|---|---|---|
-| kiorex-web | local | public | authorization_code,refresh_token | S256 | http://localhost:5180/auth/callback | http://localhost:5180/ | http://localhost:4000/api/v1/auth/backchannel-logout | dev-idp |
-| kiorex-web | staging | public | authorization_code,refresh_token | S256 | TODO_NEEDS_HUMAN | — | TODO_NEEDS_HUMAN | callbacks incomplete |
-| kiorex-web | production | public | authorization_code,refresh_token | S256 | https://kiorex.com/auth/callback | https://kiorex.com/ | TODO_NEEDS_HUMAN: Kiorly API URL (api.kiorex.com?) per KX-19 | callbacks incomplete |
-| kiorex-widget | local | public | authorization_code | S256 | http://localhost:4000/v1/embed/auth/callback | — | — | dev-idp |
-| kiorex-widget | staging | public | authorization_code | S256 | https://book.staging.kiorex.com/v1/embed/auth/callback | — | — | registered in idp.json |
-| kiorex-widget | production | public | authorization_code | S256 | https://book.kiorex.com/v1/embed/auth/callback | — | — | registered in idp.json |
-| kiorex-ops | local | public | authorization_code,refresh_token | S256 | http://localhost:5181/auth/callback | http://localhost:5181/ | http://localhost:4000/api/v1/auth/backchannel-logout | dev-idp |
-| kiorex-ops | staging | public | authorization_code,refresh_token | S256 | TODO_NEEDS_HUMAN | — | TODO_NEEDS_HUMAN | callbacks incomplete |
-| kiorex-ops | production | public | authorization_code,refresh_token | S256 | TODO_NEEDS_HUMAN: ops.kiorex.com callback | — | TODO_NEEDS_HUMAN | callbacks incomplete |
-| kiorex-mobile | local | public/native | authorization_code,refresh_token | S256 | kiorex://auth/callback; http://localhost:8081/auth/callback | kiorex://auth/logout; http://localhost:8081/ | http://localhost:4000/api/v1/auth/backchannel-logout | dev-idp |
-| kiorex-mobile | staging | public/native | authorization_code,refresh_token | S256 | kiorex://auth/callback | — | TODO_NEEDS_HUMAN | callbacks incomplete |
-| kiorex-mobile | production | public/native | authorization_code,refresh_token | S256 | kiorex://auth/callback | — | TODO_NEEDS_HUMAN | callbacks incomplete |
+| kiorly-web | local | public | authorization_code,refresh_token | S256 | http://localhost:5180/auth/callback | http://localhost:5180/ | http://localhost:4000/api/v1/auth/backchannel-logout | dev-idp |
+| kiorly-web | staging | public | authorization_code,refresh_token | S256 | TODO_NEEDS_HUMAN | — | TODO_NEEDS_HUMAN | callbacks incomplete |
+| kiorly-web | production | public | authorization_code,refresh_token | S256 | https://kiorex.com/auth/callback | https://kiorex.com/ | TODO_NEEDS_HUMAN: Kiorly API URL (api.kiorex.com?) per KX-19 | callbacks incomplete |
+| kiorly-widget | local | public | authorization_code | S256 | http://localhost:4000/v1/embed/auth/callback | — | — | dev-idp |
+| kiorly-widget | staging | public | authorization_code | S256 | https://book.staging.kiorex.com/v1/embed/auth/callback | — | — | registered in idp.json |
+| kiorly-widget | production | public | authorization_code | S256 | https://book.kiorex.com/v1/embed/auth/callback | — | — | registered in idp.json |
+| kiorly-ops | local | public | authorization_code,refresh_token | S256 | http://localhost:5181/auth/callback | http://localhost:5181/ | http://localhost:4000/api/v1/auth/backchannel-logout | dev-idp |
+| kiorly-ops | staging | public | authorization_code,refresh_token | S256 | TODO_NEEDS_HUMAN | — | TODO_NEEDS_HUMAN | callbacks incomplete |
+| kiorly-ops | production | public | authorization_code,refresh_token | S256 | TODO_NEEDS_HUMAN: ops.kiorex.com callback | — | TODO_NEEDS_HUMAN | callbacks incomplete |
+| kiorly-mobile | local | public/native | authorization_code,refresh_token | S256 | kiorly://auth/callback; http://localhost:8081/auth/callback | kiorly://auth/logout; http://localhost:8081/ | http://localhost:4000/api/v1/auth/backchannel-logout | dev-idp |
+| kiorly-mobile | staging | public/native | authorization_code,refresh_token | S256 | kiorly://auth/callback | — | TODO_NEEDS_HUMAN | callbacks incomplete |
+| kiorly-mobile | production | public/native | authorization_code,refresh_token | S256 | kiorly://auth/callback | — | TODO_NEEDS_HUMAN | callbacks incomplete |
 | kiorly | local | public/native | authorization_code,refresh_token | S256 | kiorly://auth/callback; exp+kiorly://auth/callback; http://localhost:8082/auth/callback | kiorly://auth/logout; exp+kiorly://auth/logout; http://localhost:8082/ | — | dev-idp |
 | kiorly | staging | public/native | authorization_code,refresh_token | S256 | kiorly://auth/callback | kiorly://auth/logout | — | registered in idp.json |
 | kiorly | production | public/native | authorization_code,refresh_token | S256 | kiorly://auth/callback | kiorly://auth/logout | — | registered in idp.json |
 | kiorly-team | local | public/native | authorization_code,refresh_token | S256 | kiorlyteam://auth/callback; exp+kiorly-team://auth/callback; http://localhost:8082/auth/callback | kiorlyteam://auth/logout; exp+kiorly-team://auth/logout; http://localhost:8082/ | — | dev-idp |
 | kiorly-team | staging | public/native | authorization_code,refresh_token | S256 | kiorlyteam://auth/callback | kiorlyteam://auth/logout | — | registered in idp.json |
 | kiorly-team | production | public/native | authorization_code,refresh_token | S256 | kiorlyteam://auth/callback | kiorlyteam://auth/logout | — | registered in idp.json |
-| kiorex-passport-web | local | public | authorization_code,refresh_token | S256 | http://localhost:4400/account/callback | http://localhost:4400/account | — | dev-idp |
-| kiorex-passport-web | staging | public | authorization_code,refresh_token | S256 | TODO_NEEDS_HUMAN | — | — | callbacks incomplete |
-| kiorex-passport-web | production | public | authorization_code,refresh_token | S256 | https://account.kiorex.com/account/callback | https://account.kiorex.com/account | — | registered in idp.json |
+| kiorly-passport-web | local | public | authorization_code,refresh_token | S256 | http://localhost:4400/account/callback | http://localhost:4400/account | — | dev-idp |
+| kiorly-passport-web | staging | public | authorization_code,refresh_token | S256 | TODO_NEEDS_HUMAN | — | — | callbacks incomplete |
+| kiorly-passport-web | production | public | authorization_code,refresh_token | S256 | https://account.kiorex.com/account/callback | https://account.kiorex.com/account | — | registered in idp.json |
 | kiorly-clinic | local | confidential | authorization_code,refresh_token | S256 | http://localhost:5174/auth/kiorex/callback; http://localhost:5184/auth/kiorex/callback | http://localhost:5174/; http://localhost:5184/; http://localhost:5194/signin; http://127.0.0.1:5194/signin | http://localhost:3010/api/v1/auth/kiorex/backchannel-logout | dev-idp |
 | kiorly-clinic | staging | confidential | authorization_code,refresh_token | S256 | https://clinic.staging.kiorly.com/auth/kiorex/callback; https://nurse.staging.kiorly.com/auth/kiorex/callback | https://clinic.staging.kiorly.com/; https://nurse.staging.kiorly.com/; https://www.staging.kiorly.com/signin | https://api.clinic.staging.kiorly.com/api/v1/auth/kiorex/backchannel-logout | registered in idp.json |
 | kiorly-clinic | production | confidential | authorization_code,refresh_token | S256 | https://clinic.kiorly.com/auth/kiorex/callback; https://nurse.kiorly.com/auth/kiorex/callback; https://app.kiorly.com/auth/kiorex/callback | https://clinic.kiorly.com/; https://nurse.kiorly.com/; https://app.kiorly.com/; https://www.kiorly.com/signin | https://api.clinic.kiorly.com/api/v1/auth/kiorex/backchannel-logout | registered in idp.json |
@@ -43,6 +43,6 @@ Generated 2026-12-13. Clients: **14**. One row per client × environment. This t
 | kiorly-home | local | public | authorization_code | S256 | http://localhost:5194/signin/callback; http://127.0.0.1:5194/signin/callback | http://localhost:5194/signin; http://127.0.0.1:5194/signin | — | dev-idp |
 | kiorly-home | staging | public | authorization_code | S256 | https://www.staging.kiorly.com/signin/callback | https://www.staging.kiorly.com/signin | — | registered in idp.json |
 | kiorly-home | production | public | authorization_code | S256 | https://www.kiorly.com/signin/callback | https://www.kiorly.com/signin | — | registered in idp.json |
-| kiorex-platform-service | local | confidential | client_credentials | S256 | — | — | — | dev-idp |
-| kiorex-platform-service | staging | confidential | client_credentials | S256 | — | — | — | registered in idp.json |
-| kiorex-platform-service | production | confidential | client_credentials | S256 | — | — | — | registered in idp.json |
+| kiorly-platform-service | local | confidential | client_credentials | S256 | — | — | — | dev-idp |
+| kiorly-platform-service | staging | confidential | client_credentials | S256 | — | — | — | registered in idp.json |
+| kiorly-platform-service | production | confidential | client_credentials | S256 | — | — | — | registered in idp.json |

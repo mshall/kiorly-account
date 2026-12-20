@@ -21,7 +21,7 @@
   },
   "resourceServers": [
     {
-      "identifier": "kiorex-api",
+      "identifier": "kiorly-api",
       "name": "Kiorly API",
       "accessTokenFormat": "jwt",
       "signingAlg": "RS256"
@@ -39,12 +39,12 @@
         "radiology.partner.reports"
       ],
       "clients": [
-        "kiorex-platform-service"
+        "kiorly-platform-service"
       ],
       "$comment": "Service-to-service only: these scopes are granted to the listed client-credentials clients and never appear in a person's token."
     }
   ],
-  "defaultAudience": "kiorex-api",
+  "defaultAudience": "kiorly-api",
   "scopes": [
     {
       "name": "openid",
@@ -480,7 +480,7 @@
   },
   "clients": [
     {
-      "clientId": "kiorex-web",
+      "clientId": "kiorly-web",
       "name": "Kiorly patient web",
       "type": "public",
       "grantTypes": [
@@ -526,7 +526,7 @@
       }
     },
     {
-      "clientId": "kiorex-widget",
+      "clientId": "kiorly-widget",
       "name": "Kiorly booking widget (embedded; Passport opens in a popup from the widget host)",
       "$comment": "GRW-P1-G: public PKCE client of the embeddable booking widget. The widget app runs on the widget host (domains.json `widget`: book.kiorex.com; local = the Kiorly API port) inside the provider's iframe and opens Passport in a POPUP; the popup returns to /v1/embed/auth/callback on that host, which hands the one-time code to the iframe. No refresh token (the access token lives in widget memory only), no back-channel URI (the widget holds no server session).",
       "type": "public",
@@ -561,7 +561,7 @@
       }
     },
     {
-      "clientId": "kiorex-ops",
+      "clientId": "kiorly-ops",
       "name": "Kiorly ops console / super admin",
       "type": "public",
       "grantTypes": [
@@ -605,7 +605,7 @@
       }
     },
     {
-      "clientId": "kiorex-mobile",
+      "clientId": "kiorly-mobile",
       "name": "Kiorly mobile (Expo)",
       "type": "public",
       "grantTypes": [
@@ -626,25 +626,25 @@
       "environments": {
         "local": {
           "redirectUris": [
-            "kiorex://auth/callback",
+            "kiorly-patient://auth/callback",
             "http://localhost:8081/auth/callback"
           ],
           "postLogoutRedirectUris": [
-            "kiorex://auth/logout",
+            "kiorly-patient://auth/logout",
             "http://localhost:8081/"
           ],
           "backchannelLogoutUri": "http://localhost:4000/api/v1/auth/backchannel-logout"
         },
         "staging": {
           "redirectUris": [
-            "kiorex://auth/callback"
+            "kiorly-patient://auth/callback"
           ],
           "postLogoutRedirectUris": [],
           "backchannelLogoutUri": "TODO_NEEDS_HUMAN"
         },
         "production": {
           "redirectUris": [
-            "kiorex://auth/callback"
+            "kiorly-patient://auth/callback"
           ],
           "postLogoutRedirectUris": [],
           "backchannelLogoutUri": "TODO_NEEDS_HUMAN"
@@ -752,7 +752,7 @@
       }
     },
     {
-      "clientId": "kiorex-passport-web",
+      "clientId": "kiorly-passport-web",
       "name": "Kiorly Passport (self-service web)",
       "type": "public",
       "grantTypes": [
@@ -1083,7 +1083,7 @@
       }
     },
     {
-      "clientId": "kiorex-platform-service",
+      "clientId": "kiorly-platform-service",
       "name": "Kiorly platform service identity (G-XP-01 2b-A: Kiorly -> Kiorly Radiology)",
       "$comment": "Client credentials only (no person, no redirect). The secret is a REFERENCE per environment; the dev IdP registers the client only when the referenced secret resolves, so nothing works with a committed value.",
       "type": "confidential",
@@ -1100,15 +1100,15 @@
       "tokenEndpointAuthMethod": "client_secret_basic",
       "environments": {
         "local": {
-          "clientSecretRef": "env:KX_SECRET_PASSPORT_KIOREX_PLATFORM_SERVICE",
+          "clientSecretRef": "env:KX_SECRET_PASSPORT_KIORLY_PLATFORM_SERVICE",
           "redirectUris": []
         },
         "staging": {
-          "clientSecretRef": "aws-sm:/kiorex/staging/passport-kiorex-platform-service",
+          "clientSecretRef": "aws-sm:/kiorly/staging/passport-kiorly-platform-service",
           "redirectUris": []
         },
         "production": {
-          "clientSecretRef": "aws-sm:/kiorex/prod/passport-kiorex-platform-service",
+          "clientSecretRef": "aws-sm:/kiorly/prod/passport-kiorly-platform-service",
           "redirectUris": []
         }
       }
@@ -1200,7 +1200,7 @@
         "https://account.kiorex.com"
       ],
       "audiences": [
-        "kiorex-api"
+        "kiorly-api"
       ]
     },
     "scopes": [
@@ -1228,7 +1228,7 @@
             "http://localhost:4400"
           ],
           "audiences": [
-            "kiorex-api"
+            "kiorly-api"
           ]
         },
         "notes": "Local Cognito-shaped stand-in is apps/dev-idp. Keycloak compose is optional and off by default."
@@ -1257,7 +1257,7 @@
             "https://account.kiorex.com"
           ],
           "audiences": [
-            "kiorex-api"
+            "kiorly-api"
           ]
         },
         "notes": "Keycloak registered for future coexistence only; enable + mode change requires founder approval."
@@ -1283,7 +1283,7 @@
             "https://account.kiorex.com"
           ],
           "audiences": [
-            "kiorex-api"
+            "kiorly-api"
           ]
         }
       }

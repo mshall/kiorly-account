@@ -42,7 +42,7 @@ describe('Passport sign-in pages render no demo or test-user content (every buil
   it('the ops authenticator page shows neither the current code nor the seed of a seeded ops user', async () => {
     h.clock.totpOffset += 120;
     const ops = seedOps(h);
-    const a = await startAuth(h, { phone: ops.phone, clientId: 'kiorex-ops' });
+    const a = await startAuth(h, { phone: ops.phone, clientId: 'kiorly-ops' });
     const uid = new URL(a.url).pathname.split('/')[2];
     await a.b.req(`${h.issuer}/interaction/${uid}`);
     await a.b.req(`${h.issuer}/interaction/${uid}/phone`, { method: 'POST', form: { phone: ops.phone } });

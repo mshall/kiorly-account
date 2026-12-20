@@ -502,7 +502,7 @@ function resolveClientRedirects(client: OidcClientRegistration, env: string): {
 
 /** Native / Expo deep-link schemes registered for Kiorly Passport clients (config/idp.json). */
 const NATIVE_APP_SCHEMES = new Set([
-  'kiorex:',
+  'kiorly-patient:',
   'kiorly:',
   'kiorlyteam:',
   'exp+kiorly:',
@@ -1215,7 +1215,7 @@ export async function runRecoveryReadinessProbes(input: RecoveryProbeRunInput): 
           config: {
             kind: 'cognito' as const,
             issuer: input.signingKey.issuer,
-            audiences: ['kiorex-api'],
+            audiences: ['kiorly-api'],
             adminApi: { mode: 'none' as const },
           },
           provider: 'cognito',

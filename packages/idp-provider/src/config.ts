@@ -115,7 +115,7 @@ export function defaultMultiProviderConfig(opts?: {
       ],
       trustedIssuers: {
         issuers: ['http://localhost:4400'],
-        audiences: ['kiorex-api'],
+        audiences: ['kiorly-api'],
       },
       notes: 'Local uses apps/dev-idp as Cognito-shaped stand-in; Keycloak compose optional and off by default.',
     },
@@ -141,7 +141,7 @@ export function defaultMultiProviderConfig(opts?: {
       ],
       trustedIssuers: {
         issuers: [cognitoIssuer],
-        audiences: ['kiorex-api'],
+        audiences: ['kiorly-api'],
       },
       notes: 'No forced Keycloak cutover. Enable Keycloak + change mode only with founder approval. Issuers from config, not code literals.',
     });
@@ -151,7 +151,7 @@ export function defaultMultiProviderConfig(opts?: {
     defaultOperatingMode: DEFAULT_IDP_OPERATING_MODE,
     globalTrustedIssuers: {
       issuers: cognitoIssuer ? [cognitoIssuer, 'http://localhost:4400'] : ['http://localhost:4400'],
-      audiences: ['kiorex-api'],
+      audiences: ['kiorly-api'],
     },
     scopes,
   };

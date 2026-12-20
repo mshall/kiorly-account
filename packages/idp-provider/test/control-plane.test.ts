@@ -52,7 +52,7 @@ describe('provider config draft validation (CLOSE-011)', () => {
         kind: 'keycloak',
         issuer: 'http://127.0.0.1:8088/realms/kiorly-consumer',
         poolOrRealm: 'kiorly-consumer',
-        audiences: ['kiorex-api'],
+        audiences: ['kiorly-api'],
         adminApi: { mode: 'keycloak_client_credentials', clientId: 'idp-admin', clientSecretRef: 'env:KX_KEYCLOAK_ADMIN_CLIENT_SECRET' },
       },
       { allowInsecureLoopback: true },

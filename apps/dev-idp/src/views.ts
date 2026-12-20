@@ -111,11 +111,11 @@ export function errorText(lang: Lang, reason?: string, attemptsLeft?: number): s
 
 /** Product names shown in "Signing in to ..." (the client registry id is never shown). Unknown client: the Passport itself. */
 const PRODUCTS: Record<string, { en: string; ar: string; audience: 'patient' | 'staff' | 'ops' }> = {
-  'kiorex-web': { en: 'Kiorly', ar: 'كيورلي', audience: 'patient' },
-  'kiorex-mobile': { en: 'Kiorly', ar: 'كيورلي', audience: 'patient' },
-  'kiorex-widget': { en: 'Kiorly booking', ar: 'حجز كيورلي', audience: 'patient' },
-  'kiorex-ops': { en: 'Kiorly Ops', ar: 'عمليات كيورلي', audience: 'ops' },
-  'kiorex-passport-web': { en: 'Kiorly Passport', ar: 'كيورلي باسبورت', audience: 'patient' },
+  'kiorly-web': { en: 'Kiorly', ar: 'كيورلي', audience: 'patient' },
+  'kiorly-mobile': { en: 'Kiorly', ar: 'كيورلي', audience: 'patient' },
+  'kiorly-widget': { en: 'Kiorly booking', ar: 'حجز كيورلي', audience: 'patient' },
+  'kiorly-ops': { en: 'Kiorly Ops', ar: 'عمليات كيورلي', audience: 'ops' },
+  'kiorly-passport-web': { en: 'Kiorly Passport', ar: 'كيورلي باسبورت', audience: 'patient' },
   kiorly: { en: 'Kiorly', ar: 'كيورلي', audience: 'staff' },
   'kiorly-team': { en: 'Kiorly', ar: 'كيورلي', audience: 'staff' },
   'kiorly-home': { en: 'Kiorly', ar: 'كيورلي', audience: 'staff' },

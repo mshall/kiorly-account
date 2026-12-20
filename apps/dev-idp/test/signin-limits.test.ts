@@ -27,7 +27,7 @@ describe('sign-in limits: maker-checker through the API and the effect on sendin
   beforeAll(async () => { h = await startHarness(); });
   afterAll(async () => { await h.stop(); });
   beforeEach(async () => { h.clock.offset = 0; h.clock.totpOffset += 30; await fetch(`${h.issuer}/dev/reset-rate-limits`, { method: 'POST' }); });
-  const opsAdmin = async () => (await login(h, { clientId: 'kiorex-ops', phone: OPS_B, code: '000000' })).tokens.access_token;
+  const opsAdmin = async () => (await login(h, { clientId: 'kiorly-ops', phone: OPS_B, code: '000000' })).tokens.access_token;
   const superAdmin = async () => (await opsLogin(h)).tokens.access_token;
   const api = (token: string, method: string, path = '', body?: unknown) => call(h, token, method, `/api/ops/signin-limits${path}`, body);
   /** One code send through the sign-in page for a phone; returns the HTTP status of the phone step. */

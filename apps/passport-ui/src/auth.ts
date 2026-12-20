@@ -13,7 +13,7 @@ const K = { at: 'kx.pp.at', exp: 'kx.pp.exp', rt: 'kx.pp.rt', idt: 'kx.pp.idt', 
 const SCOPE = 'openid profile phone kx kx_org offline_access';
 
 /**
- * OIDC authorization-code + PKCE (S256) against the Passport IdP as the public client `kiorex-passport-web`.
+ * OIDC authorization-code + PKCE (S256) against the Passport IdP as the public client `kiorly-passport-web`.
  * Tokens live in sessionStorage (dev); production should move them behind a same-site BFF cookie (NEEDS_HUMAN: security review).
  */
 export class Auth implements AuthLike {

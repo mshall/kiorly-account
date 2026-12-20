@@ -79,7 +79,7 @@ const en = {
   'ev.step_up.success': 'Extra verification passed', 'ev.step_up.failed': 'Extra verification failed', 'ev.session.revoked': 'Session signed out', 'ev.federation.login': 'Signed in with a provider account',
   'ev.account.link.requested': 'Account link requested', 'ev.account.link.verified': 'Account link verified', 'ev.account.link.merged': 'Accounts merged', 'ev.account.link.reversed': 'Account merge reversed',
   'ev.guardian.act_as': 'Acted on behalf of a family member', 'ev.app.access.revoked': 'App access removed', 'ev.account.profile.updated': 'Profile updated', 'ev.via': 'via {client}',
-  'client.kiorex-web': 'Kiorly patient web', 'client.kiorex-ops': 'Kiorly ops console', 'client.kiorex-mobile': 'Kiorly mobile app', 'client.kiorly-clinic': 'Kiorly Clinic', 'client.kiorex-passport-web': 'Kiorly Passport',
+  'client.kiorly-web': 'Kiorly patient web', 'client.kiorly-ops': 'Kiorly ops console', 'client.kiorly-mobile': 'Kiorly mobile app', 'client.kiorly-clinic': 'Kiorly Clinic', 'client.kiorly-passport-web': 'Kiorly Passport',
 
   // family
   'fam.title': 'Family and guardians', 'fam.lead': 'Manage children and other dependants you are responsible for, and who else can act for them.',
@@ -437,7 +437,7 @@ const ar: Record<Key, string> = {
   'ev.step_up.success': 'نجح التحقق الإضافي', 'ev.step_up.failed': 'فشل التحقق الإضافي', 'ev.session.revoked': 'تسجيل خروج جلسة', 'ev.federation.login': 'تسجيل دخول بحساب مزوّد',
   'ev.account.link.requested': 'طلب ربط حساب', 'ev.account.link.verified': 'توثيق طلب ربط', 'ev.account.link.merged': 'دمج حسابات', 'ev.account.link.reversed': 'التراجع عن دمج حسابات',
   'ev.guardian.act_as': 'تصرّف نيابة عن أحد أفراد العائلة', 'ev.app.access.revoked': 'إزالة صلاحية تطبيق', 'ev.account.profile.updated': 'تحديث الملف الشخصي', 'ev.via': 'عبر {client}',
-  'client.kiorex-web': 'موقع سوق كيورلي للمرضى', 'client.kiorex-ops': 'لوحة عمليات سوق كيورلي', 'client.kiorex-mobile': 'تطبيق سوق كيورلي للجوال', 'client.kiorly-clinic': 'كيورلي كلينك', 'client.kiorex-passport-web': 'كيورلي باسبورت',
+  'client.kiorly-web': 'موقع سوق كيورلي للمرضى', 'client.kiorly-ops': 'لوحة عمليات سوق كيورلي', 'client.kiorly-mobile': 'تطبيق سوق كيورلي للجوال', 'client.kiorly-clinic': 'كيورلي كلينك', 'client.kiorly-passport-web': 'كيورلي باسبورت',
 
   'fam.title': 'العائلة والأوصياء', 'fam.lead': 'أدر الأطفال وغيرهم ممن أنت مسؤول عنهم، ومن يمكنه التصرف نيابة عنهم.',
   'fam.invites': 'دعوات للانضمام كوصي', 'fam.invitedFor': 'دُعيت للمشاركة في رعاية {name}.', 'fam.accepted': 'أصبحت وصيًا.', 'fam.declined': 'تم رفض الدعوة.',

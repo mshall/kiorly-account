@@ -28,8 +28,8 @@ function entry(
   return {
     issuer,
     provider,
-    audiences: opts?.audiences ?? ['kiorex-api'],
-    clientIds: opts?.clientIds ?? ['passport-web', 'kiorex-api'],
+    audiences: opts?.audiences ?? ['kiorly-api'],
+    clientIds: opts?.clientIds ?? ['passport-web', 'kiorly-api'],
     getKey: async () => publicKey,
     paused: opts?.paused,
   };
@@ -71,7 +71,7 @@ describe('FINAL-SEC-03 token validation', () => {
       .setProtectedHeader({ alg: 'RS256' })
       .setIssuer(COGNITO_ISS)
       .setSubject('u1')
-      .setAudience('kiorex-api')
+      .setAudience('kiorly-api')
       .setIssuedAt()
       .setExpirationTime('1h')
       .sign(privateKey);
@@ -86,7 +86,7 @@ describe('FINAL-SEC-03 token validation', () => {
       .setProtectedHeader({ alg: 'RS256' })
       .setIssuer(COGNITO_ISS)
       .setSubject('u1')
-      .setAudience('kiorex-api')
+      .setAudience('kiorly-api')
       .setIssuedAt()
       .setExpirationTime('1h')
       .sign(privateKey);
@@ -106,7 +106,7 @@ describe('FINAL-SEC-03 token validation', () => {
     bind(registry, COGNITO_ISS, 'u1', 'cognito');
     const v = new CoexistenceTokenVerifier({
       mode: 'COGNITO_ONLY',
-      issuers: [entry(COGNITO_ISS, 'cognito', publicKey, { audiences: ['kiorex-api'], clientIds: ['passport-web'] })],
+      issuers: [entry(COGNITO_ISS, 'cognito', publicKey, { audiences: ['kiorly-api'], clientIds: ['passport-web'] })],
       bindings: registry,
     });
     // Wrong client, correct aud
@@ -114,7 +114,7 @@ describe('FINAL-SEC-03 token validation', () => {
       .setProtectedHeader({ alg: 'RS256' })
       .setIssuer(COGNITO_ISS)
       .setSubject('u1')
-      .setAudience('kiorex-api')
+      .setAudience('kiorly-api')
       .setIssuedAt()
       .setExpirationTime('1h')
       .sign(privateKey);
@@ -140,7 +140,7 @@ describe('FINAL-SEC-03 token validation', () => {
       .setProtectedHeader({ alg: 'RS256' })
       .setIssuer(KEYCLOAK_ISS)
       .setSubject('u1')
-      .setAudience('kiorex-api')
+      .setAudience('kiorly-api')
       .setIssuedAt()
       .setExpirationTime('1h')
       .sign(privateKey);
@@ -161,14 +161,14 @@ describe('FINAL-SEC-03 token validation', () => {
       .setProtectedHeader({ alg: 'RS256' })
       .setIssuer(KEYCLOAK_ISS)
       .setSubject('u1')
-      .setAudience('kiorex-api')
+      .setAudience('kiorly-api')
       .setIssuedAt()
       .setExpirationTime('1h')
       .sign(privateKey);
     await expect(
       new CoexistenceTokenVerifier({
         mode: 'COEXISTENCE',
-        issuers: [entry(KEYCLOAK_ISS, 'keycloak', publicKey, { audiences: ['kiorex-api'], clientIds: ['passport-web'] })],
+        issuers: [entry(KEYCLOAK_ISS, 'keycloak', publicKey, { audiences: ['kiorly-api'], clientIds: ['passport-web'] })],
         bindings: registry,
       }).verify(token, { tokenUse: 'access' }),
     ).rejects.toMatchObject({ code: 'CLIENT_REJECTED' });
@@ -183,7 +183,7 @@ describe('FINAL-SEC-03 token validation', () => {
       .setProtectedHeader({ alg: 'RS256' })
       .setIssuer(COGNITO_ISS)
       .setSubject('u1')
-      .setAudience('kiorex-api')
+      .setAudience('kiorly-api')
       .setIssuedAt(now - 7200)
       .setExpirationTime(now + 3600)
       .sign(privateKey);
@@ -207,7 +207,7 @@ describe('FINAL-SEC-03 token validation', () => {
       .setProtectedHeader({ alg: 'RS256' })
       .setIssuer(COGNITO_ISS)
       .setSubject('u1')
-      .setAudience('kiorex-api')
+      .setAudience('kiorly-api')
       .setIssuedAt()
       .setExpirationTime('1h')
       .sign(privateKey);
@@ -228,7 +228,7 @@ describe('FINAL-SEC-03 token validation', () => {
       .setProtectedHeader({ alg: 'RS256' })
       .setIssuer(COGNITO_ISS)
       .setSubject('u1')
-      .setAudience('kiorex-api')
+      .setAudience('kiorly-api')
       .setIssuedAt()
       .setExpirationTime('1h')
       .sign(privateKey);
@@ -250,7 +250,7 @@ describe('FINAL-SEC-03 token validation', () => {
       .setProtectedHeader({ alg: 'RS256' })
       .setIssuer(COGNITO_ISS)
       .setSubject('u1')
-      .setAudience('kiorex-api')
+      .setAudience('kiorly-api')
       .setIssuedAt()
       .setExpirationTime('1h')
       .sign(privateKey);
@@ -276,7 +276,7 @@ describe('FINAL-SEC-03 token validation', () => {
       .setProtectedHeader({ alg: 'RS256' })
       .setIssuer(COGNITO_ISS)
       .setSubject('u1')
-      .setAudience('kiorex-api')
+      .setAudience('kiorly-api')
       .setIssuedAt()
       .setExpirationTime('1h')
       .sign(privateKey);
@@ -307,7 +307,7 @@ describe('FINAL-SEC-03 token validation', () => {
       .setProtectedHeader({ alg: 'RS256' })
       .setIssuer(COGNITO_ISS)
       .setSubject('u1')
-      .setAudience('kiorex-api')
+      .setAudience('kiorly-api')
       .setIssuedAt()
       .setExpirationTime('1h')
       .sign(privateKey);
@@ -332,7 +332,7 @@ describe('FINAL-SEC-03 token validation', () => {
       .setProtectedHeader({ alg: 'RS256' })
       .setIssuer(COGNITO_ISS)
       .setSubject('u1')
-      .setAudience('kiorex-api')
+      .setAudience('kiorly-api')
       .setIssuedAt()
       .setExpirationTime('1h')
       .sign(privateKey);

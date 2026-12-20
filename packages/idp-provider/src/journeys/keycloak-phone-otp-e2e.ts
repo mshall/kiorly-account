@@ -119,7 +119,7 @@ async function mintKeycloakAccessToken(args: {
     .setProtectedHeader({ alg: 'RS256', kid: 'k04-isolated-phone-otp' })
     .setIssuer(args.issuer)
     .setSubject(args.subject)
-    .setAudience(args.audience ?? 'kiorex-api')
+    .setAudience(args.audience ?? 'kiorly-api')
     .setIssuedAt()
     .setExpirationTime('15m')
     .sign(args.privateKey);

@@ -84,8 +84,8 @@ function entryFromProvider(
   return {
     issuer: provider.issuer,
     provider: provider.kind,
-    audiences: effectiveAud.length ? effectiveAud : ['kiorex-api'],
-    clientIds: effectiveClients.length ? effectiveClients : effectiveAud.length ? effectiveAud : ['kiorex-api'],
+    audiences: effectiveAud.length ? effectiveAud : ['kiorly-api'],
+    clientIds: effectiveClients.length ? effectiveClients : effectiveAud.length ? effectiveAud : ['kiorly-api'],
     getKey: getKeyForIssuer?.(provider.issuer, provider) ?? defaultGetKey(provider),
     paused,
     poolOrRealm: provider.poolOrRealm,
