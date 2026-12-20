@@ -11,7 +11,7 @@
   },
   "dependencies": {
     "@kiorly/backchannel": "*",
-    "@kiorly/engines": "file:../../vendor/kiorly-engines-0.26.0.tgz",
+    "@kiorly/engines": "file:../../vendor/kiorly-engines-1.0.0.tgz",
     "@kiorly/idp-provider": "*",
     "@kiorly/locale": "*",
     "@kiorly/otp-sender": "*",
