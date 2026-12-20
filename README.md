@@ -35,11 +35,11 @@ Kiorly Passport (user-facing name; host `account.kiorex.com`; technical name `ki
 |---|---|
 | **Issuer (dev)** | `http://localhost:4400`; discovery `/.well-known/openid-configuration`; JWKS `/jwks` |
 | **Flow** | Authorization code + PKCE (S256 mandatory), exact redirect URIs |
-| **Tokens** | Access JWT RS256, `aud=kiorex-api`, 15 min or less; refresh 30 days, rotating with reuse detection |
+| **Tokens** | Access JWT RS256, `aud=kiorly-api`, 15 min or less; refresh 30 days, rotating with reuse detection |
 | **Claims** | `sub phone_number phone_number_verified name locale kx_roles` (+ `sid`, `acr`, `amr`); never clinical data or addresses |
 | **Login** | Phone OTP (WhatsApp, SMS fallback; mocked), passkeys, TOTP for privileged roles |
 | **OTP limits** | 5 sends per phone per hour, 20 per IP per hour, 5 attempts then 15 min lockout |
-| **Clients** | `kiorex-web`, `kiorex-ops`, `kiorex-mobile`, `kiorly` (staff app; legacy `kiorly-team` kept), `kiorly-home` (Kiorly Home web sign-in, ADR-038) (public); `kiorly-clinic` (confidential); `kiorex-passport-web` (UI) |
+| **Clients** | `kiorly-web`, `kiorly-ops`, `kiorly-mobile`, `kiorly` (staff app; legacy `kiorly-team` kept), `kiorly-home` (Kiorly Home web sign-in, ADR-038) (public); `kiorly-clinic` (confidential); `kiorly-passport-web` (UI) |
 | **Messaging** | Mocked: codes and invitations land in the dev inbox (`GET /dev/inbox`) |
 | **Standing rule** | No tax-authority anything; no clinical data in identity (ADR-013) |
 

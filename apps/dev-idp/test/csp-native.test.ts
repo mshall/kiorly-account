@@ -9,8 +9,8 @@ function cspOf(): string {
 }
 
 describe('form-action CSP covers the native client schemes', () => {
-  it('lets the post-form redirect reach kiorex://, kiorly:// and legacy kiorlyteam:// (iOS auth session), never wildcards', () => {
-    setNativeFormActionSchemes(['kiorex://auth/callback', 'http://localhost:8081/auth/callback', 'kiorlyteam://auth/callback', 'exp+kiorly://auth/callback', 'kiorly://auth/callback', 'exp+kiorly://auth/callback', 'kiorex://auth/logout']);
+  it('lets the post-form redirect reach kiorly://, kiorly:// and legacy kiorlyteam:// (iOS auth session), never wildcards', () => {
+    setNativeFormActionSchemes(['kiorly://auth/callback', 'http://localhost:8081/auth/callback', 'kiorlyteam://auth/callback', 'exp+kiorly://auth/callback', 'kiorly://auth/callback', 'exp+kiorly://auth/callback', 'kiorly://auth/logout']);
     const fa = /form-action ([^;]+)/.exec(cspOf())![1]!.split(' ');
     expect(fa).toEqual(expect.arrayContaining(["'self'", 'http:', 'https:', 'kiorex:', 'kiorlyteam:', 'exp+kiorly:', 'kiorly:', 'exp+kiorly:']));
     expect(fa.filter((x) => x === 'kiorex:')).toHaveLength(1);

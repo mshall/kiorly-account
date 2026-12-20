@@ -31,7 +31,7 @@ function entry(
   issuer: string,
   provider: 'cognito' | 'keycloak',
   publicKey: CryptoKeyPairKeys['publicKey'],
-  audiences = ['kiorex-api'],
+  audiences = ['kiorly-api'],
   paused = false,
 ): TrustedIssuerEntry {
   return { issuer, provider, audiences, getKey: async () => publicKey, paused };
@@ -66,7 +66,7 @@ describe('CoexistenceTokenVerifier security matrix (FINAL-GAP-02)', () => {
     const { publicKey, privateKey } = await pair();
     const registry = new CanonicalIdentityRegistry();
     bind(registry, COGNITO_ISS, 'u1', 'cognito');
-    const token = await mint(privateKey, { client_id: 'kiorex-api', token_use: 'access' }, { iss: STAGING_COGNITO_ISS, sub: 'u1', aud: 'kiorex-api' });
+    const token = await mint(privateKey, { client_id: 'kiorly-api', token_use: 'access' }, { iss: STAGING_COGNITO_ISS, sub: 'u1', aud: 'kiorly-api' });
     await expect(verifier('COEXISTENCE', [entry(COGNITO_ISS, 'cognito', publicKey)], registry).verify(token)).rejects.toMatchObject({
       code: 'ISSUER_REJECTED',
     });
@@ -87,7 +87,7 @@ describe('CoexistenceTokenVerifier security matrix (FINAL-GAP-02)', () => {
     const { publicKey, privateKey } = await pair();
     const registry = new CanonicalIdentityRegistry();
     bind(registry, KEYCLOAK_ISS, 'u1', 'keycloak');
-    const token = await mint(privateKey, {}, { iss: OTHER_REALM_ISS, sub: 'u1', aud: 'kiorex-api' });
+    const token = await mint(privateKey, {}, { iss: OTHER_REALM_ISS, sub: 'u1', aud: 'kiorly-api' });
     await expect(
       verifier('COEXISTENCE', [entry(KEYCLOAK_ISS, 'keycloak', publicKey), entry(COGNITO_ISS, 'cognito', publicKey)], registry).verify(token),
     ).rejects.toMatchObject({ code: 'ISSUER_REJECTED' });
@@ -99,7 +99,7 @@ describe('CoexistenceTokenVerifier security matrix (FINAL-GAP-02)', () => {
     const registry = new CanonicalIdentityRegistry();
     bind(registry, STAGING_COGNITO_ISS, 'u1', 'cognito');
     // Token minted for staging issuer; production-only allow-list must refuse.
-    const token = await mint(b.privateKey, { client_id: 'kiorex-api', token_use: 'access' }, { iss: STAGING_COGNITO_ISS, sub: 'u1', aud: 'kiorex-api' });
+    const token = await mint(b.privateKey, { client_id: 'kiorly-api', token_use: 'access' }, { iss: STAGING_COGNITO_ISS, sub: 'u1', aud: 'kiorly-api' });
     await expect(verifier('COGNITO_ONLY', [entry(COGNITO_ISS, 'cognito', a.publicKey)], registry).verify(token)).rejects.toMatchObject({
       code: 'ISSUER_REJECTED',
     });
@@ -111,8 +111,8 @@ describe('CoexistenceTokenVerifier security matrix (FINAL-GAP-02)', () => {
     bind(registry, COGNITO_ISS, 'u1', 'cognito');
     const token = await mint(
       privateKey,
-      { client_id: 'kiorex-api', token_use: 'access' },
-      { iss: COGNITO_ISS, sub: 'u1', aud: 'kiorex-api', exp: Math.floor(Date.now() / 1000) - 120 },
+      { client_id: 'kiorly-api', token_use: 'access' },
+      { iss: COGNITO_ISS, sub: 'u1', aud: 'kiorly-api', exp: Math.floor(Date.now() / 1000) - 120 },
     );
     await expect(verifier('COGNITO_ONLY', [entry(COGNITO_ISS, 'cognito', publicKey)], registry).verify(token)).rejects.toMatchObject({
       code: 'TOKEN_EXPIRED',
@@ -123,7 +123,7 @@ describe('CoexistenceTokenVerifier security matrix (FINAL-GAP-02)', () => {
     const { publicKey, privateKey } = await pair();
     const registry = new CanonicalIdentityRegistry();
     bind(registry, KEYCLOAK_ISS, 'u1', 'keycloak');
-    const token = await mint(privateKey, {}, { iss: KEYCLOAK_ISS, sub: 'u1', aud: 'kiorex-api' });
+    const token = await mint(privateKey, {}, { iss: KEYCLOAK_ISS, sub: 'u1', aud: 'kiorly-api' });
     await expect(
       verifier('COGNITO_ONLY', [entry(KEYCLOAK_ISS, 'keycloak', publicKey), entry(COGNITO_ISS, 'cognito', publicKey)], registry).verify(token),
     ).rejects.toMatchObject({ code: 'ISSUER_NOT_ROUTABLE_IN_MODE' });
@@ -133,7 +133,7 @@ describe('CoexistenceTokenVerifier security matrix (FINAL-GAP-02)', () => {
     const { publicKey, privateKey } = await pair();
     const registry = new CanonicalIdentityRegistry();
     bind(registry, COGNITO_ISS, 'u1', 'cognito');
-    const token = await mint(privateKey, { client_id: 'kiorex-api', token_use: 'access' }, { iss: COGNITO_ISS, sub: 'u1', aud: 'kiorex-api' });
+    const token = await mint(privateKey, { client_id: 'kiorly-api', token_use: 'access' }, { iss: COGNITO_ISS, sub: 'u1', aud: 'kiorly-api' });
     await expect(
       verifier('KEYCLOAK_ONLY', [entry(KEYCLOAK_ISS, 'keycloak', publicKey), entry(COGNITO_ISS, 'cognito', publicKey)], registry).verify(token),
     ).rejects.toMatchObject({ code: 'ISSUER_NOT_ROUTABLE_IN_MODE' });
@@ -144,7 +144,7 @@ describe('CoexistenceTokenVerifier security matrix (FINAL-GAP-02)', () => {
     const attacker = await pair();
     const registry = new CanonicalIdentityRegistry();
     bind(registry, COGNITO_ISS, 'u1', 'cognito');
-    const token = await mint(attacker.privateKey, { client_id: 'kiorex-api', token_use: 'access' }, { iss: COGNITO_ISS, sub: 'u1', aud: 'kiorex-api' });
+    const token = await mint(attacker.privateKey, { client_id: 'kiorly-api', token_use: 'access' }, { iss: COGNITO_ISS, sub: 'u1', aud: 'kiorly-api' });
     await expect(verifier('COGNITO_ONLY', [entry(COGNITO_ISS, 'cognito', trusted.publicKey)], registry).verify(token)).rejects.toMatchObject({
       code: 'SIGNATURE_INVALID',
     });
@@ -157,7 +157,7 @@ describe('CoexistenceTokenVerifier security matrix (FINAL-GAP-02)', () => {
     // Compact JWS with alg=none (header.payload.)
     const header = Buffer.from(JSON.stringify({ alg: 'none', typ: 'JWT' })).toString('base64url');
     const payload = Buffer.from(
-      JSON.stringify({ iss: COGNITO_ISS, sub: 'u1', aud: 'kiorex-api', exp: Math.floor(Date.now() / 1000) + 3600 }),
+      JSON.stringify({ iss: COGNITO_ISS, sub: 'u1', aud: 'kiorly-api', exp: Math.floor(Date.now() / 1000) + 3600 }),
     ).toString('base64url');
     const noneToken = `${header}.${payload}.`;
     await expect(verifier('COGNITO_ONLY', [entry(COGNITO_ISS, 'cognito', publicKey)], registry).verify(noneToken)).rejects.toMatchObject({
@@ -171,8 +171,8 @@ describe('CoexistenceTokenVerifier security matrix (FINAL-GAP-02)', () => {
     const registry = new CanonicalIdentityRegistry();
     const cId = bind(registry, COGNITO_ISS, 'cog-1', 'cognito');
     const kId = bind(registry, KEYCLOAK_ISS, 'kc-1', 'keycloak');
-    const cognitoTok = await mint(cog.privateKey, { client_id: 'kiorex-api', token_use: 'access' }, { iss: COGNITO_ISS, sub: 'cog-1', aud: 'kiorex-api' });
-    const kcTok = await mint(kc.privateKey, {}, { iss: KEYCLOAK_ISS, sub: 'kc-1', aud: 'kiorex-api' });
+    const cognitoTok = await mint(cog.privateKey, { client_id: 'kiorly-api', token_use: 'access' }, { iss: COGNITO_ISS, sub: 'cog-1', aud: 'kiorly-api' });
+    const kcTok = await mint(kc.privateKey, {}, { iss: KEYCLOAK_ISS, sub: 'kc-1', aud: 'kiorly-api' });
     const issuers = [entry(COGNITO_ISS, 'cognito', cog.publicKey), entry(KEYCLOAK_ISS, 'keycloak', kc.publicKey)];
     const onlyCog = await verifier('COGNITO_ONLY', issuers, registry).verify(cognitoTok, { tokenUse: 'access' });
     expect(onlyCog.canonicalSub).toBe(cId.sub);
@@ -188,8 +188,8 @@ describe('CoexistenceTokenVerifier security matrix (FINAL-GAP-02)', () => {
     const cfg = defaultMultiProviderConfig();
     const token = await mint(
       cog.privateKey,
-      { client_id: 'kiorex-api', token_use: 'access' },
-      { iss: 'http://localhost:4400', sub: 'local-1', aud: 'kiorex-api' },
+      { client_id: 'kiorly-api', token_use: 'access' },
+      { iss: 'http://localhost:4400', sub: 'local-1', aud: 'kiorly-api' },
     );
     const out = await verifyCoexistenceToken(
       token,
@@ -206,7 +206,7 @@ describe('CoexistenceTokenVerifier security matrix (FINAL-GAP-02)', () => {
     expect(out.provider).toBe('cognito');
     // Keycloak issuer is registered but disabled in default config — not trusted via factory.
     const kc = await pair();
-    const kcTok = await mint(kc.privateKey, {}, { iss: 'http://127.0.0.1:8088/realms/kiorly-consumer', sub: 'x', aud: 'kiorex-api' });
+    const kcTok = await mint(kc.privateKey, {}, { iss: 'http://127.0.0.1:8088/realms/kiorly-consumer', sub: 'x', aud: 'kiorly-api' });
     await expect(
       verifyCoexistenceToken(kcTok, {
         mode: 'COEXISTENCE',
@@ -225,7 +225,7 @@ describe('CoexistenceTokenVerifier security matrix (FINAL-GAP-02)', () => {
     bind(registry, COGNITO_ISS, 'u1', 'cognito');
     bind(registry, KEYCLOAK_ISS, 'u1', 'keycloak');
     // Bad Cognito signature under COEXISTENCE — must throw, not accept a Keycloak token instead.
-    const bad = await mint(kc.privateKey, { client_id: 'kiorex-api', token_use: 'access' }, { iss: COGNITO_ISS, sub: 'u1', aud: 'kiorex-api' });
+    const bad = await mint(kc.privateKey, { client_id: 'kiorly-api', token_use: 'access' }, { iss: COGNITO_ISS, sub: 'u1', aud: 'kiorly-api' });
     await expect(
       verifier('COEXISTENCE', [entry(COGNITO_ISS, 'cognito', cog.publicKey), entry(KEYCLOAK_ISS, 'keycloak', kc.publicKey)], registry).verify(bad),
     ).rejects.toMatchObject({ code: 'SIGNATURE_INVALID' });

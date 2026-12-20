@@ -1215,7 +1215,7 @@ export async function runRecoveryReadinessProbes(input: RecoveryProbeRunInput): 
           config: {
             kind: 'cognito' as const,
             issuer: input.signingKey.issuer,
-            audiences: ['kiorex-api'],
+            audiences: ['kiorly-api'],
             adminApi: { mode: 'none' as const },
           },
           provider: 'cognito',

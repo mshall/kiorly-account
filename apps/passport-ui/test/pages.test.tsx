@@ -17,12 +17,12 @@ const dep = (over: Partial<Dependant> = {}): Dependant => ({ link_id: 'L1', depe
 
 describe('Security page', () => {
   const sessions = [
-    { session_id: 's1', current: true, device: 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) Chrome/130.0 Safari/537.36', ip: '127.0.0.1', created_at: iso(-1), last_seen_at: iso(0), clients: ['kiorex-passport-web'] },
-    { session_id: 's2', current: false, device: null, ip: null, created_at: iso(-2), last_seen_at: null, clients: ['kiorex-web', 'kiorex-mobile'] },
+    { session_id: 's1', current: true, device: 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) Chrome/130.0 Safari/537.36', ip: '127.0.0.1', created_at: iso(-1), last_seen_at: iso(0), clients: ['kiorly-passport-web'] },
+    { session_id: 's2', current: false, device: null, ip: null, created_at: iso(-2), last_seen_at: null, clients: ['kiorly-web', 'kiorly-mobile'] },
   ];
   const api = () => fakeApi({
     passkeys: async () => [{ credential_id: 'abcdef123456', device_type: 'multiDevice', backed_up: true, created_at: iso(-3) }],
-    sessions: async () => sessions, securityEvents: async () => [{ id: 1, at: iso(-1), type: 'login.success', data: { client: 'kiorex-web' } }, { id: 2, at: iso(-1), type: 'passkey.registered', data: {} }],
+    sessions: async () => sessions, securityEvents: async () => [{ id: 1, at: iso(-1), type: 'login.success', data: { client: 'kiorly-web' } }, { id: 2, at: iso(-1), type: 'passkey.registered', data: {} }],
     passkeyRemove: async () => undefined, revokeSession: async () => undefined, revokeOtherSessions: async () => undefined,
   });
 
@@ -288,15 +288,15 @@ describe('Ops link review page', () => {
 describe('Apps and step-up pages', () => {
   it('lists connected apps with plain-language scopes; the current app cannot be removed', async () => {
     const a = fakeApi({ connectedApps: async () => [
-      { client_id: 'kiorex-passport-web', name: 'Kiorly Passport (self-service web)', scopes: ['openid', 'phone'], first_granted_at: iso(-1), last_granted_at: iso(-1) },
-      { client_id: 'kiorex-web', name: 'Kiorly patient web', scopes: ['openid', 'profile', 'kx_org'], first_granted_at: iso(-5), last_granted_at: iso(-2) }], revokeApp: async () => undefined });
+      { client_id: 'kiorly-passport-web', name: 'Kiorly Passport (self-service web)', scopes: ['openid', 'phone'], first_granted_at: iso(-1), last_granted_at: iso(-1) },
+      { client_id: 'kiorly-web', name: 'Kiorly patient web', scopes: ['openid', 'profile', 'kx_org'], first_granted_at: iso(-5), last_granted_at: iso(-2) }], revokeApp: async () => undefined });
     renderApp(<AppsPage />, { api: a });
     const web = await screen.findByRole('listitem', { name: 'Kiorly patient web' });
     expect(within(web).getByText('Your organisation memberships')).toBeInTheDocument();
     expect(within(screen.getByRole('listitem', { name: /Passport/ })).queryByRole('button')).toBeNull();
     await userEvent.click(within(web).getByRole('button', { name: /Remove access/ }));
     await userEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Remove access' }));
-    await waitFor(() => expect(a.revokeApp).toHaveBeenCalledWith('kiorex-web'));
+    await waitFor(() => expect(a.revokeApp).toHaveBeenCalledWith('kiorly-web'));
   });
 
   it('step-up page: wrong code shows the error, no second factor shows guidance', async () => {

@@ -156,9 +156,9 @@ describe('Control Center migration apply with trusted approval (dev IdP HTTP)', 
     const glass = seedOps(h);
     await setRoles(REQUESTER_SUB, ['platform_owner']);
     await setRoles(APPROVER_SUB, ['platform_owner']);
-    requester = (await login(h, { phone: glass.phone, clientId: 'kiorex-ops', code: '000000', totpSecret: glass.totpSecret })).tokens.access_token;
+    requester = (await login(h, { phone: glass.phone, clientId: 'kiorly-ops', code: '000000', totpSecret: glass.totpSecret })).tokens.access_token;
     const second = h.idp.seedUsers.find((u) => u.sub === APPROVER_SUB)!;
-    approver = (await login(h, { phone: second.phone, clientId: 'kiorex-ops', code: '000000', totpSecret: second.totpSecret })).tokens.access_token;
+    approver = (await login(h, { phone: second.phone, clientId: 'kiorly-ops', code: '000000', totpSecret: second.totpSecret })).tokens.access_token;
   });
   beforeEach(async () => {
     h.clock.offset = 0;

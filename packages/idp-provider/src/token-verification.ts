@@ -429,7 +429,7 @@ export class CoexistenceTokenVerifier {
           // were intentionally aligned with client ids at bootstrap. Fail closed if audiences are set
           // and none can bind — callers should set aud for API resource servers.
           // Bootstrap compatibility: when audiences and clientIds overlap on the same identifier
-          // (historical kiorex-api), allow client-only Cognito access tokens.
+          // (historical kiorly-api), allow client-only Cognito access tokens.
           const overlap = clients.some((c) => audienceAllow.includes(c));
           if (!overlap) {
             throw new CoexistenceTokenError('AUDIENCE_REJECTED', 'Token audience is not accepted');

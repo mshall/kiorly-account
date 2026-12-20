@@ -9,7 +9,7 @@ import { createHash } from 'node:crypto';
 import { send } from './http.js';
 
 /** OIDC client id of the Passport self-service SPA (config/idp.json). */
-export const PASSPORT_CLIENT_ID = 'kiorex-passport-web';
+export const PASSPORT_CLIENT_ID = 'kiorly-passport-web';
 
 const UI_ROOT = path.join(REPO_ROOT, 'apps/passport-ui');
 const SRC = path.join(UI_ROOT, 'src');

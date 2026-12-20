@@ -61,7 +61,7 @@ describe('i18n (AR + EN parity)', () => {
     expect(en['draft.badge']).toMatch(/draft/i);
   });
   it('knows the friendly names of the registered clients', () => {
-    expect(clientName('en', 'kiorex-web')).toBe('Kiorly patient web');
+    expect(clientName('en', 'kiorly-web')).toBe('Kiorly patient web');
     expect(clientName('ar', 'unknown-client')).toBe('unknown-client');
   });
 });

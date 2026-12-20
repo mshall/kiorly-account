@@ -102,7 +102,7 @@ describe('Control Center seats + MFA enforcement (dev IdP)', () => {
   afterAll(async () => { await h.stop(); });
 
   const refresh = (rt: string) => fetch(`${h.issuer}/token`, { method: 'POST', headers: { 'content-type': 'application/x-www-form-urlencoded' },
-    body: new URLSearchParams({ grant_type: 'refresh_token', client_id: 'kiorex-web', refresh_token: rt }) });
+    body: new URLSearchParams({ grant_type: 'refresh_token', client_id: 'kiorly-web', refresh_token: rt }) });
 
   it('a basic session that gains an MFA-required role mid-session does not get it on refresh', async () => {
     const phone = randomPhone();

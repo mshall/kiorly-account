@@ -194,7 +194,7 @@ export class KeycloakPhoneOtpCompletion {
     return {
       ok: true,
       clientId,
-      audience: opts?.audience ?? 'kiorex-api',
+      audience: opts?.audience ?? 'kiorly-api',
       scopes: opts?.scopes ?? ['openid', 'profile', 'phone'],
       authorized: true,
     };

@@ -8,7 +8,7 @@ const json = (status: number, body: unknown) => ({ ok: status < 400, status, tex
 function setup(fetchImpl: typeof fetch) {
   const { m, s } = memStore();
   const assigned: string[] = [];
-  const auth = new Auth({ issuer: 'http://idp', clientId: 'kiorex-passport-web' }, s, fetchImpl, { assign: (u) => assigned.push(u), origin: 'http://idp' });
+  const auth = new Auth({ issuer: 'http://idp', clientId: 'kiorly-passport-web' }, s, fetchImpl, { assign: (u) => assigned.push(u), origin: 'http://idp' });
   return { m, auth, assigned };
 }
 
@@ -18,7 +18,7 @@ describe('Auth (OIDC code + PKCE)', () => {
     await auth.startLogin('/account/security', 'ar');
     const u = new URL(assigned[0]);
     expect(u.origin + u.pathname).toBe('http://idp/auth');
-    expect(u.searchParams.get('client_id')).toBe('kiorex-passport-web');
+    expect(u.searchParams.get('client_id')).toBe('kiorly-passport-web');
     expect(u.searchParams.get('code_challenge_method')).toBe('S256');
     expect(u.searchParams.get('redirect_uri')).toBe('http://idp/account/callback');
     expect(u.searchParams.get('ui_locales')).toBe('ar');
@@ -66,7 +66,7 @@ describe('Auth (OIDC code + PKCE)', () => {
     m.set('kx.pp.at', 'x'); m.set('kx.pp.exp', String(Date.now() + 60_000));
     auth.signOut();
     expect(auth.token()).toBeNull();
-    expect(assigned.at(-1)).toContain('http://idp/session/end?client_id=kiorex-passport-web&post_logout_redirect_uri=http%3A%2F%2Fidp%2Faccount');
+    expect(assigned.at(-1)).toContain('http://idp/session/end?client_id=kiorly-passport-web&post_logout_redirect_uri=http%3A%2F%2Fidp%2Faccount');
   });
 });
 
@@ -107,8 +107,8 @@ describe('createApi', () => {
   it('encodes ids in paths and calls the documented endpoints', async () => {
     const f = vi.fn(async (_u: string, _i: RequestInit) => json(200, {}));
     const api = createApi('http://idp', fakeAuth('T'), f as never);
-    await api.passkeyRemove('a/b+c'); await api.revokeApp('kiorex-web'); await api.declineGuardianLink('L1'); await api.opsLinkAction('X', 'approve', { resolution: { name: 'primary' } });
+    await api.passkeyRemove('a/b+c'); await api.revokeApp('kiorly-web'); await api.declineGuardianLink('L1'); await api.opsLinkAction('X', 'approve', { resolution: { name: 'primary' } });
     const urls = f.mock.calls.map((c) => `${c[1].method} ${c[0]}`);
-    expect(urls).toEqual(['DELETE http://idp/api/passkeys/a%2Fb%2Bc', 'DELETE http://idp/api/connected-apps/kiorex-web', 'POST http://idp/api/guardian-links/L1/decline', 'POST http://idp/api/ops/links/X/approve']);
+    expect(urls).toEqual(['DELETE http://idp/api/passkeys/a%2Fb%2Bc', 'DELETE http://idp/api/connected-apps/kiorly-web', 'POST http://idp/api/guardian-links/L1/decline', 'POST http://idp/api/ops/links/X/approve']);
   });
 });

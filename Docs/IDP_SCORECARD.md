@@ -7,7 +7,7 @@
 
 ## 1. What we need from the IdP (from KX-04, ADR-012/013, INTEGRATION.md)
 
-- OIDC code + PKCE, RS256 JWT access tokens (aud `kiorex-api`, 15 min), refresh 30 d with rotation and reuse detection (KA-01, KA-04).
+- OIDC code + PKCE, RS256 JWT access tokens (aud `kiorly-api`, 15 min), refresh 30 d with rotation and reuse detection (KA-01, KA-04).
 - Passwordless phone OTP over WhatsApp first, SMS fallback, Arabic templates, 5 sends/phone/h, 20/IP/h, 5 attempts/challenge (KA-02).
 - Optional passkeys; TOTP for privileged roles (KA-03).
 - Session list, remote revoke, **back-channel logout to every client** with `session.revoked` / `subject.deleted` (KA-05, KA-07).
@@ -45,7 +45,7 @@ Auth0 tie in the ops-heavy view; Auth0 is eliminated by cost (per-MAU cliff, ent
      Kiorly API) calls `AdminUserGlobalSignOut` / `RevokeToken` and fans out logout tokens built with `@kiorly/backchannel`, signed by a KMS key
      (RS256 asymmetric; no key material in code). Session list is likewise a thin service over our own session table. *Highest-risk item for the spike.*
   2. Access-token `aud`: standard Cognito access tokens carry `client_id`, not `aud`; the pre-token-generation v2 trigger can set it (*verify*) -
-     otherwise products validate `client_id`/scope and the resource-server scope. The dev IdP emits `aud=kiorex-api`; contract tests must pin the same.
+     otherwise products validate `client_id`/scope and the resource-server scope. The dev IdP emits `aud=kiorly-api`; contract tests must pin the same.
   3. Refresh-token rotation + reuse detection: confirm availability in the chosen tier (*verify*); if absent, compensate with short-lived refresh and revoke-on-anomaly.
   4. OTP rate limits (5/phone/h, 20/IP/h) are enforced outside Cognito (WAF rate rules + a DynamoDB counter in the create-challenge Lambda).
   5. Not an OpenID-certified OP at the time of writing (*verify*); acceptable because products consume standard JWT/JWKS and the contract is tested against the dev IdP.
@@ -71,7 +71,7 @@ Auth0 tie in the ops-heavy view; Auth0 is eliminated by cost (per-MAU cliff, ent
    us, and Phase 1 needs only the features it does well (phone OTP via Lambda, JWT, claims).
 2. Run the **two-week month-1 spike** KX-04 §6 prescribes between **Cognito and Keycloak (ECS)** with these pass/fail checks, all automated against
    the dev IdP's contract tests (`apps/dev-idp/test/*`) so the comparison is fair:
-   - `aud=kiorex-api`, claims allowlist, 15 min access / 30 d refresh with rotation + reuse detection;
+   - `aud=kiorly-api`, claims allowlist, 15 min access / 30 d refresh with rotation + reuse detection;
    - OTP over WhatsApp then SMS with Arabic template, rate limits from `config/idp.json`;
    - session list + remote revoke propagating a back-channel `session.revoked` to a test client within 5 s;
    - `subject.deleted` fan-out on account deletion; full user export;

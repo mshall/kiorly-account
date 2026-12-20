@@ -17,32 +17,32 @@ beforeAll(async () => {
 });
 
 const build = (o: Partial<Parameters<typeof buildLogoutToken>[0]> = {}) =>
-  buildLogoutToken({ issuer, audience: 'kiorex-web', sub: 'S1', sid: 'sid1', event: 'session.revoked', key: priv, kid: 'k1', ...o });
+  buildLogoutToken({ issuer, audience: 'kiorly-web', sub: 'S1', sid: 'sid1', event: 'session.revoked', key: priv, kid: 'k1', ...o });
 
 describe('backchannel logout tokens', () => {
   it('round-trips session.revoked', async () => {
-    const v = await verifyLogoutToken(await build(), { issuer, audience: 'kiorex-web', getKey });
+    const v = await verifyLogoutToken(await build(), { issuer, audience: 'kiorly-web', getKey });
     expect(v).toMatchObject({ sub: 'S1', sid: 'sid1', event: 'session.revoked' });
     expect(v.payload.events).toHaveProperty([BACKCHANNEL_LOGOUT_EVENT]);
   });
   it('round-trips subject.deleted without sid', async () => {
-    const v = await verifyLogoutToken(await build({ sid: undefined, event: 'subject.deleted' }), { issuer, audience: 'kiorex-web', getKey });
+    const v = await verifyLogoutToken(await build({ sid: undefined, event: 'subject.deleted' }), { issuer, audience: 'kiorly-web', getKey });
     expect(v.event).toBe('subject.deleted');
     expect(v.sid).toBeUndefined();
   });
   it('rejects wrong audience, issuer, signature, expiry', async () => {
     const t = await build();
     await expect(verifyLogoutToken(t, { issuer, audience: 'other', getKey })).rejects.toThrow();
-    await expect(verifyLogoutToken(t, { issuer: 'http://evil', audience: 'kiorex-web', getKey })).rejects.toThrow();
-    await expect(verifyLogoutToken(await build({ key: other }), { issuer, audience: 'kiorex-web', getKey })).rejects.toThrow();
+    await expect(verifyLogoutToken(t, { issuer: 'http://evil', audience: 'kiorly-web', getKey })).rejects.toThrow();
+    await expect(verifyLogoutToken(await build({ key: other }), { issuer, audience: 'kiorly-web', getKey })).rejects.toThrow();
     const old = await build({ now: 1000 });
-    await expect(verifyLogoutToken(old, { issuer, audience: 'kiorex-web', getKey })).rejects.toThrow();
+    await expect(verifyLogoutToken(old, { issuer, audience: 'kiorly-web', getKey })).rejects.toThrow();
   });
   it('rejects tokens with nonce, missing event or wrong typ', async () => {
     const mk = (payload: Record<string, unknown>, typ = 'logout+jwt') =>
-      new SignJWT(payload).setProtectedHeader({ alg: 'RS256', typ, kid: 'k1' }).setIssuer(issuer).setAudience('kiorex-web')
+      new SignJWT(payload).setProtectedHeader({ alg: 'RS256', typ, kid: 'k1' }).setIssuer(issuer).setAudience('kiorly-web')
         .setIssuedAt().setExpirationTime('2m').setJti('j').sign(priv);
-    const o = { issuer, audience: 'kiorex-web', getKey };
+    const o = { issuer, audience: 'kiorly-web', getKey };
     await expect(verifyLogoutToken(await mk({ sub: 'a', nonce: 'n', events: { [BACKCHANNEL_LOGOUT_EVENT]: {} } }), o)).rejects.toThrow(/nonce/);
     await expect(verifyLogoutToken(await mk({ sub: 'a', events: {} }), o)).rejects.toThrow(/event/);
     await expect(verifyLogoutToken(await mk({ events: { [BACKCHANNEL_LOGOUT_EVENT]: {} } }), o)).rejects.toThrow(/sub or sid/);
@@ -54,12 +54,12 @@ describe('backchannel logout tokens', () => {
   it('detects replay with JtiCache', async () => {
     const cache = new JtiCache();
     const t = await build();
-    const o = { issuer, audience: 'kiorex-web', getKey, replayCache: cache };
+    const o = { issuer, audience: 'kiorly-web', getKey, replayCache: cache };
     await verifyLogoutToken(t, o);
     await expect(verifyLogoutToken(t, o)).rejects.toThrow(/replayed/);
   });
   it('handleBackchannelLogout maps to HTTP status', async () => {
-    const o = { issuer, audience: 'kiorex-web', getKey };
+    const o = { issuer, audience: 'kiorly-web', getKey };
     expect((await handleBackchannelLogout(await build(), o)).status).toBe(200);
     expect((await handleBackchannelLogout('garbage', o)).status).toBe(400);
     expect((await handleBackchannelLogout(undefined, o)).status).toBe(400);

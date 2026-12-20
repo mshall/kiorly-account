@@ -15,7 +15,7 @@ async function registerVirtualPasskey(hh: Harness, token: string) {
   return { credentialId: auth.id };
 }
 
-async function user(name = 'Test User', clientId = 'kiorex-web') {
+async function user(name = 'Test User', clientId = 'kiorly-web') {
   const phone = randomPhone();
   const r = await login(h, { phone, name, clientId, scope: 'openid profile phone kx kx_org offline_access' });
   return { phone, token: r.tokens.access_token, sub: decodeJwt(r.tokens.access_token).sub as string };
@@ -138,19 +138,19 @@ describe('Passport self-service API gaps (profile, policy, events, apps, invitat
 
   it('connected apps: lists granted clients and revokes one (not the current app)', async () => {
     const phone = randomPhone();
-    const web = await login(h, { phone, name: 'Apps', clientId: 'kiorex-web' });
-    const pass = await login(h, { phone, clientId: 'kiorex-passport-web', redirectUri: `${h.issuer}/account/callback`, scope: 'openid profile phone kx kx_org offline_access' });
+    const web = await login(h, { phone, name: 'Apps', clientId: 'kiorly-web' });
+    const pass = await login(h, { phone, clientId: 'kiorly-passport-web', redirectUri: `${h.issuer}/account/callback`, scope: 'openid profile phone kx kx_org offline_access' });
     const t = pass.tokens.access_token;
     const apps = await call(h, t, 'GET', '/api/connected-apps');
     expect(apps.status).toBe(200);
     const ids = apps.json.apps.map((a: { client_id: string }) => a.client_id).sort();
-    expect(ids).toEqual(['kiorex-passport-web', 'kiorex-web']);
-    expect(apps.json.apps.find((a: { client_id: string }) => a.client_id === 'kiorex-web')).toMatchObject({ name: 'Kiorly patient web' });
-    expect((await call(h, t, 'DELETE', '/api/connected-apps/kiorex-passport-web')).json.error).toBe('cannot_revoke_current_app');
-    expect((await call(h, t, 'DELETE', '/api/connected-apps/kiorex-ops')).status).toBe(404);
-    const rv = await call(h, t, 'DELETE', '/api/connected-apps/kiorex-web');
+    expect(ids).toEqual(['kiorly-passport-web', 'kiorly-web']);
+    expect(apps.json.apps.find((a: { client_id: string }) => a.client_id === 'kiorly-web')).toMatchObject({ name: 'Kiorly patient web' });
+    expect((await call(h, t, 'DELETE', '/api/connected-apps/kiorly-passport-web')).json.error).toBe('cannot_revoke_current_app');
+    expect((await call(h, t, 'DELETE', '/api/connected-apps/kiorly-ops')).status).toBe(404);
+    const rv = await call(h, t, 'DELETE', '/api/connected-apps/kiorly-web');
     expect(rv.status).toBe(200);
-    expect((await call(h, t, 'GET', '/api/connected-apps')).json.apps.map((a: { client_id: string }) => a.client_id)).toEqual(['kiorex-passport-web']);
+    expect((await call(h, t, 'GET', '/api/connected-apps')).json.apps.map((a: { client_id: string }) => a.client_id)).toEqual(['kiorly-passport-web']);
     // the revoked app's own token no longer works (its session authorization is gone); the Passport token still does
     expect((await call(h, web.tokens.access_token, 'GET', '/api/sessions')).status).toBe(401);
     expect((await call(h, t, 'GET', '/api/sessions')).status).toBe(200);
@@ -162,7 +162,7 @@ describe('Passport self-service API gaps (profile, policy, events, apps, invitat
     const html = await shell.text();
     expect(html).toContain('<div id="root">');
     expect(html).toContain('/account/assets/app.js');
-    expect(html).toMatch(/"clientId":"kiorex-passport-web"/);
+    expect(html).toMatch(/"clientId":"kiorly-passport-web"/);
     const js = await fetch(`${h.issuer}/account/assets/app.js`);
     expect(js.status).toBe(200);
     expect(js.headers.get('content-type')).toContain('javascript');

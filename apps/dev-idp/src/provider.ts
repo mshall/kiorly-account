@@ -9,7 +9,7 @@ import { logoutPage, loggedOutPage, type Lang } from './views.js';
 import { mfaGatedRoles } from './mfa-policy.js';
 import { applyWorkforceAssignmentClaims, WorkforceAssignments } from './workforce-assignments.js';
 
-/** Resource indicators must be absolute URIs (RFC 8707); the access-token `aud` claim is the friendly name `kiorex-api`. */
+/** Resource indicators must be absolute URIs (RFC 8707); the access-token `aud` claim is the friendly name `kiorly-api`. */
 export const RESOURCE_INDICATOR = 'urn:kiorex:api';
 
 /**
@@ -80,7 +80,7 @@ export function createProvider(deps: ProviderDeps): Provider {
   const claims: Record<string, string[]> = {};
   for (const s of cfg.scopes) claims[s.name] = s.claims;
   const aud = cfg.defaultAudience;
-  /** Service resource servers (an `indicator` and a `clients` allow-list in idp.json), e.g. kiorly-radiology for kiorex-platform-service. */
+  /** Service resource servers (an `indicator` and a `clients` allow-list in idp.json), e.g. kiorly-radiology for kiorly-platform-service. */
   const serviceResources = (cfg.resourceServers as Array<{ identifier: string; indicator?: string; scopes?: string[]; clients?: string[] }>).filter((r) => r.indicator && r.clients?.length).map((r) => ({ identifier: r.identifier, indicator: r.indicator!, scopes: r.scopes ?? [], clients: r.clients! }));
   const serviceClientIds = new Set(cfg.clients.filter(serviceOnly).map((c) => c.clientId));
   const serviceResourceFor = (clientId?: string) => serviceResources.find((r) => clientId && r.clients.includes(clientId))?.indicator;

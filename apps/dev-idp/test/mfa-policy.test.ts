@@ -59,7 +59,7 @@ describe('MFA policy: optional by default, mandatory when ops turn it on (maker-
   afterAll(async () => { await h.stop(); });
   beforeEach(async () => { h.clock.offset = 0; h.clock.totpOffset += 30; await fetch(`${h.issuer}/dev/reset-rate-limits`, { method: 'POST' }); });
 
-  const opsAdmin = async () => (await login(h, { clientId: 'kiorex-ops', phone: OPS_B, code: '000000' })).tokens.access_token;
+  const opsAdmin = async () => (await login(h, { clientId: 'kiorly-ops', phone: OPS_B, code: '000000' })).tokens.access_token;
   const superAdmin = async () => (await opsLogin(h)).tokens.access_token;
   const policyApi = (token: string, method: string, path = '', body?: unknown) => call(h, token, method, `/api/ops/mfa-policy${path}`, body);
 

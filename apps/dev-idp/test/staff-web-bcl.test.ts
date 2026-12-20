@@ -22,7 +22,7 @@ describe('revoking a Passport session reaches the Pharmacy and Lab web clients',
 
   it('session.revoked is delivered per client with the sid of that client\'s id_token and aud = the client', async () => {
     const phone = randomPhone();
-    const account = await login(h, { clientId: 'kiorex-web', phone }); // the Passport account page session
+    const account = await login(h, { clientId: 'kiorly-web', phone }); // the Passport account page session
     const pharmacy = await login(h, { clientId: 'kiorly-pharmacy-web', phone, scope: 'openid profile phone' });
     const lab = await login(h, { clientId: 'kiorly-lab-web', phone, scope: 'openid profile phone' });
     const sessions = (await (await api(h, account.tokens.access_token, '/api/sessions')).json()).sessions as Array<{ session_id: string; clients: string[] }>;
