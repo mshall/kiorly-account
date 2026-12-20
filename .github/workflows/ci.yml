@@ -5,8 +5,31 @@ on:
   pull_request:
 permissions:
   contents: read
+
+# Superseded PR runs are cancelled; in-flight main runs are never cancelled (deploys can hang off them).
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
+  changes:
+    name: changes
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      code: ${{ steps.c.outputs.code }}
+    steps:
+      - uses: actions/checkout@v7
+        with: { fetch-depth: 1 }
+      - id: c
+        uses: mshall/kiorly-workspace/.github/actions/changes@88d1e5c71857eff6a2c2fd537da72728a1a9774f
+        with:
+          docs-regex: '(^|/)[^/]+\.md$'
+
   test:
+    needs: changes
+    if: github.event_name != 'pull_request' || needs.changes.outputs.code == 'true'
+    timeout-minutes: 30
     runs-on: ubuntu-latest
     services:
       postgres:
@@ -36,6 +59,9 @@ jobs:
   # schema.org vocabulary (no review, rating, price or contact markup), and Lighthouse budgets (SEO, accessibility via axe-core, best practices, performance,
   # LCP, CLS, TBT as the lab proxy for INP). A test build must stay noindex: robots Disallow: / and no sitemap. Validators: scripts/seo (copies of the workspace scripts/seo).
   seo:
+    needs: changes
+    if: github.event_name != 'pull_request' || needs.changes.outputs.code == 'true'
+    timeout-minutes: 30
     runs-on: ubuntu-latest
     env:
       KIORLY_SITE_ORIGIN: https://kiorly.example
@@ -73,6 +99,9 @@ jobs:
 
   # Production-bundle hygiene for Kiorly Home: no "Test users" panel, demo logins or dev OTP in any build, and no localhost URL in a production build.
   bundles:
+    needs: changes
+    if: github.event_name != 'pull_request' || needs.changes.outputs.code == 'true'
+    timeout-minutes: 30
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -85,6 +114,9 @@ jobs:
 
   # Security and edge-case suites of the IdP on their own: rate limits, replay, step-up, session revocation, back-channel logout, CSP, guards (they also run inside `test`).
   security-edge:
+    needs: changes
+    if: github.event_name != 'pull_request' || needs.changes.outputs.code == 'true'
+    timeout-minutes: 30
     runs-on: ubuntu-latest
     services:
       postgres:
@@ -109,6 +141,9 @@ jobs:
 
   # Browser suites on throwaway IdP instances (own ports and schemas, system Chrome): Passport sign-in security UI and Kiorly Home (layout, RTL, axe).
   browser:
+    needs: changes
+    if: github.event_name != 'pull_request' || needs.changes.outputs.code == 'true'
+    timeout-minutes: 30
     runs-on: ubuntu-latest
     services:
       postgres:
@@ -136,3 +171,16 @@ jobs:
       - uses: actions/upload-artifact@v5
         if: failure()
         with: { name: playwright-results, path: "apps/*/e2e/.results", retention-days: 7 }
+
+  # Always runs; one stable required check. Passes when every job passed, or when a PR is docs-only (heavy jobs skip; main always runs everything).
+  ci-required:
+    name: ci-required
+    if: always()
+    needs: [changes, test, seo, bundles, security-edge, browser]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: mshall/kiorly-workspace/.github/actions/aggregate@88d1e5c71857eff6a2c2fd537da72728a1a9774f
+        with:
+          needs: ${{ toJSON(needs) }}
+          docs-only: ${{ github.event_name == 'pull_request' && needs.changes.outputs.code != 'true' }}
