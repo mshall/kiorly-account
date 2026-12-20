@@ -11,12 +11,12 @@ import type { Account, Api, Meta } from '../src/api';
 
 afterEach(() => { cleanup(); document.documentElement.removeAttribute('dir'); window.history.replaceState({}, '', '/'); try { localStorage.clear(); } catch { /* ignore */ } });
 
-export const ACCOUNT: Account = { sub: 'S1', name: 'Mona', phone: '+201000000001', phone_verified: true, locale: 'en', roles: ['patient'], kind: 'person', mfa_required: false, totp_enrolled: false, acr: 'urn:kiorex:acr:basic', amr: ['otp'], auth_time: 1 };
+export const ACCOUNT: Account = { sub: 'S1', name: 'Mona', phone: '+201000000001', phone_verified: true, locale: 'en', roles: ['patient'], kind: 'person', mfa_required: false, totp_enrolled: false, acr: 'urn:kiorly:acr:basic', amr: ['otp'], auth_time: 1 };
 export const META: Meta = {
   passkeys_enabled: true,
   guardian: { age_of_majority: { EG: 18, default: 18 }, default_market: 'EG', evidence_types: ['self_declared', 'birth_certificate_ref', 'court_order_ref', 'provider_attested'], relationships: ['parent', 'legal_guardian', 'grandparent', 'other_relative'], act_scopes: ['dependant:profile', 'dependant:booking', 'dependant:consent'], max_dependants: 20, act_as_ttl_seconds: 600 },
   orgs: { role_hints: ['owner', 'admin', 'finance', 'doctor', 'physiotherapist', 'nurse', 'dispatcher', 'assistant', 'front_desk', 'receptionist', 'pharmacist', 'lab_technician', 'staff'], editions: ['CLINIC', 'NURSE'], default_edition: 'CLINIC', invitation_ttl_days: 7 },
-  step_up: { freshness_seconds: 300, sensitive_actions: ['money'], acr_mfa: 'urn:kiorex:acr:mfa' },
+  step_up: { freshness_seconds: 300, sensitive_actions: ['money'], acr_mfa: 'urn:kiorly:acr:mfa' },
   mfa_required_roles: ['ops_admin', 'super_admin'],
 };
 
@@ -36,7 +36,7 @@ export function renderApp(ui: ReactElement, o: { api?: Api; lang?: Lang; path?: 
   const lang = o.lang ?? 'en';
   try { localStorage.setItem('kx-lang', lang); } catch { /* ignore */ } // an explicit language choice wins over the account locale
   window.history.replaceState({}, '', o.path ?? '/account');
-  const auth = new Auth({ issuer: 'http://idp', clientId: 'kiorex-passport-web', kiorlyWebUrl: 'http://localhost:5180' }, undefined, vi.fn() as never, { assign: vi.fn(), origin: 'http://idp' });
+  const auth = new Auth({ issuer: 'http://idp', clientId: 'kiorly-passport-web', kiorlyWebUrl: 'http://localhost:5180' }, undefined, vi.fn() as never, { assign: vi.fn(), origin: 'http://idp' });
   const api = o.api ?? fakeApi();
   const view = render(
     <I18nProvider initial={lang}>

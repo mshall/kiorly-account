@@ -5,8 +5,8 @@ import { fileURLToPath } from 'node:url';
 import { startHarness, login, call, randomPhone, events, opsLogin, lastInboxCode, type Harness } from './helpers.js';
 import { decodeJwt } from 'jose';
 
-/** Identity events must match the additive schemas in kiorex-contracts (>= 1.2.0). Skipped when the sibling repo is absent (CI). */
-const dir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../../../kiorex-contracts/events');
+/** Identity events must match the additive schemas in kiorly-contracts (>= 1.2.0). Skipped when the sibling repo is absent (CI). */
+const dir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../../../kiorly-contracts/events');
 const has = existsSync(path.join(dir, 'guardian.link.changed.schema.json'));
 let h: Harness;
 beforeAll(async () => { h = await startHarness(); });
@@ -26,7 +26,7 @@ function check(type: string, data: Record<string, unknown>) {
   }
 }
 
-describe.skipIf(!has)('identity events conform to kiorex-contracts', () => {
+describe.skipIf(!has)('identity events conform to kiorly-contracts', () => {
   it('guardian.link.changed, membership.changed and account.merged payloads match their schemas', async () => {
     const a = await login(h, { phone: randomPhone(), name: 'A' });
     const t = a.tokens.access_token;

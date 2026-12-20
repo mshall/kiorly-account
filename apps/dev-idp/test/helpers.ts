@@ -47,7 +47,7 @@ export async function startHarness(opts: { passkeys?: boolean; providerSso?: boo
 
   const cfg = structuredClone(loadIdpConfig());
   // the Passport SPA keeps its default (self-hosted, ignoring) back-channel endpoint so tests exercise the real sid-carrying setup
-  for (const c of cfg.clients) if (c.clientId !== 'kiorex-passport-web') c.environments.local.backchannelLogoutUri = `http://127.0.0.1:${rport}/${c.clientId}`;
+  for (const c of cfg.clients) if (c.clientId !== 'kiorly-passport-web') c.environments.local.backchannelLogoutUri = `http://127.0.0.1:${rport}/${c.clientId}`;
   const runtime = {
     ...runtimeFromEnv(cfg, { PORT: String(port), ISSUER: issuer, KX_DB_SCHEMA: schema, KX_TRUST_PROXY: 'true', NODE_ENV: 'test', KX_FAKE_UPSTREAM_PORT: '0', ...(process.env.TEST_DATABASE_URL ? { DATABASE_URL: process.env.TEST_DATABASE_URL } : {}) }), // a private test database when given (never required)
     passkeysEnabled: opts.passkeys ?? true,
@@ -137,18 +137,18 @@ export interface LoginOpts {
 export interface Tokens { access_token: string; id_token: string; refresh_token?: string; token_type: string; expires_in: number; scope?: string }
 
 const REDIRECTS: Record<string, string> = {
-  'kiorex-web': 'http://localhost:5180/auth/callback',
-  'kiorex-ops': 'http://localhost:5181/auth/callback',
-  'kiorex-mobile': 'kiorex://auth/callback',
+  'kiorly-web': 'http://localhost:5180/auth/callback',
+  'kiorly-ops': 'http://localhost:5181/auth/callback',
+  'kiorly-mobile': 'kiorex://auth/callback',
   kiorly: 'kiorly://auth/callback',
   'kiorly-team': 'kiorlyteam://auth/callback',
-  'kiorly-clinic': 'http://localhost:5174/auth/kiorex/callback',
+  'kiorly-clinic': 'http://localhost:5174/auth/kiorly/callback',
   'kiorly-pharmacy-web': 'http://localhost:5192/auth/callback',
   'kiorly-lab-web': 'http://localhost:5193/auth/callback',
 };
 
 export async function startAuth(h: Harness, o: LoginOpts) {
-  const clientId = o.clientId ?? 'kiorex-web';
+  const clientId = o.clientId ?? 'kiorly-web';
   const redirectUri = o.redirectUri ?? REDIRECTS[clientId];
   const b = o.browser ?? new Browser();
   const { verifier, challenge } = pkce();
@@ -242,5 +242,5 @@ export const lastInboxCode = async (h: Harness, phone: string) => (await inbox(h
 /** Ops super admin: full login incl. TOTP, returns tokens with acr=mfa. */
 export const opsLogin = (h: Harness, o: Partial<LoginOpts> = {}) => {
   const ops = seedOps(h);
-  return login(h, { clientId: 'kiorex-ops', phone: ops.phone, code: '000000', ...o });
+  return login(h, { clientId: 'kiorly-ops', phone: ops.phone, code: '000000', ...o });
 };

@@ -3,6 +3,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { PATIENT_NATIVE_REGISTRY_ID } from '../scripts/lib/contract-wire.js';
 import { loadIdpConfig } from '../apps/dev-idp/src/config.js';
 import { buildClients } from '../apps/dev-idp/src/provider.js';
 import { buildClientOverrides, secretEnvName, type RedirectRow } from '../scripts/lib/client-overrides.js';
@@ -12,14 +13,14 @@ const fixtureRows = JSON.parse(readFileSync(path.join(here, 'fixtures/redirect-r
 const REGISTRY = process.env.KX_REGISTRY_FILE || path.resolve(here, '../../_docs/registry/service-url-registry.yaml');
 const hasRegistry = existsSync(REGISTRY) && existsSync(path.join(path.dirname(REGISTRY), 'validate-registry.mjs'));
 const SECRET = 'a-generated-secret-of-32-characters';
-const natives = [{ id: 'kiorly', schemes: ['kiorly'], redirect_paths: ['kiorly://auth/callback'] }, { id: 'kiorex', schemes: ['kiorex'], redirect_paths: ['kiorex://auth/callback'] }];
+const natives = [{ id: 'kiorly', schemes: ['kiorly'], redirect_paths: ['kiorly://auth/callback'] }, { id: PATIENT_NATIVE_REGISTRY_ID, schemes: ['kiorex'], redirect_paths: ['kiorex://auth/callback'] }];
 
 describe('buildClientOverrides (pure)', () => {
   const o = buildClientOverrides(fixtureRows, { env: 'test', issuerEnv: 'test', nativeClients: natives });
   it('maps registry clients to Passport clients; Nurse shares the Clinic client; the Passport SPA client is skipped', () => {
-    expect(Object.keys(o).sort()).toEqual(['kiorex-mobile', 'kiorex-web', 'kiorly', 'kiorly-clinic', 'kiorly-home']);
+    expect(Object.keys(o).sort()).toEqual(['kiorly', 'kiorly-clinic', 'kiorly-home', 'kiorly-mobile', 'kiorly-web']);
     expect(o['kiorly-clinic']!.redirectUris).toEqual([
-      'https://clinic.test.example.org/auth/kiorex/callback', 'https://legacy-cdn.example.net/auth/kiorex/callback', 'https://nurse.test.example.org/auth/kiorex/callback',
+      'https://clinic.test.example.org/auth/kiorly/callback', 'https://legacy-cdn.example.net/auth/kiorly/callback', 'https://nurse.test.example.org/auth/kiorly/callback',
     ]);
   });
   it('lets a product sign out back to Kiorly Home and keeps the Home sign-in page for Home itself', () => {
@@ -27,11 +28,11 @@ describe('buildClientOverrides (pure)', () => {
     expect(o['kiorly-home']!.postLogoutRedirectUris).toEqual(['https://home.test.example.org/signin']);
   });
   it('uses the registry gateway back-channel URI by default and the client origin without the product prefix in same-origin mode', () => {
-    expect(o['kiorly-clinic']!.backchannelLogoutUri).toBe('https://gw.test.example.org/clinics/api/v1/auth/kiorex/backchannel-logout');
+    expect(o['kiorly-clinic']!.backchannelLogoutUri).toBe('https://gw.test.example.org/clinics/api/v1/auth/kiorly/backchannel-logout');
     expect(o['kiorly-home']!.backchannelLogoutUri).toBeUndefined();
     const s = buildClientOverrides(fixtureRows, { env: 'test', issuerEnv: 'test', backchannel: 'same-origin' });
-    expect(s['kiorly-clinic']!.backchannelLogoutUri).toBe('https://clinic.test.example.org/api/v1/auth/kiorex/backchannel-logout');
-    expect(s['kiorex-web']!.backchannelLogoutUri).toBe('https://site.test.example.org/api/v1/auth/backchannel-logout');
+    expect(s['kiorly-clinic']!.backchannelLogoutUri).toBe('https://clinic.test.example.org/api/v1/auth/kiorly/backchannel-logout');
+    expect(s['kiorly-web']!.backchannelLogoutUri).toBe('https://site.test.example.org/api/v1/auth/backchannel-logout');
   });
   it('--origin-map adds another origin next to the registry one (and same-origin back-channel follows it)', () => {
     const m = buildClientOverrides(fixtureRows, { env: 'test', issuerEnv: 'test', originMap: { 'https://home.test.example.org': 'https://d111.cdn.example.net' }, backchannel: 'same-origin' });
@@ -51,7 +52,7 @@ describe('buildClientOverrides (pure)', () => {
   it('the output is accepted by the IdP start-up parser and reaches the registered clients', () => {
     const cfg = loadIdpConfig(undefined, { KX_CLIENT_OVERRIDES_JSON: JSON.stringify(buildClientOverrides(fixtureRows, { env: 'test', issuerEnv: 'test', nativeClients: natives, secrets: { 'kiorly-clinic': SECRET } })) });
     const c = buildClients(cfg).find((x) => x.client_id === 'kiorly-clinic')!;
-    expect(c.redirect_uris).toContain('https://clinic.test.example.org/auth/kiorex/callback');
+    expect(c.redirect_uris).toContain('https://clinic.test.example.org/auth/kiorly/callback');
     expect(c.redirect_uris?.some((u) => u.includes('localhost'))).toBe(false);
     expect(c.client_secret).toBe(SECRET);
   });
@@ -94,7 +95,7 @@ describe.skipIf(!hasRegistry)('against the real registry (workspace checkout)', 
       expect(r.status, r.stderr).toBe(0);
       const out = JSON.parse(r.stdout) as Record<string, { redirectUris: string[]; postLogoutRedirectUris: string[]; backchannelLogoutUri?: string }>;
       // the booking widget host exists only in test, pilot and prod (registry envs)
-      for (const id of [...(['test', 'pilot', 'prod'].includes(env) ? ['kiorex-widget'] : []), 'kiorex-web', 'kiorex-ops', 'kiorly-home', 'kiorly-clinic', 'kiorly-pharmacy-web', 'kiorly-lab-web', 'kiorly', 'kiorex-mobile']) expect(out[id], id).toBeTruthy();
+      for (const id of [...(['test', 'pilot', 'prod'].includes(env) ? ['kiorly-widget'] : []), 'kiorly-web', 'kiorly-ops', 'kiorly-home', 'kiorly-clinic', 'kiorly-pharmacy-web', 'kiorly-lab-web', 'kiorly', 'kiorly-mobile']) expect(out[id], id).toBeTruthy();
       const { m, reg } = await load();
       const hosts = new Set<string>([...m.expand(reg).map((h: { host: string }) => h.host), ...(reg.legacy_hosts ?? []).map((l: { host: string }) => l.host)]);
       for (const e of Object.values(out)) for (const u of [...e.redirectUris, ...e.postLogoutRedirectUris, ...(e.backchannelLogoutUri ? [e.backchannelLogoutUri] : [])]) {
@@ -108,17 +109,17 @@ describe.skipIf(!hasRegistry)('against the real registry (workspace checkout)', 
     const out = JSON.parse(run(['--env', 'test']).stdout);
     const { reg } = await load();
     const legacy = reg.legacy_hosts.find((l: { env: string; service: string }) => l.env === 'test' && l.service === 'kiorly.clinics').host;
-    expect(out['kiorly-clinic'].redirectUris).toContain(`https://${legacy}/auth/kiorex/callback`);
+    expect(out['kiorly-clinic'].redirectUris).toContain(`https://${legacy}/auth/kiorly/callback`);
     expect(out['kiorly-home'].redirectUris.every((u: string) => /^https:\/\/app\.test\./.test(u))).toBe(true);
     expect(out.kiorly.redirectUris).toContain('kiorly-test://auth/callback');
   });
-  it('the Kiorly admin host registers on the SAME kiorex-ops client as the Kiorly admin host (one Ops console, two host families)', async () => {
+  it('the Kiorly admin host registers on the kiorly-ops client (one Ops console)', async () => {
     const { m, reg } = await load();
     const out = JSON.parse(run(['--env', 'test']).stdout);
-    const kiorex = m.hostOf(reg, 'kiorex.admin', 'test'); const kiorly = m.hostOf(reg, 'kiorly.admin', 'test');
-    expect(out['kiorex-ops'].redirectUris).toEqual([`https://${kiorex}/auth/callback`, `https://${kiorly}/auth/callback`]);
-    expect(out['kiorex-ops'].postLogoutRedirectUris).toEqual([`https://${kiorex}/`, `https://${kiorly}/`]);
-    expect(Object.keys(out)).not.toContain('kiorex-ops-kiorly'); // no second Passport client
+    const kiorly = m.hostOf(reg, 'kiorly.admin', 'test');
+    expect(out['kiorly-ops'].redirectUris).toEqual([`https://${kiorly}/auth/callback`]);
+    expect(out['kiorly-ops'].postLogoutRedirectUris).toEqual([`https://${kiorly}/`]);
+    expect(Object.keys(out)).not.toContain('kiorly-ops-kiorly'); // no second Passport client
   });
   it('pilot is served by the production IdP: both pilot and prod URIs, the prod back-channel, and no -pilot native scheme', async () => {
     const out = JSON.parse(run(['--env', 'pilot']).stdout);
@@ -135,7 +136,7 @@ describe.skipIf(!hasRegistry)('against the real registry (workspace checkout)', 
     expect(r.status, r.stderr).toBe(0);
     const out = JSON.parse(r.stdout);
     expect(out['kiorly-home'].redirectUris).toContain('https://d1111111111.cloudfront.net/signin/callback');
-    expect(out['kiorly-clinic'].backchannelLogoutUri).toMatch(/\/api\/v1\/auth\/kiorex\/backchannel-logout$/);
+    expect(out['kiorly-clinic'].backchannelLogoutUri).toMatch(/\/api\/v1\/auth\/kiorly\/backchannel-logout$/);
     expect(out['kiorly-clinic'].backchannelLogoutUri).not.toContain('/clinics/');
   });
 });

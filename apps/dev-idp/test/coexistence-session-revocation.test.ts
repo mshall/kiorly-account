@@ -30,7 +30,7 @@ describe('coexistence session revocation (FINAL-R9-01)', () => {
       {
         issuer: SYN_COGNITO,
         provider: 'cognito',
-        audiences: ['kiorex-api'],
+        audiences: ['kiorly-api'],
         jwks: { keys: [publicJwk] },
       },
     ]);
@@ -71,7 +71,7 @@ describe('coexistence session revocation (FINAL-R9-01)', () => {
     kx_role_assignments?: Array<{ role: string; assignmentVersion: number; status?: string }>;
   } = {}) {
     const claims: Record<string, unknown> = {
-      client_id: 'kiorex-api',
+      client_id: 'kiorly-api',
       token_use: opts.token_use ?? 'access',
     };
     if (opts.jti) claims.jti = opts.jti;
@@ -83,7 +83,7 @@ describe('coexistence session revocation (FINAL-R9-01)', () => {
       .setProtectedHeader({ alg: 'RS256', kid: 'r901' })
       .setIssuer(SYN_COGNITO)
       .setSubject(opts.sub ?? 'synth-r901-user')
-      .setAudience('kiorex-api');
+      .setAudience('kiorly-api');
     if (opts.iat != null) jwt = jwt.setIssuedAt(opts.iat);
     else jwt = jwt.setIssuedAt();
     return jwt.setExpirationTime(opts.exp ?? '1h').sign(privateKey);

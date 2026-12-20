@@ -27,19 +27,19 @@ describe('coexistence token auth on live Passport API (FINAL-GAP-02)', () => {
       {
         issuer: SYN_COGNITO,
         provider: 'cognito',
-        audiences: ['kiorex-api'],
+        audiences: ['kiorly-api'],
         jwks: { keys: [publicJwk] },
       },
       {
         issuer: SYN_KEYCLOAK,
         provider: 'keycloak',
-        audiences: ['kiorex-api'],
+        audiences: ['kiorly-api'],
         jwks: { keys: [publicJwk] },
       },
       {
         issuer: SYN_STAGING,
         provider: 'cognito',
-        audiences: ['kiorex-api'],
+        audiences: ['kiorly-api'],
         jwks: { keys: [publicJwk] },
       },
     ]);
@@ -104,7 +104,7 @@ describe('coexistence token auth on live Passport API (FINAL-GAP-02)', () => {
 
   it('accepts trusted Cognito synthetic token under COGNITO_ONLY via verifyCoexistenceToken', async () => {
     await setMode('COGNITO_ONLY');
-    const token = await mint({ iss: SYN_COGNITO, aud: 'kiorex-api', client_id: 'kiorex-api', token_use: 'access' });
+    const token = await mint({ iss: SYN_COGNITO, aud: 'kiorly-api', client_id: 'kiorly-api', token_use: 'access' });
     const r = await call(h, token, 'GET', '/api/sessions');
     expect(r.status).toBe(200);
     expect((r.json as { sessions: unknown[] }).sessions).toBeDefined();
@@ -112,7 +112,7 @@ describe('coexistence token auth on live Passport API (FINAL-GAP-02)', () => {
 
   it('rejects wrong issuer', async () => {
     await setMode('COGNITO_ONLY');
-    const token = await mint({ iss: 'https://evil.example/issuer', aud: 'kiorex-api', client_id: 'kiorex-api', token_use: 'access' });
+    const token = await mint({ iss: 'https://evil.example/issuer', aud: 'kiorly-api', client_id: 'kiorly-api', token_use: 'access' });
     expect((await call(h, token, 'GET', '/api/sessions')).status).toBe(401);
   });
 
@@ -124,7 +124,7 @@ describe('coexistence token auth on live Passport API (FINAL-GAP-02)', () => {
 
   it('rejects wrong Keycloak realm', async () => {
     await setMode('COEXISTENCE');
-    const token = await mint({ iss: SYN_OTHER_REALM, aud: 'kiorex-api' });
+    const token = await mint({ iss: SYN_OTHER_REALM, aud: 'kiorly-api' });
     expect((await call(h, token, 'GET', '/api/sessions')).status).toBe(401);
   });
 
@@ -134,8 +134,8 @@ describe('coexistence token auth on live Passport API (FINAL-GAP-02)', () => {
     // extraIssuers are allowed; still require mode routing. Use a non-listed issuer instead.
     const token = await mint({
       iss: 'https://cognito-idp.eu-central-1.amazonaws.com/eu-central-1_OTHER_ENV',
-      aud: 'kiorex-api',
-      client_id: 'kiorex-api',
+      aud: 'kiorly-api',
+      client_id: 'kiorly-api',
       token_use: 'access',
     });
     expect((await call(h, token, 'GET', '/api/sessions')).status).toBe(401);
@@ -145,8 +145,8 @@ describe('coexistence token auth on live Passport API (FINAL-GAP-02)', () => {
     await setMode('COGNITO_ONLY');
     const token = await mint({
       iss: SYN_COGNITO,
-      aud: 'kiorex-api',
-      client_id: 'kiorex-api',
+      aud: 'kiorly-api',
+      client_id: 'kiorly-api',
       token_use: 'access',
       exp: Math.floor(Date.now() / 1000) - 120,
     });
@@ -155,24 +155,24 @@ describe('coexistence token auth on live Passport API (FINAL-GAP-02)', () => {
 
   it('rejects Keycloak under COGNITO_ONLY (unauthorized provider / cutover OFF)', async () => {
     await setMode('COGNITO_ONLY');
-    const token = await mint({ iss: SYN_KEYCLOAK, aud: 'kiorex-api' });
+    const token = await mint({ iss: SYN_KEYCLOAK, aud: 'kiorly-api' });
     expect((await call(h, token, 'GET', '/api/sessions')).status).toBe(401);
   });
 
   it('accepts Keycloak only under COEXISTENCE (still not live cutover)', async () => {
     await setMode('COEXISTENCE');
-    const token = await mint({ iss: SYN_KEYCLOAK, aud: 'kiorex-api' });
+    const token = await mint({ iss: SYN_KEYCLOAK, aud: 'kiorly-api' });
     expect((await call(h, token, 'GET', '/api/sessions')).status).toBe(200);
   });
 
   it('rejects bad signature without falling back to another provider', async () => {
     await setMode('COEXISTENCE');
     const { privateKey: other } = await generateKeyPair('RS256');
-    const token = await new SignJWT({ client_id: 'kiorex-api', token_use: 'access' })
+    const token = await new SignJWT({ client_id: 'kiorly-api', token_use: 'access' })
       .setProtectedHeader({ alg: 'RS256', kid: 'gap02' })
       .setIssuer(SYN_COGNITO)
       .setSubject('synth-user-1')
-      .setAudience('kiorex-api')
+      .setAudience('kiorly-api')
       .setIssuedAt()
       .setExpirationTime('1h')
       .sign(other);
@@ -184,7 +184,7 @@ describe('coexistence token auth on live Passport API (FINAL-GAP-02)', () => {
     const ops = await opsLogin(h);
     const passportToken = ops.tokens.access_token;
     await setMode('KEYCLOAK_ONLY');
-    const token = await mint({ iss: SYN_COGNITO, aud: 'kiorex-api', client_id: 'kiorex-api', token_use: 'access' });
+    const token = await mint({ iss: SYN_COGNITO, aud: 'kiorly-api', client_id: 'kiorly-api', token_use: 'access' });
     expect((await call(h, token, 'GET', '/api/sessions')).status).toBe(401);
     // Passport-native also refused when Cognito not routable — no silent failover
     expect((await call(h, passportToken, 'GET', '/api/sessions')).status).toBe(401);

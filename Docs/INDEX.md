@@ -1,16 +1,16 @@
-# Docs index (kiorex-account)
+# Docs index (kiorly-account)
 
 Start with the [README](../README.md), then pick a document.
 
 | Document | What it covers |
 |---|---|
 | [IDENTITY.md](IDENTITY.md) | Dev IdP contract, clients, tokens, session API, guardian, linking, orgs, step-up, federation, SCIM, Passport UI |
-| [IDENTITY_VERIFY.md](IDENTITY_VERIFY.md) | V5 P0 identity verification: required-case manifest, evidence, placement, retired Kiorex aliases |
+| [IDENTITY_VERIFY.md](IDENTITY_VERIFY.md) | V5 P0 identity verification: required-case manifest, evidence, placement, retired Kiorly aliases |
 | [CLIENT_COVERAGE.md](CLIENT_COVERAGE.md) | Generated OIDC client × environment inventory (not verify evidence) |
 | [IDENTITY.md](IDENTITY.md) | KX-04 requirement trace (KA-01 to KA-14) with tests and prod path |
 | [IDP_SCORECARD.md](IDP_SCORECARD.md) | Managed IdP comparison; historical scores (see MULTI_PROVIDER_IDENTITY for current dual-support decision) |
 | [MULTI_PROVIDER_IDENTITY.md](MULTI_PROVIDER_IDENTITY.md) | Wave 1 Cognito+Keycloak abstraction: modes, capability matrix, FINAL-R9-01 session revocation latency, no forced cutover |
-| [V4_P0_IDP_01_STATUS.md](V4_P0_IDP_01_STATUS.md) | V4-P0-IDP-01: Cognito default PROVEN, Keycloak cutover OFF, passport.test discovery evidence, Cognito deps, BLOCKED TEST Keycloak rollout; business.test → api.test.kiorex.com brand debt |
+| [V4_P0_IDP_01_STATUS.md](V4_P0_IDP_01_STATUS.md) | V4-P0-IDP-01: Cognito default PROVEN, Keycloak cutover OFF, passport.test discovery evidence, Cognito deps, BLOCKED TEST Keycloak rollout; business.test → api.test.kiorly.com brand debt |
 | [KEYCLOAK_ADOPTION.md](KEYCLOAK_ADOPTION.md) | Self-hosted Keycloak packaging; FINAL-SEC-04 Passport-mediated phone OTP authoritative path (bridge OFF by default) |
 | [IDP_MIGRATION_ENGINE.md](IDP_MIGRATION_ENGINE.md) | IDP-08 bidirectional Cognito↔Keycloak migration engine (synthetic / FIXTURE_TESTED) |
 | [IDP_CONTROL_PLANE_API.md](IDP_CONTROL_PLANE_API.md) | Passport `/api/v1/idp/*` S2S control plane (CLOSE-009/010) |

@@ -21,7 +21,7 @@ export const SCIM_GROUP = 'urn:ietf:params:scim:schemas:core:2.0:Group';
 export const SCIM_PATCH = 'urn:ietf:params:scim:api:messages:2.0:PatchOp';
 export const SCIM_LIST = 'urn:ietf:params:scim:api:messages:2.0:ListResponse';
 export const SCIM_ERROR = 'urn:ietf:params:scim:api:messages:2.0:Error';
-export const SCIM_EXT = 'urn:kiorex:params:scim:schemas:extension:passport:2.0:User';
+export const SCIM_EXT = 'urn:kiorly:params:scim:schemas:extension:passport:2.0:User';
 const CT = 'application/scim+json; charset=utf-8';
 const DEFAULT_ROLE = 'staff';
 const TOKEN_PREFIX = 'kxscim_';
@@ -112,7 +112,7 @@ export class Scim {
     res.end(JSON.stringify(body));
   }
   private fail(res: ServerResponse, status: number, detail: string, scimType?: string) {
-    const headers: Record<string, string> = status === 401 ? { 'www-authenticate': 'Bearer realm="kiorex-passport-scim"' } : {};
+    const headers: Record<string, string> = status === 401 ? { 'www-authenticate': 'Bearer realm="kiorly-passport-scim"' } : {};
     this.reply(res, status, { schemas: [SCIM_ERROR], status: String(status), ...(scimType ? { scimType } : {}), detail }, headers);
   }
   private async json(req: IncomingMessage): Promise<Record<string, any>> { // eslint-disable-line @typescript-eslint/no-explicit-any

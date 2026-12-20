@@ -11,7 +11,7 @@ beforeAll(async () => { h = await startHarness(); });
 beforeEach(async () => { h.clock.offset = 0; h.clock.totpOffset += 30; await fetch(`${h.issuer}/dev/reset-rate-limits`, { method: 'POST' }); });
 afterAll(async () => { await h.stop(); });
 
-async function otpUntilTotpPage(phone: string, clientId = 'kiorex-ops') {
+async function otpUntilTotpPage(phone: string, clientId = 'kiorly-ops') {
   const a = await startAuth(h, { phone, clientId });
   const uid = new URL(a.url).pathname.split('/')[2];
   await a.b.req(`${h.issuer}/interaction/${uid}`);
@@ -52,7 +52,7 @@ describe('KA-10 local TOTP enforcement for privileged roles (otplib)', () => {
     // start at the beginning of a time-step: otherwise real time can cross a 30s boundary before the replay, which then submits a new, unused code
     h.clock.totpOffset += 60 - (h.clock.totpNow() % 30);
     const code = totpCode(h, ops.totpSecret!);
-    const first = await login(h, { clientId: 'kiorex-ops', phone: ops.phone, code: '000000' });
+    const first = await login(h, { clientId: 'kiorly-ops', phone: ops.phone, code: '000000' });
     const claims = decodeJwt(first.tokens.access_token);
     expect(claims.acr).toBe(MFA);
     expect(claims.amr).toEqual(['otp', 'totp', 'mfa']);
@@ -118,9 +118,9 @@ describe('KA-10 step-up endpoint and acr/amr signal', () => {
     expect(su.json).toMatchObject({ token_type: 'Bearer', acr: MFA });
     expect(su.json.amr).toEqual(['otp', 'totp', 'mfa']);
     const claims = decodeJwt(su.json.access_token);
-    expect(claims).toMatchObject({ acr: MFA, aud: 'kiorex-api', kx_roles: ['patient'] });
+    expect(claims).toMatchObject({ acr: MFA, aud: 'kiorly-api', kx_roles: ['patient'] });
     // signed by the IdP key, same audience, usable against the account API
-    await jwtVerify(su.json.access_token, createRemoteJWKSet(new URL(`${h.issuer}/jwks`)), { issuer: h.issuer, audience: 'kiorex-api' });
+    await jwtVerify(su.json.access_token, createRemoteJWKSet(new URL(`${h.issuer}/jwks`)), { issuer: h.issuer, audience: 'kiorly-api' });
     const pol = await call(h, su.json.access_token, 'GET', '/api/step-up/policy?action=clinical');
     expect(pol.json).toMatchObject({ satisfied: true });
     // replay of the same TOTP code does not mint another token

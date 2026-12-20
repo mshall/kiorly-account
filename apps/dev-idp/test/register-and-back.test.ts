@@ -8,8 +8,8 @@ let h: Harness;
 beforeAll(async () => { h = await startHarness(); });
 afterAll(async () => { await h.stop(); });
 
-async function start(clientId = 'kiorex-web', extra: Record<string, string> = {}) {
-  const redirect = clientId === 'kiorly' ? 'kiorly://auth/callback' : clientId === 'kiorex-ops' ? 'http://localhost:5181/auth/callback' : 'http://localhost:5180/auth/callback';
+async function start(clientId = 'kiorly-web', extra: Record<string, string> = {}) {
+  const redirect = clientId === 'kiorly' ? 'kiorly://auth/callback' : clientId === 'kiorly-ops' ? 'http://localhost:5181/auth/callback' : 'http://localhost:5180/auth/callback';
   const b = new Browser(); const { challenge } = pkce();
   const q = new URLSearchParams({ client_id: clientId, redirect_uri: redirect, response_type: 'code', scope: 'openid profile phone', state: randomBytes(4).toString('hex'), code_challenge: challenge, code_challenge_method: 'S256', prompt: 'login', ...extra });
   const r = await b.req(`${h.issuer}/auth?${q}`);
@@ -22,22 +22,22 @@ const text = async (r: Response) => r.text();
 
 describe('intent and tabs', () => {
   it('opens on the tab the product asked for (intent=register) and keeps sign-in as the default; ops has no create-account tab', async () => {
-    const reg = await start('kiorex-web', { intent: 'register' });
+    const reg = await start('kiorly-web', { intent: 'register' });
     const html = await text(await reg.get());
     expect(html).toMatch(/data-mode="register" aria-current="page"/);
     expect(html).toContain('name="consent"');
     expect(await text(await (await start()).get())).toMatch(/data-mode="login" aria-current="page"/);
-    expect(await text(await (await start('kiorex-ops', { intent: 'register' })).get())).not.toContain('name="consent"');
+    expect(await text(await (await start('kiorly-ops', { intent: 'register' })).get())).not.toContain('name="consent"');
   });
   it('a staff product says that an account does not grant access to an organisation', async () => {
-    const s = await start('kiorex-web', { intent: 'register' });
+    const s = await start('kiorly-web', { intent: 'register' });
     expect(await text(await s.get())).not.toContain('does not give access');
   });
 });
 
 describe('create account', () => {
   it('needs consent (no code is sent without it), then creates a patient after the code; consent is audited; roles are never granted', async () => {
-    const phone = randomPhone(); const s = await start('kiorex-web', { intent: 'register' });
+    const phone = randomPhone(); const s = await start('kiorly-web', { intent: 'register' });
     await s.get();
     let r = await s.post('phone', { phone, mode: 'register', name: 'Throwaway Test' });
     expect(r.status).toBe(400);
@@ -54,7 +54,7 @@ describe('create account', () => {
     expect(acc.rows[0].name).toBe('Throwaway Test');
     expect(acc.rows[0].roles).toEqual(['patient']);
     const ev = await h.idp.pool.query(`SELECT data FROM audit_events WHERE type='account.registered' AND sub=$1`, [acc.rows[0].sub]);
-    expect(ev.rows[0].data).toMatchObject({ client: 'kiorex-web', consent: 'terms+privacy' });
+    expect(ev.rows[0].data).toMatchObject({ client: 'kiorly-web', consent: 'terms+privacy' });
   });
   it('an existing number asks to sign in AFTER the code (nothing is revealed before), and Sign in finishes the interaction', async () => {
     const seed = h.idp.seedUsers.find((u) => u.roles.includes('patient') && !u.roles.includes('super_admin'))!;
@@ -121,7 +121,7 @@ describe('Go back', () => {
   });
   it('from the MFA step it steps back to the code step, and no token can be issued in between', async () => {
     const ops = h.idp.seedUsers.find((u) => u.roles.includes('super_admin'))!;
-    const s = await start('kiorex-ops');
+    const s = await start('kiorly-ops');
     await s.post('phone', { phone: ops.phone, mode: 'login' });
     let r = await s.post('verify', { code: '000000' });
     expect(await text(r)).toContain('id="totp"');
@@ -131,17 +131,17 @@ describe('Go back', () => {
     expect(r.headers.get('location') ?? '').not.toContain('localhost:5181'); // no authorization code: the interaction just starts over
   });
   it('from the first step it returns to the app: the validated return_to, else the product home or the OAuth access_denied answer; a hostile return_to is never followed', async () => {
-    let s = await start('kiorex-web', { return_to: 'http://localhost:5180/pharmacies?x=1' });
+    let s = await start('kiorly-web', { return_to: 'http://localhost:5180/pharmacies?x=1' });
     let r = await s.post('cancel');
     expect(r.status).toBe(303);
     expect(r.headers.get('location')).toBe('http://localhost:5180/pharmacies?x=1');
     const answered = async (x: Awaited<ReturnType<typeof start>>) => { const c = await x.post('cancel'); return x.b.req(new URL(c.headers.get('location')!, h.issuer).toString()); };
     for (const hostile of ['https://evil.example/steal', '//evil.example', 'javascript:alert(1)', 'http://localhost:5180.evil.example/', 'http://user:pw@localhost:5180/']) {
-      s = await start('kiorex-web', { return_to: hostile });
-      r = await answered(s); // kiorex-web is answered with the OAuth error (its documented entry contract), never sent to the attacker
+      s = await start('kiorly-web', { return_to: hostile });
+      r = await answered(s); // kiorly-web is answered with the OAuth error (its documented entry contract), never sent to the attacker
       expect(r.headers.get('location')).toMatch(/^http:\/\/localhost:5180\/auth\/callback\?.*error=access_denied/);
     }
-    s = await start('kiorex-ops', { return_to: 'https://evil.example/' }); // a product without its own cancel handling: the home of its registered origin
+    s = await start('kiorly-ops', { return_to: 'https://evil.example/' }); // a product without its own cancel handling: the home of its registered origin
     expect((await s.post('cancel')).headers.get('location')).toBe('http://localhost:5181/');
     s = await start('kiorly'); // native app: the OAuth answer, not a made-up URL
     r = await answered(s);
@@ -152,7 +152,7 @@ describe('Go back', () => {
     expect(backTarget('x', reg, 'https://www.example.com/care')).toBe('https://www.example.com/care');
     expect(backTarget('x', reg, 'https://evil.example/')).toBe('https://www.example.com/');
     expect(backTarget('x', reg, 'https://www.example.com.evil.example/')).toBe('https://www.example.com/');
-    expect(backTarget('kiorex-widget', reg, 'https://evil.example/')).toBeUndefined();
+    expect(backTarget('kiorly-widget', reg, 'https://evil.example/')).toBeUndefined();
     expect(backTarget('x', { redirectUris: ['kiorex://auth/callback'], postLogoutRedirectUris: [] }, 'https://evil.example/')).toBeUndefined();
   });
 });

@@ -2,8 +2,8 @@
 # Kiorly Passport DEV IdP / account service (apps/dev-idp, serves /account and the OIDC endpoints).
 # DEVELOPMENT TIERS ONLY: the app refuses NODE_ENV/KX_ENV/APP_ENV=production. Production identity is the managed IdP.
 # Multi-arch: builds natively for linux/arm64 and linux/amd64 (no platform-specific steps; esbuild picks its binary at npm ci).
-#   docker build -t kiorex-passport-dev .
-#   docker buildx build --platform linux/amd64,linux/arm64 -t <registry>/kiorex-passport-dev --push .
+#   docker build -t kiorly-passport-dev .
+#   docker buildx build --platform linux/amd64,linux/arm64 -t <registry>/kiorly-passport-dev --push .
 # Health: GET /healthz (200 {"status":"ok",...}), also baked in as HEALTHCHECK. Discovery: /.well-known/openid-configuration.
 # Runtime config is environment only; see Docs/DEPLOY_DEV.md.
 FROM node:26-bookworm-slim AS deps

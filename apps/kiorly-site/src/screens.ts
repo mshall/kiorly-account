@@ -48,7 +48,7 @@ export const APPLY = {
 } as const;
 /** Staged alias (V5 brand): the site asks for the Kiorly key and still honours the legacy key until the platform serves the new one. */
 export const APPLY_FLAG = 'kiorly.provider_applicant_portal';
-export const APPLY_FLAG_LEGACY = 'kiorex.provider_applicant_portal';
+export const APPLY_FLAG_LEGACY = 'kiorly.provider_applicant_portal';
 
 export function screens(l: Lang): string {
   const items = SHOTS[l].map((s) => `<li class="shot reveal"><figure><a href="/assets/shots/${s.file}.webp"><img src="/assets/shots/${s.file}.webp" width="1280" height="800" loading="lazy" decoding="async" alt="${esc(s.alt)}"></a><figcaption>${esc(s.caption)}</figcaption></figure></li>`).join('');

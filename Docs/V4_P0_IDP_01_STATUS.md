@@ -36,7 +36,7 @@ Lock test: `test/identity-clients.test.ts` (Cognito default + `admin_opt_in` + `
 
 Issuer registry notes (not Keycloak live):
 
-- Passport / Cognito-continuation issuers in `config/idp.json`: `local` `http://localhost:4400`, `staging` `https://account.staging.kiorex.com`, `production` `https://account.kiorex.com`.
+- Passport / Cognito-continuation issuers in `config/idp.json`: `local` `http://localhost:4400`, `staging` `https://account.staging.kiorly.com`, `production` `https://account.kiorly.com`.
 - Keycloak **candidates** in `keycloakIssuer`: local compose, `https://account.test.kiorly.com/realms/kiorly-consumer` (TEST), `https://account.eg.kiorly.com/realms/kiorly-consumer` (EG prod candidate). Candidates ≠ live cutover.
 
 ---
@@ -97,7 +97,7 @@ Until steps 1–3 land, do **not** label Keycloak TEST rollout PASS. Packaging +
 
 ---
 
-## 5) Adjacent brand debt — `business.test.kiorly.com` → legacy `api.test.kiorex.com`
+## 5) Adjacent brand debt — `business.test.kiorly.com` → legacy `api.test.kiorly.com`
 
 Documented here so IdP status work does not pretend the TEST surface is fully Kiorly-branded. **Deploy/env / registry debt** — do not invent `api.test.kiorly.com` as a code default (host **does not resolve** as of this probe).
 
@@ -107,21 +107,21 @@ From `GET https://business.test.kiorly.com/en/` (HTTP 200):
 
 | Attribute | Value |
 |---|---|
-| `data-endpoint` (plans) | `https://api.test.kiorex.com/api/v1/public/plans` |
-| `data-endpoint` (leads, ×2) | `https://api.test.kiorex.com/api/v1/public/leads` |
-| `data-apply-flags` | `https://api.test.kiorex.com/api/v1/flags/effective?market=EG` |
-| `data-apply-flag` | `kiorex.provider_applicant_portal` |
-| CSP `connect-src` | `'self' https://api.test.kiorex.com` |
+| `data-endpoint` (plans) | `https://api.test.kiorly.com/api/v1/public/plans` |
+| `data-endpoint` (leads, ×2) | `https://api.test.kiorly.com/api/v1/public/leads` |
+| `data-apply-flags` | `https://api.test.kiorly.com/api/v1/flags/effective?market=EG` |
+| `data-apply-flag` | `kiorly.provider_applicant_portal` |
+| CSP `connect-src` | `'self' https://api.test.kiorly.com` |
 
 JSON: [`evidence/v4-p0-idp-01/business-test-html-endpoints.json`](evidence/v4-p0-idp-01/business-test-html-endpoints.json).
 
-Build source: `apps/kiorly-site` takes `KIORLY_PLANS_ENDPOINT` / `KIORLY_LEAD_ENDPOINT` from registry service `kiorex.api` (`apps/kiorly-site/src/registry-env.ts`). Safe remediation = registry/deploy host rename when DNS + CDN exist; leave unset plans endpoint as neutral copy rather than hardcoding a non-existent host.
+Build source: `apps/kiorly-site` takes `KIORLY_PLANS_ENDPOINT` / `KIORLY_LEAD_ENDPOINT` from registry service `kiorly.api` (`apps/kiorly-site/src/registry-env.ts`). Safe remediation = registry/deploy host rename when DNS + CDN exist; leave unset plans endpoint as neutral copy rather than hardcoding a non-existent host.
 
 ### Plans payload still correct
 
 Clinic monthly EGP **699 / 1599 / 2999** (Solo / Team / Center) returned identically from:
 
-- `https://api.test.kiorex.com/api/v1/public/plans`
+- `https://api.test.kiorly.com/api/v1/public/plans`
 - `https://test.kiorly.com/api/v1/public/plans`
 
 JSON: [`evidence/v4-p0-idp-01/clinic-plans-probe.json`](evidence/v4-p0-idp-01/clinic-plans-probe.json).

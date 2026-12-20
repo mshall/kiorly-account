@@ -19,7 +19,7 @@ const COGNITO_BODY: ProviderConfigBody = {
   region: 'eu-central-1',
   poolOrRealm: 'eu-central-1_ACTIVE',
   clientId: 'passport-web',
-  audiences: ['kiorex-api'],
+  audiences: ['kiorly-api'],
   adminApi: { mode: 'none' },
 };
 
@@ -95,8 +95,8 @@ describe('resolveEffectiveConfig (FINAL-SEC-02)', () => {
       schemaVersion: 1,
       defaultOperatingMode: 'COGNITO_ONLY',
       globalTrustedIssuers: {
-        issuers: ['http://localhost:4400', 'https://account.kiorex.com'],
-        audiences: ['kiorex-api'],
+        issuers: ['http://localhost:4400', 'https://account.kiorly.com'],
+        audiences: ['kiorly-api'],
       },
       scopes: [
         {
@@ -108,8 +108,8 @@ describe('resolveEffectiveConfig (FINAL-SEC-02)', () => {
             { kind: 'keycloak', issuer: 'http://127.0.0.1:8088/realms/kiorly-consumer', enabled: false },
           ],
           trustedIssuers: {
-            issuers: ['http://localhost:4400', 'https://account.kiorex.com'],
-            audiences: ['kiorex-api'],
+            issuers: ['http://localhost:4400', 'https://account.kiorly.com'],
+            audiences: ['kiorly-api'],
           },
         },
       ],
@@ -164,7 +164,7 @@ describe('resolveEffectiveConfig (FINAL-SEC-02)', () => {
     expect(first.providers.find((p) => p.kind === 'cognito')!.issuer).toBe(COGNITO_BODY.issuer);
 
     // Activate a narrower revision (fewer audiences) and invalidate.
-    const narrower: ProviderConfigBody = { ...COGNITO_BODY, audiences: ['kiorex-api-narrow'] };
+    const narrower: ProviderConfigBody = { ...COGNITO_BODY, audiences: ['kiorly-api-narrow'] };
     cache.invalidate('test-rollback');
     const second = cache.resolve({
       bootstrap,
@@ -173,8 +173,8 @@ describe('resolveEffectiveConfig (FINAL-SEC-02)', () => {
         durable({ id: 'IDPCFG-01ACTIVE00000000000000004', state: 'ACTIVE', revision: 4, config: narrower }),
       ],
     });
-    expect(second.trustedIssuers.audiences).toEqual(['kiorex-api-narrow']);
-    expect(second.trustedIssuers.audiences).not.toContain('kiorex-api');
+    expect(second.trustedIssuers.audiences).toEqual(['kiorly-api-narrow']);
+    expect(second.trustedIssuers.audiences).not.toContain('kiorly-api');
     // Prior cache key must not resurrect broader audiences.
     expect(cache.getGeneration()).toBeGreaterThan(1);
   });

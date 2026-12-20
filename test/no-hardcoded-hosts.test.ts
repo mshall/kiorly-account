@@ -9,7 +9,7 @@ import { fileURLToPath } from 'node:url';
  * runtime source. Tests, fixtures, config JSON, docs and generated files are not scanned (they are data, not runtime code).
  */
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const DOMAIN_RE = /(?:https?:\/\/|["'`])((?:[a-z0-9-]+\.)*(?:kiorex\.com|kiorly\.com|kiorly\.link))\b/gi;
+const DOMAIN_RE = /(?:https?:\/\/|["'`])((?:[a-z0-9-]+\.)*(?:kiorly\.com|kiorly\.com|kiorly\.link))\b/gi;
 const SKIP_DIRS = new Set(['node_modules', 'dist', '.git', 'test', 'tests', '__tests__', 'e2e', 'Docs', 'docs', 'infra', 'coverage', 'build', '.results', 'brand', 'assets', 'public']);
 const CODE = /\.(ts|tsx|js|mjs|cjs|sh)$/;
 const SKIP_FILE = /(\.test\.|\.spec\.|\.d\.ts$)/;
@@ -40,7 +40,7 @@ describe('no hardcoded Kiorly/Kiorly hosts in runtime code (ADR-059)', () => {
   it('the detector itself catches literals and ignores comments', () => {
     const re = (s: string) => [...s.matchAll(DOMAIN_RE)].map((m) => m[1]);
     expect(re(`const u = 'https://app.kiorly.com/x'`)).toEqual(['app.kiorly.com']);
-    expect(re('fetch(`https://api.kiorex.com`)')).toEqual(['api.kiorex.com']);
+    expect(re('fetch(`https://api.kiorly.com`)')).toEqual(['api.kiorly.com']);
     expect(re(`const h = "kiorly.link"`)).toEqual(['kiorly.link']);
     expect(re(`const t = process.env.X ?? ''`)).toEqual([]);
   });

@@ -15,7 +15,7 @@ const axe = async (page: Page, label: string) => {
 const noOverflow = async (page: Page, label: string) => expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth), `overflow on ${label}`).toBeLessThanOrEqual(0);
 const authUrl = (extra: Record<string, string> = {}) => {
   const v = randomBytes(32).toString('base64url');
-  return `${ISSUER}/auth?${new URLSearchParams({ client_id: 'kiorex-web', redirect_uri: 'http://localhost:5180/auth/callback', response_type: 'code', scope: 'openid profile phone', state: 's', code_challenge: createHash('sha256').update(v).digest('base64url'), code_challenge_method: 'S256', prompt: 'login', ...extra })}`;
+  return `${ISSUER}/auth?${new URLSearchParams({ client_id: 'kiorly-web', redirect_uri: 'http://localhost:5180/auth/callback', response_type: 'code', scope: 'openid profile phone', state: 's', code_challenge: createHash('sha256').update(v).digest('base64url'), code_challenge_method: 'S256', prompt: 'login', ...extra })}`;
 };
 const phoneSubmit = (page: Page) => page.locator('form[action$="/phone"] button[type=submit]');
 const verifySubmit = (page: Page) => page.locator('form[action$="/verify"] button[type=submit]').first();

@@ -1,6 +1,6 @@
 # --- Identity of the stack ---------------------------------------------------------------------------
 variable "product" {
-  description = "Product id: kiorly-clinic | kiorex-platform | kiorex-account | kiorly-pharmacy | kiorly-lab."
+  description = "Product id: kiorly-clinic | kiorly-marketplace | kiorly-account | kiorly-pharmacy | kiorly-lab."
   type        = string
 }
 

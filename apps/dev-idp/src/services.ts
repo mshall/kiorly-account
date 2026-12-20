@@ -27,7 +27,7 @@ export interface Ctx {
 }
 
 export interface Deployment {
-  /** Declared environment id (KX_ENV, KIORLY_ENV, KIOREX_ENV, ENV_TAG; `kx-` prefix removed); `local` when none is declared. */
+  /** Declared environment id (KX_ENV, KIORLY_ENV, KIORLY_ENV, ENV_TAG; `kx-` prefix removed); `local` when none is declared. */
   environment: string;
   /** Identity realm the role grants live in (this issuer). */
   identityRealm: string;
@@ -36,7 +36,7 @@ export interface Deployment {
 }
 
 export function deploymentFromEnv(env: NodeJS.ProcessEnv, issuer: string): Deployment {
-  const v = (env.KX_ENV ?? env.KIORLY_ENV ?? env.KIOREX_ENV ?? env.ENV_TAG ?? '').trim().toLowerCase().replace(/^kx-/, '');
+  const v = (env.KX_ENV ?? env.KIORLY_ENV ?? env.KIORLY_ENV ?? env.ENV_TAG ?? '').trim().toLowerCase().replace(/^kx-/, '');
   return {
     environment: v === '' ? 'local' : v === 'pro' ? 'prod' : v,
     identityRealm: `passport:${issuer}`,

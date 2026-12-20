@@ -1,4 +1,4 @@
-# ADR-038 (Kiorly Home / domains): hosts, certificate SANs and DNS records are DERIVED from kiorex-account/config/domains.json, the ONE
+# ADR-038 (Kiorly Home / domains): hosts, certificate SANs and DNS records are DERIVED from kiorly-account/config/domains.json, the ONE
 # domain table per environment. Go-live needs no code change: set the cloudfront_targets / apprunner_domains variables after the
 # founder-approved deploy. Nothing here is applied by this change (validate/fmt only).
 

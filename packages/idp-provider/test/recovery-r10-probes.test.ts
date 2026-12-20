@@ -29,7 +29,7 @@ const standIn: ProviderConfigBody = {
   issuer: 'http://localhost:4400',
   discoveryUrl: 'http://localhost:4400/.well-known/openid-configuration',
   jwksUrl: 'http://localhost:4400/jwks',
-  audiences: ['kiorex-api'],
+  audiences: ['kiorly-api'],
   adminApi: { mode: 'none' },
 };
 
@@ -146,7 +146,7 @@ describe('R10-21 non-destructive probe suite', () => {
   it('client registration + authorized callbacks validate real redirect URIs', () => {
     const clients = [
       {
-        clientId: 'kiorex-web',
+        clientId: 'kiorly-web',
         redirectUris: [],
         environments: {
           local: {
@@ -156,7 +156,7 @@ describe('R10-21 non-destructive probe suite', () => {
         },
       },
       {
-        clientId: 'kiorex-mobile',
+        clientId: 'kiorly-mobile',
         grantTypes: ['authorization_code', 'refresh_token'],
         redirectUris: [],
         environments: {
@@ -214,14 +214,14 @@ describe('R10-21 non-destructive probe suite', () => {
       recovery: defaultAdminRecoveryConfig(),
       clients: [
         {
-          clientId: 'kiorex-web',
+          clientId: 'kiorly-web',
           redirectUris: ['http://localhost:5180/auth/callback'],
           environments: {
             local: { redirectUris: ['http://localhost:5180/auth/callback'], postLogoutRedirectUris: ['http://localhost:5180/'] },
           },
         },
         {
-          clientId: 'kiorex-mobile',
+          clientId: 'kiorly-mobile',
           grantTypes: ['authorization_code'],
           redirectUris: ['kiorex://auth/callback'],
           environments: { local: { redirectUris: ['kiorex://auth/callback'] } },
@@ -363,7 +363,7 @@ describe('R10-21 non-destructive probe suite', () => {
       recovery: defaultAdminRecoveryConfig(),
       clients: [
         {
-          clientId: 'kiorex-web',
+          clientId: 'kiorly-web',
           redirectUris: ['http://localhost:5180/auth/callback'],
           environments: {
             local: { redirectUris: ['http://localhost:5180/auth/callback'], postLogoutRedirectUris: ['http://localhost:5180/'] },

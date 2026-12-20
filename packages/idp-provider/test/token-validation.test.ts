@@ -14,51 +14,51 @@ function fakeJwt(payload: Record<string, unknown>): string {
 
 describe('token issuer/audience rejection helpers', () => {
   it('rejects untrusted issuers', () => {
-    expect(() => assertTrustedIssuer('https://evil.example', ['https://account.kiorex.com'])).toThrow(
+    expect(() => assertTrustedIssuer('https://evil.example', ['https://account.kiorly.com'])).toThrow(
       TokenTrustError,
     );
-    expect(assertTrustedIssuer('https://account.kiorex.com', ['https://account.kiorex.com'])).toBe(
-      'https://account.kiorex.com',
+    expect(assertTrustedIssuer('https://account.kiorly.com', ['https://account.kiorly.com'])).toBe(
+      'https://account.kiorly.com',
     );
   });
 
   it('rejects audiences outside the allow-list', () => {
-    expect(() => assertTrustedAudience('wrong-api', ['kiorex-api'])).toThrow(TokenTrustError);
-    expect(assertTrustedAudience('kiorex-api', ['kiorex-api'])).toContain('kiorex-api');
-    expect(assertTrustedAudience(undefined, ['kiorex-web'], { clientId: 'kiorex-web' })).toContain(
-      'kiorex-web',
+    expect(() => assertTrustedAudience('wrong-api', ['kiorly-api'])).toThrow(TokenTrustError);
+    expect(assertTrustedAudience('kiorly-api', ['kiorly-api'])).toContain('kiorly-api');
+    expect(assertTrustedAudience(undefined, ['kiorly-web'], { clientId: 'kiorly-web' })).toContain(
+      'kiorly-web',
     );
   });
 
   it('Cognito adapter validateToken enforces issuer and audience', async () => {
-    const adapter = new CognitoAdapter({ issuer: 'https://account.kiorex.com' });
+    const adapter = new CognitoAdapter({ issuer: 'https://account.kiorly.com' });
     const good = fakeJwt({
-      iss: 'https://account.kiorex.com',
-      aud: 'kiorex-api',
+      iss: 'https://account.kiorly.com',
+      aud: 'kiorly-api',
       sub: 'canonical-or-provider-sub',
       exp: Math.floor(Date.now() / 1000) + 600,
     });
     await expect(
       adapter.validateToken({
         token: good,
-        expectedIssuers: ['https://account.kiorex.com'],
-        expectedAudiences: ['kiorex-api'],
+        expectedIssuers: ['https://account.kiorly.com'],
+        expectedAudiences: ['kiorly-api'],
       }),
-    ).resolves.toMatchObject({ iss: 'https://account.kiorex.com' });
+    ).resolves.toMatchObject({ iss: 'https://account.kiorly.com' });
 
-    const badIss = fakeJwt({ iss: 'https://attacker', aud: 'kiorex-api', sub: 'x', exp: 1 });
+    const badIss = fakeJwt({ iss: 'https://attacker', aud: 'kiorly-api', sub: 'x', exp: 1 });
     await expect(
       adapter.validateToken({
         token: badIss,
-        expectedIssuers: ['https://account.kiorex.com'],
-        expectedAudiences: ['kiorex-api'],
+        expectedIssuers: ['https://account.kiorly.com'],
+        expectedAudiences: ['kiorly-api'],
       }),
     ).rejects.toMatchObject({ code: 'ISSUER_REJECTED' });
 
     expect(() =>
       rejectUntrustedTokenClaims(
-        { iss: 'https://account.kiorex.com', aud: 'other' },
-        { expectedIssuers: ['https://account.kiorex.com'], expectedAudiences: ['kiorex-api'] },
+        { iss: 'https://account.kiorly.com', aud: 'other' },
+        { expectedIssuers: ['https://account.kiorly.com'], expectedAudiences: ['kiorly-api'] },
       ),
     ).toThrow(TokenTrustError);
   });

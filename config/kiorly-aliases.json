@@ -1,13 +1,13 @@
 {
-  "$comment": "Inventory of Kiorex (and retired Kiorex-branded) identity host aliases. Retired hosts must not receive new users. Canonical kx-test Passport is passport.test.kiorly.com.",
+  "$comment": "Inventory of Kiorly (and retired Kiorly-branded) identity host aliases. Retired hosts must not receive new users. Canonical kx-test Passport is passport.test.kiorly.com.",
   "schemaVersion": 1,
   "updated": "2026-12-13",
   "aliases": [
     {
-      "host": "passport.test.kiorex.com",
+      "host": "passport.test.kiorly.com",
       "owner": "identity-platform",
       "status": "retired",
-      "reason": "kx-test Passport smoke now uses passport.test.kiorly.com. The Kiorex hostname is retired; no new users.",
+      "reason": "kx-test Passport smoke now uses passport.test.kiorly.com. The Kiorly hostname is retired; no new users.",
       "retirement": "2026-12-13",
       "replacement": "passport.test.kiorly.com",
       "newUsersAllowed": false
@@ -16,18 +16,18 @@
       "host": "passport.test.kiorly.com",
       "owner": "identity-platform",
       "status": "active",
-      "reason": "Canonical kx-test Passport host after the Kiorex hostname retirement.",
+      "reason": "Canonical kx-test Passport host after the Kiorly hostname retirement.",
       "newUsersAllowed": true
     },
     {
-      "host": "account.staging.kiorex.com",
+      "host": "account.staging.kiorly.com",
       "owner": "identity-platform",
       "status": "active",
       "reason": "Legacy Cognito staging issuer (coexistence bridge). Not a destination for new kx-test users.",
       "newUsersAllowed": true
     },
     {
-      "host": "account.kiorex.com",
+      "host": "account.kiorly.com",
       "owner": "identity-platform",
       "status": "active",
       "reason": "Legacy production Passport / Cognito issuer. Production apply stays locked in V5 P0.",

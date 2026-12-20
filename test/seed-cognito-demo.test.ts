@@ -27,14 +27,14 @@ describe("seed-cognito-demo (Q10)", () => {
       assertSeedAllowed({
         DEMO_SEED_ALLOWED: "true",
         KIORLY_ENV: "staging",
-        PASSPORT_ISSUER: "https://passport.test.kiorex.com",
+        PASSPORT_ISSUER: "https://passport.test.kiorly.com",
       }),
-    ).toThrow(/retired passport\.test\.kiorex\.com/);
+    ).toThrow(/retired passport\.test\.kiorly\.com/);
   });
   it("refuses a production-looking pool by name or tag", () => {
-    expect(() => assertPoolAllowed({ name: "kiorex-account-prod", tags: {} })).toThrow(/production/);
-    expect(() => assertPoolAllowed({ name: "kiorex-account-staging", tags: { Env: "prod" } })).toThrow(/production|not a non-production/);
-    expect(() => assertPoolAllowed({ name: "kiorex-account-staging", tags: { Env: "staging", Product: "kiorex-account" } })).not.toThrow();
+    expect(() => assertPoolAllowed({ name: "kiorly-account-prod", tags: {} })).toThrow(/production/);
+    expect(() => assertPoolAllowed({ name: "kiorly-account-staging", tags: { Env: "prod" } })).toThrow(/production|not a non-production/);
+    expect(() => assertPoolAllowed({ name: "kiorly-account-staging", tags: { Env: "staging", Product: "kiorly-account" } })).not.toThrow();
   });
   it("loads the demo personas but not the e2e fixtures, with Cognito attributes", () => {
     const users = loadDemoUsers();
@@ -53,16 +53,16 @@ describe("seed-cognito-demo (Q10)", () => {
     });
   });
   it("creates then updates idempotently, returns the sub map, never touches a prod pool", async () => {
-    const a = fakeAdapter({ name: "kiorex-account-staging", tags: { Env: "staging" } });
+    const a = fakeAdapter({ name: "kiorly-account-staging", tags: { Env: "staging" } });
     const users = loadDemoUsers().slice(0, 3);
     const first = await seedCognito({ adapter: a, userPoolId: "p", users, log: () => {} });
     expect(first).toMatchObject({ created: 3, updated: 0 });
     expect(Object.keys(first.subMap)).toHaveLength(3);
     const second = await seedCognito({ adapter: a, userPoolId: "p", users, log: () => {} });
     expect(second).toMatchObject({ created: 0, updated: 3 });
-    const dry = fakeAdapter({ name: "kiorex-account-staging", tags: { Env: "staging" } });
+    const dry = fakeAdapter({ name: "kiorly-account-staging", tags: { Env: "staging" } });
     await seedCognito({ adapter: dry, userPoolId: "p", users, dryRun: true, log: () => {} });
     expect(dry.calls).toEqual([]);
-    await expect(seedCognito({ adapter: fakeAdapter({ name: "kiorex-account-prod", tags: {} }), userPoolId: "p", users, log: () => {} })).rejects.toThrow(/production/);
+    await expect(seedCognito({ adapter: fakeAdapter({ name: "kiorly-account-prod", tags: {} }), userPoolId: "p", users, log: () => {} })).rejects.toThrow(/production/);
   });
 });

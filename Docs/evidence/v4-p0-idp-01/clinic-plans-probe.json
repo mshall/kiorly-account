@@ -1,5 +1,5 @@
 {
-  "api.test.kiorex.com": {
+  "api.test.kiorly.com": {
     "http": 200,
     "contract": "kiorly.public-plans.v1",
     "market": {

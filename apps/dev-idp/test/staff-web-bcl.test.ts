@@ -9,7 +9,7 @@ describe('shipped config registers the staff webs for back-channel logout', () =
     const d = new LogoutDispatcher('http://localhost:4400', {} as never, loadIdpConfig());
     expect(d.uriFor('kiorly-pharmacy-web')).toBe('http://localhost:3100/api/v1/auth/oidc/backchannel-logout');
     expect(d.uriFor('kiorly-lab-web')).toBe('http://localhost:3200/api/v1/auth/oidc/backchannel-logout');
-    expect(d.uriFor('kiorly-clinic')).toBe('http://localhost:3010/api/v1/auth/kiorex/backchannel-logout');
+    expect(d.uriFor('kiorly-clinic')).toBe('http://localhost:3010/api/v1/auth/kiorly/backchannel-logout');
     expect(d.uriFor('kiorly-home')).toBeUndefined(); // no server session
   });
 });
@@ -22,7 +22,7 @@ describe('revoking a Passport session reaches the Pharmacy and Lab web clients',
 
   it('session.revoked is delivered per client with the sid of that client\'s id_token and aud = the client', async () => {
     const phone = randomPhone();
-    const account = await login(h, { clientId: 'kiorex-web', phone }); // the Passport account page session
+    const account = await login(h, { clientId: 'kiorly-web', phone }); // the Passport account page session
     const pharmacy = await login(h, { clientId: 'kiorly-pharmacy-web', phone, scope: 'openid profile phone' });
     const lab = await login(h, { clientId: 'kiorly-lab-web', phone, scope: 'openid profile phone' });
     const sessions = (await (await api(h, account.tokens.access_token, '/api/sessions')).json()).sessions as Array<{ session_id: string; clients: string[] }>;

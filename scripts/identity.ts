@@ -6,7 +6,7 @@ import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { PlacementDeniedError, loadPlacement, resolvePlacement } from './lib/identity-placement.js';
-import { loadAliases } from './lib/kiorex-aliases.js';
+import { loadAliases } from './lib/kiorly-aliases.js';
 import {
   type IdentityGate,
   type RunnerEvidence,

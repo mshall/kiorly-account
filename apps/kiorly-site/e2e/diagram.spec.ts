@@ -42,8 +42,8 @@ for (const width of [390, 768, 1440]) {
     }
     // the three product nodes sit left of the marketplace and the patient to its right in Arabic (reverse of English)
     if (width > 640) {
-      expect(en.nodes.patient!.x).toBeLessThan(en.nodes.kiorex!.x); expect(en.nodes.kiorex!.x).toBeLessThan(en.nodes.clinic!.x);
-      expect(ar.nodes.patient!.x).toBeGreaterThan(ar.nodes.kiorex!.x); expect(ar.nodes.kiorex!.x).toBeGreaterThan(ar.nodes.clinic!.x);
+      expect(en.nodes.patient!.x).toBeLessThan(en.nodes.kiorly!.x); expect(en.nodes.kiorly!.x).toBeLessThan(en.nodes.clinic!.x);
+      expect(ar.nodes.patient!.x).toBeGreaterThan(ar.nodes.kiorly!.x); expect(ar.nodes.kiorly!.x).toBeGreaterThan(ar.nodes.clinic!.x);
     } else { // portrait: the three products sit in a row, clinic first (left in English, right in Arabic)
       expect(en.nodes.clinic!.x).toBeLessThan(en.nodes.pharmacy!.x); expect(en.nodes.pharmacy!.x).toBeLessThan(en.nodes.lab!.x);
       expect(ar.nodes.clinic!.x).toBeGreaterThan(ar.nodes.pharmacy!.x); expect(ar.nodes.pharmacy!.x).toBeGreaterThan(ar.nodes.lab!.x);
@@ -62,7 +62,7 @@ for (const width of [390, 768, 1440]) {
       for (const [id, l] of Object.entries(d.labels)) expect(inside(l, d.svg, 0.5), `${name}: label ${id} not clipped by the figure`).toBe(true);
       // arrows touch the nodes they join
       const touch = (arrow: string, from: string, to: string) => { const a = d.arrows[arrow]!; for (const n of [from, to]) { const b = d.nodes[n]!; expect(a.x <= b.x + b.w + 6 && a.x + a.w >= b.x - 6 && a.y <= b.y + b.h + 6 && a.y + a.h >= b.y - 6, `${name}: arrow ${arrow} reaches ${n}`).toBe(true); } };
-      touch('search', 'patient', 'kiorex'); touch('confirm', 'kiorex', 'patient'); touch('to-clinic', 'kiorex', 'clinic'); touch('to-pharmacy', 'kiorex', 'pharmacy'); touch('to-lab', 'kiorex', 'lab'); touch('com-clinic', 'clinic', 'kiorex'); touch('com-pharmacy', 'pharmacy', 'kiorex');
+      touch('search', 'patient', 'kiorly'); touch('confirm', 'kiorly', 'patient'); touch('to-clinic', 'kiorly', 'clinic'); touch('to-pharmacy', 'kiorly', 'pharmacy'); touch('to-lab', 'kiorly', 'lab'); touch('com-clinic', 'clinic', 'kiorly'); touch('com-pharmacy', 'pharmacy', 'kiorly');
     }
   });
 }

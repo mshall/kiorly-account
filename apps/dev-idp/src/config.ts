@@ -225,7 +225,7 @@ export function runtimeFromEnv(cfg: IdpConfig, env: NodeJS.ProcessEnv = process.
   return {
     port,
     issuer,
-    databaseUrl: env.DATABASE_URL ?? 'postgresql://postgres:postgres@127.0.0.1:5433/kiorex_account',
+    databaseUrl: env.DATABASE_URL ?? 'postgresql://postgres:postgres@127.0.0.1:5433/kiorly_account',
     schema: env.KX_DB_SCHEMA ?? 'public',
     nodeEnv: env.NODE_ENV,
     trustProxy: env.KX_TRUST_PROXY === 'true',

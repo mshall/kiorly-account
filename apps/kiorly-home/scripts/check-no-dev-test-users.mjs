@@ -8,7 +8,7 @@ import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
-const MARKERS = ['Test users (dev only)', 'مستخدمو الاختبار (للتطوير فقط)', '+201000002031', "'000000'", '"000000"', 'data-dev-test-users', 'Demo@12345', '@demo.kiorex.test', '@nurse-demo.kiorly.test'];
+const MARKERS = ['Test users (dev only)', 'مستخدمو الاختبار (للتطوير فقط)', '+201000002031', "'000000'", '"000000"', 'data-dev-test-users', 'Demo@12345', '@demo.kiorly.test', '@nurse-demo.kiorly.test'];
 const walk = (d) => readdirSync(d).flatMap((f) => { const p = join(d, f); return statSync(p).isDirectory() ? walk(p) : [p]; });
 const text = (dir) => walk(dir).filter((f) => /\.(js|mjs|html|json|css|map)$/.test(f) && !f.includes('/brand/')).map((f) => [f, readFileSync(f, 'utf8')]);
 const hits = (dir) => text(dir).flatMap(([f, s]) => MARKERS.filter((m) => s.includes(m)).map((m) => `${f}: ${m}`));

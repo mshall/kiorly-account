@@ -23,7 +23,7 @@ describe('discovery and clients (KA-01)', () => {
   });
   it('rejects authorization without PKCE and with unregistered redirect URI', async () => {
     const b = new Browser();
-    const base = { client_id: 'kiorex-web', response_type: 'code', scope: 'openid', state: 's' };
+    const base = { client_id: 'kiorly-web', response_type: 'code', scope: 'openid', state: 's' };
     let r = await b.req(`${h.issuer}/auth?${new URLSearchParams({ ...base, redirect_uri: 'http://localhost:5180/auth/callback' })}`);
     const loc = r.headers.get('location') ?? '';
     expect(loc).toContain('error=invalid_request'); // code_challenge required
@@ -33,13 +33,13 @@ describe('discovery and clients (KA-01)', () => {
   });
   it('rejects plain code_challenge_method', async () => {
     const b = new Browser();
-    const r = await b.req(`${h.issuer}/auth?${new URLSearchParams({ client_id: 'kiorex-web', response_type: 'code', scope: 'openid', redirect_uri: 'http://localhost:5180/auth/callback', code_challenge: 'x'.repeat(43), code_challenge_method: 'plain' })}`);
+    const r = await b.req(`${h.issuer}/auth?${new URLSearchParams({ client_id: 'kiorly-web', response_type: 'code', scope: 'openid', redirect_uri: 'http://localhost:5180/auth/callback', code_challenge: 'x'.repeat(43), code_challenge_method: 'plain' })}`);
     expect(r.headers.get('location') ?? '').toMatch(/error=invalid_request/);
   });
 });
 
 describe('phone OTP login: every registered client', () => {
-  for (const clientId of ['kiorex-web', 'kiorex-ops', 'kiorex-mobile', 'kiorly', 'kiorly', 'kiorly-clinic']) {
+  for (const clientId of ['kiorly-web', 'kiorly-ops', 'kiorly-mobile', 'kiorly', 'kiorly', 'kiorly-clinic']) {
     it(`${clientId}: auth code + PKCE + OTP -> tokens`, async () => {
       const phone = randomPhone();
       const r = await login(h, { clientId, phone, name: 'Test User' });
@@ -47,7 +47,7 @@ describe('phone OTP login: every registered client', () => {
       expect(r.tokens.expires_in).toBeLessThanOrEqual(900);
       expect(r.tokens.refresh_token).toBeTruthy();
       expect(r.tokens.id_token).toBeTruthy();
-      const { payload } = await jwtVerify(r.tokens.access_token, jwks(), { issuer: h.issuer, audience: 'kiorex-api' });
+      const { payload } = await jwtVerify(r.tokens.access_token, jwks(), { issuer: h.issuer, audience: 'kiorly-api' });
       expect(payload.client_id).toBe(clientId);
     });
   }
@@ -63,10 +63,10 @@ describe('phone OTP login: every registered client', () => {
     const { url } = await a.b.follow(r, h.issuer, [a.redirectUri]);
     const code = new URL(url).searchParams.get('code')!;
     const bad = await fetch(`${h.issuer}/token`, { method: 'POST', headers: { 'content-type': 'application/x-www-form-urlencoded' },
-      body: new URLSearchParams({ grant_type: 'authorization_code', client_id: 'kiorex-web', code, redirect_uri: a.redirectUri, code_verifier: 'A'.repeat(50) }) });
+      body: new URLSearchParams({ grant_type: 'authorization_code', client_id: 'kiorly-web', code, redirect_uri: a.redirectUri, code_verifier: 'A'.repeat(50) }) });
     expect(bad.status).toBe(400);
     const mk = (verifier: string) => fetch(`${h.issuer}/token`, { method: 'POST', headers: { 'content-type': 'application/x-www-form-urlencoded' },
-      body: new URLSearchParams({ grant_type: 'authorization_code', client_id: 'kiorex-web', code, redirect_uri: a.redirectUri, code_verifier: verifier }) });
+      body: new URLSearchParams({ grant_type: 'authorization_code', client_id: 'kiorly-web', code, redirect_uri: a.redirectUri, code_verifier: verifier }) });
     const first = await mk(a.verifier);
     expect(first.status).toBe(200);
     const firstTokens = await first.json() as { access_token: string; refresh_token: string };
@@ -75,7 +75,7 @@ describe('phone OTP login: every registered client', () => {
     // RFC 6749 section 4.1.2: a replayed code means the code leaked, so what the FIRST redemption received is revoked as well (KX-PT replay containment):
     // its refresh token no longer works, and its access token no longer opens the account API (that check is bound to the live grant / session).
     const rt = await fetch(`${h.issuer}/token`, { method: 'POST', headers: { 'content-type': 'application/x-www-form-urlencoded' },
-      body: new URLSearchParams({ grant_type: 'refresh_token', client_id: 'kiorex-web', refresh_token: firstTokens.refresh_token }) });
+      body: new URLSearchParams({ grant_type: 'refresh_token', client_id: 'kiorly-web', refresh_token: firstTokens.refresh_token }) });
     expect(rt.status).toBe(400);
     expect((await rt.json() as { error: string }).error).toBe('invalid_grant');
     const me = await fetch(`${h.issuer}/api/sessions`, { headers: { authorization: `Bearer ${firstTokens.access_token}` } });
@@ -120,13 +120,13 @@ describe('phone OTP login: every registered client', () => {
 });
 
 describe('token claims (INTEGRATION.md, KA-04, ADR-013)', () => {
-  it('access token: RS256 JWT, aud kiorex-api, required claims, <=15 min, seeded patient', async () => {
+  it('access token: RS256 JWT, aud kiorly-api, required claims, <=15 min, seeded patient', async () => {
     const amira = h.idp.seedUsers.find((u) => u.name === 'Amira')!;
     const r = await login(h, { phone: amira.phone, code: '000000', lang: 'ar' });
     expect(decodeProtectedHeader(r.tokens.access_token)).toMatchObject({ alg: 'RS256', typ: 'at+jwt' });
-    const { payload } = await jwtVerify(r.tokens.access_token, jwks(), { issuer: h.issuer, audience: 'kiorex-api', algorithms: ['RS256'] });
+    const { payload } = await jwtVerify(r.tokens.access_token, jwks(), { issuer: h.issuer, audience: 'kiorly-api', algorithms: ['RS256'] });
     expect(payload).toMatchObject({
-      sub: amira.sub, phone_number: amira.phone, phone_number_verified: true, name: 'Amira', locale: 'ar', kx_roles: ['patient'], aud: 'kiorex-api',
+      sub: amira.sub, phone_number: amira.phone, phone_number_verified: true, name: 'Amira', locale: 'ar', kx_roles: ['patient'], aud: 'kiorly-api',
     });
     expect(payload.exp! - payload.iat!).toBeLessThanOrEqual(900);
     expect(payload.sub).not.toContain(amira.phone.slice(1)); // opaque subject, not derived from phone
@@ -134,7 +134,7 @@ describe('token claims (INTEGRATION.md, KA-04, ADR-013)', () => {
 
   it('ops super admin carries role hints only', async () => {
     const ops = h.idp.seedUsers.find((u) => u.roles.includes('super_admin'))!;
-    const r = await login(h, { clientId: 'kiorex-ops', phone: ops.phone, code: '000000' });
+    const r = await login(h, { clientId: 'kiorly-ops', phone: ops.phone, code: '000000' });
     expect(decodeJwt(r.tokens.access_token).kx_roles).toEqual(['ops_admin', 'super_admin']);
   });
 
@@ -150,7 +150,7 @@ describe('token claims (INTEGRATION.md, KA-04, ADR-013)', () => {
       expect(JSON.stringify(claims)).not.toMatch(/diagnos|medic|allerg|prescri|national_id|patient_id|encounter/i);
     }
     const id = decodeJwt(r.tokens.id_token);
-    expect(id).toMatchObject({ aud: 'kiorex-web', phone_number_verified: true, kx_roles: ['patient'] });
+    expect(id).toMatchObject({ aud: 'kiorly-web', phone_number_verified: true, kx_roles: ['patient'] });
     expect(id.sid).toBeTruthy();
   });
 
@@ -158,13 +158,13 @@ describe('token claims (INTEGRATION.md, KA-04, ADR-013)', () => {
     const r = await login(h, { phone: randomPhone() });
     const rt1 = r.tokens.refresh_token!;
     const refresh = (rt: string) => fetch(`${h.issuer}/token`, { method: 'POST', headers: { 'content-type': 'application/x-www-form-urlencoded' },
-      body: new URLSearchParams({ grant_type: 'refresh_token', client_id: 'kiorex-web', refresh_token: rt }) });
+      body: new URLSearchParams({ grant_type: 'refresh_token', client_id: 'kiorly-web', refresh_token: rt }) });
     const a = await refresh(rt1);
     expect(a.status).toBe(200);
     const t2 = await a.json();
     expect(t2.refresh_token).toBeTruthy();
     expect(t2.refresh_token).not.toBe(rt1);
-    expect(decodeJwt(t2.access_token).aud).toBe('kiorex-api');
+    expect(decodeJwt(t2.access_token).aud).toBe('kiorly-api');
     // replaying the rotated token must fail AND revoke the descendant
     expect((await refresh(rt1)).status).toBe(400);
     expect((await refresh(t2.refresh_token)).status).toBe(400);
@@ -188,7 +188,7 @@ describe('token claims (INTEGRATION.md, KA-04, ADR-013)', () => {
 
 describe('RP-initiated logout and passkey flag', () => {
   it('end_session with id_token_hint logs out and delivers a back-channel logout', async () => {
-    const r = await login(h, { phone: randomPhone(), clientId: 'kiorex-web' });
+    const r = await login(h, { phone: randomPhone(), clientId: 'kiorly-web' });
     const before = h.received.length;
     const q = new URLSearchParams({ id_token_hint: r.tokens.id_token, post_logout_redirect_uri: 'http://localhost:5180/', state: 'x' });
     let res = await r.b.req(`${h.issuer}/session/end?${q}`);
@@ -202,7 +202,7 @@ describe('RP-initiated logout and passkey flag', () => {
     expect(res.headers.get('location')).toContain('http://localhost:5180/');
     expect(h.received.length).toBeGreaterThan(before);
     const got = h.received[h.received.length - 1];
-    expect(got).toMatchObject({ clientId: 'kiorex-web', event: 'session.revoked' });
+    expect(got).toMatchObject({ clientId: 'kiorly-web', event: 'session.revoked' });
     expect(got.sid).toBe(decodeJwt(r.tokens.id_token).sid);
   });
 
@@ -230,12 +230,12 @@ describe('RP-initiated logout and passkey flag', () => {
   }
 
   it('a hinted logout page confirms itself (no "Stay signed in" trap); without a hint the confirm buttons stay', async () => {
-    const r = await login(h, { phone: randomPhone(), clientId: 'kiorex-web' });
+    const r = await login(h, { phone: randomPhone(), clientId: 'kiorly-web' });
     const q = new URLSearchParams({ id_token_hint: r.tokens.id_token, post_logout_redirect_uri: 'http://localhost:5180/', state: 'x' });
     const hinted = await (await r.b.req(`${h.issuer}/session/end?${q}`)).text();
     expect(hinted).toContain("f.submit()");
     expect(hinted).toContain('name="logout"');
-    const r2 = await login(h, { phone: randomPhone(), clientId: 'kiorex-web' });
+    const r2 = await login(h, { phone: randomPhone(), clientId: 'kiorly-web' });
     const plain = await (await r2.b.req(`${h.issuer}/session/end`)).text();
     expect(plain).not.toContain('f.submit()');
     expect(plain).toContain('value="yes"');

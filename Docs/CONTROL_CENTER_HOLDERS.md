@@ -4,8 +4,8 @@
 **Sign-in:** phone OTP; **MFA mandatory** for every seat role (`mfaPolicy.requiredForRoles`).  
 **Environments (13 Dec 2026, evidence labels):**  
 - **Local:** APPLIED (`npm run db:seed:demo` — roles + work emails; MFA enrol on first login).  
-- **kx-test Passport** (`passport.test.kiorly.com`; `passport.test.kiorex.com` is retired — no new users; the dev-idp container image): tip **`87627625`** (#54 ← #53) **DEPLOYED_TEST** (Deploy `49061022400`) — MFA gate at mint + offboarding live on the image. Runbook below.  
-- **Staging Cognito** (`kiorex-passport-staging` prefix domain): UNVERIFIED — needs AWS credentials; runbook below.  
+- **kx-test Passport** (`passport.test.kiorly.com`; `passport.test.kiorly.com` is retired — no new users; the dev-idp container image): tip **`87627625`** (#54 ← #53) **DEPLOYED_TEST** (Deploy `49061022400`) — MFA gate at mint + offboarding live on the image. Runbook below.  
+- **Staging Cognito** (`kiorly-passport-staging` prefix domain): UNVERIFIED — needs AWS credentials; runbook below.  
 - **Pilot / prod Cognito:** UNVERIFIED — `--update-existing-only` with a holders file, dry-run first; runbook below.  
 Control Center shell is **ENABLED** for test/pilot/prod (`CONTROL_CENTER_ENABLED=true` default + deploy env).
 
@@ -16,12 +16,12 @@ Control Center shell is **ENABLED** for test/pilot/prod (`CONTROL_CENTER_ENABLED
 - Seed holders intentionally have **no** pre-seeded TOTP secret so the first-login enrol path is what operators see (local + Cognito). Legacy e2e `+201000000099` still has a local TOTP seed for fixtures.
 - After enrolment, every later sign-in and privileged step-up needs the authenticator code.
 - **Server-side gate at token mint (dev-idp / kx-test, 13 Dec 2026):** an access or refresh token minted for a session whose `acr` is not
-  `urn:kiorex:acr:mfa` carries **no** `mfaPolicy.requiredForRoles` role in `kx_roles` (falls back to `patient` when nothing is left) and has
+  `urn:kiorly:acr:mfa` carries **no** `mfaPolicy.requiredForRoles` role in `kx_roles` (falls back to `patient` when nothing is left) and has
   `kx_mfa_required: true`. This covers a role added *after* a basic sign-in (seat reassign, role grant, SCIM, DB edit): the next refresh
   cannot carry it; the person signs in again and passes TOTP. Products should treat `kx_mfa_required` as "send the user back to Passport".
 - **Step-up:** privileged actions (`/api/ops/*` seat routes, Marketplace `@StepUp()` routes such as JIT approve/activate/revoke) also need
-  `acr = urn:kiorex:acr:mfa` with a fresh `auth_time` (`stepUp.maxAgeSeconds` in `config/idp.json`). Request it with
-  `acr_values=urn:kiorex:acr:mfa&max_age=<seconds>`; Passport re-asks the authenticator code. A stale or non-MFA token gets
+  `acr = urn:kiorly:acr:mfa` with a fresh `auth_time` (`stepUp.maxAgeSeconds` in `config/idp.json`). Request it with
+  `acr_values=urn:kiorly:acr:mfa&max_age=<seconds>`; Passport re-asks the authenticator code. A stale or non-MFA token gets
   `step_up_required`.
 - **Cognito caveat:** the main Cognito pool runs `mfa_configuration = OPTIONAL` and its pre-token Lambda emits no `acr`, so Cognito tokens
   from the main pool **fail** step-up (fail closed). The MFA path for staff on Cognito is the privileged pool
@@ -142,7 +142,7 @@ released by the workspace `kx-test-release.yml` workflow when `main` moves.
 
 ```bash
 export AWS_PROFILE=<staging-operator>   # account 599243104052, eu-central-1
-aws cognito-idp list-user-pools --max-results 60 --region eu-central-1   # find <STAGING_POOL_ID> (prefix domain kiorex-passport-staging)
+aws cognito-idp list-user-pools --max-results 60 --region eu-central-1   # find <STAGING_POOL_ID> (prefix domain kiorly-passport-staging)
 # full demo seed incl. seats (refuses a production-looking pool)
 DEMO_SEED_ALLOWED=true KIORLY_ENV=staging npm run passport:apply-cc-holders -- --user-pool-id <STAGING_POOL_ID> --region eu-central-1 --dry-run
 DEMO_SEED_ALLOWED=true KIORLY_ENV=staging npm run passport:apply-cc-holders -- --user-pool-id <STAGING_POOL_ID> --region eu-central-1

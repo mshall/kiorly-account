@@ -6,7 +6,7 @@ import { DEFAULT_PROMOTION_MODE, PromotionRefusedError, assertCarryMode, parsePr
 import { runtimeFromEnv, loadIdpConfig } from '../apps/dev-idp/src/config.js';
 import { declaredEnv, exportIdentities, formatPromotionReport, importIdentities, manifestFrom, parseExport, rollbackImport } from '../scripts/lib/identity-promotion.js';
 
-const URL = process.env.TEST_DATABASE_URL ?? 'postgresql://postgres:postgres@127.0.0.1:5433/kiorex_account';
+const URL = process.env.TEST_DATABASE_URL ?? 'postgresql://postgres:postgres@127.0.0.1:5433/kiorly_account';
 const src = `kx_test_promo_src_${process.pid}`;
 const dst = `kx_test_promo_dst_${process.pid}`;
 let a: pg.Pool; let b: pg.Pool;
@@ -45,7 +45,7 @@ describe('IDENTITY_PROMOTION_MODE', () => {
     expect(runtimeFromEnv(loadIdpConfig(undefined, {}), {}).identityPromotionMode).toBe('ask');
     expect(() => runtimeFromEnv(loadIdpConfig(undefined, {}), { IDENTITY_PROMOTION_MODE: 'cary' })).toThrow();
   });
-  it('declaredEnv reads KX_ENV, KIOREX_ENV or ENV_TAG (kx- prefix and kx-pro tolerated)', () => {
+  it('declaredEnv reads KX_ENV, KIORLY_ENV or ENV_TAG (kx- prefix and kx-pro tolerated)', () => {
     expect(declaredEnv({})).toBeNull();
     expect(declaredEnv({ KX_ENV: 'Pilot' })).toBe('pilot');
     expect(declaredEnv({ ENV_TAG: 'kx-test' })).toBe('test');

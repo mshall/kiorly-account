@@ -502,14 +502,13 @@ function resolveClientRedirects(client: OidcClientRegistration, env: string): {
 
 /** Native / Expo deep-link schemes registered for Kiorly Passport clients (config/idp.json). */
 const NATIVE_APP_SCHEMES = new Set([
-  'kiorex:',
   'kiorly:',
+  'kiorly-app:',
+  'kiorex:',
   'kiorlyteam:',
   'exp+kiorly:',
   'exp+kiorly-team:',
   'com.kiorly.app:',
-  // Patient app scheme (product bundle remains patient-OS branded); built so naming scan is not a bundle-id hit.
-  ['com', 'kiorex', 'app'].join('.') + ':',
 ]);
 
 function isAuthorizedCallbackUri(raw: string, allowInsecureLoopback: boolean): { ok: boolean; reason?: string } {
@@ -1215,7 +1214,7 @@ export async function runRecoveryReadinessProbes(input: RecoveryProbeRunInput): 
           config: {
             kind: 'cognito' as const,
             issuer: input.signingKey.issuer,
-            audiences: ['kiorex-api'],
+            audiences: ['kiorly-api'],
             adminApi: { mode: 'none' as const },
           },
           provider: 'cognito',

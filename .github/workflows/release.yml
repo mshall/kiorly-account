@@ -1,6 +1,6 @@
 name: Release (OpenTofu - production)
 
-# kiorex-account -> production (KX-21 §01). Role: tofu-apply-prod via GitHub Environment `production` (required reviewers).
+# kiorly-account -> production (KX-21 §01). Role: tofu-apply-prod via GitHub Environment `production` (required reviewers).
 # Repository variable required: AWS_TOFU_APPLY_PROD_ROLE_ARN. Same steps as deploy.yml against the prod stack;
 # migrations run on boot (expand-contract only).
 # # enable push/tag triggers after founder approves first deploy

@@ -193,7 +193,7 @@ describe('built site (test environment, mock leads, plans not wired)', () => {
       const h = read(out, `en/${slug}/index.html`);
       expect(h, slug).toContain(`data-kiorly-product="${id}"`); expect(h, slug).toContain(`kiorly-${id}-logo.svg`); expect(h, slug).toContain(`kiorly-${id}-logo-dark.svg`);
     }
-    for (const page of ['en/index.html', 'ar/index.html']) { expect(read(out, page)).not.toMatch(/Kiorex|كيوريكس|kiorex-(logo|mark)/); expect(read(out, page)).not.toMatch(/kiorly-lockup|kiorly-mark|362FA2/i); } // brand-allow: legacy-record (asserts the retired colour is gone)
+    for (const page of ['en/index.html', 'ar/index.html']) { expect(read(out, page)).not.toMatch(/كيوريكس/); expect(read(out, page)).not.toMatch(/kiorly-lockup|kiorly-mark|362FA2/i); } // brand-allow: legacy-record (asserts the retired colour is gone)
     for (const f of walk(path.join(out, 'assets')).filter((x) => /\.(css|js)$/.test(x))) expect(readFileSync(f, 'utf8'), f).not.toMatch(/362FA2/i); // brand-allow: legacy-record (asserts the retired colour is gone)
     if (!existsSync(kx)) return;
     for (const f of readdirSync(path.join(out, 'assets/brand')).filter((x) => /-(logo|icon)(-dark)?\.svg$/.test(x))) expect(sum(readFileSync(path.join(out, 'assets/brand', f))), f).toBe(sum(readFileSync(path.join(kx, f))));

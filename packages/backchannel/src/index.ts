@@ -18,8 +18,8 @@ import { randomUUID } from 'node:crypto';
 
 export const BACKCHANNEL_LOGOUT_EVENT = 'http://schemas.openid.net/event/backchannel-logout';
 /** Kiorly-specific event discriminators, carried as additional members of the `events` claim. */
-export const KX_EVENT_SESSION_REVOKED = 'https://schemas.kiorex.com/event/session.revoked';
-export const KX_EVENT_SUBJECT_DELETED = 'https://schemas.kiorex.com/event/subject.deleted';
+export const KX_EVENT_SESSION_REVOKED = 'https://schemas.kiorly.com/event/session.revoked';
+export const KX_EVENT_SUBJECT_DELETED = 'https://schemas.kiorly.com/event/subject.deleted';
 
 export type KxLogoutEvent = 'session.revoked' | 'subject.deleted';
 

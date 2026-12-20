@@ -94,7 +94,7 @@ describe('identity placement contract', () => {
 
   it('refuses lookalike issuer hosts', () => {
     for (const host of [
-      'passport.test.kiorex.com',
+      'passport.test.kiorly.com',
       'kiorly.co',
       'account.ki0rex.com',
       'passport.test.kiorly.com.attacker.test',
@@ -122,14 +122,14 @@ describe('identity placement contract', () => {
       () => placementFromRequestHeaders({ 'x-kiorly-env': 'production', 'x-kiorly-market': 'EG' }),
       PlacementDeniedError,
     );
-    const prev = process.env.KIOREX_IDENTITY_APPLY;
-    process.env.KIOREX_IDENTITY_APPLY = '1';
+    const prev = process.env.KIORLY_IDENTITY_APPLY;
+    process.env.KIORLY_IDENTITY_APPLY = '1';
     try {
       const r = resolvePlacement({ env: 'production', market: 'EG', doc });
       assert.equal(r.applyAllowed, false);
     } finally {
-      if (prev === undefined) delete process.env.KIOREX_IDENTITY_APPLY;
-      else process.env.KIOREX_IDENTITY_APPLY = prev;
+      if (prev === undefined) delete process.env.KIORLY_IDENTITY_APPLY;
+      else process.env.KIORLY_IDENTITY_APPLY = prev;
     }
   });
 });

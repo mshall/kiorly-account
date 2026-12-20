@@ -6,7 +6,7 @@
  * (name + tags) does not look like production. It creates users with AdminCreateUser (no message sent), a random permanent password that is never
  * printed or stored (sign-in is phone OTP), the verified phone, name, locale and custom:kx_roles. Existing users are updated, never duplicated.
  *
- *   DEMO_SEED_ALLOWED=true KIORLY_ENV=staging node scripts/seed-cognito-demo.mjs --user-pool-id eu-central-1_XXXX [--region eu-central-1] [--profile aws-kiorex-profile]
+ *   DEMO_SEED_ALLOWED=true KIORLY_ENV=staging node scripts/seed-cognito-demo.mjs --user-pool-id eu-central-1_XXXX [--region eu-central-1] [--profile aws-kiorly-profile]
  *        [--dry-run] [--reset] [--out .seed/cognito-sub-map.json]
  *
  * Output: a { "+20100000xxxx": "<cognito sub>" } map (--out). Cognito subs are generated, so the Kiorly/Kiorly demo seeds take it as DEMO_SUB_MAP_JSON
@@ -25,14 +25,14 @@ const NON_PROD = new Set(["dev", "development", "local", "test", "testing", "sta
 
 export function assertSeedAllowed(env = process.env) {
   if (env.DEMO_SEED_ALLOWED !== "true") throw new Error("Refusing: DEMO_SEED_ALLOWED=true is not set");
-  const tags = [env.KIORLY_ENV, env.KIOREX_ENV, env.ENV_TAG].map((v) => v?.trim().toLowerCase()).filter(Boolean);
+  const tags = [env.KIORLY_ENV, env.KIORLY_ENV, env.ENV_TAG].map((v) => v?.trim().toLowerCase()).filter(Boolean);
   if (tags.some((t) => PROD.has(t))) throw new Error("Refusing: this is a production environment");
   if (!tags.length) throw new Error("Refusing: declare the environment (KIORLY_ENV=staging)");
   const unknown = tags.find((t) => !NON_PROD.has(t));
   if (unknown) throw new Error(`Refusing: unknown environment "${unknown}"`);
   const hostRaw = env.PASSPORT_ISSUER || env.IDENTITY_HOST || env.KX_PASSPORT_HOST || "";
-  if (/passport\.test\.kiorex\.com/i.test(hostRaw)) {
-    throw new Error("Refusing: new users forbidden on retired passport.test.kiorex.com; use passport.test.kiorly.com");
+  if (/passport\.test\.kiorly\.com/i.test(hostRaw)) {
+    throw new Error("Refusing: new users forbidden on retired passport.test.kiorly.com; use passport.test.kiorly.com");
   }
 }
 

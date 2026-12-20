@@ -20,7 +20,7 @@ An admin (or an explicit founder instruction to an agent) must enable Keycloak o
 
 Registry: `config/placement.json`. Tests: `test/identity-placement.test.ts`. Operators cannot choose placement from a request header.
 
-Cutover OFF by default: Cognito remains the operating default until an admin enables Keycloak. Not superseded yet: Cognito `eu-central-1` as Egypt production identity region; sending new traffic to `account.kiorex.com` / `passport.test.kiorex.com`.
+Cutover OFF by default: Cognito remains the operating default until an admin enables Keycloak. Not superseded yet: Cognito `eu-central-1` as Egypt production identity region; sending new traffic to `account.kiorly.com` / `passport.test.kiorly.com`.
 
 ## Hosts (candidates vs live)
 
@@ -31,7 +31,7 @@ Cutover OFF by default: Cognito remains the operating default until an admin ena
 | TEST Passport UI (current registry) | `https://passport.test.kiorly.com` | preserve; do not steal for Keycloak admin |
 | TEST Keycloak public origin (candidate) | `https://account.test.kiorly.com` | DNS/ownership UNVERIFIED in this session |
 | Egypt production issuer (candidate) | `https://account.eg.kiorly.com/realms/kiorly-consumer` | not live; gated |
-| Legacy Cognito issuers | `https://account.staging.kiorex.com`, `https://account.kiorex.com` | retired-brand hostnames; do not send **new** traffic |
+| Legacy Cognito issuers | `https://account.staging.kiorly.com`, `https://account.kiorly.com` | retired-brand hostnames; do not send **new** traffic |
 
 Byte-for-byte `iss` must equal discovery `issuer`. Proxies must not rewrite `iss`.
 

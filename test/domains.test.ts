@@ -3,7 +3,7 @@ import { readFileSync, existsSync } from 'node:fs';
 import { DOMAINS, TIERS, domainsFor, allOrigins } from '../config/domains.js';
 
 const idp = JSON.parse(readFileSync(new URL('../config/idp.json', import.meta.url), 'utf8')) as { clients: Array<{ clientId: string; environments: Record<string, { redirectUris: string[]; postLogoutRedirectUris: string[]; backchannelLogoutUri?: string }> }> };
-const ALLOWED_HOSTS = /^(www|clinic|nurse|pharmacy|lab|app|api\.clinic|api\.pharmacy|api\.lab)\.(staging\.)?kiorly\.com$|^kiorly\.com$|^account\.(staging\.)?kiorex\.com$|^(www\.)?(staging\.)?kiorex\.com$|^book\.(staging\.)?kiorex\.com$|^(staging\.)?kiorly\.link$/;
+const ALLOWED_HOSTS = /^(www|patient|clinic|nurse|pharmacy|lab|app|api\.clinic|api\.pharmacy|api\.lab)\.(staging\.)?kiorly\.com$|^kiorly\.com$|^account\.(staging\.)?kiorly\.com$|^(www\.)?(staging\.)?kiorly\.com$|^book\.(staging\.)?kiorly\.com$|^(staging\.)?kiorly\.link$/;
 const host = (u: string) => new URL(u).hostname;
 
 describe('ADR-038 domain table (config/domains.json)', () => {
@@ -20,7 +20,7 @@ describe('ADR-038 domain table (config/domains.json)', () => {
   }
   it('founder production hosts', () => {
     const p = domainsFor('production');
-    expect(p).toMatchObject({ home: 'https://www.kiorly.com', apexRedirect: 'https://kiorly.com', clinic: 'https://clinic.kiorly.com', nurse: 'https://nurse.kiorly.com', pharmacy: 'https://pharmacy.kiorly.com', lab: 'https://lab.kiorly.com', passport: 'https://account.kiorex.com' });
+    expect(p).toMatchObject({ home: 'https://www.kiorly.com', apexRedirect: 'https://kiorly.com', clinic: 'https://clinic.kiorly.com', nurse: 'https://nurse.kiorly.com', pharmacy: 'https://pharmacy.kiorly.com', lab: 'https://lab.kiorly.com', passport: 'https://account.kiorly.com' });
     expect(p.aliases.clinic).toContain('https://app.kiorly.com');
   });
   it('local keeps the documented ports', () => {
@@ -33,7 +33,7 @@ describe('ADR-038 domain table (config/domains.json)', () => {
     const a = (k: 'home' | 'clinic' | 'pharmacy' | 'lab') => [d[k], ...(d.aliases[k] ?? [])];
     switch (id) {
       case 'kiorly-home': return { cb: a('home').map((h) => `${h}/signin/callback`), lo: a('home').map((h) => `${h}/signin`) };
-      case 'kiorly-clinic': { const hs = [...new Set([...a('clinic'), d.nurse])]; return { cb: hs.map((h) => `${h}/auth/kiorex/callback`), lo: [...hs.map((h) => `${h}/`), `${d.home}/signin`] }; }
+      case 'kiorly-clinic': { const hs = [...new Set([...a('clinic'), d.nurse])]; return { cb: hs.map((h) => `${h}/auth/kiorly/callback`), lo: [...hs.map((h) => `${h}/`), `${d.home}/signin`] }; }
       case 'kiorly-pharmacy-web': return { cb: a('pharmacy').map((h) => `${h}/auth/callback`), lo: [...a('pharmacy').map((h) => `${h}/`), `${d.home}/signin`] };
       default: return { cb: a('lab').map((h) => `${h}/auth/callback`), lo: [...a('lab').map((h) => `${h}/`), `${d.home}/signin`] };
     }
@@ -76,21 +76,21 @@ describe('ADR-038 domain table (config/domains.json)', () => {
       expect(new Set(hosts).size).toBe(3);
       if (tier !== 'local') expect(new Set(allOrigins(tier)).size, `${tier} origins unique`).toBe(allOrigins(tier).length); // local clinic and nurse share a dev server
     }
-    expect(domainsFor('production')).toMatchObject({ patient: 'https://kiorex.com', link: 'https://kiorly.link', widget: 'https://book.kiorex.com' });
+    expect(domainsFor('production')).toMatchObject({ patient: 'https://patient.kiorly.com', link: 'https://kiorly.link', widget: 'https://book.kiorly.com' });
   });
   it('patient app-link templates carry placeholders, the patient bundle id and only allow-listed paths', () => {
     const dir = new URL('../config/app-links/', import.meta.url);
-    const aasaRaw = readFileSync(new URL('apple-app-site-association.kiorex.json', dir), 'utf8');
+    const aasaRaw = readFileSync(new URL('apple-app-site-association.kiorly.json', dir), 'utf8');
     const aasa = JSON.parse(aasaRaw) as { applinks: { details: Array<{ appIDs: string[]; components: Array<{ '/': string }> }> } };
     expect(aasa.applinks.details[0]!.appIDs).toEqual(['TODO_NEEDS_HUMAN_APPLE_TEAM_ID.com.kiorly.app']);
     const paths = aasa.applinks.details[0]!.components.map((c) => c['/']);
     expect(paths).toEqual(DOMAINS.appLinks.patient.iosPaths);
     expect(paths).not.toContain('/*'); // never claim the whole host (the app would swallow every web page)
-    // GRW-P2-B3: the referral invite link (https://kiorex.com/{locale}/{cc}/invite/<code>, and the short /invite/<code>) opens the app; nothing broader
+    // GRW-P2-B3: the referral invite link (https://kiorly.com/{locale}/{cc}/invite/<code>, and the short /invite/<code>) opens the app; nothing broader
     expect(paths).toEqual(expect.arrayContaining(['/ar/*/invite/*', '/en/*/invite/*', '/invite/*']));
     expect(DOMAINS.appLinks.patient.androidPathPatterns).toEqual(expect.arrayContaining(['/ar/..*/invite/.*', '/en/..*/invite/.*', '/invite/.*']));
     expect(DOMAINS.appLinks.patient.paths).toEqual(expect.arrayContaining(['/{locale}/{cc}/invite/*', '/invite/*']));
-    const al = JSON.parse(readFileSync(new URL('assetlinks.kiorex.json', dir), 'utf8')) as Array<{ target: { package_name: string; sha256_cert_fingerprints: string[] } }>;
+    const al = JSON.parse(readFileSync(new URL('assetlinks.kiorly.json', dir), 'utf8')) as Array<{ target: { package_name: string; sha256_cert_fingerprints: string[] } }>;
     expect(al[0]!.target.package_name).toBe(DOMAINS.appLinks.patient.androidPackage);
     expect(al[0]!.target.sha256_cert_fingerprints).toEqual(['TODO_NEEDS_HUMAN_SHA256_CERT_FINGERPRINT']);
     expect(DOMAINS.appLinks.patient.host).toBe('patient');

@@ -24,7 +24,7 @@
   },
   "clients": [
     {
-      "clientId": "kiorex-web",
+      "clientId": "kiorly-web",
       "name": "Kiorly patient web",
       "publicClient": true,
       "protocol": "openid-connect",

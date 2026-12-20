@@ -24,7 +24,7 @@ describe('buildCoexistenceVerifier / verifyCoexistenceToken', () => {
     const cfg = parseMultiProviderConfig({
       schemaVersion: 1,
       defaultOperatingMode: 'COEXISTENCE',
-      globalTrustedIssuers: { issuers: [], audiences: ['kiorex-api'] },
+      globalTrustedIssuers: { issuers: [], audiences: ['kiorly-api'] },
       scopes: [
         {
           scope: 'environment',
@@ -42,7 +42,7 @@ describe('buildCoexistenceVerifier / verifyCoexistenceToken', () => {
           ],
           trustedIssuers: {
             issuers: ['http://localhost:4400', 'http://127.0.0.1:8088/realms/kiorly-consumer'],
-            audiences: ['kiorex-api'],
+            audiences: ['kiorly-api'],
           },
         },
       ],
@@ -60,11 +60,11 @@ describe('buildCoexistenceVerifier / verifyCoexistenceToken', () => {
     const identity = registry.createIdentity();
     const issuer = 'http://localhost:4400';
     registry.linkBinding(identity.sub, { issuer, subject: 'upstream-1', provider: 'cognito', status: 'active' });
-    const token = await new SignJWT({ client_id: 'kiorex-api', token_use: 'access' })
+    const token = await new SignJWT({ client_id: 'kiorly-api', token_use: 'access' })
       .setProtectedHeader({ alg: 'RS256' })
       .setIssuer(issuer)
       .setSubject('upstream-1')
-      .setAudience('kiorex-api')
+      .setAudience('kiorly-api')
       .setIssuedAt()
       .setExpirationTime('1h')
       .sign(privateKey);

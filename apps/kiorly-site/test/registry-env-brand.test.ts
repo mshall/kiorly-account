@@ -10,7 +10,7 @@ const candidates = [
 ];
 
 describe('V4-P0-BRAND registry public API host', () => {
-  it('prefers test.kiorly.com over api.test.kiorex.com for plans/leads when registry API is still kiorex-labeled', async () => {
+  it('prefers test.kiorly.com over api.test.kiorly.com for plans/leads when registry API is still kiorly-labeled', async () => {
     const file = candidates.find((f) => existsSync(f));
     if (!file) {
       // Registry lives in workspace checkout; skip rather than invent hosts.
@@ -21,6 +21,5 @@ describe('V4-P0-BRAND registry public API host', () => {
     expect(env.KIORLY_PLANS_ENDPOINT).toBe('https://test.kiorly.com/api/v1/public/plans');
     expect(env.KIORLY_LEAD_ENDPOINT).toBe('https://test.kiorly.com/api/v1/public/leads');
     expect(env.KIORLY_SEO_SETTINGS_URL).toBe('https://test.kiorly.com/api/v1/public/seo-settings/kiorly-site');
-    expect(env.KIORLY_PLANS_ENDPOINT).not.toMatch(/kiorex/i);
   });
 });

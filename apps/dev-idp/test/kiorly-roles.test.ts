@@ -34,7 +34,7 @@ describe('Kiorly roles through the API: super admin only, audited, separate acco
   afterAll(async () => { await h.stop(); });
   beforeEach(async () => { h.clock.offset = 0; h.clock.totpOffset += 30; await fetch(`${h.issuer}/dev/reset-rate-limits`, { method: 'POST' }); });
   const superAdmin = async () => (await opsLogin(h)).tokens.access_token;
-  const opsAdmin = async () => (await login(h, { clientId: 'kiorex-ops', phone: OPS_B, code: '000000' })).tokens.access_token;
+  const opsAdmin = async () => (await login(h, { clientId: 'kiorly-ops', phone: OPS_B, code: '000000' })).tokens.access_token;
   const kr = (token: string, method: string, path = '', body?: unknown) => call(h, token, method, `/api/ops/kiorly-roles${path}`, body);
   const person = async () => { const phone = randomPhone(); const r = await login(h, { phone, name: 'Kiorly Person' }); return { phone, token: r.tokens.access_token, sub: decodeJwt(r.tokens.access_token).sub as string }; };
   const roles = async (sub: string) => (await h.idp.pool.query(`SELECT roles FROM accounts WHERE sub=$1`, [sub])).rows[0].roles as string[];
@@ -64,7 +64,7 @@ describe('Kiorly roles through the API: super admin only, audited, separate acco
     // the old session is gone (the API refuses the old token at once)
     expect((await call(h, p.token, 'GET', '/api/account')).status).toBe(401);
     // next sign-in: a second factor is mandatory (setup page, no skip), and the token carries ONLY the Kiorly role
-    const a = await startAuth(h, { phone: p.phone, clientId: 'kiorex-ops' });
+    const a = await startAuth(h, { phone: p.phone, clientId: 'kiorly-ops' });
     const uid = new URL(a.url).pathname.split('/')[2];
     await a.b.req(`${h.issuer}/interaction/${uid}`);
     await a.b.req(`${h.issuer}/interaction/${uid}/phone`, { method: 'POST', form: { phone: p.phone, lang: 'en' } });

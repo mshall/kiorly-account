@@ -18,7 +18,7 @@ describe('IDP-03 configuration model', () => {
   it('defaults to Cognito continuation and secret references only', () => {
     // Issuers are passed from config/fixtures (ADR-059: no host literals in runtime src).
     const cfg = defaultMultiProviderConfig({
-      cognitoIssuer: 'https://account.kiorex.com',
+      cognitoIssuer: 'https://account.kiorly.com',
       keycloakIssuer: 'https://account.eg.kiorly.com/realms/kiorly-consumer',
     });
     expect(cfg.schemaVersion).toBe(1);
@@ -51,7 +51,7 @@ describe('IDP-03 configuration model', () => {
           providers: [
             {
               kind: 'cognito',
-              issuer: 'https://account.kiorex.com',
+              issuer: 'https://account.kiorly.com',
               enabled: true,
               clientSecretRef: 'not-a-ref',
             },

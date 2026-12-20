@@ -19,7 +19,7 @@ import {
   simulateFailedTransitionAndRecover,
 } from '../src/index.js';
 
-const MFA = 'urn:kiorex:acr:mfa';
+const MFA = 'urn:kiorly:acr:mfa';
 const policy = { freshnessSeconds: 300, mfaAcr: MFA };
 const now = 1_700_000_000;
 
@@ -57,7 +57,7 @@ describe('FINAL-SEC-01 server-derived actor / step-up', () => {
       {
         passportSub: '01RECOVERYPRINCIPAL000000001',
         roles: ['platform_owner'],
-        acr: 'urn:kiorex:acr:basic',
+        acr: 'urn:kiorly:acr:basic',
         amr: ['otp'],
         authTime: now - 10,
         accountStatus: 'active',

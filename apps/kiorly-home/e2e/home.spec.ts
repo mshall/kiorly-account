@@ -121,7 +121,7 @@ test.describe('layout parity with the Kiorly mobile sign-in', () => {
 
 test.describe('password method = secure handoff (the product API answers with a single-use code, never a token)', () => {
   for (const [k, product, email, org, edition] of [
-    ['clinic', 'clinic', 'owner.na@demo.kiorex.test', '', null], ['nurse', 'clinic', 'mona@nurse-demo.kiorly.test', '', 'NURSE'],
+    ['clinic', 'clinic', 'owner.na@demo.kiorly.test', '', null], ['nurse', 'clinic', 'mona@nurse-demo.kiorly.test', '', 'NURSE'],
     ['pharmacy', 'pharmacy', 'owner@demo.kiorly.local', '', null], ['lab', 'lab', 'tech@demo-lab.test', 'demo-lab', null],
   ] as const) {
     test(`${k}: posts to the ${product} API from the Home origin and navigates to ${product} web ?handoff=<code>`, async ({ page }) => {
@@ -160,7 +160,7 @@ test.describe('password method = secure handoff (the product API answers with a 
 
   test('second factor / org picker / expired password: the product answers FALLBACK and Home sends the person to the product login with a flag (never silent)', async ({ page }) => {
     await stubApi(page, 'clinic', { status: 200, body: { status: 'FALLBACK', reason: 'mfa' } });
-    await page.goto('/signin'); await fillPassword(page, 'owner.na@demo.kiorex.test', 'Demo@12345');
+    await page.goto('/signin'); await fillPassword(page, 'owner.na@demo.kiorly.test', 'Demo@12345');
     await page.getByTestId('signin-submit').click();
     await page.waitForURL(/localhost:5174\/login/);
     const u = new URL(page.url());
@@ -170,10 +170,10 @@ test.describe('password method = secure handoff (the product API answers with a 
   test('wrong password shows an inline error and keeps the form, for the Lab too (e-mail + password, optional organisation)', async ({ page }) => {
     await stubApi(page, 'clinic', { status: 401, body: { message: 'Invalid credentials' } });
     await stubApi(page, 'lab', { status: 401, body: { code: 'LOGIN_FAILED' } });
-    await page.goto('/signin'); await fillPassword(page, 'owner.na@demo.kiorex.test', 'nope');
+    await page.goto('/signin'); await fillPassword(page, 'owner.na@demo.kiorly.test', 'nope');
     await page.getByTestId('signin-submit').click();
     await expect(page.getByTestId('signin-error')).toHaveText('Wrong email or password');
-    await expect(page.getByTestId('signin-email')).toHaveValue('owner.na@demo.kiorex.test');
+    await expect(page.getByTestId('signin-email')).toHaveValue('owner.na@demo.kiorly.test');
     await tile(page, 'lab').click(); await expect(page.getByTestId('signin-error')).toHaveCount(0); // a tile change clears the old attempt's error
     await page.getByTestId('signin-org').fill('nope-lab'); await page.getByTestId('signin-password').fill('nope'); await page.getByTestId('signin-submit').click();
     await expect(page.getByTestId('signin-error')).toHaveText('Wrong email or password');

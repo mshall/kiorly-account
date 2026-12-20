@@ -1,5 +1,5 @@
 variable "name" {
-  description = "Name prefix (e.g. kiorex-account-staging-privileged)."
+  description = "Name prefix (e.g. kiorly-account-staging-privileged)."
   type        = string
 }
 
@@ -11,7 +11,7 @@ variable "prefix_domain" {
 variable "resource_server_identifier" {
   description = "OAuth resource server identifier (same audience concept as the main pool)."
   type        = string
-  default     = "kiorex-api"
+  default     = "kiorly-api"
 }
 
 variable "clients" {

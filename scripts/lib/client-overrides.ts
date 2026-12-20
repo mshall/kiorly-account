@@ -2,12 +2,13 @@
  * Builds the value of KX_CLIENT_OVERRIDES_JSON (apps/dev-idp/src/config.ts) for one environment from the registry's redirect rows
  * (`validate-registry.mjs --emit redirects`, i.e. `redirectsFor`). Pure: no file, no network, no host typed here: every URI comes from the rows.
  *
- * Registry client id -> Passport client id:  kiorly-clinic and kiorly-clinic-nurse both register on `kiorly-clinic` (Nurse is an edition of Clinic, ADR-031); kiorex-ops and kiorex-ops-kiorly
- * both register on `kiorex-ops` (the same Ops console is served on the Kiorly admin host);
+ * Registry client id -> Passport client id:  kiorly-clinic and kiorly-clinic-nurse both register on `kiorly-clinic` (Nurse is an edition of Clinic, ADR-031); kiorly-ops and kiorly-ops-kiorly
+ * both register on `kiorly-ops` (the same Ops console is served on the Kiorly admin host);
  * `passport-account` is skipped (the Passport SPA client always follows ISSUER and is not overridable by design). Native clients come from the registry
- * `native_clients` (kiorex -> kiorex-mobile, kiorly -> kiorly); non-production environments also register the `<scheme>-<env>` scheme so a test build
+ * `native_clients` (the patient app id -> kiorly-mobile, kiorly -> kiorly); non-production environments also register the `<scheme>-<env>` scheme so a test build
  * (kiorly-test) can sign in next to the production one.
  */
+import { PATIENT_NATIVE_REGISTRY_ID } from './contract-wire.js';
 export interface RedirectRow {
   client: string; env: string;
   redirect_uris: string[]; post_logout_redirect_uris: string[];
@@ -18,12 +19,12 @@ export interface ClientOverride { redirectUris?: string[]; postLogoutRedirectUri
 export type ClientOverrides = Record<string, ClientOverride>;
 
 export const REGISTRY_TO_PASSPORT_CLIENT: Readonly<Record<string, string | null>> = {
-  'kiorex-web': 'kiorex-web', 'kiorex-ops': 'kiorex-ops', 'kiorex-ops-kiorly': 'kiorex-ops', 'kiorex-widget': 'kiorex-widget', 'kiorly-home': 'kiorly-home',
+  'kiorly-web': 'kiorly-web', 'kiorly-ops': 'kiorly-ops', 'kiorly-widget': 'kiorly-widget', 'kiorly-home': 'kiorly-home',
   'kiorly-clinic': 'kiorly-clinic', 'kiorly-clinic-nurse': 'kiorly-clinic', 'kiorly-pharmacy-web': 'kiorly-pharmacy-web', 'kiorly-lab-web': 'kiorly-lab-web',
   'kiorly-radiology-web': 'kiorly-radiology-web', 'kiorly-dental-web': 'kiorly-dental-web', // 4 Dec 2026 (kx-test only until their hostnames are decided)
   'passport-account': null,
 };
-export const NATIVE_TO_PASSPORT_CLIENT: Readonly<Record<string, string>> = { kiorex: 'kiorex-mobile', kiorly: 'kiorly' };
+export const NATIVE_TO_PASSPORT_CLIENT: Readonly<Record<string, string>> = { [PATIENT_NATIVE_REGISTRY_ID]: 'kiorly-mobile', kiorly: 'kiorly' };
 /** Product web clients whose post-logout list also accepts Kiorly Home's sign-in page (the local idp.json does the same). */
 const RETURN_TO_HOME = new Set(['kiorly-clinic', 'kiorly-pharmacy-web', 'kiorly-lab-web', 'kiorly-radiology-web', 'kiorly-dental-web']);
 const PRODUCTION_CLASS = new Set(['prod', 'pilot']);

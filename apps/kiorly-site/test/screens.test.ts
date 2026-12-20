@@ -41,7 +41,7 @@ describe('application link', () => {
 });
 
 describe('enrollment availability (R13): one authoritative state', () => {
-  const cfg = { plansEndpoint: 'https://api.test.kiorex.com/public/plans', homeUrl: 'https://business.test.kiorly.com' } as unknown as SiteConfig;
+  const cfg = { plansEndpoint: 'https://api.test.kiorly.com/public/plans', homeUrl: 'https://business.test.kiorly.com' } as unknown as SiteConfig;
   it('renders a closed default whose sentences never claim online completion, and an open state that never says "not open"', () => {
     for (const l of ['ar', 'en'] as const) {
       const host = document.createElement('div'); host.innerHTML = applyBlock(cfg, l);

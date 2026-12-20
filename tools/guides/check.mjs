@@ -21,7 +21,7 @@ for (const f of fs.readdirSync(path.join(gd, 'src')).filter((n) => n.endsWith('.
   for (const v of variants) { const n = applicable(g.steps, v).length; if (n === 0) problems.push(`${g.id}: a variant has no steps`); }
   guides.push(g);
 }
-const FORBID = [[/kiore\u0078/i, 'forbidden brand string'], [/[\w.+-]+@[\w-]+\.[a-z]{2,}/i, 'e-mail address'], [/\b(?:\+?\d[\d -]{9,}\d)\b/, 'phone-like number'], [/https?:\/\/(?!localhost)/i, 'external URL'], [/\b(?:sk|pk|ghp|xox[bp])[-_][A-Za-z0-9]{12,}/, 'token-like string'], [/\b(?:password|secret|token)\s*[:=]\s*\S+/i, 'credential assignment']];
+const FORBID = [[/kiorly/i, 'forbidden brand string'], [/[\w.+-]+@[\w-]+\.[a-z]{2,}/i, 'e-mail address'], [/\b(?:\+?\d[\d -]{9,}\d)\b/, 'phone-like number'], [/https?:\/\/(?!localhost)/i, 'external URL'], [/\b(?:sk|pk|ghp|xox[bp])[-_][A-Za-z0-9]{12,}/, 'token-like string'], [/\b(?:password|secret|token)\s*[:=]\s*\S+/i, 'credential assignment']];
 const walk = (d) => fs.readdirSync(d, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(path.join(d, e.name)) : [path.join(d, e.name)]));
 for (const f of walk(gd).filter((p) => /\.(md|mjs|json|csv)$/.test(p) && !p.endsWith('_labels.lock.json'))) {
   const text = fs.readFileSync(f, 'utf8').replace(/\+2010000000\d\d/g, ''); // the product's own synthetic placeholder

@@ -7,10 +7,10 @@ const reply = (status: number, body: unknown) => vi.fn(async () => new Response(
 describe('handoffLogin (what Home sends to the product API)', () => {
   it('Clinic: e-mail + password to the Clinic API only, no token stored, no credentials, no referrer', async () => {
     const f = reply(200, { status: 'OK', code: CODE });
-    const r = await handoffLogin('clinic', { email: ' owner.na@demo.kiorex.test ', password: 'Demo@12345', org: '' }, f);
+    const r = await handoffLogin('clinic', { email: ' owner.na@demo.kiorly.test ', password: 'Demo@12345', org: '' }, f);
     const [url, init] = (f as unknown as ReturnType<typeof vi.fn>).mock.calls[0] as [string, RequestInit];
     expect(url).toBe('http://localhost:3010/api/v1/auth/handoff/login');
-    expect(JSON.parse(String(init.body))).toEqual({ email: 'owner.na@demo.kiorex.test', password: 'Demo@12345' });
+    expect(JSON.parse(String(init.body))).toEqual({ email: 'owner.na@demo.kiorly.test', password: 'Demo@12345' });
     expect(init).toMatchObject({ method: 'POST', credentials: 'omit', cache: 'no-store', referrerPolicy: 'no-referrer' });
     expect(r).toMatchObject({ kind: 'redirect', fallback: false });
   });

@@ -24,7 +24,7 @@ output "hosted_url" {
 }
 
 output "domain_cloudfront_distribution" {
-  description = "CloudFront distribution behind the custom Cognito domain (target of the account.kiorex.com alias record)."
+  description = "CloudFront distribution behind the custom Cognito domain (target of the account.kiorly.com alias record)."
   value       = aws_cognito_user_pool_domain.this.cloudfront_distribution
 }
 

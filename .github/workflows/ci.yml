@@ -36,13 +36,13 @@ jobs:
         image: postgres:16
         env:
           POSTGRES_PASSWORD: postgres
-          POSTGRES_DB: kiorex_account
+          POSTGRES_DB: kiorly_account
         ports: ['5433:5432']
         options: >-
           --health-cmd "pg_isready -U postgres" --health-interval 5s --health-timeout 5s --health-retries 10
     env:
       NODE_ENV: test
-      DATABASE_URL: postgresql://postgres:postgres@127.0.0.1:5433/kiorex_account
+      DATABASE_URL: postgresql://postgres:postgres@127.0.0.1:5433/kiorly_account
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -66,7 +66,7 @@ jobs:
     env:
       KIORLY_SITE_ORIGIN: https://kiorly.example
       KIORLY_HOME_URL: https://app.kiorly.example
-      KIORLY_LEAD_ENDPOINT: https://api.kiorex.example/api/v1/public/leads
+      KIORLY_LEAD_ENDPOINT: https://api.kiorly.example/api/v1/public/leads
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -123,13 +123,13 @@ jobs:
         image: postgres:16
         env:
           POSTGRES_PASSWORD: postgres
-          POSTGRES_DB: kiorex_account
+          POSTGRES_DB: kiorly_account
         ports: ['5433:5432']
         options: >-
           --health-cmd "pg_isready -U postgres" --health-interval 5s --health-timeout 5s --health-retries 10
     env:
       NODE_ENV: test
-      DATABASE_URL: postgresql://postgres:postgres@127.0.0.1:5433/kiorex_account
+      DATABASE_URL: postgresql://postgres:postgres@127.0.0.1:5433/kiorly_account
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -150,13 +150,13 @@ jobs:
         image: postgres:16
         env:
           POSTGRES_PASSWORD: postgres
-          POSTGRES_DB: kiorex_account
+          POSTGRES_DB: kiorly_account
         ports: ['5433:5432']
         options: >-
           --health-cmd "pg_isready -U postgres" --health-interval 5s --health-timeout 5s --health-retries 10
     env:
       NODE_ENV: test
-      DATABASE_URL: postgresql://postgres:postgres@127.0.0.1:5433/kiorex_account
+      DATABASE_URL: postgresql://postgres:postgres@127.0.0.1:5433/kiorly_account
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7

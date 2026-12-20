@@ -117,7 +117,7 @@
           "ok": true,
           "detail": {
             "clientId": "kiorly-home",
-            "audience": "kiorex-api",
+            "audience": "kiorly-api",
             "scopes": [
               "openid",
               "profile",
@@ -226,7 +226,7 @@
           "ok": true,
           "detail": {
             "clientId": "kiorly-home",
-            "audience": "kiorex-api",
+            "audience": "kiorly-api",
             "scopes": [
               "openid",
               "profile",
@@ -335,7 +335,7 @@
           "ok": true,
           "detail": {
             "clientId": "kiorly-home",
-            "audience": "kiorex-api",
+            "audience": "kiorly-api",
             "scopes": [
               "openid",
               "profile",

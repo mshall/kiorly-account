@@ -1,8 +1,8 @@
-# Identity contract (kiorex-account only): managed IdP = Amazon Cognito user pool (KX-21 §08, KX-04).
+# Identity contract (kiorly-account only): managed IdP = Amazon Cognito user pool (KX-21 §08, KX-04).
 #  - phone-number sign-in with CUSTOM_AUTH (OTP) via Lambda triggers - PLACEHOLDERS, provider wiring is NEEDS_HUMAN
 #  - access/ID token claims per INTEGRATION.md: sub, phone_number, phone_number_verified, name, locale, kx_roles
-#  - app clients: kiorex-web / kiorex-ops / kiorex-mobile (public, PKCE) and kiorly-clinic (confidential)
-#  - custom domain account.kiorex.com (certificate in us-east-1)
+#  - app clients: kiorly-web / kiorly-ops / kiorly-mobile (public, PKCE) and kiorly-clinic (confidential)
+#  - custom domain account.kiorly.com (certificate in us-east-1)
 # No clinical data in identity.
 
 data "aws_region" "current" {}
@@ -78,7 +78,7 @@ locals {
       // Adds kx_roles + identity claims to access and ID tokens (Pre token generation V2_0).
       // NEEDS_HUMAN: no acr/amr yet. Cognito does not tell this trigger which factor was used, so step-up routes refuse Cognito
       // tokens (fail closed). Never set acr=mfa here without a server-side record of the second factor.
-      // NOTE: Cognito access tokens carry client_id (not aud); the audience claim 'kiorex-api' of INTEGRATION.md is
+      // NOTE: Cognito access tokens carry client_id (not aud); the audience claim 'kiorly-api' of INTEGRATION.md is
       // enforced via the resource-server scope - Kiorly API must validate scope/client_id (NEEDS_HUMAN, see README).
       exports.handler = async (event) => {
         const a = event.request.userAttributes || {};
@@ -90,7 +90,7 @@ locals {
           locale: a.locale || "ar",
         };
         if (a.name) claims.name = a.name;
-        if (process.env.SET_AUD === "true") claims.aud = "kiorex-api";
+        if (process.env.SET_AUD === "true") claims.aud = "kiorly-api";
         event.response = {
           claimsAndScopeOverrideDetails: {
             idTokenGeneration: { claimsToAddOrOverride: claims },
@@ -357,7 +357,7 @@ resource "aws_secretsmanager_secret_version" "client" {
 }
 
 # --- Domain -------------------------------------------------------------------------------------------------------
-# Custom domain account.kiorex.com: Cognito requires the parent domain (kiorex.com) to resolve to an A record first
+# Custom domain account.kiorly.com: Cognito requires the parent domain (kiorly.com) to resolve to an A record first
 # (NEEDS_HUMAN: DNS prerequisite) and an ACM certificate in us-east-1.
 resource "aws_cognito_user_pool_domain" "this" {
   domain          = local.use_custom_domain ? var.custom_domain : var.prefix_domain

@@ -1,5 +1,5 @@
 variable "name" {
-  description = "Name prefix (e.g. kiorex-account-prod)."
+  description = "Name prefix (e.g. kiorly-account-prod)."
   type        = string
 }
 
@@ -9,7 +9,7 @@ variable "env" {
 }
 
 variable "custom_domain" {
-  description = "Custom Cognito domain (account.kiorex.com). Empty = Cognito prefix domain (staging)."
+  description = "Custom Cognito domain (account.kiorly.com). Empty = Cognito prefix domain (staging)."
   type        = string
   default     = ""
 }
@@ -27,13 +27,13 @@ variable "prefix_domain" {
 }
 
 variable "resource_server_identifier" {
-  description = "OAuth resource server identifier (token audience concept for kiorex-api)."
+  description = "OAuth resource server identifier (token audience concept for kiorly-api)."
   type        = string
-  default     = "kiorex-api"
+  default     = "kiorly-api"
 }
 
 variable "clients" {
-  description = "App clients matching INTEGRATION.md: kiorex-web, kiorex-ops, kiorex-mobile (public, PKCE) and kiorly-clinic (confidential)."
+  description = "App clients matching INTEGRATION.md: kiorly-web, kiorly-ops, kiorly-mobile (public, PKCE) and kiorly-clinic (confidential)."
   type = map(object({
     generate_secret        = optional(bool, false)
     callback_urls          = list(string)
@@ -90,7 +90,7 @@ variable "totp_mfa" {
 }
 
 variable "otp_bundle_path" {
-  description = "Zip built from kiorex-account/packages/otp-sender (esbuild of src/lambda.ts, handlers lambda.defineAuthChallenge / createAuthChallenge / verifyAuthChallengeResponse). null = inline placeholder handlers."
+  description = "Zip built from kiorly-account/packages/otp-sender (esbuild of src/lambda.ts, handlers lambda.defineAuthChallenge / createAuthChallenge / verifyAuthChallengeResponse). null = inline placeholder handlers."
   type        = string
   default     = null
 }
@@ -108,7 +108,7 @@ variable "otp_extra_env" {
 }
 
 variable "set_access_token_aud" {
-  description = "Pre-token trigger also attempts to set aud=kiorex-api (verify in staging: Cognito may treat aud as reserved)."
+  description = "Pre-token trigger also attempts to set aud=kiorly-api (verify in staging: Cognito may treat aud as reserved)."
   type        = bool
   default     = false
 }

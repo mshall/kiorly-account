@@ -10,12 +10,12 @@ env_id="${1:?usage: build-for-env.sh <test|pilot|prod> [outDir]}"; out="${2:-$ap
 reg="${KX_REGISTRY_VALIDATOR:-$ws/_docs/registry/validate-registry.mjs}"
 emit="$(node "$reg" --emit env --env "$env_id")"
 val() { printf '%s\n' "$emit" | awk -F'\t' -v s="$1" -v k="$2" '$1==s { split($2,a,"="); if (a[1]==k) { sub(/^[^=]*=/,"",$2); print $2; exit } }'; }
-issuer="$(val kiorex.api OIDC_ISSUER)"; home="$(val kiorly.app VITE_KIORLY_HOME_URL)"
+issuer="$(val kiorly.api OIDC_ISSUER)"; home="$(val kiorly.app VITE_KIORLY_HOME_URL)"
 clinic="$(val kiorly.clinics APP_WEB_URL)"; pharmacy="$(val kiorly.pharmacies WEB_APP_URL)"; lab="$(val kiorly.labs PUBLIC_BASE_URL)"
 # Radiology / Dental are kx-test only today (registry envs: [test]); omit the tiles when the registry has no host.
 radiology="$(val kiorly.radiology RM_PUBLIC_BASE_URL)"; dental="$(val kiorly.dental KD_CORS_ORIGINS)"
 for v in issuer home clinic pharmacy lab; do [ -n "${!v}" ] || { echo "registry gave no value for $v in env $env_id" >&2; exit 65; }; done
-patient="$(val kiorex.marketplace WEB_BASE_URL)"
+patient="$(val kiorly.marketplace WEB_BASE_URL)"
 cd "$app"
 env KX_ENV=dev VITE_PASSPORT_ISSUER="$issuer" KX_HOME_ORIGIN="$home" \
   KX_PRODUCT_URL_CLINIC="$clinic" KX_PRODUCT_URL_PHARMACY="$pharmacy" KX_PRODUCT_URL_LAB="$lab" \

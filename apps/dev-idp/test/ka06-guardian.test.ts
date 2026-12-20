@@ -100,8 +100,8 @@ describe('KA-06 guardian <-> dependant links', () => {
     const r = await call(h, g.token, 'POST', '/api/guardian/act-as', { dependant_sub: dep.dependant_sub, scope: ['dependant:booking'] });
     expect(r.status).toBe(200);
     expect(r.json).toMatchObject({ token_type: 'Bearer', scope: 'dependant:booking', expires_in: 600 });
-    const { payload } = await jwtVerify(r.json.access_token, createRemoteJWKSet(new URL(`${h.issuer}/jwks`)), { issuer: h.issuer, audience: 'kiorex-api' });
-    expect(payload).toMatchObject({ sub: dep.dependant_sub, act: { sub: g.sub }, scope: 'dependant:booking', kx_roles: ['patient'], name: 'Layla', client_id: 'kiorex-web' });
+    const { payload } = await jwtVerify(r.json.access_token, createRemoteJWKSet(new URL(`${h.issuer}/jwks`)), { issuer: h.issuer, audience: 'kiorly-api' });
+    expect(payload).toMatchObject({ sub: dep.dependant_sub, act: { sub: g.sub }, scope: 'dependant:booking', kx_roles: ['patient'], name: 'Layla', client_id: 'kiorly-web' });
     expect(payload.exp! - payload.iat!).toBeLessThanOrEqual(600);
     expect(payload.sid).toBe(decodeJwt(g.token).sid); // bound to the guardian's session: logout/revocation covers it
     expect(payload.phone_number).toBeUndefined();
