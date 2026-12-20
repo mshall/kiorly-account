@@ -502,8 +502,8 @@ function resolveClientRedirects(client: OidcClientRegistration, env: string): {
 
 /** Native / Expo deep-link schemes registered for Kiorly Passport clients (config/idp.json). */
 const NATIVE_APP_SCHEMES = new Set([
+  'kiorly-patient:',
   'kiorly:',
-  'kiorly-app:',
   'kiorex:',
   'kiorlyteam:',
   'exp+kiorly:',

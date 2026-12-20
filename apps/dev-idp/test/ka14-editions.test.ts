@@ -31,7 +31,7 @@ describe('KA-09 Rev 2.3 role hints and nurse client config', () => {
   });
 
   it('kiorly-clinic is ONE client for both editions; nurse.kiorly.com production URIs are TODO_NEEDS_HUMAN; local dev shares :5174', () => {
-    const clients = cfg.clients.filter((c) => c.clientId.startsWith('kiorly-clinic') || c.clientId.startsWith('kiorly-nurse'));
+    const clients = cfg.clients.filter((c) => c.clientId.startsWith('kiorly-') && c.clientId !== 'kiorly-team' && c.clientId !== 'kiorly-home' && !c.clientId.endsWith('-web') && !['kiorly-ops', 'kiorly-widget', 'kiorly-mobile', 'kiorly-passport-web', 'kiorly-platform-service'].includes(c.clientId)); // kiorly (staff app, final name), legacy kiorly-team and the Pharmacy/Lab staff-web clients are separate public clients
     expect(clients.map((c) => c.clientId)).toEqual(['kiorly-clinic']); // no separate nurse client / audience (ADR-031)
     const c = clients[0];
     expect(c.environments.local.redirectUris).toEqual(['http://localhost:5174/auth/kiorly/callback', 'http://localhost:5184/auth/kiorly/callback']); // :5184 = dev fallback when another checkout owns :5174

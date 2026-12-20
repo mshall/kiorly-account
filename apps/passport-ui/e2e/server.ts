@@ -13,7 +13,7 @@ const cfg = structuredClone(loadIdpConfig());
 for (const c of cfg.clients) delete c.environments.local.backchannelLogoutUri;
 const runtime = {
   ...runtimeFromEnv(cfg, { PORT: String(port), ISSUER: issuer, KX_DB_SCHEMA: schema, NODE_ENV: 'test', KX_FAKE_UPSTREAM_PORT: '0', ...(process.env.TEST_DATABASE_URL ? { DATABASE_URL: process.env.TEST_DATABASE_URL } : {}) }), // a private database when given (never required), as the dev-idp tests
-  passkeysEnabled: true, providerSsoEnabled: false,
+  passkeysEnabled: true, passkeySigninEnabled: true, stepUpAltFactorsEnabled: true, providerSsoEnabled: false,
 };
 const pool = createPool(runtime.databaseUrl, schema);
 await dropSchema(pool, schema).catch(() => undefined);

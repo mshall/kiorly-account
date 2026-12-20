@@ -25,6 +25,7 @@ import { COMMS_OTP_FLAG, HubOtpChannel, hubOtpConfigFromEnv } from './comms-otp.
 import { KeycloakPhoneOtpBridge } from './keycloak-phone-otp-bridge.js';
 import { Events } from './events.js';
 import { Totp } from './totp.js';
+import { TotpFirstFactor } from './totp-first-factor.js';
 import { MfaPolicy } from './mfa-policy.js';
 import { SigninLimits } from './signin-limits.js';
 import { Guardianship } from './guardian.js';
@@ -185,6 +186,7 @@ export async function createApp(o: CreateAppOptions): Promise<DevIdp> {
   const totp = new Totp(pool, cfg, o.totpNow ?? now);
   const scim = new Scim(ctx);
   const mfaPolicy = new MfaPolicy(ctx);
+  const totpFirst = new TotpFirstFactor(pool, cfg, accounts, mfaPolicy, rt.cookieKeys?.[0] ?? rt.issuer, o.totpNow ?? now);
   const signinLimits = new SigninLimits(ctx);
   otp.limitsSource = () => signinLimits.effective();
   const svc = { guardian: new Guardianship(ctx), linking: new AccountLinking(ctx, otp), orgs, totp, mfaPolicy, signinLimits, federation, scim, email: new EmailVerification(pool, inbox, audit, now) };
@@ -305,13 +307,13 @@ export async function createApp(o: CreateAppOptions): Promise<DevIdp> {
   });
   const apiDeps: ApiDeps = {
     provider, pool, accounts, dispatcher, passkeys, passkeyNotices, audit, key, issuer: rt.issuer,
-    audience: cfg.defaultAudience, passkeysEnabled: rt.passkeysEnabled, i18nSupport: rt.i18nSupport, suppressedSessions,
+    audience: cfg.defaultAudience, passkeysEnabled: rt.passkeysEnabled, passkeySigninEnabled: rt.passkeySigninEnabled, stepUpAltFactorsEnabled: rt.stepUpAltFactorsEnabled, totpFirstFactorEnabled: rt.totpFirstFactorEnabled, totpFirst, i18nSupport: rt.i18nSupport, suppressedSessions,
     cfg, svc, ctx, trustProxy: rt.trustProxy, now, stats, idpPersistence, idpControlPlane,
     keycloakPhoneOtpBridge,
     activityApi,
   };
   hooks.revokeSessions = (sub) => revokeAllSessions(apiDeps, sub);
-  const iDeps = { provider, accounts, otp, passkeys, passkeyNotices, audit, passkeysEnabled: rt.passkeysEnabled, i18nSupport: rt.i18nSupport, trustProxy: rt.trustProxy, pool, cfg, totp, mfaPolicy, federation };
+  const iDeps = { provider, accounts, otp, passkeys, passkeyNotices, audit, passkeysEnabled: rt.passkeysEnabled, passkeySigninEnabled: rt.passkeySigninEnabled, totpFirstFactorEnabled: rt.totpFirstFactorEnabled, totpFirst, i18nSupport: rt.i18nSupport, trustProxy: rt.trustProxy, pool, cfg, totp, mfaPolicy, federation };
 
   const swBrowser = path.join(REPO_ROOT, 'node_modules/@simplewebauthn/browser/dist/bundle/index.umd.min.js');
   const swScript = readFileSync(swBrowser, 'utf8');

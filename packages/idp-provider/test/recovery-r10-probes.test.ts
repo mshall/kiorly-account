@@ -161,8 +161,8 @@ describe('R10-21 non-destructive probe suite', () => {
         redirectUris: [],
         environments: {
           local: {
-            redirectUris: ['kiorex://auth/callback', 'http://localhost:8081/auth/callback'],
-            postLogoutRedirectUris: ['kiorex://auth/logout'],
+            redirectUris: ['kiorly://auth/callback', 'http://localhost:8081/auth/callback'],
+            postLogoutRedirectUris: ['kiorly://auth/logout'],
           },
         },
       },
@@ -223,8 +223,8 @@ describe('R10-21 non-destructive probe suite', () => {
         {
           clientId: 'kiorly-mobile',
           grantTypes: ['authorization_code'],
-          redirectUris: ['kiorex://auth/callback'],
-          environments: { local: { redirectUris: ['kiorex://auth/callback'] } },
+          redirectUris: ['kiorly://auth/callback'],
+          environments: { local: { redirectUris: ['kiorly://auth/callback'] } },
         },
       ],
       clientEnvironment: 'local',

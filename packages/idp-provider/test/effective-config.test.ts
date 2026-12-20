@@ -95,7 +95,7 @@ describe('resolveEffectiveConfig (FINAL-SEC-02)', () => {
       schemaVersion: 1,
       defaultOperatingMode: 'COGNITO_ONLY',
       globalTrustedIssuers: {
-        issuers: ['http://localhost:4400', 'https://account.kiorly.com'],
+        issuers: ['http://localhost:4400', 'https://account.kiorex.com'],
         audiences: ['kiorly-api'],
       },
       scopes: [
@@ -108,7 +108,7 @@ describe('resolveEffectiveConfig (FINAL-SEC-02)', () => {
             { kind: 'keycloak', issuer: 'http://127.0.0.1:8088/realms/kiorly-consumer', enabled: false },
           ],
           trustedIssuers: {
-            issuers: ['http://localhost:4400', 'https://account.kiorly.com'],
+            issuers: ['http://localhost:4400', 'https://account.kiorex.com'],
             audiences: ['kiorly-api'],
           },
         },

@@ -309,7 +309,7 @@ var bf=document.getElementById('kx-back');if(bf&&document.body.dataset.step==='i
 export interface PageOpts {
   langSwitchHref?: string; script?: string;
   /** Go back: a server step (`action` under /interaction/<uid>/, works without scripting), or the browser history for pages outside an interaction. Action `back` also maps the browser Back button to it. */
-  back?: { uid: string; action: 'back' | 'cancel' } | 'history';
+  back?: { uid: string; action: 'back' | 'cancel' | 'change' } | 'history';
   ctx?: Ctx;
 }
 
@@ -357,6 +357,8 @@ const X2 = {
     totpEnrolTitle: 'Set up your authenticator', totpEnrolSub: 'Two-step verification is required for your account. Scan this QR code with an authenticator app (for example Google Authenticator, Microsoft Authenticator or Authy), then enter the 6-digit code it shows.', totpKey: 'Cannot scan? Enter this setup key', totpQrAlt: 'QR code for your authenticator app', totpOpenApp: 'Using this phone? Open your authenticator app',
     totpSkip: 'Skip for now', totpOptionalSub: 'You turned on two-step verification. Enter the code to sign in with it, or skip.',
     totpErr: { wrong: (n: number) => `Incorrect code. ${n} attempt(s) left.`, locked: 'Too many wrong attempts. Try again in a few minutes.', invalid: 'Enter the 6-digit code.' },
+    totpFirstBtn: 'Use my authenticator app instead', totpFirstTitle: 'Authenticator app', totpFirstSub: 'Enter the 6-digit code from your authenticator app. No code is sent to your phone.', totpFirstSendCode: 'Send me a code instead',
+    totpFirstErr: { generic: 'We could not sign you in with this code. Check the code, or ask for a code on your phone instead.', limited: 'Too many tries. Ask for a code on your phone instead.' },
   },
   ar: {
     pkLogin: 'تسجيل الدخول بمفتاح مرور', pkFail: 'فشل الدخول بمفتاح المرور. استخدم رقم هاتفك.',
@@ -365,6 +367,8 @@ const X2 = {
     totpEnrolTitle: 'إعداد تطبيق المصادقة', totpEnrolSub: 'التحقق بخطوتين مطلوب لحسابك. امسح رمز QR بتطبيق مصادقة (مثل Google Authenticator أو Microsoft Authenticator أو Authy) ثم أدخل الرمز المكوّن من 6 أرقام الذي يظهر.', totpKey: 'تعذّر المسح؟ أدخل مفتاح الإعداد هذا', totpQrAlt: 'رمز QR لتطبيق المصادقة', totpOpenApp: 'تستخدم هذا الهاتف؟ افتح تطبيق المصادقة',
     totpSkip: 'تخطَّ الآن', totpOptionalSub: 'لقد فعّلت التحقق بخطوتين. أدخل الرمز لتسجيل الدخول به أو تخطَّ.',
     totpErr: { wrong: (n: number) => `الرمز غير صحيح. تبقّت ${n} محاولة.`, locked: 'محاولات خاطئة كثيرة. حاول بعد دقائق.', invalid: 'أدخل الرمز المكوّن من 6 أرقام.' },
+    totpFirstBtn: 'استخدم تطبيق المصادقة بدلاً من ذلك', totpFirstTitle: 'تطبيق المصادقة', totpFirstSub: 'أدخل الرمز المكوّن من 6 أرقام من تطبيق المصادقة. لن يُرسل أي رمز إلى هاتفك.', totpFirstSendCode: 'أرسل لي رمزاً بدلاً من ذلك',
+    totpFirstErr: { generic: 'تعذّر تسجيل دخولك بهذا الرمز. تحقق من الرمز أو اطلب رمزاً على هاتفك.', limited: 'محاولات كثيرة. اطلب رمزاً على هاتفك بدلاً من ذلك.' },
   },
 } as const;
 export const t2 = (lang: Lang) => X2[lang];
@@ -372,7 +376,7 @@ export const t2 = (lang: Lang) => X2[lang];
 const langHref = (uid: string, lang: Lang, mode?: Mode) => `/interaction/${uid}?lang=${lang === 'ar' ? 'en' : 'ar'}${mode ? `&intent=${mode}` : ''}`;
 const cells = '<div class="cells" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>';
 
-export function phonePage(lang: Lang, uid: string, o: { error?: string; phone?: string; name?: string; passkeyLogin?: boolean; federation?: Array<{ id: string; name: string }>; fedLinkNotice?: boolean; ctx?: Ctx; allowRegister?: boolean; consent?: boolean } = {}): string {
+export function phonePage(lang: Lang, uid: string, o: { error?: string; phone?: string; name?: string; passkeyLogin?: boolean; totpFirst?: boolean; federation?: Array<{ id: string; name: string }>; fedLinkNotice?: boolean; ctx?: Ctx; allowRegister?: boolean; consent?: boolean } = {}): string {
   const x = t(lang); const y = t2(lang);
   const ctx: Ctx = o.ctx ?? { product: x.stageTag, audience: 'patient', mode: 'login' };
   const reg = o.allowRegister !== false; const mode: Mode = reg ? ctx.mode : 'login';
@@ -406,8 +410,20 @@ document.getElementById('pk-login').addEventListener('click',async()=>{
 <div data-only="register"><label for="name">${x.name}<small>${x.nameOpt}</small></label><input id="name" name="name" autocomplete="name" maxlength="80" value="${esc(o.name ?? '')}"></div>
 ${reg ? consent : ''}
 ${reg && ctx.audience === 'staff' ? `<div class="note" data-only="register">${esc(x.staffNote)}</div>` : ''}
-<button type="submit">${x.send}</button></form>${alt}`,
+<button type="submit">${x.send}</button>${o.totpFirst && mode === 'login' ? `<button type="submit" name="factor" value="totp" class="secondary" id="totp-first-start" data-only="login" formnovalidate>${y.totpFirstBtn}</button>` : ''}</form>${alt}`,
   { langSwitchHref: langHref(uid, lang, reg ? mode : undefined), script, back: { uid, action: 'cancel' }, ctx: reg ? ctx : { ...ctx, mode: 'login' } });
+}
+
+/** TOTP as a first factor: ONE page for every number (the server has not looked the number up). The normal code flow is always one click away. */
+export function totpFirstPage(lang: Lang, uid: string, o: { error?: string } = {}): string {
+  const y = t2(lang);
+  return page(lang, y.totpFirstTitle, `<h1>${y.totpFirstTitle}</h1><p>${y.totpFirstSub}</p>${err(o.error ?? '')}
+<form method="post" action="/interaction/${esc(uid)}/totp-first/verify"><input type="hidden" name="lang" value="${lang}">
+<label for="totp">${y.totpCode}</label><div class="otp"${o.error ? ' data-err="1"' : ''}>${cells}<input id="totp" class="code" name="totp" inputmode="numeric" pattern="[0-9]*" autocomplete="one-time-code" maxlength="6" required autofocus></div>
+<button type="submit">${y.totpGo}</button></form>
+<form method="post" action="/interaction/${esc(uid)}/totp-first/fallback"><input type="hidden" name="lang" value="${lang}"><button class="quiet" type="submit" id="totp-first-fallback">${y.totpFirstSendCode}</button></form>
+<form method="post" action="/interaction/${esc(uid)}/change"><input type="hidden" name="lang" value="${lang}"><button class="quiet" type="submit">${t(lang).change}</button></form>`,
+  { langSwitchHref: langHref(uid, lang), back: { uid, action: 'change' } });
 }
 
 /** KA-10: TOTP challenge, or first-time enrolment (secret shown) for privileged roles. */

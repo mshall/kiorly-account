@@ -23,7 +23,7 @@ export const totpCode = (h: Pick<Harness, 'clock'>, secret: string, extra = 0) =
 
 let portSeed = 4410 + (process.pid % 200);
 
-export async function startHarness(opts: { passkeys?: boolean; providerSso?: boolean; env?: Record<string, string> } = {}): Promise<Harness> {
+export async function startHarness(opts: { passkeys?: boolean; /** per-surface alternative-factor flags; signin and stepup follow `passkeys` (default on in tests), totpFirst is OFF unless asked */ flags?: { signin?: boolean; stepup?: boolean; totpFirst?: boolean }; providerSso?: boolean; env?: Record<string, string> } = {}): Promise<Harness> {
   const port = portSeed++;
   const schema = `kx_test_${process.pid}_${port}`;
   const issuer = `http://localhost:${port}`;
@@ -50,7 +50,10 @@ export async function startHarness(opts: { passkeys?: boolean; providerSso?: boo
   for (const c of cfg.clients) if (c.clientId !== 'kiorly-passport-web') c.environments.local.backchannelLogoutUri = `http://127.0.0.1:${rport}/${c.clientId}`;
   const runtime = {
     ...runtimeFromEnv(cfg, { PORT: String(port), ISSUER: issuer, KX_DB_SCHEMA: schema, KX_TRUST_PROXY: 'true', NODE_ENV: 'test', KX_FAKE_UPSTREAM_PORT: '0', ...(process.env.TEST_DATABASE_URL ? { DATABASE_URL: process.env.TEST_DATABASE_URL } : {}) }), // a private test database when given (never required)
-    passkeysEnabled: opts.passkeys ?? true,
+    passkeysEnabled: (opts.flags?.signin ?? opts.passkeys ?? true) || (opts.flags?.stepup ?? opts.passkeys ?? true),
+    passkeySigninEnabled: opts.flags?.signin ?? opts.passkeys ?? true,
+    stepUpAltFactorsEnabled: opts.flags?.stepup ?? opts.passkeys ?? true,
+    totpFirstFactorEnabled: opts.flags?.totpFirst ?? false,
     providerSsoEnabled: opts.providerSso ?? true,
     i18nSupport: supportFromEnv(opts.env ?? {}), // language rollout flags (KX_FLAG_PLATFORM_I18N_FR / _ES); absent means ar and en only
   };
@@ -139,7 +142,7 @@ export interface Tokens { access_token: string; id_token: string; refresh_token?
 const REDIRECTS: Record<string, string> = {
   'kiorly-web': 'http://localhost:5180/auth/callback',
   'kiorly-ops': 'http://localhost:5181/auth/callback',
-  'kiorly-mobile': 'kiorex://auth/callback',
+  'kiorly-mobile': 'kiorly-patient://auth/callback',
   kiorly: 'kiorly://auth/callback',
   'kiorly-team': 'kiorlyteam://auth/callback',
   'kiorly-clinic': 'http://localhost:5174/auth/kiorly/callback',

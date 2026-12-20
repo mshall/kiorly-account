@@ -117,7 +117,7 @@ Everything below is already written: clients `kiorly` (staff app, native scheme)
 | Item | Exact current identifier | Action |
 |---|---|---|
 | DNS (new) | `patient.kiorly.com`, `patient.staging.kiorly.com` | create records and certificates; nothing depends on them before they exist (config only) |
-| Patient app scheme | shipped scheme plus `kiorly-app://` | ship the app with `kiorly-app`, then remove the shipped scheme from `config/idp.json` and `NATIVE_APP_SCHEMES` (drop date to be set in the coordinated window) |
+| Patient app scheme | shipped scheme plus `kiorly-patient://` | ship the app with `kiorly-patient`, then remove the shipped scheme from `config/idp.json` and `NATIVE_APP_SCHEMES` (drop date to be set in the coordinated window) |
 | Tofu state buckets | `kiorex-tofu-state-prod-euc1`, `kiorex-tofu-state-staging-euc1` | create new buckets, migrate state, remove old |
 | KMS alias | `alias/kiorex-tofu-state` | new alias, re-encrypt, remove old |
 | Stack directories and state keys | `infra/tofu/live/{prod,staging}/frankfurt/kiorex-account`, `{prod,staging}/frankfurt/kiorex-account/terraform.tfstate` | rename with the state migration |

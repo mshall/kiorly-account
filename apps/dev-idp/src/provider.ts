@@ -10,7 +10,7 @@ import { mfaGatedRoles } from './mfa-policy.js';
 import { applyWorkforceAssignmentClaims, WorkforceAssignments } from './workforce-assignments.js';
 
 /** Resource indicators must be absolute URIs (RFC 8707); the access-token `aud` claim is the friendly name `kiorly-api`. */
-export const RESOURCE_INDICATOR = 'urn:kiorly:api';
+export const RESOURCE_INDICATOR = 'urn:kiorex:api';
 
 /**
  * A client secret given by REFERENCE: `env:NAME` reads that variable; `aws-sm:` / `huawei-csms:` / bare paths read the variable the platform injects for
