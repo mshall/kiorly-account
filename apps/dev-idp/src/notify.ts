@@ -80,7 +80,7 @@ export class TeeChannel implements OtpChannel {
   async send(msg: OtpMessage): Promise<void> { await this.a.send(msg); await this.b.send(msg); }
 }
 
-export type NotifyTemplate = 'guardian_link_created' | 'guardian_link_ended' | 'org_invitation' | 'account_link_verification' | 'account_merge_completed';
+export type NotifyTemplate = 'guardian_link_created' | 'guardian_link_ended' | 'org_invitation' | 'account_link_verification' | 'account_merge_completed' | 'passkey_added' | 'passkey_removed' | 'passkey_suspended';
 
 const BODIES: Record<NotifyTemplate, Record<'ar' | 'en', (d: Record<string, string>) => string>> = {
   // TODO_NEEDS_HUMAN: legal/brand wording and Meta-approved utility templates. Functional placeholders only; no clinical content.
@@ -88,6 +88,9 @@ const BODIES: Record<NotifyTemplate, Record<'ar' | 'en', (d: Record<string, stri
   guardian_link_ended: { en: (d) => `Kiorly Passport: guardian access for ${d.dependant} ended (${d.reason}).`, ar: (d) => `كيورلي باسبورت: انتهى وصول ولي الأمر لـ ${d.dependant} (${d.reason}).` },
   org_invitation: { en: (d) => `Kiorly Passport: you were invited to join ${d.org} as ${d.role}. Accept with token ${d.token} (valid ${d.days} days).`, ar: (d) => `كيورلي باسبورت: تمت دعوتك للانضمام إلى ${d.org} بصفة ${d.role}. استخدم الرمز ${d.token} (صالح ${d.days} أيام).` },
   account_link_verification: { en: (d) => `Kiorly Passport: code ${d.code} confirms you own this number for an account link request.`, ar: (d) => `كيورلي باسبورت: الرمز ${d.code} يؤكد ملكيتك لهذا الرقم لطلب ربط الحسابات.` },
+  passkey_added: { en: () => 'Kiorly Passport: a passkey was added to your account. If this was not you, sign in, remove it and contact support.', ar: () => 'كيورلي باسبورت: تمت إضافة مفتاح مرور إلى حسابك. إذا لم تكن أنت، سجّل الدخول واحذفه وتواصل مع الدعم.' },
+  passkey_removed: { en: () => 'Kiorly Passport: a passkey was removed from your account. If this was not you, contact support.', ar: () => 'كيورلي باسبورت: تمت إزالة مفتاح مرور من حسابك. إذا لم تكن أنت، تواصل مع الدعم.' },
+  passkey_suspended: { en: () => 'Kiorly Passport: a passkey on your account was switched off because it looked copied. Sign in with a code and add a new one.', ar: () => 'كيورلي باسبورت: تم إيقاف مفتاح مرور في حسابك لأنه بدا منسوخًا. سجّل الدخول بالرمز وأضف مفتاحًا جديدًا.' },
   account_merge_completed: { en: () => 'Kiorly Passport: your accounts were merged after review.', ar: () => 'كيورلي باسبورت: تم دمج حساباتك بعد المراجعة.' },
 };
 
