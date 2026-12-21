@@ -20,5 +20,6 @@ module "identity_privileged" {
 }
 
 output "privileged_issuer" {
-  value = one(module.identity_privileged[*].issuer)
+  description = "Issuer URL of the privileged staff pool (OIDC_PRIVILEGED_ISSUER); null when the pool is off."
+  value       = one(module.identity_privileged[*].issuer)
 }

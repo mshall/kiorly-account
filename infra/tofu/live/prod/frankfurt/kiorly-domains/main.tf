@@ -19,5 +19,6 @@ module "kiorly_domains" {
 }
 
 output "certificate_sans" {
-  value = module.kiorly_domains.certificate_sans
+  description = "Subject alternative names on the certificates, derived from config/domains.json."
+  value       = module.kiorly_domains.certificate_sans
 }
