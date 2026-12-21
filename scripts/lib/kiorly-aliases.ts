@@ -4,7 +4,7 @@ import { fileURLToPath } from 'node:url';
 
 export type AliasStatus = 'active' | 'retired' | 'planned';
 
-export type KiorexAlias = {
+export type KiorlyAlias = {
   host: string;
   owner: string;
   status: AliasStatus;
@@ -14,16 +14,16 @@ export type KiorexAlias = {
   newUsersAllowed: boolean;
 };
 
-export type AliasDoc = { schemaVersion: number; aliases: KiorexAlias[] };
+export type AliasDoc = { schemaVersion: number; aliases: KiorlyAlias[] };
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '../..');
-export const DEFAULT_ALIAS_PATH = join(ROOT, 'config/kiorex-aliases.json');
+export const DEFAULT_ALIAS_PATH = join(ROOT, 'config/kiorly-aliases.json');
 
 export function loadAliases(path = DEFAULT_ALIAS_PATH): AliasDoc {
   return JSON.parse(readFileSync(path, 'utf8')) as AliasDoc;
 }
 
-export function aliasForHost(host: string, doc?: AliasDoc): KiorexAlias | undefined {
+export function aliasForHost(host: string, doc?: AliasDoc): KiorlyAlias | undefined {
   const h = host.trim().toLowerCase();
   return (doc ?? loadAliases()).aliases.find((a) => a.host.toLowerCase() === h);
 }
@@ -35,7 +35,7 @@ export class RetiredAliasError extends Error {
   }
 }
 
-/** Refuse provisioning new users onto retired hosts (passport.test.kiorex.com). */
+/** Refuse provisioning new users onto retired hosts (passport.test.kiorly.com). */
 export function assertNewUsersAllowed(host: string, doc?: AliasDoc): void {
   const row = aliasForHost(host, doc);
   if (!row) throw new RetiredAliasError(`unknown identity host: ${host}`);

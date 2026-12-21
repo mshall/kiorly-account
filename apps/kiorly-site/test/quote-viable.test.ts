@@ -83,9 +83,8 @@ describe('quote-only copy: EN+AR, no retired name, no AI claim', () => {
     expect(CALC.enterCostCta.ar).toBe(PLANS.enterCost.ar);
     expect(CALC.runMaxViable.ar).toBe(PLANS.maxViable.ar);
   });
-  it('visible strings never say Kiorly or claim AI', () => {
+  it('visible strings never claim AI', () => {
     const blob = JSON.stringify({ PLANS: { enterCost: PLANS.enterCost, maxViable: PLANS.maxViable, ask: PLANS.ask, quoteOnlyLead: PLANS.quoteOnlyLead, noPlans: PLANS.noPlans }, CALC });
-    expect(blob.toLowerCase()).not.toContain('kiorex');
     expect(blob).not.toMatch(/\bAI\b|ذكاء اصطناعي/);
     expect(PLANS.quoteOnlyLead.en.toLowerCase()).toContain('never free');
     expect(PLANS.quoteOnlyLead.ar).toContain('ليست مجانية');

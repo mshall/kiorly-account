@@ -86,7 +86,7 @@ export function assertNoPlaintextSecrets(cfg: MultiProviderIdpConfig): void {
 /**
  * Default Wave 1 config: Cognito-only continuation; Keycloak registered but disabled.
  * Production issuers must be passed in (from config/idp.json / domains registry) —
- * ADR-059 forbids hardcoding *.kiorex.com / *.kiorly.com in runtime source.
+ * ADR-059 forbids hardcoding *.kiorly.com / *.kiorly.com in runtime source.
  */
 export function defaultMultiProviderConfig(opts?: {
   cognitoIssuer?: string;

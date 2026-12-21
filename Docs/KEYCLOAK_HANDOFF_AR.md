@@ -35,7 +35,7 @@ Keycloak **26.8.2** — المصدر https://www.keycloak.org/downloads بتار
 
 ## الاعتمادات المتبقية على Cognito
 
-Tofu identity module، محفزات OTP Lambda، `seed-cognito-demo`، تجمّع MFA المميّز، نطاقات `account.staging.kiorex.com` / `account.kiorex.com` في `issuer`. **لا تُحذف.**
+Tofu identity module، محفزات OTP Lambda، `seed-cognito-demo`، تجمّع MFA المميّز، نطاقات `account.staging.kiorly.com` / `account.kiorly.com` في `issuer`. **لا تُحذف.**
 
 ## الخطوة التالية
 

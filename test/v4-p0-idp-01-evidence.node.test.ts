@@ -58,7 +58,7 @@ describe('V4-P0-IDP-01 Cognito default / Keycloak cutover OFF', () => {
     assert.equal(discovery.issuer?.includes('cognito-idp'), false);
   });
 
-  it('records business.test legacy kiorex API brand debt without inventing api.test.kiorly.com', () => {
+  it('records business.test legacy kiorly API brand debt without inventing api.test.kiorly.com', () => {
     const htmlPath = join(EVIDENCE, 'business-test-html-endpoints.json');
     const plansPath = join(EVIDENCE, 'clinic-plans-probe.json');
     assert.equal(existsSync(htmlPath), true);
@@ -67,15 +67,15 @@ describe('V4-P0-IDP-01 Cognito default / Keycloak cutover OFF', () => {
       data_endpoint: string[];
       data_apply_flags: string[];
     };
-    assert.ok(html.data_endpoint.includes('https://api.test.kiorex.com/api/v1/public/plans'));
-    assert.ok(html.data_endpoint.includes('https://api.test.kiorex.com/api/v1/public/leads'));
-    assert.ok(html.data_apply_flags.some((u) => u.startsWith('https://api.test.kiorex.com/api/v1/flags/effective')));
+    assert.ok(html.data_endpoint.includes('https://api.test.kiorly.com/api/v1/public/plans'));
+    assert.ok(html.data_endpoint.includes('https://api.test.kiorly.com/api/v1/public/leads'));
+    assert.ok(html.data_apply_flags.some((u) => u.startsWith('https://api.test.kiorly.com/api/v1/flags/effective')));
     assert.equal(html.data_endpoint.some((u) => u.includes('api.test.kiorly.com')), false);
     const plans = JSON.parse(readFileSync(plansPath, 'utf8')) as Record<
       string,
       { clinic: { plans: Array<{ id: string; monthly_egp: string | null }> } }
     >;
-    for (const host of ['api.test.kiorex.com', 'test.kiorly.com']) {
+    for (const host of ['api.test.kiorly.com', 'test.kiorly.com']) {
       const monthly = Object.fromEntries(plans[host].clinic.plans.map((p) => [p.id, p.monthly_egp]));
       assert.equal(monthly.lite, '699');
       assert.equal(monthly.pro, '1599');

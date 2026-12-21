@@ -1,8 +1,8 @@
 <div align="center">
 
-<img src="Docs/assets/kiorex-logo-lockup.svg" alt="Kiorly Passport" height="72">
+<img src="Docs/assets/kiorly-logo-lockup.svg" alt="Kiorly Passport" height="72">
 
-# Kiorly Passport (`kiorex-account`)
+# Kiorly Passport (`kiorly-account`)
 
 **One sign-in for the whole Kiorly ecosystem.** Phone OTP, passkeys, family accounts, organisations and back-channel logout, with no clinical data in identity.
 
@@ -25,7 +25,7 @@
 
 ## What and why
 
-Kiorly Passport (user-facing name; host `account.kiorex.com`; technical name `kiorex-account`) is the shared OIDC identity for Kiorly, Kiorly Clinic and the other products (KX-04, ADR-012/013). Patients sign in with a phone number and a one-time code, optionally add a passkey, and manage family, linked accounts, organisations, sessions and their own data from a self-service web UI. Production runs on a **managed IdP** (default Cognito, vendor decision still open: [IDP_SCORECARD](Docs/IDP_SCORECARD.md)), so this repo holds the **config-as-code**, a **local-only dev OIDC provider** that mirrors the contract, the OTP sender and the back-channel logout helpers. There is no custom crypto in production.
+Kiorly Passport (user-facing name; host `account.kiorly.com`; technical name `kiorly-account`) is the shared OIDC identity for Kiorly, Kiorly Clinic and the other products (KX-04, ADR-012/013). Patients sign in with a phone number and a one-time code, optionally add a passkey, and manage family, linked accounts, organisations, sessions and their own data from a self-service web UI. Production runs on a **managed IdP** (default Cognito, vendor decision still open: [IDP_SCORECARD](Docs/IDP_SCORECARD.md)), so this repo holds the **config-as-code**, a **local-only dev OIDC provider** that mirrors the contract, the OTP sender and the back-channel logout helpers. There is no custom crypto in production.
 
 <img src="Docs/assets/passport-architecture.svg" alt="Passport architecture" width="100%">
 
@@ -146,9 +146,9 @@ Real captures of the Passport web UI (synthetic data, English light theme, plus 
 ## Quick start
 
 ```bash
-cd kiorex-account
+cd kiorly-account
 npm install
-npm run dev            # dev IdP at http://localhost:4400 (Postgres 127.0.0.1:5433/kiorex_account)
+npm run dev            # dev IdP at http://localhost:4400 (Postgres 127.0.0.1:5433/kiorly_account)
 ```
 
 Then open <http://localhost:4400/account>, sign in with a seed number from [Docs/TEST_DATA.md](Docs/TEST_DATA.md), and read the code from the console or `GET /dev/inbox`.
@@ -159,7 +159,7 @@ Then open <http://localhost:4400/account>, sign in with a seed number from [Docs
 | Passport web UI | http://localhost:4400/account |
 | Dev inbox (OTP, invitations) | http://localhost:4400/dev/inbox |
 | Second fake upstream IdP (federation tests) | http://localhost:4401 |
-| Postgres | 127.0.0.1:5433, database `kiorex_account` |
+| Postgres | 127.0.0.1:5433, database `kiorly_account` |
 
 ## Tests
 
@@ -188,7 +188,7 @@ npm run db:reset       # clear dev sessions, tokens and OTP rate limits
 ## Folder map
 
 ```text
-kiorex-account/
+kiorly-account/
 ├── config/
 │   ├── idp.json          clients, scopes, claims, lifetimes, OTP and MFA policy (single source of truth)
 │   └── seed-users.json   local seed users only (never read by the Cognito stack)
@@ -272,4 +272,4 @@ Kiorly Passport: OIDC identity provider for every product (dev IdP, unified logi
 
 Run and test: see the sections above.
 
-Labels: **BUILT** (code and tests pushed), **FIXTURE_TESTED** (local mocks or fixtures only), **SIMULATED** (built-in simulator), **OFF** (flag or mode keeps it disabled), **UNVERIFIED** (needs a human, vendor, regulator or counsel). Nothing is deployed from this programme. Diagram atlas (system, eRx, Lab, Radiology, provider config, identity, environments): `kiorex-v2/_docs/handbook/02_Architecture_and_Diagrams.md`. Handoff and remaining work: `kiorex-v2/_docs/LLM_HANDOFF.md` (section 12 and later). Go-live checklist: `kiorex-v2/_docs/LAUNCH_PREPARATION_GUIDE.md`.
+Labels: **BUILT** (code and tests pushed), **FIXTURE_TESTED** (local mocks or fixtures only), **SIMULATED** (built-in simulator), **OFF** (flag or mode keeps it disabled), **UNVERIFIED** (needs a human, vendor, regulator or counsel). Nothing is deployed from this programme. Diagram atlas (system, eRx, Lab, Radiology, provider config, identity, environments): `kiorly-v2/_docs/handbook/02_Architecture_and_Diagrams.md`. Handoff and remaining work: `kiorly-v2/_docs/LLM_HANDOFF.md` (section 12 and later). Go-live checklist: `kiorly-v2/_docs/LAUNCH_PREPARATION_GUIDE.md`.

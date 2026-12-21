@@ -25,7 +25,7 @@ beforeAll(async () => {
   base = `http://127.0.0.1:${(vendor.address() as AddressInfo).port}`;
   h = await startHarness({ env: {
     WHATSAPP_MODE: 'real', WHATSAPP_API_URL: `${base}/wa`, WHATSAPP_API_KEY: 'wa_key', WHATSAPP_SENDER_ID: 'PNID1', WHATSAPP_WEBHOOK_SECRET: SECRET,
-    SMS_MODE: 'real', SMS_API_URL: `${base}/sms`, SMS_API_KEY: 'sms_key', SMS_SENDER_ID: 'KIOREX', SMS_WEBHOOK_SECRET: SECRET, SMS_MAX_RETRIES: '0', WHATSAPP_MAX_RETRIES: '0',
+    SMS_MODE: 'real', SMS_API_URL: `${base}/sms`, SMS_API_KEY: 'sms_key', SMS_SENDER_ID: 'KIORLY', SMS_WEBHOOK_SECRET: SECRET, SMS_MAX_RETRIES: '0', WHATSAPP_MAX_RETRIES: '0',
   } });
 });
 afterAll(async () => { await h.stop(); await new Promise<void>((r) => { vendor.close(() => r()); vendor.closeAllConnections?.(); }); });
@@ -68,7 +68,7 @@ describe('OTP over real providers (SMS_MODE / WHATSAPP_MODE=real)', () => {
     const { post } = await begin();
     expect((await post('phone', { phone })).status).toBe(200);
     expect(hits.map((x) => x.path.split('/')[1])).toEqual(['wa', 'sms']);
-    expect(hits[1].body).toMatchObject({ to: phone, from: 'KIOREX' });
+    expect(hits[1].body).toMatchObject({ to: phone, from: 'KIORLY' });
     expect(hits[1].body.body).toMatch(/\d{6}/);
   });
 

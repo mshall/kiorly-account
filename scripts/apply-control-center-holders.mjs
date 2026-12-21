@@ -37,7 +37,7 @@ const BREAK_GLASS = new Set(["platform_owner", "super_admin"]);
 const E164 = /^\+[1-9]\d{7,14}$/;
 
 export function envTagOf(env = process.env) {
-  return (env.KIORLY_ENV || env.KIOREX_ENV || env.ENV_TAG || "").trim().toLowerCase();
+  return (env.KIORLY_ENV || env.KIORLY_ENV || env.ENV_TAG || "").trim().toLowerCase();
 }
 
 /** Seat catalogue from config/seed-users.json: @kiorly.com work e-mails holding a Control Center role. */

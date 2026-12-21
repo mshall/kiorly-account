@@ -61,9 +61,9 @@ KIORLY_SITE_ENV=test KIORLY_SITE_ORIGIN=... KIORLY_HOME_URL=... KIORLY_LEAD_ENDP
 | `KIORLY_SITE_ENV` | `local`, `dev`, `test`, `staging`, `pilot`, `prod` (required) |
 | `KIORLY_SITE_ORIGIN` | https origin of the site (canonical, hreflang and sitemap URLs) |
 | `KIORLY_HOME_URL` | https origin of Kiorly Home; "Sign in" goes to `<origin>/signin` |
-| `KIORLY_LEAD_ENDPOINT` | `https://<kiorex.api host>/api/v1/public/leads` (from the registry). **Unset = mock mode**: the form validates and says nothing was sent. `pilot` and `prod` refuse to build without it (`KIORLY_ALLOW_MOCK_LEADS=true` overrides) |
-| `KIORLY_PLANS_ENDPOINT` | `https://<kiorex.api host>/api/v1/public/plans` (from the registry; `env:emit` prints it). The page reads the plans from it when it loads. **Unset = the neutral "plans are being finalised" text only.** The site holds no plan, price or feature of its own (the old `KIORLY_PLANS_FILE` is gone) |
-| `KIORLY_SEO_SETTINGS_URL` | `https://<kiorex.api host>/api/v1/public/seo-settings/kiorly-site` (from the registry). Read ONCE at build time: Marketing's titles, share image, indexing narrowing, canonical overrides, structured-data toggles, robots additions and verification tags (ops console, SEO settings, surface Kiorly site). Unset, unreachable, unsigned (pilot/prod) or malformed = built-in values; the build log says which. Analytics ids are not emitted (no consent banner on this site yet); approved redirects are written to `dist/_seo/redirects.json` for the edge |
+| `KIORLY_LEAD_ENDPOINT` | `https://<kiorly.api host>/api/v1/public/leads` (from the registry). **Unset = mock mode**: the form validates and says nothing was sent. `pilot` and `prod` refuse to build without it (`KIORLY_ALLOW_MOCK_LEADS=true` overrides) |
+| `KIORLY_PLANS_ENDPOINT` | `https://<kiorly.api host>/api/v1/public/plans` (from the registry; `env:emit` prints it). The page reads the plans from it when it loads. **Unset = the neutral "plans are being finalised" text only.** The site holds no plan, price or feature of its own (the old `KIORLY_PLANS_FILE` is gone) |
+| `KIORLY_SEO_SETTINGS_URL` | `https://<kiorly.api host>/api/v1/public/seo-settings/kiorly-site` (from the registry). Read ONCE at build time: Marketing's titles, share image, indexing narrowing, canonical overrides, structured-data toggles, robots additions and verification tags (ops console, SEO settings, surface Kiorly site). Unset, unreachable, unsigned (pilot/prod) or malformed = built-in values; the build log says which. Analytics ids are not emitted (no consent banner on this site yet); approved redirects are written to `dist/_seo/redirects.json` for the edge |
 | `KIORLY_SEO_SETTINGS_KEY` | build-time secret (never committed) = the API's `SEO_SETTINGS_SIGNING_KEY`; with it (and always for pilot and prod) an unsigned or tampered answer is refused |
 | `KIORLY_INDEXABLE` | `true`/`false`; default indexable only in `prod` |
 | `KIORLY_CONTACT_EMAIL` | optional address shown in the footer and the no-JavaScript fallback |
@@ -87,7 +87,7 @@ Payload (JSON, no credentials, no referrer): see `buildPayload` in `src/lead.ts`
 ## Hosting
 
 - Upload `dist/` to the private S3 bucket behind CloudFront (OAC) with `deploy/cloudfront-index-rewrite.js` (OpenTofu `envs/test`, service `kiorly.marketing`). HTML `max-age=300`, assets immutable.
-- Headers by the response-headers policy (HSTS, nosniff, referrer policy, `frame-ancestors 'none'`); the page CSP allows only same-origin scripts, styles and fonts, and `connect-src` to the lead and plans endpoint origins (the same API origin). CORS: the platform allow-lists the site origin (registry `cors.kiorex.api`).
+- Headers by the response-headers policy (HSTS, nosniff, referrer policy, `frame-ancestors 'none'`); the page CSP allows only same-origin scripts, styles and fonts, and `connect-src` to the lead and plans endpoint origins (the same API origin). CORS: the platform allow-lists the site origin (registry `cors.kiorly.api`).
 
 ## Tests
 

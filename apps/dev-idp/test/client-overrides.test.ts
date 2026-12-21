@@ -17,15 +17,15 @@ describe('KX_CLIENT_OVERRIDES_JSON', () => {
 
   it('replaces redirect, post-logout and back-channel URIs and the confidential secret for the named clients only', () => {
     const cfg = loadIdpConfig(undefined, env({
-      'kiorly-clinic': { redirectUris: ['https://clinic.dev.example.com/auth/kiorex/callback'], postLogoutRedirectUris: ['https://clinic.dev.example.com/'], backchannelLogoutUri: 'https://api.clinic.dev.example.com/api/v1/auth/kiorex/backchannel-logout', clientSecret: SECRET },
+      'kiorly-clinic': { redirectUris: ['https://clinic.dev.example.com/auth/kiorly/callback'], postLogoutRedirectUris: ['https://clinic.dev.example.com/'], backchannelLogoutUri: 'https://api.clinic.dev.example.com/api/v1/auth/kiorly/backchannel-logout', clientSecret: SECRET },
       kiorly: { redirectUris: ['kiorly://auth/callback'] },
     }));
     const local = base();
     const clients = buildClients(cfg);
     const clinic = clients.find((c) => c.client_id === 'kiorly-clinic')!;
-    expect(clinic.redirect_uris).toEqual(['https://clinic.dev.example.com/auth/kiorex/callback']);
+    expect(clinic.redirect_uris).toEqual(['https://clinic.dev.example.com/auth/kiorly/callback']);
     expect(clinic.post_logout_redirect_uris).toEqual(['https://clinic.dev.example.com/']);
-    expect(clinic.backchannel_logout_uri).toBe('https://api.clinic.dev.example.com/api/v1/auth/kiorex/backchannel-logout');
+    expect(clinic.backchannel_logout_uri).toBe('https://api.clinic.dev.example.com/api/v1/auth/kiorly/backchannel-logout');
     expect(clinic.client_secret).toBe(SECRET);
     // untouched fields and other clients keep their committed values
     expect(cfg.clients.find((c) => c.clientId === 'kiorly')!.environments.local.postLogoutRedirectUris).toEqual(local.clients.find((c) => c.clientId === 'kiorly')!.environments.local.postLogoutRedirectUris);

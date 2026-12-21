@@ -58,7 +58,7 @@ export function assertPublicConfig(i: PublicCheckInput): void {
 
 export const PUBLIC_DEV_BANNER = `
 ################################################################################
-#  KIOREX PASSPORT DEV IDP - PUBLIC DEV DEPLOYMENT (synthetic data only)       #
+#  KIORLY PASSPORT DEV IDP - PUBLIC DEV DEPLOYMENT (synthetic data only)       #
 #  Never put real people, real phone numbers or production products behind    #
 #  this server. Production identity is the managed IdP (Cognito).              #
 ################################################################################

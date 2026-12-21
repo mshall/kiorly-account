@@ -10,7 +10,7 @@ test.describe('data and privacy', () => {
     await nav(page, 'Data & privacy').click();
     await expect(page.locator('[data-needs-human="export"]')).toBeVisible();
     const [download] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Download my data' }).click()]);
-    expect(download.suggestedFilename()).toBe('kiorex-passport-export.json');
+    expect(download.suggestedFilename()).toBe('kiorly-passport-export.json');
     const json = JSON.parse(readFileSync((await download.path())!, 'utf8'));
     expect(json.subject).toMatchObject({ name: 'Laila', phone_number: phone });
     expect(json.note).toContain('Clinical data is never held');

@@ -11,8 +11,8 @@
   },
   "issuer": {
     "local": "http://localhost:4400",
-    "staging": "https://account.staging.kiorex.com",
-    "production": "https://account.kiorex.com"
+    "staging": "https://account.staging.kiorly.com",
+    "production": "https://account.kiorly.com"
   },
   "keycloakIssuer": {
     "local": "http://127.0.0.1:8088/realms/kiorly-consumer",
@@ -171,7 +171,7 @@
         "identity_org_steward",
         "identity_workforce_steward"
       ],
-      "note": "13 Dec 2026 Control Center: platform_owner / marketplace_super_admin / business_super_admin added (founder-named holders). 28 Nov 2026 (ADR-062): kiorly_ops and kiorly_admin are Kiorly-only roles, granted only by a super_admin in the Passport ops console, never together with Kiorex marketplace family roles (a grant replaces patient). finance and growth_admin were already issued by the seed; they are listed so the schema matches the tokens."
+      "note": "13 Dec 2026 Control Center: platform_owner / marketplace_super_admin / business_super_admin added (founder-named holders). 28 Nov 2026 (ADR-062): kiorly_ops and kiorly_admin are Kiorly-only roles, granted only by a super_admin in the Passport ops console, never together with Kiorly marketplace family roles (a grant replaces patient). finance and growth_admin were already issued by the seed; they are listed so the schema matches the tokens."
     },
     "kx_role_assignments": {
       "source": "controlCenter.seatAssignments",
@@ -190,7 +190,7 @@
     },
     "acr": {
       "source": "session.assurance",
-      "note": "KA-10. urn:kiorex:acr:basic (phone OTP / federation) or urn:kiorex:acr:mfa (second factor or user-verifying passkey)."
+      "note": "KA-10. urn:kiorly:acr:basic (phone OTP / federation) or urn:kiorly:acr:mfa (second factor or user-verifying passkey)."
     },
     "amr": {
       "source": "session.methods",
@@ -307,13 +307,13 @@
     "policyNote": "27 Nov 2026: MFA is OPTIONAL for everybody except the baseline requiredForRoles above (Passport ROLES, unchanged). An ops_admin proposes and a second ops_admin or super_admin approves (a super_admin may apply directly, audited) a policy in the Passport ops console (Ops, MFA policy) that makes TOTP or a user-verifying passkey MANDATORY at sign-in for chosen roles (membership role hints and Passport roles; * = every member) everywhere, per organisation type (clinic, nurse, pharmacy, lab) or per organisation. Default OFF. It can only add requirements. assignableRoles are extra role names a policy may name (product staff roles that Passport memberships may carry). 12 Dec 2026 Control Center: seat roles in requiredForRoles force MFA; first login may complete phone OTP then MUST enrol TOTP (not skippable). Seats (admin.* emails) are transferable via /api/ops/control-center-seats/reassign.",
     "method": "totp",
     "patients": "optional_passkey",
-    "stepUpAcr": "urn:kiorex:acr:mfa"
+    "stepUpAcr": "urn:kiorly:acr:mfa"
   },
   "stepUp": {
-    "$comment": "KA-10. Products require acr=urn:kiorex:acr:mfa and a fresh auth_time for money, clinical and ops actions. The IdP issues a step-up token from POST /api/step-up after TOTP or a user-verifying passkey assertion.",
+    "$comment": "KA-10. Products require acr=urn:kiorly:acr:mfa and a fresh auth_time for money, clinical and ops actions. The IdP issues a step-up token from POST /api/step-up after TOTP or a user-verifying passkey assertion.",
     "acr": {
-      "basic": "urn:kiorex:acr:basic",
-      "mfa": "urn:kiorex:acr:mfa"
+      "basic": "urn:kiorly:acr:basic",
+      "mfa": "urn:kiorly:acr:mfa"
     },
     "freshnessSeconds": 300,
     "sensitiveActions": [
@@ -452,7 +452,7 @@
         "name": "Fake Hospital SSO (dev)",
         "local": {
           "port": 4401,
-          "clientId": "kiorex-passport",
+          "clientId": "kiorly-passport",
           "clientSecret": "dev-fake-upstream-secret",
           "users": [
             {
@@ -516,19 +516,19 @@
         },
         "production": {
           "redirectUris": [
-            "https://kiorex.com/auth/callback"
+            "https://kiorly.com/auth/callback"
           ],
           "postLogoutRedirectUris": [
-            "https://kiorex.com/"
+            "https://kiorly.com/"
           ],
-          "backchannelLogoutUri": "TODO_NEEDS_HUMAN: Kiorly API URL (api.kiorex.com?) per KX-19"
+          "backchannelLogoutUri": "TODO_NEEDS_HUMAN: Kiorly API URL (api.kiorly.com?) per KX-19"
         }
       }
     },
     {
       "clientId": "kiorly-widget",
       "name": "Kiorly booking widget (embedded; Passport opens in a popup from the widget host)",
-      "$comment": "GRW-P1-G: public PKCE client of the embeddable booking widget. The widget app runs on the widget host (domains.json `widget`: book.kiorex.com; local = the Kiorly API port) inside the provider's iframe and opens Passport in a POPUP; the popup returns to /v1/embed/auth/callback on that host, which hands the one-time code to the iframe. No refresh token (the access token lives in widget memory only), no back-channel URI (the widget holds no server session).",
+      "$comment": "GRW-P1-G: public PKCE client of the embeddable booking widget. The widget app runs on the widget host (domains.json `widget`: book.kiorly.com; local = the Kiorly API port) inside the provider's iframe and opens Passport in a POPUP; the popup returns to /v1/embed/auth/callback on that host, which hands the one-time code to the iframe. No refresh token (the access token lives in widget memory only), no back-channel URI (the widget holds no server session).",
       "type": "public",
       "grantTypes": [
         "authorization_code"
@@ -548,13 +548,13 @@
         },
         "staging": {
           "redirectUris": [
-            "https://book.staging.kiorex.com/v1/embed/auth/callback"
+            "https://book.staging.kiorly.com/v1/embed/auth/callback"
           ],
           "postLogoutRedirectUris": []
         },
         "production": {
           "redirectUris": [
-            "https://book.kiorex.com/v1/embed/auth/callback"
+            "https://book.kiorly.com/v1/embed/auth/callback"
           ],
           "postLogoutRedirectUris": []
         }
@@ -597,7 +597,7 @@
         },
         "production": {
           "redirectUris": [
-            "TODO_NEEDS_HUMAN: ops.kiorex.com callback"
+            "TODO_NEEDS_HUMAN: ops.kiorly.com callback"
           ],
           "postLogoutRedirectUris": [],
           "backchannelLogoutUri": "TODO_NEEDS_HUMAN"
@@ -786,10 +786,10 @@
         },
         "production": {
           "redirectUris": [
-            "https://account.kiorex.com/account/callback"
+            "https://account.kiorly.com/account/callback"
           ],
           "postLogoutRedirectUris": [
-            "https://account.kiorex.com/account"
+            "https://account.kiorly.com/account"
           ]
         }
       }
@@ -818,8 +818,8 @@
         "local": {
           "clientSecret": "dev-kiorly-clinic-secret",
           "redirectUris": [
-            "http://localhost:5174/auth/kiorex/callback",
-            "http://localhost:5184/auth/kiorex/callback"
+            "http://localhost:5174/auth/kiorly/callback",
+            "http://localhost:5184/auth/kiorly/callback"
           ],
           "postLogoutRedirectUris": [
             "http://localhost:5174/",
@@ -827,25 +827,25 @@
             "http://localhost:5194/signin",
             "http://127.0.0.1:5194/signin"
           ],
-          "backchannelLogoutUri": "http://localhost:3010/api/v1/auth/kiorex/backchannel-logout"
+          "backchannelLogoutUri": "http://localhost:3010/api/v1/auth/kiorly/backchannel-logout"
         },
         "staging": {
           "redirectUris": [
-            "https://clinic.staging.kiorly.com/auth/kiorex/callback",
-            "https://nurse.staging.kiorly.com/auth/kiorex/callback"
+            "https://clinic.staging.kiorly.com/auth/kiorly/callback",
+            "https://nurse.staging.kiorly.com/auth/kiorly/callback"
           ],
           "postLogoutRedirectUris": [
             "https://clinic.staging.kiorly.com/",
             "https://nurse.staging.kiorly.com/",
             "https://www.staging.kiorly.com/signin"
           ],
-          "backchannelLogoutUri": "https://api.clinic.staging.kiorly.com/api/v1/auth/kiorex/backchannel-logout"
+          "backchannelLogoutUri": "https://api.clinic.staging.kiorly.com/api/v1/auth/kiorly/backchannel-logout"
         },
         "production": {
           "redirectUris": [
-            "https://clinic.kiorly.com/auth/kiorex/callback",
-            "https://nurse.kiorly.com/auth/kiorex/callback",
-            "https://app.kiorly.com/auth/kiorex/callback"
+            "https://clinic.kiorly.com/auth/kiorly/callback",
+            "https://nurse.kiorly.com/auth/kiorly/callback",
+            "https://app.kiorly.com/auth/kiorly/callback"
           ],
           "postLogoutRedirectUris": [
             "https://clinic.kiorly.com/",
@@ -853,7 +853,7 @@
             "https://app.kiorly.com/",
             "https://www.kiorly.com/signin"
           ],
-          "backchannelLogoutUri": "https://api.clinic.kiorly.com/api/v1/auth/kiorex/backchannel-logout"
+          "backchannelLogoutUri": "https://api.clinic.kiorly.com/api/v1/auth/kiorly/backchannel-logout"
         }
       }
     },
@@ -1199,8 +1199,8 @@
     "globalTrustedIssuers": {
       "issuers": [
         "http://localhost:4400",
-        "https://account.staging.kiorex.com",
-        "https://account.kiorex.com"
+        "https://account.staging.kiorly.com",
+        "https://account.kiorly.com"
       ],
       "audiences": [
         "kiorly-api"
@@ -1243,7 +1243,7 @@
         "providers": [
           {
             "kind": "cognito",
-            "issuer": "https://account.kiorex.com",
+            "issuer": "https://account.kiorly.com",
             "enabled": true,
             "clientSecretRef": "aws-sm:/kiorly/prod/passport/cognito-client"
           },
@@ -1257,7 +1257,7 @@
         ],
         "trustedIssuers": {
           "issuers": [
-            "https://account.kiorex.com"
+            "https://account.kiorly.com"
           ],
           "audiences": [
             "kiorly-api"
@@ -1272,7 +1272,7 @@
         "providers": [
           {
             "kind": "cognito",
-            "issuer": "https://account.kiorex.com",
+            "issuer": "https://account.kiorly.com",
             "enabled": true
           },
           {
@@ -1283,7 +1283,7 @@
         ],
         "trustedIssuers": {
           "issuers": [
-            "https://account.kiorex.com"
+            "https://account.kiorly.com"
           ],
           "audiences": [
             "kiorly-api"

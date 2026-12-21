@@ -1,7 +1,7 @@
 export const DEV_ONLY_BANNER = `
 ################################################################################
 #                                                                              #
-#   KIOREX ACCOUNT  -  DEV IDP  -  LOCAL DEVELOPMENT AND E2E TESTS ONLY        #
+#   KIORLY ACCOUNT  -  DEV IDP  -  LOCAL DEVELOPMENT AND E2E TESTS ONLY        #
 #                                                                              #
 #   This server accepts a fixed OTP (000000) for seeded numbers, logs OTPs to  #
 #   the console and uses throwaway keys + cookie secrets.                      #

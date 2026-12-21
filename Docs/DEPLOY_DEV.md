@@ -7,8 +7,8 @@ Scope: a DEV/TEST environment with synthetic data only. Production identity is t
 `Dockerfile` at the repo root (multi-arch: it builds natively for `linux/arm64` and `linux/amd64`):
 
 ```
-docker build -t kiorex-passport-dev .
-docker buildx build --platform linux/amd64,linux/arm64 -t <registry>/kiorex-passport-dev --push .   # when a registry exists
+docker build -t kiorly-passport-dev .
+docker buildx build --platform linux/amd64,linux/arm64 -t <registry>/kiorly-passport-dev --push .   # when a registry exists
 ```
 
 * Process: `docker/entrypoint.sh` runs `tsx apps/dev-idp/src/migrate.ts` (idempotent schema migration; a failure stops the container, it never starts "healthy" on a broken database), optionally the synthetic demo seed (`KX_RUN_DEMO_SEED=true`, which keeps its own non-production guard), then `exec`s the server (SIGTERM = graceful stop).
@@ -45,7 +45,7 @@ Required (public mode):
 * Demo-account seeding on a public deployment is insert-if-missing only and never writes TOTP secrets: the published dev TOTP secrets of this public repository are not put into a hosted database, and a container restart does not revert roles, names or TOTP secrets an operator provisioned (local runs still reconcile every start).
 * The fake hospital SSO button (`account.provider_sso`, a dev convenience) is hidden on a public deployment unless `KX_FLAG_ACCOUNT_PROVIDER_SSO=true` is set explicitly; local runs keep it.
 
-Optional: `KX_DEV_OTP_BYPASS_PHONES` (comma separated E.164 numbers; with `KX_DEV_OTP_BYPASS=true` the fixed code `000000` is accepted for those seeded numbers only, never for ops or staff numbers; kx-test uses the demo patients `+201000001001` to `+201000001012`), `KX_DEV_OTP_BYPASS`, `KX_DEV_ENDPOINTS`, `KX_DEV_TEST_USERS`, `KX_RUN_DEMO_SEED` (also set `KIOREX_ENV=dev` so the seed guard can see a non-production environment), `KX_FLAG_ACCOUNT_PASSKEYS`, `KX_FLAG_ACCOUNT_PROVIDER_SSO`, `OTP_TEST_NUMBERS`, `SMS_*`, `WHATSAPP_*`, `HOST`, `PORT`.
+Optional: `KX_DEV_OTP_BYPASS_PHONES` (comma separated E.164 numbers; with `KX_DEV_OTP_BYPASS=true` the fixed code `000000` is accepted for those seeded numbers only, never for ops or staff numbers; kx-test uses the demo patients `+201000001001` to `+201000001012`), `KX_DEV_OTP_BYPASS`, `KX_DEV_ENDPOINTS`, `KX_DEV_TEST_USERS`, `KX_RUN_DEMO_SEED` (also set `KIORLY_ENV=dev` so the seed guard can see a non-production environment), `KX_FLAG_ACCOUNT_PASSKEYS`, `KX_FLAG_ACCOUNT_PROVIDER_SSO`, `OTP_TEST_NUMBERS`, `SMS_*`, `WHATSAPP_*`, `HOST`, `PORT`.
 
 R11-04 Activity API (synthetic Test only): `KX_ACTIVITY_SERVICE_KEYS` JSON map of service id → HMAC secret, falling back to `KX_IDP_SERVICE_KEYS`. On kx-test these are **not** GitHub secrets; they are string keys on the existing `/kx/test/passport` Secrets Manager bag, rendered into `/opt/kx/env/passport.env`. Never commit the JSON or the HMAC values. See [ACTIVITY_SIGNAL_API.md](ACTIVITY_SIGNAL_API.md).
 
@@ -56,9 +56,9 @@ R11-04 Activity API (synthetic Test only): `KX_ACTIVITY_SERVICE_KEYS` JSON map o
 ```
 KX_CLIENT_OVERRIDES_JSON={
   "kiorly-clinic": {
-    "redirectUris": ["https://clinic.dev.example.com/auth/kiorex/callback"],
+    "redirectUris": ["https://clinic.dev.example.com/auth/kiorly/callback"],
     "postLogoutRedirectUris": ["https://clinic.dev.example.com/"],
-    "backchannelLogoutUri": "https://api.clinic.dev.example.com/api/v1/auth/kiorex/backchannel-logout",
+    "backchannelLogoutUri": "https://api.clinic.dev.example.com/api/v1/auth/kiorly/backchannel-logout",
     "clientSecret": "<32+ random characters, same value the Clinic API is configured with>"
   },
   "kiorly-pharmacy-web": { "redirectUris": [...], "postLogoutRedirectUris": [...], "backchannelLogoutUri": "https://..." }

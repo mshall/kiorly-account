@@ -16,7 +16,7 @@ export const RECOVERY_STEP_UP_CLOCK_SKEW_S = 60;
 export interface RecoverySessionClaims {
   passportSub: string;
   roles: readonly string[];
-  /** Token ACR (e.g. urn:kiorex:acr:mfa). */
+  /** Token ACR (e.g. urn:kiorly:acr:mfa). */
   acr?: string;
   /** Token AMR methods. */
   amr?: readonly string[];

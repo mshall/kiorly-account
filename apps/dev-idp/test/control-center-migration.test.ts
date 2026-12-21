@@ -116,7 +116,7 @@ describe('Control Center migration approval (pure)', () => {
 
   it('deployment binding comes from the declared environment and the issuer', () => {
     expect(deploymentFromEnv({}, 'http://localhost:4400')).toEqual({ environment: 'local', identityRealm: 'passport:http://localhost:4400', founderApproverSubs: [] });
-    expect(deploymentFromEnv({ ENV_TAG: 'kx-test' }, 'https://passport.test.kiorex.com').environment).toBe('test');
+    expect(deploymentFromEnv({ ENV_TAG: 'kx-test' }, 'https://passport.test.kiorly.com').environment).toBe('test');
     expect(deploymentFromEnv({ KX_ENV: 'pro', KX_MIGRATION_FOUNDER_APPROVER_SUBS: ' a , b ' }, 'x')).toMatchObject({ environment: 'prod', founderApproverSubs: ['a', 'b'] });
   });
 });
@@ -289,7 +289,7 @@ describe('Control Center migration apply with trusted approval (dev IdP HTTP)', 
     expect((await apply(requester, { approvalId: local.id, mappingsDigest: local.digest, mappings: [mapFor(s2)] })).json.error).toBe('APPROVAL_ENVIRONMENT_MISMATCH');
     h.idp.ctx.deployment.environment = 'local';
 
-    await q(`UPDATE migration_approvals SET identity_realm='passport:https://passport.pilot.kiorex.com' WHERE id=$1`, [local.id]);
+    await q(`UPDATE migration_approvals SET identity_realm='passport:https://passport.pilot.kiorly.com' WHERE id=$1`, [local.id]);
     const realm = await apply(requester, { approvalId: local.id, mappingsDigest: local.digest, mappings: [mapFor(s2)] });
     expect(realm.status).toBe(403);
     expect(realm.json.error).toBe('APPROVAL_REALM_MISMATCH');

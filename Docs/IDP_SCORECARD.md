@@ -1,4 +1,4 @@
-# IdP scorecard for Kiorly Passport (repo: kiorex-account) (KX-04 §6, open question Q3)
+# IdP scorecard for Kiorly Passport (repo: kiorly-account) (KX-04 §6, open question Q3)
 
 > **STATUS (13 Dec 2026 founder update):** Officially support **both** AWS Cognito and self-hosted Keycloak.
 > No forced Keycloak cutover; Cognito continues until a separately approved migration. Passport remains the branded

@@ -30,7 +30,7 @@ Evidence label: **LOCALLY_PROVEN** (unit + jsdom mount; no money movement, no ex
 ## Constraints
 
 - Synthetic only. No MH. No invented catalogue prices (money figures stay the existing task fixtures).
-- Brand host debt (`kiorex` in connect-src / endpoints) is out of scope here (see Business plans-host work).
+- Brand host debt (`kiorly` in connect-src / endpoints) is out of scope here (see Business plans-host work).
 
 ## How to verify
 

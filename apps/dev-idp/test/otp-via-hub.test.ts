@@ -2,17 +2,18 @@ import http from 'node:http';
 import { createHash, createHmac } from 'node:crypto';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { LogChannel } from '@kiorly/otp-sender';
+import { CONTROL_PLANE_PRODUCT_KEY_HEADER } from '@kiorly/contracts';
 import { createPool, dropSchema, migrate, type Pool } from '../src/db.js';
 import { loadIdpConfig } from '../src/config.js';
 import { OtpService } from '../src/otp.js';
 import { HubOtpChannel, hubOtpConfigFromEnv } from '../src/comms-otp.js';
 
 /**
- * ADR-101 F4b: Passport sign-in codes through the Kiorly hub (contracts 1.44.0, product kiorex-account, account.otp), from the durable comms_outbox,
+ * ADR-101 F4b: Passport sign-in codes through the Kiorly hub (contracts 1.44.0, product kiorly-account, account.otp), from the durable comms_outbox,
  * by signed request only. A fake hub checks the product-key HMAC exactly as the hub does.
  */
 const SECRET = 'comms_dev_secret_change_me_0123';
-const DB = process.env.TEST_DATABASE_URL ?? 'postgresql://postgres:postgres@127.0.0.1:5433/kiorex_account';
+const DB = process.env.TEST_DATABASE_URL ?? 'postgresql://postgres:postgres@127.0.0.1:5433/kiorly_account';
 const schema = `kx_otp_hub_${process.pid}`;
 let pool: Pool; let hub: http.Server; let port = 0;
 let mode: 'accept' | 'disabled' = 'accept';
@@ -24,7 +25,7 @@ beforeAll(async () => {
     const chunks: Buffer[] = []; req.on('data', (c) => chunks.push(c)); req.on('end', () => {
       const raw = Buffer.concat(chunks).toString('utf8'); const h = req.headers;
       const canonical = `${h['x-kiorly-timestamp']}\n${h['x-kiorly-nonce']}\n${req.method}\n${(req.url ?? '').split('?')[0]}\n${createHash('sha256').update(raw).digest('hex')}`;
-      const signatureOk = h['x-kiorly-signature'] === createHmac('sha256', SECRET).update(canonical).digest('base64url') && h['x-kiorex-product-key'] === 'ff_kiorex-account_dev';
+      const signatureOk = h['x-kiorly-signature'] === createHmac('sha256', SECRET).update(canonical).digest('base64url') && h[CONTROL_PLANE_PRODUCT_KEY_HEADER.toLowerCase()] === 'ff_kiorly-account_dev';
       const body = JSON.parse(raw); got.push({ body, idem: String(h['idempotency-key']), signatureOk });
       if (mode === 'disabled') { res.writeHead(403, { 'content-type': 'application/json' }).end(JSON.stringify({ code: 'COMMS_DISABLED', message: 'off' })); return; }
       res.writeHead(202, { 'content-type': 'application/json' }).end(JSON.stringify({ communicationId: `cm_${got.length}`, idempotencyKey: body.idempotencyKey, status: 'ACCEPTED', plannedChannels: ['WHATSAPP', 'SMS'] }));
@@ -35,7 +36,7 @@ beforeAll(async () => {
 afterAll(async () => { await dropSchema(pool, schema); await pool.end(); await new Promise((r) => hub.close(r)); });
 beforeEach(async () => { got.length = 0; mode = 'accept'; await pool.query('DELETE FROM comms_outbox'); await pool.query('DELETE FROM otp_send_log'); });
 
-const cfg = () => ({ baseUrl: `http://127.0.0.1:${port}`, productKey: 'ff_kiorex-account_dev', secret: SECRET, orgId: 'passport' });
+const cfg = () => ({ baseUrl: `http://127.0.0.1:${port}`, productKey: 'ff_kiorly-account_dev', secret: SECRET, orgId: 'passport' });
 const service = (channel: HubOtpChannel) => new OtpService(pool, loadIdpConfig(), channel, { nodeEnv: 'test', testNumbers: [] });
 const outboxText = async () => (await pool.query(`SELECT request::text AS t, state, last_error FROM comms_outbox`)).rows as Array<{ t: string; state: string; last_error: string | null }>;
 
@@ -78,10 +79,10 @@ describe('Passport OTP through the Kiorly hub', () => {
   });
 
   it('configuration: secret by reference only (env:NAME, 16+ characters), base URL required, https in production; otherwise null and the legacy channel stays', () => {
-    const base = { KIORLY_COMMS_URL: 'https://kx.example', KIORLY_COMMS_PRODUCT_KEY: 'ff_kiorex-account_dev', KIORLY_COMMS_SECRET_REF: 'env:KX_SECRET_COMMS_ACCOUNT', KX_SECRET_COMMS_ACCOUNT: SECRET };
+    const base = { KIORLY_COMMS_URL: 'https://kx.example', KIORLY_COMMS_PRODUCT_KEY: 'ff_kiorly-account_dev', KIORLY_COMMS_SECRET_REF: 'env:KX_SECRET_COMMS_ACCOUNT', KX_SECRET_COMMS_ACCOUNT: SECRET };
     expect(hubOtpConfigFromEnv(base)).toMatchObject({ baseUrl: 'https://kx.example', orgId: 'passport' });
     expect(hubOtpConfigFromEnv({ ...base, KX_SECRET_COMMS_ACCOUNT: 'short' })).toBeNull();
-    expect(hubOtpConfigFromEnv({ KIOREX_COMMS_URL: 'https://kx.example', KIOREX_COMMS_PRODUCT_KEY: 'k', KIOREX_COMMS_SECRET_REF: 'env:KX_SECRET_COMMS_ACCOUNT', KX_SECRET_COMMS_ACCOUNT: SECRET })).toMatchObject({ baseUrl: 'https://kx.example' }); // legacy keys still read
+    expect(hubOtpConfigFromEnv({ KIORLY_COMMS_URL: 'https://kx.example', KIORLY_COMMS_PRODUCT_KEY: 'k', KIORLY_COMMS_SECRET_REF: 'env:KX_SECRET_COMMS_ACCOUNT', KX_SECRET_COMMS_ACCOUNT: SECRET })).toMatchObject({ baseUrl: 'https://kx.example' }); // legacy keys still read
     expect(hubOtpConfigFromEnv({ ...base, KIORLY_COMMS_SECRET_REF: undefined })).toBeNull();
     expect(hubOtpConfigFromEnv({ ...base, KIORLY_COMMS_URL: '' })).toBeNull();
     expect(hubOtpConfigFromEnv({ ...base, KIORLY_COMMS_URL: 'http://kx.example', NODE_ENV: 'production' })).toBeNull();

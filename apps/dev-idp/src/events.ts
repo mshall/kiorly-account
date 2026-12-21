@@ -1,7 +1,7 @@
 import type { Pool } from './db.js';
 
 /**
- * Identity events the IdP publishes to products (KX-09 envelope; schemas in kiorex-contracts, additive since 1.1.0):
+ * Identity events the IdP publishes to products (KX-09 envelope; schemas in kiorly-contracts, additive since 1.1.0):
  * guardian.link.changed, membership.changed, account.merged. Dev analogue: rows in event_outbox, readable at GET /dev/events.
  * Payloads carry identifiers and relationship facts only, never clinical data (ADR-013).
  */

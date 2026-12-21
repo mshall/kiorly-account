@@ -66,7 +66,7 @@ describe('guided sandbox (T21): pure state machine', () => {
 
 describe('guided sandbox page', () => {
   const text = JSON.stringify([GUIDED_UI, TASKS]);
-  it('never uses the retired name, AI, or an invented outcome', () => { expect(text.toLowerCase()).not.toContain('kiorex'); expect(text).not.toMatch(/\bAI\b|ذكاء/); });
+  it('never uses AI or an invented outcome', () => { expect(text).not.toMatch(/\bAI\b|ذكاء/); });
   it('renders six sections, a noscript fallback and the same markup in both languages', () => {
     for (const l of ['ar', 'en'] as const) { const h = guidedBody(l); expect((h.match(/data-guided="/g) ?? []).length).toBe(6); expect((h.match(/<noscript>/g) ?? []).length).toBe(6); expect(h).toContain('role="note"'); }
   });

@@ -20,7 +20,7 @@ beforeAll(async () => {
 afterAll(() => new Promise<void>((r) => { server.close(() => r()); server.closeAllConnections?.(); }));
 beforeEach(() => { hits = []; script = []; });
 
-const real = (kind: 'SMS' | 'WHATSAPP', extra: Record<string, string> = {}) => ({ [`${kind}_MODE`]: 'real', [`${kind}_API_URL`]: base, [`${kind}_API_KEY`]: 'k_123', [`${kind}_SENDER_ID`]: 'KIOREX', [`${kind}_WEBHOOK_SECRET`]: 'whsec_test_0123456789', [`${kind}_MAX_RETRIES`]: '2', ...extra });
+const real = (kind: 'SMS' | 'WHATSAPP', extra: Record<string, string> = {}) => ({ [`${kind}_MODE`]: 'real', [`${kind}_API_URL`]: base, [`${kind}_API_KEY`]: 'k_123', [`${kind}_SENDER_ID`]: 'KIORLY', [`${kind}_WEBHOOK_SECRET`]: 'whsec_test_0123456789', [`${kind}_MAX_RETRIES`]: '2', ...extra });
 const noSleep = { sleep: async () => undefined, random: () => 0 };
 const msg = { phone: '+201000000001', code: '424242', locale: 'en' as const, ttlMinutes: 5 };
 
@@ -67,7 +67,7 @@ describe('OTP over HTTP providers', () => {
   it('SMS channel sends the neutral payload with auth and a per-send idempotency reference; the code is in the body only', async () => {
     const ch = new HttpOtpChannel('SMS', { env: providerEnv('SMS', real('SMS')), deps: noSleep });
     await ch.send(msg);
-    expect(hits[0]).toMatchObject({ url: '/messages', body: { to: msg.phone, from: 'KIOREX' } });
+    expect(hits[0]).toMatchObject({ url: '/messages', body: { to: msg.phone, from: 'KIORLY' } });
     expect(hits[0].body.body).toContain('424242');
     expect(hits[0].headers.authorization).toBe('Bearer k_123');
     expect(hits[0].headers['idempotency-key']).toBe(hits[0].body.reference);

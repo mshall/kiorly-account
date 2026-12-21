@@ -2,7 +2,7 @@
 #  - mfa_configuration = ON, authenticator app (TOTP) only; password first factor; no custom auth, no passwordless, no federation, no remembered devices
 #  - accounts are created by an administrator only
 # Only because of those four properties may the pre-token trigger state that a sign-in used MFA. Changing any of them makes the claim false.
-# The platform honours kiorex:acr / kiorex:amr from this pool's issuer only (OIDC_PRIVILEGED_ISSUER).
+# The platform honours kiorly:acr / kiorly:amr from this pool's issuer only (OIDC_PRIVILEGED_ISSUER).
 
 data "aws_region" "current" {}
 
@@ -31,7 +31,7 @@ data "archive_file" "pre_token" {
       exports.handler = async (event) => {
         const a = event.request.userAttributes || {};
         const roles = String(a["custom:kx_roles"] || "").split(",").map((s) => s.trim()).filter(Boolean);
-        const claims = { kx_roles: roles, "kiorex:acr": "urn:kiorex:acr:mfa", "kiorex:amr": ["mfa"], aud: "kiorex-api" };
+        const claims = { kx_roles: roles, "kiorly:acr": "urn:kiorly:acr:mfa", "kiorly:amr": ["mfa"], aud: "kiorly-api" };
         if (a.email) claims.email = a.email;
         if (a.name) claims.name = a.name;
         event.response = {
@@ -134,7 +134,7 @@ resource "aws_lambda_permission" "cognito" {
 
 resource "aws_cognito_resource_server" "api" {
   identifier   = var.resource_server_identifier
-  name         = "Kiorly Passport (privileged)"
+  name         = "Kiorly Passport privileged"
   user_pool_id = aws_cognito_user_pool.this.id
   scope {
     scope_name        = "access"

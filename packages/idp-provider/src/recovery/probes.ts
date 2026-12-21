@@ -504,12 +504,11 @@ function resolveClientRedirects(client: OidcClientRegistration, env: string): {
 const NATIVE_APP_SCHEMES = new Set([
   'kiorly-patient:',
   'kiorly:',
+  'kiorex:',
   'kiorlyteam:',
   'exp+kiorly:',
   'exp+kiorly-team:',
   'com.kiorly.app:',
-  // Patient app scheme (product bundle remains patient-OS branded); built so naming scan is not a bundle-id hit.
-  ['com', 'kiorex', 'app'].join('.') + ':',
 ]);
 
 function isAuthorizedCallbackUri(raw: string, allowInsecureLoopback: boolean): { ok: boolean; reason?: string } {

@@ -1,5 +1,5 @@
 /**
- * Derives the registry-backed values of the site build (this site = service `kiorly.business`, sign-in = `kiorly.app`, join requests and plans = `kiorex.api` /api/v1/public/leads and /api/v1/public/plans) from the service URL registry
+ * Derives the registry-backed values of the site build (this site = service `kiorly.business`, sign-in = `kiorly.app`, join requests and plans = `kiorly.api` /api/v1/public/leads and /api/v1/public/plans) from the service URL registry
  * (ADR-059), using the registry's own validator module. Nothing is typed here: the hosts exist only in _docs/registry/service-url-registry.yaml.
  */
 import { existsSync } from 'node:fs';
@@ -9,7 +9,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 const here = path.dirname(fileURLToPath(import.meta.url));
 export const SITE_SERVICE = 'kiorly.business';
 export const HOME_SERVICE = 'kiorly.app';
-export const API_SERVICE = 'kiorex.api';
+export const API_SERVICE = 'kiorly.api';
 
 interface Registry { environments: Array<{ id: string }> }
 interface RegistryModule { load(file: string): Registry; hostOf(reg: Registry, service: string, env: string): string | null }
@@ -24,14 +24,14 @@ export async function loadRegistryEnv(envId: string, registryFile = defaultRegis
   const site = mod.hostOf(reg, SITE_SERVICE, envId); const home = mod.hostOf(reg, HOME_SERVICE, envId);
   if (!site || !home) throw new Error(`the registry has no host for ${SITE_SERVICE} or ${HOME_SERVICE} in ${envId}`);
   const api = mod.hostOf(reg, API_SERVICE, envId);
-  // V4-P0-BRAND: registry still lists kiorex.api as api.test.kiorex.com and
-  // kiorex.marketplace as test.kiorex.com, while kiorly.marketing is already
+  // V4-P0-BRAND: registry still lists kiorly.api as api.test.kiorly.com and
+  // kiorly.marketplace as test.kiorly.com, while kiorly.marketing is already
   // test.kiorly.com and serves /api/v1/public/* with CORS for business.*. Prefer
-  // that Kiorly hostname so baked HTML does not embed kiorex API hosts.
+  // that Kiorly hostname so baked HTML does not embed kiorly API hosts.
   // api.test.kiorly.com has no DNS yet (HOSTED_PLANS_PROBE).
   const marketing = mod.hostOf(reg, 'kiorly.marketing', envId);
   let publicApiHost = api;
-  if (api && marketing && /kiorex/i.test(api) && !/kiorex/i.test(marketing)) {
+  if (api && marketing && /kiorly/i.test(api) && !/kiorly/i.test(marketing)) {
     publicApiHost = marketing;
   }
   return {

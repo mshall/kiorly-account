@@ -7,6 +7,7 @@
  * `native_clients` (kiorly-mobile -> kiorly-mobile, kiorly -> kiorly); non-production environments also register the `<scheme>-<env>` scheme so a test build
  * (kiorly-test) can sign in next to the production one.
  */
+import { PATIENT_NATIVE_REGISTRY_ID } from './contract-wire.js';
 export interface RedirectRow {
   client: string; env: string;
   redirect_uris: string[]; post_logout_redirect_uris: string[];

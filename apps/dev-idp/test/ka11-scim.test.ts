@@ -75,7 +75,7 @@ describe('KA-11 SCIM 2.0 provisioning', () => {
     const before = (await events(h, { type: 'membership.changed' })).length;
     const r = await scim(o.scim, 'POST', '/Users', userBody(phone));
     expect(r.status).toBe(201);
-    expect(r.json).toMatchObject({ userName: expect.stringContaining('@delta.example'), active: true, displayName: 'Dr Hala', phoneNumbers: [{ value: phone }], 'urn:kiorex:params:scim:schemas:extension:passport:2.0:User': { roleHint: 'staff' } });
+    expect(r.json).toMatchObject({ userName: expect.stringContaining('@delta.example'), active: true, displayName: 'Dr Hala', phoneNumbers: [{ value: phone }], 'urn:kiorly:params:scim:schemas:extension:passport:2.0:User': { roleHint: 'staff' } });
     const acct = (await h.idp.pool.query(`SELECT sub, phone_verified FROM accounts WHERE phone=$1`, [phone])).rows[0];
     expect(acct.sub).toBe(r.json.id); expect(acct.phone_verified).toBe(false);
     const m = (await call(h, o.ownerToken, 'GET', `/api/orgs/${o.orgId}/members`)).json.members;
@@ -92,10 +92,10 @@ describe('KA-11 SCIM 2.0 provisioning', () => {
     const o = await org(); const phone = randomPhone();
     const existing = await login(h, { phone, name: 'Existing Person', scope: SCOPE });
     const sub = decodeJwt(existing.tokens.access_token).sub;
-    const r = await scim(o.scim, 'POST', '/Users', userBody(phone, { displayName: 'Directory Name', 'urn:kiorex:params:scim:schemas:extension:passport:2.0:User': { roleHint: 'doctor' } }));
+    const r = await scim(o.scim, 'POST', '/Users', userBody(phone, { displayName: 'Directory Name', 'urn:kiorly:params:scim:schemas:extension:passport:2.0:User': { roleHint: 'doctor' } }));
     expect(r.status).toBe(201); expect(r.json.id).toBe(sub);
     expect(r.json.displayName).toBe('Existing Person'); // the person's own name is not overwritten by the directory
-    expect(r.json['urn:kiorex:params:scim:schemas:extension:passport:2.0:User'].roleHint).toBe('doctor');
+    expect(r.json['urn:kiorly:params:scim:schemas:extension:passport:2.0:User'].roleHint).toBe('doctor');
   });
 
   it('validates input: phone required, role hints whitelisted, owner cannot be granted, no clinical attributes stored', async () => {
@@ -103,8 +103,8 @@ describe('KA-11 SCIM 2.0 provisioning', () => {
     const noPhone = await scim(o.scim, 'POST', '/Users', { schemas: [], userName: 'x@y.z' });
     expect(noPhone.status).toBe(400); expect(noPhone.json.scimType).toBe('invalidValue');
     expect((await scim(o.scim, 'POST', '/Users', userBody('0100', {}))).status).toBe(400);
-    expect((await scim(o.scim, 'POST', '/Users', userBody(randomPhone(), { 'urn:kiorex:params:scim:schemas:extension:passport:2.0:User': { roleHint: 'wizard' } }))).status).toBe(400);
-    const owner = await scim(o.scim, 'POST', '/Users', userBody(randomPhone(), { 'urn:kiorex:params:scim:schemas:extension:passport:2.0:User': { roleHint: 'owner' } }));
+    expect((await scim(o.scim, 'POST', '/Users', userBody(randomPhone(), { 'urn:kiorly:params:scim:schemas:extension:passport:2.0:User': { roleHint: 'wizard' } }))).status).toBe(400);
+    const owner = await scim(o.scim, 'POST', '/Users', userBody(randomPhone(), { 'urn:kiorly:params:scim:schemas:extension:passport:2.0:User': { roleHint: 'owner' } }));
     expect(owner.status).toBe(403); expect(owner.json.scimType).toBe('mutability');
     const sneaky = await scim(o.scim, 'POST', '/Users', userBody(randomPhone(), { diagnosis: 'x', licenseNumber: '123', title: 'Dr' }));
     expect(sneaky.status).toBe(201);
@@ -143,9 +143,9 @@ describe('KA-11 SCIM 2.0 provisioning', () => {
   it('PUT replaces attributes and role; the phone (identity key) cannot be changed', async () => {
     const o = await org(); const phone = randomPhone();
     const id = (await scim(o.scim, 'POST', '/Users', userBody(phone))).json.id as string;
-    const ok = await scim(o.scim, 'PUT', `/Users/${id}`, userBody(phone, { userName: 'renamed@delta.example', 'urn:kiorex:params:scim:schemas:extension:passport:2.0:User': { roleHint: 'nurse' } }));
+    const ok = await scim(o.scim, 'PUT', `/Users/${id}`, userBody(phone, { userName: 'renamed@delta.example', 'urn:kiorly:params:scim:schemas:extension:passport:2.0:User': { roleHint: 'nurse' } }));
     expect(ok.status).toBe(200); expect(ok.json).toMatchObject({ userName: 'renamed@delta.example', emails: [{ value: 'renamed@delta.example' }] });
-    expect(ok.json['urn:kiorex:params:scim:schemas:extension:passport:2.0:User'].roleHint).toBe('nurse');
+    expect(ok.json['urn:kiorly:params:scim:schemas:extension:passport:2.0:User'].roleHint).toBe('nurse');
     const bad = await scim(o.scim, 'PUT', `/Users/${id}`, userBody(randomPhone()));
     expect(bad.status).toBe(400); expect(bad.json.scimType).toBe('mutability');
     const events_ = await events(h, { type: 'membership.changed' });

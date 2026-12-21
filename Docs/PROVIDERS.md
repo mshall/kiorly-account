@@ -1,6 +1,6 @@
 # Outbound providers (Passport): SMS and WhatsApp for OTP and notifications
 
-Same variable names and neutral payloads as the Kiorly platform (`kiorex-platform/Docs/PROVIDERS.md`). Going live = setting env values; no code change when the vendor speaks the neutral format, otherwise adapt the single mapping file for that kind.
+Same variable names and neutral payloads as the Kiorly platform (`kiorly-marketplace/Docs/PROVIDERS.md`). Going live = setting env values; no code change when the vendor speaks the neutral format, otherwise adapt the single mapping file for that kind.
 
 ## 1. Inventory
 
@@ -54,7 +54,7 @@ Mappings to adapt: `packages/otp-sender/src/providers/sms.mapping.ts`, `whatsapp
 
 ## Sign-in codes through the Kiorly communication hub (ADR-101 F4b, contracts 1.44.0)
 
-Behind the launch-locked flag `account.otp_via_hub` (off; `KX_FLAG_ACCOUNT_OTP_VIA_HUB=true` overrides `config/idp.json`). When on and configured, Passport sends each code as one signed request to the hub (product `kiorex-account`, purpose OTP, template `account.otp`; the hub picks WhatsApp then SMS) from the durable `comms_outbox` table (`apps/dev-idp/src/comms-otp.ts`, `@kiorly/engines` commsClient).
+Behind the launch-locked flag `account.otp_via_hub` (off; `KX_FLAG_ACCOUNT_OTP_VIA_HUB=true` overrides `config/idp.json`). When on and configured, Passport sends each code as one signed request to the hub (product `kiorly-account`, purpose OTP, template `account.otp`; the hub picks WhatsApp then SMS) from the durable `comms_outbox` table (`apps/dev-idp/src/comms-otp.ts`, `@kiorly/engines` commsClient).
 
 | Variable | Meaning |
 |---|---|

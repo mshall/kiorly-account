@@ -4,5 +4,5 @@
 set -euo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")/.."
 export NODE_ENV=development DEMO_SEED_ALLOWED=true
-DB=postgresql://postgres:postgres@127.0.0.1:5433/kiorex_account?schema=public
-DATABASE_URL="postgresql://postgres:postgres@127.0.0.1:5433/kiorex_account" npx tsx scripts/seed-demo.ts "$@"
+DB=postgresql://postgres:postgres@127.0.0.1:5433/kiorly_account?schema=public
+DATABASE_URL="postgresql://postgres:postgres@127.0.0.1:5433/kiorly_account" npx tsx scripts/seed-demo.ts "$@"

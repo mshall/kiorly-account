@@ -101,7 +101,7 @@ describe('MFA policy: optional by default, mandatory when ops turn it on (maker-
     const cur = await policyApi(await opsAdmin(), 'GET');
     expect(cur.status).toBe(200);
     expect(cur.json.policy).toEqual({ enabled: false, rules: [] });
-    const pub = await fetch(`${h.issuer}/.well-known/kiorex-mfa-policy`); // unauthenticated, no person or organisation in it
+    const pub = await fetch(`${h.issuer}/.well-known/kiorly-mfa-policy`); // unauthenticated, no person or organisation in it
     expect(pub.status).toBe(200);
     expect(await pub.json()).toMatchObject({ enabled: false, types: { pharmacy: { mandatory: [], partial: [] }, lab: { mandatory: [], partial: [] } } });
     expect(cur.json.options.org_types).toEqual(['clinic', 'nurse', 'pharmacy', 'lab', 'radiology', 'dental']);
@@ -133,7 +133,7 @@ describe('MFA policy: optional by default, mandatory when ops turn it on (maker-
     const cur = await policyApi(checker, 'GET');
     expect(cur.json.policy).toEqual({ enabled: true, rules: [{ scope: 'org_type', value: 'pharmacy', roles: ['owner', 'pharmacist'] }] });
     expect(cur.json.version).toBe(1);
-    expect(await (await fetch(`${h.issuer}/.well-known/kiorex-mfa-policy`)).json()).toMatchObject({ enabled: true, version: 1, types: { pharmacy: { mandatory: ['owner', 'pharmacist'] }, lab: { mandatory: [] } } });
+    expect(await (await fetch(`${h.issuer}/.well-known/kiorly-mfa-policy`)).json()).toMatchObject({ enabled: true, version: 1, types: { pharmacy: { mandatory: ['owner', 'pharmacist'] }, lab: { mandatory: [] } } });
     const audit = (await h.idp.pool.query(`SELECT type FROM audit_events WHERE type LIKE 'mfa.policy.%' ORDER BY seq`)).rows.map((r) => r.type);
     expect(audit).toEqual(expect.arrayContaining(['mfa.policy.proposed', 'mfa.policy.applied']));
     // a second approval or a stale proposal is refused

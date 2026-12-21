@@ -97,7 +97,7 @@ describe('createApi', () => {
   });
 
   it('surfaces step_up_required with its parameters and network failures as status 0', async () => {
-    const api = createApi('http://idp', fakeAuth('T'), (async () => json(403, { error: 'step_up_required', acr_values: 'urn:kiorex:acr:mfa', max_age: 300 })) as never);
+    const api = createApi('http://idp', fakeAuth('T'), (async () => json(403, { error: 'step_up_required', acr_values: 'urn:kiorly:acr:mfa', max_age: 300 })) as never);
     const e = await api.opsLinks('pending_review').catch((x) => x);
     expect(e).toBeInstanceOf(ApiError); expect(e.code).toBe('step_up_required'); expect(e.extra.max_age).toBe(300);
     const down = createApi('http://idp', fakeAuth('T'), (async () => { throw new TypeError('fetch failed'); }) as never);

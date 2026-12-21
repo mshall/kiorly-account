@@ -1,5 +1,5 @@
 /**
- * Marketing-editable SEO settings for the Kiorly site (surface `kiorly-site`, contract kiorex.seo-settings.v1), read ONCE at build time from the Kiorly API
+ * Marketing-editable SEO settings for the Kiorly site (surface `kiorly-site`, contract kiorly.seo-settings.v1), read ONCE at build time from the Kiorly API
  * `GET /api/v1/public/seo-settings/kiorly-site` and checked against its HMAC signature. The site keeps no copy of its own and never fetches at run time.
  *
  * Safe defaults: no URL, an unreachable API, a bad signature or a malformed answer all leave the built-in values (with a build log line). With
@@ -41,7 +41,7 @@ export function verifySignature(body: string, header: string | null, key: string
 /** Pure: turn the public settings document into what this site uses, dropping anything malformed (defensive even though the API validated it). */
 export function toSiteSeo(doc: unknown, origin: string): SiteSeo {
   const s = SEO_DEFAULTS();
-  if (!isObj(doc) || doc.contract !== 'kiorex.seo-settings.v1' || doc.surface !== 'kiorly-site') throw new Error('not a kiorly-site settings document');
+  if (!isObj(doc) || doc.contract !== 'kiorly.seo-settings.v1' || doc.surface !== 'kiorly-site') throw new Error('not a kiorly-site settings document');
   const meta = isObj(doc.meta) ? doc.meta : {}; const home = isObj(meta.routes) && isObj(meta.routes.home) ? meta.routes.home : {};
   for (const l of LANGS) { const t = isObj(home[l]) ? home[l] : {}; const title = fill(plain(t.title, 120), l); const description = fill(plain(t.description, 320), l); if (title || description) s.text[l] = { ...(title ? { title } : {}), ...(description ? { description } : {}) }; }
   const img = (typeof home.ogImage === 'string' ? home.ogImage : typeof meta.defaultOgImage === 'string' ? meta.defaultOgImage : null);

@@ -98,7 +98,7 @@ export class CognitoAdapter extends BaseIdpAdapter {
   ): Promise<StepUpResult> {
     // Compensating: Passport step-up endpoint remains source of elevated acr.
     this.requireCapability('step_up');
-    return { elevated: false, acr: 'urn:kiorex:acr:basic', amr: [] };
+    return { elevated: false, acr: 'urn:kiorly:acr:basic', amr: [] };
   }
 
   /** Explicit: Cognito does not natively emit OIDC back-channel logout. */

@@ -1,5 +1,5 @@
 /**
- * The ONLY place in kiorex-account that touches the AWS SDK for the demo seed (Q10 Part B): a thin Cognito adapter.
+ * The ONLY place in kiorly-account that touches the AWS SDK for the demo seed (Q10 Part B): a thin Cognito adapter.
  * The SDK is imported lazily so the planning/guard code (and its tests) run without AWS or credentials.
  */
 export async function createCognitoAdapter({ region = "eu-central-1", profile } = {}) {

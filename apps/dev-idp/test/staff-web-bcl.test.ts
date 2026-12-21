@@ -9,7 +9,7 @@ describe('shipped config registers the staff webs for back-channel logout', () =
     const d = new LogoutDispatcher('http://localhost:4400', {} as never, loadIdpConfig());
     expect(d.uriFor('kiorly-pharmacy-web')).toBe('http://localhost:3100/api/v1/auth/oidc/backchannel-logout');
     expect(d.uriFor('kiorly-lab-web')).toBe('http://localhost:3200/api/v1/auth/oidc/backchannel-logout');
-    expect(d.uriFor('kiorly-clinic')).toBe('http://localhost:3010/api/v1/auth/kiorex/backchannel-logout');
+    expect(d.uriFor('kiorly-clinic')).toBe('http://localhost:3010/api/v1/auth/kiorly/backchannel-logout');
     expect(d.uriFor('kiorly-home')).toBeUndefined(); // no server session
   });
 });

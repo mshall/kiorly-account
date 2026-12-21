@@ -1,7 +1,7 @@
 # Kiorly Passport: demo data and manual test guide (DEV ONLY)
 
 > **DEV ONLY / synthetic.** Every name, phone (`+20100000xxxx`), id and code below is fictional and local. The OTP `000000`, the TOTP seeds and the invitation tokens work **only** against the local dev IdP (it refuses to start when `NODE_ENV=production`; the demo seed refuses to run in production, see `scripts/demo-seed-guard.ts`). Workspace index of every demo: [../DEMO_DATA.md](../DEMO_DATA.md). Shared tables (passwords, URLs, persona map): [../TEST_DATA.md](../TEST_DATA.md). Seed-file reference: [Docs/TEST_DATA.md](Docs/TEST_DATA.md).
-> Facts here were checked against the running stack and the `kiorex_account` database on 21 Nov 2026.
+> Facts here were checked against the running stack and the `kiorly_account` database on 21 Nov 2026.
 
 ## 1. What this demo is for
 
@@ -13,9 +13,9 @@ Passport is the shared identity of the ecosystem (phone OTP, passkeys, guardian 
 # whole stack (Postgres :5433, Passport :4400, Kiorly :3010, Kiorly :4000, Pharmacy :3100, Lab :3200)
 e2e/scripts/up.sh                       # from the workspace root; add --build --seed on a fresh machine
 # Passport only
-cd kiorex-account && npm install && npm run dev        # dev IdP + Passport UI on http://localhost:4400
+cd kiorly-account && npm install && npm run dev        # dev IdP + Passport UI on http://localhost:4400
 # demo data (idempotent)
-cd kiorex-account && npm run db:seed:demo               # = DEMO_SEED_ALLOWED=true tsx scripts/seed-demo.ts
+cd kiorly-account && npm run db:seed:demo               # = DEMO_SEED_ALLOWED=true tsx scripts/seed-demo.ts
 npx tsx scripts/seed-demo.ts --reset                    # removes ONLY demo records (subs 01HZKXD*, org_demo_*, demo_* ids) and re-creates them
 scripts/seed-all.sh [--reset]                           # workspace root: every product in dependency order (do not run --reset while others use the stack)
 ```
@@ -27,7 +27,7 @@ scripts/seed-all.sh [--reset]                           # workspace root: every 
 
 ### TOTP secrets of the ops demo accounts are LOCAL and never committed (27 Nov 2026)
 
-The seed marks `+201000000099`, `+201000009001` and `+201000009002` with `"totp": true`; it carries no secret. The first local start or seed run generates a random Base32 secret per account on THIS machine into `kiorex-account/.local/totp-secrets.json` (git-ignored, mode 0600, keyed by phone). Restarts reuse it, so the dev IdP, `db:seed:demo`, the Playwright suites and the other repos' e2e (which read the same file, or `OPS_TOTP_SEED`/`KX_LOCAL_TOTP_FILE`) stay in step.
+The seed marks `+201000000099`, `+201000009001` and `+201000009002` with `"totp": true`; it carries no secret. The first local start or seed run generates a random Base32 secret per account on THIS machine into `kiorly-account/.local/totp-secrets.json` (git-ignored, mode 0600, keyed by phone). Restarts reuse it, so the dev IdP, `db:seed:demo`, the Playwright suites and the other repos' e2e (which read the same file, or `OPS_TOTP_SEED`/`KX_LOCAL_TOTP_FILE`) stay in step.
 
 - Show them: `npm run dev:totp-secrets`. Rotate: `npm run dev:totp-secrets -- --rotate`, then `npm run db:seed:demo` (or restart the dev IdP).
 - Use one in an authenticator app, or compute a code: `node -e "console.log(require('otplib').generateSync({secret:'<secret>',strategy:'totp'}))"`.
@@ -73,7 +73,7 @@ The seed marks `+201000000099`, `+201000009001` and `+201000009002` with `"totp"
 Dependants (no login): Yassin Samir Ali `…4001`, Laila Samir Ali `…4002`, Salma Karim Mostafa `…4003`, Adam Mahmoud El-Sayed `…4004`, Zeina Tarek Zaki `…4005`, Kareem Omar Hegazy `…4006`, Mariam Dalia Ibrahim `…4007` (subs `01HZKXD00000000000000040xx`).
 TOTP: add the secret to any authenticator app (Base32, SHA-1, 30 s, 6 digits). A code is accepted once per 30 s step.
 
-## 4. What data exists (checked against `kiorex_account`)
+## 4. What data exists (checked against `kiorly_account`)
 
 | Thing | State | Where to see it |
 |---|---|---|
@@ -125,7 +125,7 @@ TOTP: add the secret to any authenticator app (Base32, SHA-1, 30 s, 6 digits). A
 * Consuming or revoking an invitation (P4/P5) changes the seeded state; `scripts/seed-demo.ts --reset` brings it back.
 
 ---
-Verified: 2026-11-21 (`kiorex_account` database via SELECT: 35 demo-range accounts, link requests `…1009` pending_review / `…1010` pending_verification / `…1007` rejected / `…1008` cancelled, TOTP rows for `…0099`, `…9001`, `…9002` confirmed and `…9003` unconfirmed).
+Verified: 2026-11-21 (`kiorly_account` database via SELECT: 35 demo-range accounts, link requests `…1009` pending_review / `…1010` pending_verification / `…1007` rejected / `…1008` cancelled, TOTP rows for `…0099`, `…9001`, `…9002` confirmed and `…9003` unconfirmed).
 
 ## 8. Provider go-live checklist (WhatsApp and SMS for OTP and notifications)
 

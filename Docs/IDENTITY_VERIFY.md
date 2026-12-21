@@ -9,7 +9,7 @@ This is **verification of required cases with runner evidence**, not a Keycloak 
 | `config/identity-required-cases.json` | Versioned required-case **manifest** per gate (`local`, `aws-test`, `post-deploy`, `pilot`, `production`). Independent of test output. Production gate is **locked**. |
 | `config/identity-scope-rules.json` | Reviewed **non-applicability** only. A result row cannot mark a case N/A. |
 | `config/placement.json` | **One** placement contract. TEST (all markets) = AWS `eu-central-1` / `990597228737`. EG prod = Huawei Cairo `af-north-1` disabled. AE = AWS `me-central-1` disabled. SA = deny until approved. |
-| `config/kiorex-aliases.json` | Kiorex host inventory (owner, reason, retirement). `passport.test.kiorex.com` is **retired** — no new users. |
+| `config/kiorly-aliases.json` | Kiorly host inventory (owner, reason, retirement). `passport.test.kiorly.com` is **retired** — no new users. |
 | `Docs/KEYCLOAK_ACCEPTANCE.json` | Historical **output** (5 PASS / 13 NOT RUN / 2 BLOCKED). Must **fail** `identity verify`. |
 | `config/identity-k-suite.json` | Canonical **K01–K20** map onto existing local identity/OIDC/OTP/passkey/placement tests. `LOCAL_FIXTURE_MAPPED` or `NOT_APPLICABLE_LOCAL`. **Never** AWS TEST PASS. Not runner evidence. |
 | `Docs/CLIENT_COVERAGE.md` | Generated client × env inventory (`npm run identity:clients`). Not evidence. |

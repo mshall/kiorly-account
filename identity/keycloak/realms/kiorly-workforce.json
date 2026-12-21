@@ -21,7 +21,7 @@
       "standardFlowEnabled": true,
       "implicitFlowEnabled": false,
       "directAccessGrantsEnabled": false,
-      "redirectUris": ["http://localhost:5174/auth/kiorex/callback"],
+      "redirectUris": ["http://localhost:5174/auth/kiorly/callback"],
       "attributes": { "pkce.code.challenge.method": "S256" }
     }
   ]

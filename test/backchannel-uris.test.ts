@@ -8,7 +8,7 @@ const client = (id: string) => idp.clients.find((c) => c.clientId === id)!;
 
 /** Where each web client's product API receives OIDC back-channel logout (BCL 1.0). The host comes from the domain table. */
 const BCL: Array<{ id: string; api: 'clinic' | 'pharmacy' | 'lab'; path: string; local: string }> = [
-  { id: 'kiorly-clinic', api: 'clinic', path: '/api/v1/auth/kiorex/backchannel-logout', local: 'http://localhost:3010' },
+  { id: 'kiorly-clinic', api: 'clinic', path: '/api/v1/auth/kiorly/backchannel-logout', local: 'http://localhost:3010' },
   { id: 'kiorly-pharmacy-web', api: 'pharmacy', path: '/api/v1/auth/oidc/backchannel-logout', local: 'http://localhost:3100' },
   { id: 'kiorly-lab-web', api: 'lab', path: '/api/v1/auth/oidc/backchannel-logout', local: 'http://localhost:3200' },
 ];

@@ -1,5 +1,5 @@
 variable "name" {
-  description = "Name prefix (e.g. kiorex-account-staging-privileged)."
+  description = "Name prefix (e.g. kiorly-account-staging-privileged)."
   type        = string
 }
 
@@ -11,7 +11,7 @@ variable "prefix_domain" {
 variable "resource_server_identifier" {
   description = "OAuth resource server identifier (same audience concept as the main pool)."
   type        = string
-  default     = "kiorex-api"
+  default     = "kiorly-api"
 }
 
 variable "clients" {
@@ -23,8 +23,9 @@ variable "clients" {
 }
 
 variable "access_token_seconds" {
-  type    = number
-  default = 900
+  description = "Access token lifetime in seconds."
+  type        = number
+  default     = 900
 }
 
 variable "refresh_token_days" {
@@ -34,16 +35,19 @@ variable "refresh_token_days" {
 }
 
 variable "deletion_protection" {
-  type    = bool
-  default = true
+  description = "Protect the user pool from deletion."
+  type        = bool
+  default     = true
 }
 
 variable "log_retention_days" {
-  type    = number
-  default = 90
+  description = "CloudWatch log retention in days for the trigger functions."
+  type        = number
+  default     = 90
 }
 
 variable "tags" {
-  type    = map(string)
-  default = {}
+  description = "Tags applied to every resource in the module."
+  type        = map(string)
+  default     = {}
 }

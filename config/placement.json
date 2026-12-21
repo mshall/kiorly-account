@@ -61,8 +61,8 @@
     "testPassportUi": "https://passport.test.kiorly.com",
     "testKeycloakConsumer": "https://account.test.kiorly.com/realms/kiorly-consumer",
     "productionEgKeycloakConsumer": "https://account.eg.kiorly.com/realms/kiorly-consumer",
-    "legacyCognitoStaging": "https://account.staging.kiorex.com",
-    "legacyCognitoProduction": "https://account.kiorex.com"
+    "legacyCognitoStaging": "https://account.staging.kiorly.com",
+    "legacyCognitoProduction": "https://account.kiorly.com"
   },
   "realms": ["kiorly-consumer", "kiorly-workforce", "kiorly-privileged"]
 }

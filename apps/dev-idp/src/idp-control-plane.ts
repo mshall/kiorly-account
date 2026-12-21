@@ -799,7 +799,7 @@ export class IdpControlPlane {
     };
     const mfaPolicy = {
       method: mfaRaw.mfaPolicy?.method ?? 'totp',
-      stepUpAcr: mfaRaw.mfaPolicy?.stepUpAcr ?? 'urn:kiorex:acr:mfa',
+      stepUpAcr: mfaRaw.mfaPolicy?.stepUpAcr ?? 'urn:kiorly:acr:mfa',
       requiredRoleCount: Array.isArray(mfaRaw.mfaPolicy?.requiredForRoles) ? mfaRaw.mfaPolicy!.requiredForRoles!.length : 0,
       note: 'Privileged Control Center roles require MFA; recovery codes and OTP secrets are never exported.',
     };

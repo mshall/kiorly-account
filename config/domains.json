@@ -20,10 +20,10 @@
       "sameSite": "Lax"
     },
     "staging": {
-      "passport": "https://account.staging.kiorex.com",
-      "patient": "https://www.staging.kiorex.com",
+      "passport": "https://account.staging.kiorly.com",
+      "patient": "https://patient.staging.kiorly.com",
       "link": "https://staging.kiorly.link",
-      "widget": "https://book.staging.kiorex.com",
+      "widget": "https://book.staging.kiorly.com",
       "home": "https://www.staging.kiorly.com",
       "clinic": "https://clinic.staging.kiorly.com",
       "nurse": "https://nurse.staging.kiorly.com",
@@ -36,10 +36,10 @@
       "sameSite": "Lax"
     },
     "production": {
-      "passport": "https://account.kiorex.com",
-      "patient": "https://kiorex.com",
+      "passport": "https://account.kiorly.com",
+      "patient": "https://patient.kiorly.com",
       "link": "https://kiorly.link",
-      "widget": "https://book.kiorex.com",
+      "widget": "https://book.kiorly.com",
       "home": "https://www.kiorly.com",
       "apexRedirect": "https://kiorly.com",
       "clinic": "https://clinic.kiorly.com",
@@ -53,7 +53,7 @@
       "sameSite": "Lax"
     }
   },
-  "cookiePolicy": "Session cookies are HOST-ONLY (cookieDomain null) so a product never shares a cookie with another product; Home and the products share nothing but the Passport SSO session on account.kiorex.com. Secure + HttpOnly + SameSite=Lax in staging/production (Lax is required so the top-level redirect back from Passport carries the session). Never set Domain=.kiorly.com.",
+  "cookiePolicy": "Session cookies are HOST-ONLY (cookieDomain null) so a product never shares a cookie with another product; Home and the products share nothing but the Passport SSO session on account.kiorly.com. Secure + HttpOnly + SameSite=Lax in staging/production (Lax is required so the top-level redirect back from Passport carries the session). Never set Domain=.kiorly.com.",
   "hsts": "Send Strict-Transport-Security: max-age=31536000; includeSubDomains on every kiorly.com host at the CDN (add preload only after every subdomain is HTTPS). NEEDS_HUMAN to submit to the preload list.",
   "frameAncestors": "Every product keeps frame-ancestors 'none' (clickjacking). The Passport pages likewise. Nothing embeds another product.",
   "appLinks": {

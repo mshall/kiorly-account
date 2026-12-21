@@ -88,7 +88,7 @@ export class KeycloakAdapter extends BaseIdpAdapter {
     this.requireCapability('step_up');
     return {
       elevated: false,
-      acr: 'urn:kiorex:acr:mfa',
+      acr: 'urn:kiorly:acr:mfa',
       amr: method === 'totp' ? ['otp'] : ['swk'],
     };
   }

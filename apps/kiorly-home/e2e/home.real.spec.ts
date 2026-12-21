@@ -10,14 +10,14 @@ import { execFileSync } from 'node:child_process';
  */
 const IDP = 'http://localhost:4400';
 // Clinic defaults to :5174 / :3010. When another checkout owns them (it happens on this Mac: a main-branch Clinic API without the handoff), run THIS
-// workspace's kiorex-branch Clinic on a free pair and say so: KX_CLINIC_WEB=http://localhost:5184 KX_CLINIC_API=http://localhost:3011 (Passport client kiorly-clinic registers :5184 as a dev fallback).
+// workspace's kiorly-branch Clinic on a free pair and say so: KX_CLINIC_WEB=http://localhost:5184 KX_CLINIC_API=http://localhost:3011 (Passport client kiorly-clinic registers :5184 as a dev fallback).
 const CLINIC_WEB = process.env.KX_CLINIC_WEB ?? 'http://localhost:5174'; const CLINIC_API = process.env.KX_CLINIC_API ?? 'http://localhost:3010';
 const WEB = { clinic: CLINIC_WEB, pharmacy: 'http://localhost:5192', lab: 'http://localhost:5193' } as const;
 const API = { clinic: CLINIC_API, pharmacy: 'http://localhost:3100', lab: 'http://localhost:3200' } as const;
 const HOME = 'http://localhost:5194';
 interface Case { tile: 'clinic' | 'nurse' | 'pharmacy' | 'lab'; product: keyof typeof WEB; email: string; org?: string; phone: string }
 const CASES: Case[] = [
-  { tile: 'clinic', product: 'clinic', email: 'owner.na@demo.kiorex.test', phone: '+201000002001' },
+  { tile: 'clinic', product: 'clinic', email: 'owner.na@demo.kiorly.test', phone: '+201000002001' },
   { tile: 'nurse', product: 'clinic', email: 'mona@nurse-demo.kiorly.test', phone: '+201000003001' },
   { tile: 'pharmacy', product: 'pharmacy', email: 'owner@demo.kiorly.local', phone: '+201000002004' },
   { tile: 'lab', product: 'lab', email: 'tech@demo-lab.test', org: 'demo-lab', phone: '+201000002005' },
@@ -104,7 +104,7 @@ test('handoff API: replay, wrong product, wrong origin, expiry and bad password 
   expect((await redeem(API.pharmacy, a.code)).status).toBe(401); // replay
   expect((await login(API.pharmacy, ph, 'https://evil.example')).status).toBe(403); // only Home's origin may start a handoff
   expect((await login(API.pharmacy, { ...ph, password: 'wrong-password' })).status).toBe(401);
-  expect((await login(API.clinic, { email: 'owner.na@demo.kiorex.test', password: 'wrong-password' })).status).toBe(401);
+  expect((await login(API.clinic, { email: 'owner.na@demo.kiorly.test', password: 'wrong-password' })).status).toBe(401);
   expect((await login(API.lab, { orgSlug: 'demo-lab', email: 'nobody@demo-lab.test' })).status).toBe(401);
   const wp = await (await login(API.pharmacy, ph)).json() as { code: string };
   await new Promise((r) => setTimeout(r, 31_000)); // 30 s lifetime
@@ -112,7 +112,7 @@ test('handoff API: replay, wrong product, wrong origin, expiry and bad password 
 });
 
 test('second factor cannot complete in the handoff: Clinic answers FALLBACK and the product login explains it (never fails silently)', async ({ page }) => {
-  const email = 'accountant.na@demo.kiorex.test';
+  const email = 'accountant.na@demo.kiorly.test';
   try {
     sh(`UPDATE "User" SET "mfaEnabled"=true WHERE email='${email}'`);
     await page.goto('/signin');

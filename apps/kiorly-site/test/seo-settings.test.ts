@@ -10,7 +10,7 @@ import { loadSeoSettings, toSiteSeo } from '../src/seo-settings';
 const ORIGIN = 'https://site.example';
 const KEY = 'k'.repeat(40);
 const doc = {
-  contract: 'kiorex.seo-settings.v1', surface: 'kiorly-site', versions: { META: 3, INDEXING: 1, ROBOTS: 2, REDIRECTS: 1, VERIFICATION: 1, ANALYTICS: 0 }, updatedAt: null,
+  contract: 'kiorly.seo-settings.v1', surface: 'kiorly-site', versions: { META: 3, INDEXING: 1, ROBOTS: 2, REDIRECTS: 1, VERIFICATION: 1, ANALYTICS: 0 }, updatedAt: null,
   meta: { defaultOgImage: '/assets/share/og-launch.png', routes: { home: { en: { title: '{brand}: clinic software for Egypt', description: 'Marketing description' }, ar: { title: '{brand}: برنامج العيادات' } } }, entities: {} },
   indexing: { routes: {}, noindexPaths: [], canonicalOverrides: [], structuredData: { FAQPage: false } },
   robots: { disallow: ['/drafts/'] },
@@ -75,6 +75,6 @@ describe('Kiorly site: Marketing SEO settings at build time', () => {
   it('drops malformed values instead of printing them', () => {
     const s = toSiteSeo({ ...doc, meta: { routes: { home: { en: { title: '<script>x</script>' } }, ogImage: 'javascript:alert(1).png' } }, verification: { google: '"><b>' }, robots: { disallow: ['*', '/ok/'] } }, ORIGIN);
     expect(s.text.en).toBeUndefined(); expect(s.ogImage).toBeNull(); expect(s.verification).toEqual({}); expect(s.robotsDisallow).toEqual(['/ok/']);
-    expect(() => toSiteSeo({ ...doc, surface: 'kiorex-marketplace' }, ORIGIN)).toThrow();
+    expect(() => toSiteSeo({ ...doc, surface: 'kiorly-marketplace' }, ORIGIN)).toThrow();
   });
 });

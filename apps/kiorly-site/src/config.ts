@@ -6,7 +6,7 @@
  *   KIORLY_HOME_URL          https origin of Kiorly Home (`kiorly.app`), the sign-in link target (required)
  *   KIORLY_LEAD_ENDPOINT     https URL the onboarding form POSTs JSON to. Unset = MOCK mode (nothing is sent). pilot and prod refuse to build without it
  *                            unless KIORLY_ALLOW_MOCK_LEADS=true (a form that silently drops leads must never ship by accident).
- *   KIORLY_PLANS_ENDPOINT    https URL the page reads the subscription plans from at runtime (GET, public, read-only), generated from the registry (`kiorex.api` + /api/v1/public/plans).
+ *   KIORLY_PLANS_ENDPOINT    https URL the page reads the subscription plans from at runtime (GET, public, read-only), generated from the registry (`kiorly.api` + /api/v1/public/plans).
  *                            Unset: the Plans section shows only the neutral 'being finalised' text. The site holds NO plan, price or feature of its own: they come from the platform, so a change
  *                            made by a Kiorly super admin shows without a release.
  *   KIORLY_INDEXABLE         optional override: "true" | "false". Default: indexable only when KIORLY_SITE_ENV is prod.

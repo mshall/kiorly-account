@@ -5,7 +5,7 @@ import type { Pool } from './db.js';
 import { resolveSecretRef } from './provider.js';
 
 /**
- * ADR-101 F4b: Passport sign-in codes through the Kiorly communication hub (contracts 1.44.0: product `kiorex-account`, purpose OTP, template `account.otp`,
+ * ADR-101 F4b: Passport sign-in codes through the Kiorly communication hub (contracts 1.44.0: product `kiorly-account`, purpose OTP, template `account.otp`,
  * WhatsApp then SMS chosen by the hub). Behind the launch-locked flag `account.otp_via_hub` (off by default).
  *
  * The code travels ONLY in the signed request (commsClient) from the durable `comms_outbox`, never in an event or a log line. A row is sent at once; if the
@@ -62,9 +62,9 @@ export class PgCommsOutbox implements commsClient.CommsOutboxStore {
 
 export interface HubOtpConfig { baseUrl: string; productKey: string; secret: string; orgId: string }
 
-/** Hub settings from the environment, or null (then the legacy channel stays). The secret comes by reference only (KIORLY_COMMS_SECRET_REF, e.g. env:NAME; the legacy KIOREX_COMMS_* keys are still read as a fallback). */
+/** Hub settings from the environment, or null (then the legacy channel stays). The secret comes by reference only (KIORLY_COMMS_SECRET_REF, e.g. env:NAME; the legacy KIORLY_COMMS_* keys are still read as a fallback). */
 export function hubOtpConfigFromEnv(raw: NodeJS.ProcessEnv = process.env): HubOtpConfig | null {
-  const pick = (k: string) => raw[`KIORLY_COMMS_${k}`] || raw[`KIOREX_COMMS_${k}`]; // new key wins, legacy key is the fallback (12 Dec 2026)
+  const pick = (k: string) => raw[`KIORLY_COMMS_${k}`] || raw[`KIORLY_COMMS_${k}`]; // new key wins, legacy key is the fallback (12 Dec 2026)
   const env: NodeJS.ProcessEnv = { ...raw, KIORLY_COMMS_URL: pick('URL'), KIORLY_COMMS_PRODUCT_KEY: pick('PRODUCT_KEY'), KIORLY_COMMS_SECRET_REF: pick('SECRET_REF'), KIORLY_COMMS_ORG_ID: pick('ORG_ID') };
   const baseUrl = (env.KIORLY_COMMS_URL ?? '').trim(); const productKey = (env.KIORLY_COMMS_PRODUCT_KEY ?? '').trim();
   const secret = resolveSecretRef(env.KIORLY_COMMS_SECRET_REF, env);

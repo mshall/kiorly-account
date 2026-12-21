@@ -13,7 +13,7 @@
 import { createHash } from 'node:crypto';
 import type pg from 'pg';
 
-export const EXPORT_FORMAT = 'kiorex-passport-identity-export';
+export const EXPORT_FORMAT = 'kiorly-passport-identity-export';
 export const EXPORT_VERSION = 1;
 
 export interface IdentityData {
@@ -173,12 +173,12 @@ async function accountPresent(c: pg.PoolClient, sub: string): Promise<boolean> {
   return ((await c.query(`SELECT 1 FROM accounts WHERE sub = $1`, [sub])).rowCount ?? 0) > 0;
 }
 
-export interface RollbackManifest { format: 'kiorex-passport-identity-rollback'; version: 1; targetEnv: string; sourceEnv: string; createdAt: string; rows: PromotionReport['rollback'] }
-export const manifestFrom = (r: PromotionReport, now = new Date()): RollbackManifest => ({ format: 'kiorex-passport-identity-rollback', version: 1, targetEnv: r.targetEnv, sourceEnv: r.sourceEnv, createdAt: now.toISOString(), rows: r.rollback });
+export interface RollbackManifest { format: 'kiorly-passport-identity-rollback'; version: 1; targetEnv: string; sourceEnv: string; createdAt: string; rows: PromotionReport['rollback'] }
+export const manifestFrom = (r: PromotionReport, now = new Date()): RollbackManifest => ({ format: 'kiorly-passport-identity-rollback', version: 1, targetEnv: r.targetEnv, sourceEnv: r.sourceEnv, createdAt: now.toISOString(), rows: r.rollback });
 
 /** Removes exactly the rows a confirmed import created (by key), plus the per-person state created for those subs since (passkeys, TOTP, sessions, OTP-free state). Dry run rolls back. */
 export async function rollbackImport(pool: pg.Pool, m: RollbackManifest, o: { confirm: boolean }): Promise<Record<string, number>> {
-  if (m?.format !== 'kiorex-passport-identity-rollback' || m.version !== 1) throw new Error('not a rollback manifest');
+  if (m?.format !== 'kiorly-passport-identity-rollback' || m.version !== 1) throw new Error('not a rollback manifest');
   const client = await pool.connect();
   const removed: Record<string, number> = {};
   try {
@@ -209,8 +209,8 @@ export function formatPromotionReport(r: PromotionReport): string {
   return L.join('\n');
 }
 
-/** The declared environment id of the process (KX_ENV, then KIORLY_ENV, KIOREX_ENV, ENV_TAG with a `kx-` prefix removed), or null. */
+/** The declared environment id of the process (KX_ENV, then KIORLY_ENV, KIORLY_ENV, ENV_TAG with a `kx-` prefix removed), or null. */
 export function declaredEnv(env: NodeJS.ProcessEnv = process.env): string | null {
-  const v = (env.KX_ENV ?? env.KIORLY_ENV ?? env.KIOREX_ENV ?? env.ENV_TAG ?? '').trim().toLowerCase().replace(/^kx-/, '');
+  const v = (env.KX_ENV ?? env.KIORLY_ENV ?? env.KIORLY_ENV ?? env.ENV_TAG ?? '').trim().toLowerCase().replace(/^kx-/, '');
   return v === '' ? null : v === 'pro' ? 'prod' : v;
 }

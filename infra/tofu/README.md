@@ -73,14 +73,14 @@ approves the first deploy. Repository variables: `AWS_TOFU_PLAN_ROLE_ARN`, `AWS_
   `lambda.defineAuthChallenge|createAuthChallenge|verifyAuthChallengeResponse`) and pass `-var otp_bundle_path=<zip>`; set non-secret
   `otp_extra_env` (`WA_PHONE_NUMBER_ID`, `WA_TEMPLATE_AR/EN`). The WhatsApp access token must come from Secrets Manager (NEEDS_HUMAN: code currently reads `WA_ACCESS_TOKEN` from env).
   The `000000` bypass is wired only when `test_otp_enabled` (staging; guarded by a precondition against prod).
-- Custom domain `account.kiorex.com`: ACM in us-east-1 + alias record are created, but Cognito requires `kiorex.com` to already resolve (A record) — apply `live/prod/global/dns` and publish an apex record first. Staging uses a Cognito prefix domain (`account.staging.kiorex.com` per KX-19 is NEEDS_HUMAN).
+- Custom domain `account.kiorly.com`: ACM in us-east-1 + alias record are created, but Cognito requires `kiorly.com` to already resolve (A record) — apply `live/prod/global/dns` and publish an apex record first. Staging uses a Cognito prefix domain (`account.staging.kiorly.com` per KX-19 is NEEDS_HUMAN).
 - `account_service_enabled` (default false) adds an optional small App Runner (Passport web / OTP sender / back-channel dispatcher), no DB, no CDN.
 
 ### Known Cognito gaps (design decisions needed)
 1. **No native OIDC back-channel logout.** `session.revoked` / `subject.deleted` need a small revoke service (the optional account service)
    that signs `logout_token`s with KMS and POSTs them to the registry in SSM `/kiorex/account/<env>/backchannel-logout-clients`.
-2. **`aud` must be `kiorex-api`.** Cognito access tokens carry `client_id`, not `aud`; the pre-token-generation trigger can set it only if Cognito allows
-   (`set_access_token_aud`, default off — verify in staging) otherwise Kiorly API must validate scope `kiorex-api/access` + `client_id`.
+2. **`aud` must be `kiorly-api`.** Cognito access tokens carry `client_id`, not `aud`; the pre-token-generation trigger can set it only if Cognito allows
+   (`set_access_token_aud`, default off — verify in staging) otherwise Kiorly API must validate scope `kiorly-api/access` + `client_id`.
 3. **Refresh-token rotation/reuse detection** depends on the user-pool tier/feature plan; `idp.json` requires rotation with reuse detection — confirm on the chosen tier.
 4. **Hosted UI / managed login does not support CUSTOM_AUTH** (phone OTP challenge). The Passport sign-in UI must drive `InitiateAuth` itself (account service) or switch to Cognito native passwordless SMS_OTP + passkeys with a custom SMS sender.
 5. **TOTP for privileged roles (KA-03)**: pool MFA is OPTIONAL with software tokens; per-role enforcement is a step-up in the account service.

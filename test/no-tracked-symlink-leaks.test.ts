@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url';
  * Governance guard (S26 discovery baseline): the repo must never track a symlink
  * that carries an absolute machine path or points outside the repository.
  * Commit 15472556 accidentally committed `apps/kiorly-site/node_modules` ->
- * `/Users/.../kiorex-account/apps/kiorly-site/node_modules`; a follow-up
+ * `/Users/.../kiorly-account/apps/kiorly-site/node_modules`; a follow-up
  * `chore(governance)` commit removed it. This test fails if that leak class returns.
  */
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -57,13 +57,13 @@ describe('no tracked absolute-path symlink leaks', () => {
       leakySymlinks([
         {
           path: 'apps/kiorly-site/node_modules',
-          target: '/Users/shall/Documents/Peraonal/Work/kiorex-v2/kiorex-account/apps/kiorly-site/node_modules',
+          target: '/Users/shall/Documents/Peraonal/Work/kiorly-v2/kiorly-account/apps/kiorly-site/node_modules',
         },
         { path: 'apps/x/link', target: '../../../outside' },
         { path: 'apps/x/link-win', target: 'C:\\Users\\somebody\\node_modules' },
       ]),
     ).toEqual([
-      'apps/kiorly-site/node_modules -> /Users/shall/Documents/Peraonal/Work/kiorex-v2/kiorex-account/apps/kiorly-site/node_modules',
+      'apps/kiorly-site/node_modules -> /Users/shall/Documents/Peraonal/Work/kiorly-v2/kiorly-account/apps/kiorly-site/node_modules',
       'apps/x/link -> ../../../outside',
       'apps/x/link-win -> C:\\Users\\somebody\\node_modules',
     ]);

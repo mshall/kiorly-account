@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "deniedIssuerHosts": [
-    "passport.test.kiorex.com",
+    "passport.test.kiorly.com",
     "account.ki0rex.com",
     "kiorly.co",
     "xn--kiorly-9za.com",

@@ -5,7 +5,7 @@ import { Accounts } from '../apps/dev-idp/src/accounts.js';
 import { loadSeedUsers } from '../apps/dev-idp/src/config.js';
 import { REMOVAL_STEPS, planDemoRemoval, removeDemoData } from '../scripts/lib/demo-data.js';
 
-const URL = process.env.TEST_DATABASE_URL ?? 'postgresql://postgres:postgres@127.0.0.1:5433/kiorex_account';
+const URL = process.env.TEST_DATABASE_URL ?? 'postgresql://postgres:postgres@127.0.0.1:5433/kiorly_account';
 const schema = `kx_test_demo_${process.pid}`;
 let pool: pg.Pool;
 const q = (sql: string, p: unknown[] = []) => pool.query(sql, p);

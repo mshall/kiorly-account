@@ -7,7 +7,7 @@ How to run, seed and test. Synthetic data index: TEST_DATA.md.
 ## Contents
 
 1. Kiorly Passport test guide (DEV ONLY)
-2. Upgrade notes (kiorex-account)
+2. Upgrade notes (kiorly-account)
 
 ---
 
@@ -16,19 +16,19 @@ How to run, seed and test. Synthetic data index: TEST_DATA.md.
 _Former file: `Docs/TESTING.md`_
 
 > **DEV ONLY / synthetic.** All names, phones, e-mails, passwords, OTPs and TOTP seeds below are fake values for the local stack; they are refused when `NODE_ENV=production` and the sign-in pages never render any of them (no quick-pick panel, in any build); they are not in production builds. Providers are mocked (dev inbox / logs, PSP `sandbox-fake`, video `mock`). No tax-authority integration.
-> This guide is the repo's slice of the workspace guide `TESTING.md` (parent folder `kiorex-v2/`, not part of this repository). Facts verified against the seeds and dev databases on 23 Nov 2026.
+> This guide is the repo's slice of the workspace guide `TESTING.md` (parent folder `kiorly-v2/`, not part of this repository). Facts verified against the seeds and dev databases on 23 Nov 2026.
 
 ### Run the stack and seed it
 
 ```bash
-# from the workspace root (kiorex-v2/): Postgres :5433 + the five APIs (Passport :4400, Kiorly :3010, Kiorly :4000, Pharmacy :3100, Lab :3200)
+# from the workspace root (kiorly-v2/): Postgres :5433 + the five APIs (Passport :4400, Kiorly :3010, Kiorly :4000, Pharmacy :3100, Lab :3200)
 e2e/scripts/up.sh --build --seed      # first time; later just e2e/scripts/up.sh (stop: e2e/scripts/down.sh)
 scripts/seed-all.sh                   # idempotent demo data in dependency order (--reset re-creates demo rows only)
 ```
-One service only: `e2e/scripts/up.sh --restart --only=passport|kiorly|kiorex|pharmacy|lab > /tmp/up.log 2>&1`. Never touch ports 3000 / 5173 / 5175. Tests you run change data (a cancel stays cancelled): re-seed for the starting state.
+One service only: `e2e/scripts/up.sh --restart --only=passport|kiorly|kiorly|pharmacy|lab > /tmp/up.log 2>&1`. Never touch ports 3000 / 5173 / 5175. Tests you run change data (a cancel stays cancelled): re-seed for the starting state.
 
 ```bash
-cd kiorex-account
+cd kiorly-account
 npm run db:seed:demo                 # 40 accounts, families, orgs, invitations, ops TOTP rows (idempotent)
 npx tsx scripts/seed-demo.ts --reset # re-create demo records
 npm test                             # vitest (incl. dev-test-users.test.ts)
@@ -70,14 +70,14 @@ Dev-only secrets: Passport OTP for every seeded phone **`000000`**; staff passwo
 | `+201000009002` | Ops finance (role claim only; API treats it as `ops_admin`) | `<local seed +201000009002>` |
 | `+201000009003` | Ops support (claim only) | none seeded: it enrols a new authenticator on first sign-in (the page shows the setup key) |
 
-TOTP seeds are LOCAL and random (never committed): `cd kiorex-account && npm run dev:totp-secrets` prints them (file `kiorex-account/.local/totp-secrets.json`, git-ignored; `-- --rotate` makes new ones). Any authenticator app with the seed works, or `cd kiorex-account && node -e "console.log(require('otplib').generateSync({secret:'<paste the seed>',strategy:'totp'}))"`. A code can be used once: if "wrong code" appears right after a quick sign-in, wait for the next 30-second code.
+TOTP seeds are LOCAL and random (never committed): `cd kiorly-account && npm run dev:totp-secrets` prints them (file `kiorly-account/.local/totp-secrets.json`, git-ignored; `-- --rotate` makes new ones). Any authenticator app with the seed works, or `cd kiorly-account && node -e "console.log(require('otplib').generateSync({secret:'<paste the seed>',strategy:'totp'}))"`. A code can be used once: if "wrong code" appears right after a quick sign-in, wait for the next 30-second code.
 
 ### Flows
 
 #### 4.1 Passport sign-in, sign-out and account pages (P1-P9)
 
 1. **Sign in (patient).** Open http://localhost:5180 and press Sign in (or open http://localhost:4400/account). On Passport tap the chip **Hoda Mahmoud**. *Expected:* you land back signed in as Hoda; the code is also in http://localhost:4400/dev/inbox.
-2. **By hand.** Enter `+201000001001`, continue, enter `000000`, choose "Not now" for the passkey. Same result. A wrong code shows an inline error with the attempts left; asking for a code six times for one phone is refused (5 per hour; `npm run db:reset` in `kiorex-account` clears it).
+2. **By hand.** Enter `+201000001001`, continue, enter `000000`, choose "Not now" for the passkey. Same result. A wrong code shows an inline error with the attempts left; asking for a code six times for one phone is refused (5 per hour; `npm run db:reset` in `kiorly-account` clears it).
 3. **Sign out.** In the patient web account menu choose Sign out. *Expected:* back signed out, and the Passport session ends too (pressing Sign in shows the phone page again, not an automatic sign-in).
 4. **Family.** Chip Hoda, http://localhost:4400/account/family: Yassin and Laila active with "act as"; chip Samir shows Yassin as co-guardian; Karim shows Salma (court-order evidence); Tarek shows Zeina ended; dependants have no phone, so nothing to sign in with.
 5. **Organisations.** Chip Ahmed Fawzy (`+201000002001`): `/account/orgs` lists Nile Care with members and invitations (pending, consumed, expired, with masked phones). Chip Heba Salah (`+201000001010`): accept the pending nurse invitation (token `demo-invite-nile-nurse`) and she becomes a nurse member (re-seed to repeat). Chip Mona (`+201000003001`): two organisations (solo and agency).
@@ -88,7 +88,7 @@ More: `DEMO_DATA.md` (P1-P9), `Docs/TEST_DATA.md`.
 
 ---
 
-## Upgrade notes (kiorex-account)
+## Upgrade notes (kiorly-account)
 
 _Former file: `Docs/TESTING.md`_
 

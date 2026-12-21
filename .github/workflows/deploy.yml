@@ -1,6 +1,6 @@
 name: Deploy (OpenTofu - staging)
 
-# kiorex-account -> staging (KX-21 §01). Role: tofu-apply-staging via GitHub Environment `staging`.
+# kiorly-account -> staging (KX-21 §01). Role: tofu-apply-staging via GitHub Environment `staging`.
 # Repository variable required: AWS_TOFU_APPLY_STAGING_ROLE_ARN.
 # Flow: ensure ECR -> build/push image (git sha) -> sync web -> tofu apply -> seed (non-prod) -> smoke.
 # # enable push/tag triggers after founder approves first deploy

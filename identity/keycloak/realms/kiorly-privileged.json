@@ -18,7 +18,7 @@
   },
   "clients": [
     {
-      "clientId": "kiorex-ops",
+      "clientId": "kiorly-ops",
       "name": "Kiorly ops / Control Center",
       "publicClient": true,
       "protocol": "openid-connect",
