@@ -134,7 +134,7 @@ resource "aws_lambda_permission" "cognito" {
 
 resource "aws_cognito_resource_server" "api" {
   identifier   = var.resource_server_identifier
-  name         = "Kiorly Passport (privileged)"
+  name         = "Kiorly Passport privileged"
   user_pool_id = aws_cognito_user_pool.this.id
   scope {
     scope_name        = "access"
