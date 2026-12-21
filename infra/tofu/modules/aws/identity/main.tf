@@ -6,11 +6,8 @@
 # No clinical data in identity.
 
 data "aws_region" "current" {}
-data "aws_caller_identity" "current" {}
-
 locals {
   use_custom_domain = var.custom_domain != ""
-  fn_names          = ["define-auth-challenge", "create-auth-challenge", "verify-auth-challenge", "pre-token-generation", "otp-sender"]
 }
 
 # --- Lambda triggers (inline placeholder code) -----------------------------------------------------------

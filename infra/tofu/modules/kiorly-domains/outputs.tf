@@ -9,7 +9,8 @@ output "certificate_sans" {
 }
 
 output "certificate_arns" {
-  value = module.dns_certs.certificate_arns
+  description = "ARNs of the issued certificates."
+  value       = module.dns_certs.certificate_arns
 }
 
 output "apprunner_validation_records" {

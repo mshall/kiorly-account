@@ -4,13 +4,16 @@ output "issuer" {
 }
 
 output "user_pool_id" {
-  value = aws_cognito_user_pool.this.id
+  description = "Id of the privileged staff user pool."
+  value       = aws_cognito_user_pool.this.id
 }
 
 output "client_ids" {
-  value = { for k, c in aws_cognito_user_pool_client.this : k => c.id }
+  description = "App client ids of the privileged pool, keyed by client."
+  value       = { for k, c in aws_cognito_user_pool_client.this : k => c.id }
 }
 
 output "hosted_url" {
-  value = "https://${var.prefix_domain}.auth.${data.aws_region.current.region}.amazoncognito.com"
+  description = "Hosted sign-in URL of the privileged pool."
+  value       = "https://${var.prefix_domain}.auth.${data.aws_region.current.region}.amazoncognito.com"
 }
