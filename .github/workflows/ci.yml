@@ -139,8 +139,11 @@ jobs:
       - run: npm ci
       - run: npx vitest run apps/dev-idp/test/ratelimit.test.ts apps/dev-idp/test/guard.test.ts apps/dev-idp/test/csp-native.test.ts apps/dev-idp/test/ka10-stepup.test.ts apps/dev-idp/test/sessions-logout.test.ts apps/dev-idp/test/dev-test-users.test.ts apps/dev-idp/test/events-contract.test.ts
 
-  # Browser suites on throwaway IdP instances (own ports and schemas, system Chrome): Passport sign-in security UI and Kiorly Home (layout, RTL, axe).
-  browser:
+  # Browser suites on throwaway IdP instances (own ports and schemas, system Chrome; nothing to download, so no Playwright browser cache is needed).
+  # Two parallel jobs (was one serial job): same two commands, same tests. Each runs its own Postgres service and throwaway IdP, so they cannot collide.
+  # The dev servers are started by Playwright from source (no build step), so there is no build artifact to share.
+  browser-passport:
+    name: browser-passport
     needs: changes
     if: github.event_name != 'pull_request' || needs.changes.outputs.code == 'true'
     timeout-minutes: 30
@@ -166,17 +169,46 @@ jobs:
       - run: npm ci
       - name: Passport web UI (sign-in security)
         run: npm run test:e2e -w @kiorly/passport-ui
+      - uses: actions/upload-artifact@v5
+        if: failure()
+        with: { name: playwright-results-passport, path: "apps/*/e2e/.results", retention-days: 7 }
+
+  browser-home:
+    name: browser-home
+    needs: changes
+    if: github.event_name != 'pull_request' || needs.changes.outputs.code == 'true'
+    timeout-minutes: 30
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: kiorly_account
+        ports: ['5433:5432']
+        options: >-
+          --health-cmd "pg_isready -U postgres" --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      NODE_ENV: test
+      DATABASE_URL: postgresql://postgres:postgres@127.0.0.1:5433/kiorly_account
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
       - name: Kiorly Home (hermetic)
         run: npm run test:e2e -w @kiorly/kiorly-home
       - uses: actions/upload-artifact@v5
         if: failure()
-        with: { name: playwright-results, path: "apps/*/e2e/.results", retention-days: 7 }
+        with: { name: playwright-results-home, path: "apps/*/e2e/.results", retention-days: 7 }
 
   # Always runs; one stable required check. Passes when every job passed, or when a PR is docs-only (heavy jobs skip; main always runs everything).
   ci-required:
     name: ci-required
     if: always()
-    needs: [changes, test, seo, bundles, security-edge, browser]
+    needs: [changes, test, seo, bundles, security-edge, browser-passport, browser-home]
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
