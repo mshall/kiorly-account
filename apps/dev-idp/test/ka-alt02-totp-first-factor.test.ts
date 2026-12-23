@@ -18,6 +18,8 @@ beforeEach(async () => { await fetch(`${h.issuer}/dev/reset-rate-limits`, { meth
 afterAll(async () => { await h.stop(); });
 
 const next = () => { h.clock.totpOffset += 30; };
+/** A counter key stores a phone number only when the number IS the value (optionally behind the id:/ip: prefix). Anchored on purpose: a random 32-hex hash can contain "20" followed by eight digits (FL-03 class), which an unanchored match would mistake for a number. */
+const storesNumber = (k: string) => /^(?:id:|ip:)?\+?20\d{8,}$/.test(k);
 const FORM = { lang: 'en' };
 
 /** A patient with a confirmed authenticator. `enable` also switches sign-in with it on (fresh step-up through the authenticator itself, as the rule demands). */
@@ -53,6 +55,16 @@ async function chooseAuthenticator(phone: string, ip = freshIp()) {
 const prove = (c: Awaited<ReturnType<typeof chooseAuthenticator>>, code: string) => c.a.b.req(`${h.issuer}/interaction/${c.uid}/totp-first/verify`, { method: 'POST', form: { totp: code, ...FORM } });
 /** The part of a page that must not differ between identifiers (the per-interaction uid is the only thing allowed to vary). */
 const shape = async (r: Response, uid: string) => ({ status: r.status, retryAfter: r.headers.get('retry-after'), body: (await r.text()).split(uid).join('UID').replace(/nonce="[^"]*"/g, '') });
+
+describe('storesNumber (the detector used by the key-storage check below)', () => {
+  it('flags a stored number and does not fire on a hash that merely contains digits after "20" (regression: the unanchored pattern /\\+?20\\d{8,}/ matched this key by chance)', () => {
+    const hashWithDigits = 'id:a20123456789bcdef0123456789abcde'; // 32 hex after id:, contains "20" + 9 digits
+    expect(hashWithDigits).toMatch(/^id:[0-9a-f]{32}$/);
+    expect(/\+?20\d{8,}/.test(hashWithDigits)).toBe(true); // the old, unanchored pattern fires on it
+    expect(storesNumber(hashWithDigits)).toBe(false);
+    for (const raw of ['+201001234567', '201001234567', 'id:+201001234567', 'id:201001234567']) expect(storesNumber(raw), raw).toBe(true);
+  });
+});
 
 describe('flag: every alternative-factor surface is OFF by default and the old key is only an umbrella', () => {
   it('no flag source set: nothing is on; the umbrella alone switches nothing; a surface without the umbrella switches nothing', () => {
@@ -281,11 +293,13 @@ describe('TOTP as the first factor: enumeration safety (unknown number, number w
     const pool = h.idp.pool as unknown as { query: (...a: unknown[]) => Promise<unknown> };
     const orig = pool.query.bind(pool);
     pool.query = (async (q: unknown, ...rest: unknown[]) => { lookups.push(String(typeof q === 'string' ? q : '')); return orig(q, ...rest); }) as never;
-    try { await chooseAuthenticator(randomPhone()); } finally { pool.query = orig as never; }
+    const started = randomPhone();
+    try { await chooseAuthenticator(started); } finally { pool.query = orig as never; }
     expect(lookups.some((q) => /FROM accounts|account_contacts|totp_credentials/.test(q))).toBe(false);
     const keys = (await h.idp.pool.query('SELECT DISTINCT key FROM totp_first_attempts')).rows.map((r) => r.key as string);
     expect(keys.every((k) => /^(id:[0-9a-f]{32}|ip:)/.test(k))).toBe(true);
-    expect(keys.some((k) => /\+?20\d{8,}/.test(k))).toBe(false); // the number itself is never stored
+    expect(keys.some((k) => storesNumber(k))).toBe(false); // the number itself is never stored
+    expect(keys.some((k) => k.includes(started.replace(/\D/g, '')))).toBe(false); // nor the digits of the number this test started with
 
     const ip = freshIp();
     const known = await patientWithTotp(true);
