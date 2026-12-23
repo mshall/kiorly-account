@@ -141,7 +141,7 @@ released by the workspace `kx-test-release.yml` workflow when `main` moves.
 ### Staging Cognito — runbook (needs AWS credentials)
 
 ```bash
-export AWS_PROFILE=<staging-operator>   # account 599243104052, eu-central-1
+export AWS_PROFILE=<staging-operator>   # account 990597228737 (TEST), eu-central-1
 aws cognito-idp list-user-pools --max-results 60 --region eu-central-1   # find <STAGING_POOL_ID> (prefix domain kiorly-passport-staging)
 # full demo seed incl. seats (refuses a production-looking pool)
 DEMO_SEED_ALLOWED=true KIORLY_ENV=staging npm run passport:apply-cc-holders -- --user-pool-id <STAGING_POOL_ID> --region eu-central-1 --dry-run

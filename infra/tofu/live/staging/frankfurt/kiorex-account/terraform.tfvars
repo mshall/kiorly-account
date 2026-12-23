@@ -1,4 +1,4 @@
-aws_account_id = "599243104052" # Kiorly account (aws-kiorex-profile)
+aws_account_id = "990597228737" # TEST account (kx-test); guard allowed_account_ids unchanged
 
 # Staging: Cognito prefix domain. Clients with TODO_NEEDS_HUMAN redirect URIs in config/idp.json are skipped until set.
 custom_domain       = ""
