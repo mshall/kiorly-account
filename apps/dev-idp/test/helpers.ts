@@ -93,7 +93,11 @@ export async function startHarness(opts: { passkeys?: boolean; /** per-surface a
 
 export const randomPhone = () => `+2012${String(randomInt(0, 100_000_000)).padStart(8, '0')}`;
 let ipN = 1;
-export const freshIp = () => `10.${Math.floor(ipN / 65025) % 250}.${Math.floor(ipN / 255) % 255}.${(ipN++ % 254) + 1}`;
+/** The n-th test client address. One-to-one for n below about 16 million: the old mixed 254/255 radix repeated an address every 254 allocations (call 509 equalled call 255), so a long file could reuse an IP whose per-IP counters were already spent. */
+export const ipFor = (n: number) => `10.${Math.floor(n / (254 * 255)) % 250}.${Math.floor(n / 254) % 255}.${(n % 254) + 1}`;
+export const freshIp = () => ipFor(ipN++);
+/** What a failed step looked like, for the error message: status plus the first 200 characters of the body (a 400 or 429 from the IdP says which rule it was). */
+const why = async (r: Response) => `${r.status} ${(await r.clone().text().catch(() => '')).replace(/\s+/g, ' ').slice(0, 200)}`;
 
 /** Minimal cookie-jar HTTP client that never follows redirects automatically. */
 export class Browser {
@@ -171,9 +175,9 @@ export async function login(h: Harness, o: LoginOpts) {
   const b = a.b;
   const uid = new URL(a.url).pathname.split('/')[2];
   let r = await b.req(`${h.issuer}/interaction/${uid}`);
-  if (r.status !== 200) throw new Error(`phone page status ${r.status}`);
+  if (r.status !== 200) throw new Error(`phone page status ${await why(r)}`);
   r = await b.req(`${h.issuer}/interaction/${uid}/phone`, { method: 'POST', form: { phone: o.phone, lang: o.lang ?? 'en', ...(o.name ? { name: o.name } : {}) } });
-  if (r.status !== 200) throw new Error(`send status ${r.status}`);
+  if (r.status !== 200) throw new Error(`send status ${await why(r)}`);
   const code = o.code ?? h.channel.lastCodeFor(o.phone)!;
   r = await b.req(`${h.issuer}/interaction/${uid}/verify`, { method: 'POST', form: { code, lang: o.lang ?? 'en' } });
   if (r.status === 200) {
