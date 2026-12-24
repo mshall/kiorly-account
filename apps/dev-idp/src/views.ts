@@ -296,7 +296,7 @@ document.querySelectorAll('.otp').forEach(function(o){var inp=o.querySelector('i
  if(o.dataset.err)o.classList.add('err');draw(false)});
 var flow=document.getElementById('flow');
 if(flow){var tabs=flow.querySelectorAll('.tabs a');tabs.forEach(function(a){a.addEventListener('click',function(e){e.preventDefault();var m=a.dataset.mode;flow.classList.remove('mode-login','mode-register');flow.classList.add('mode-'+m);tabs.forEach(function(x){if(x===a)x.setAttribute('aria-current','page');else x.removeAttribute('aria-current')});
- var mi=document.getElementById('mode');if(mi)mi.value=m;var c=document.getElementById('consent');if(c)c.required=m==='register';
+ var mi=document.getElementById('mode');if(mi)mi.value=m;['flow-h1','flow-sub'].forEach(function(id){var e=document.getElementById(id);if(e&&e.dataset[m])e.textContent=e.dataset[m]});var c=document.getElementById('consent');if(c)c.required=m==='register';
  var er=flow.querySelector('.error');if(er)er.remove();try{var u=new URL(location.href);u.searchParams.set('intent',m);history.replaceState(null,'',u)}catch(_){}
  var fl=document.getElementById('phone');if(fl)fl.focus()})})}
 document.querySelectorAll('[data-resend]').forEach(function(b){var n=Number(b.dataset.resend)||30,l=b.dataset.label,orig=b.textContent;b.disabled=true;function tick(){if(n<=0){b.disabled=false;b.textContent=orig;return}b.textContent=l+' '+Math.floor(n/60)+':'+('0'+(n%60)).slice(-2);n--;setTimeout(tick,1000)}tick()});
@@ -399,7 +399,7 @@ document.getElementById('pk-login').addEventListener('click',async()=>{
   const consent = `<label class="check" data-only="register" for="consent"><input type="checkbox" id="consent" name="consent" value="1"${o.consent ? ' checked' : ''}${mode === 'register' ? ' required' : ''}><span>${x.consent(link(env.termsUrl, x.termsLabel), link(env.privacyUrl, x.privacyLabel))}</span></label>`;
   const tabs = reg ? `<nav class="tabs" aria-label="${esc(x.tabs)}"><a href="/interaction/${esc(uid)}?intent=login&amp;lang=${lang}" data-mode="login"${mode === 'login' ? ' aria-current="page"' : ''}>${x.tabLogin}</a><a href="/interaction/${esc(uid)}?intent=register&amp;lang=${lang}" data-mode="register"${mode === 'register' ? ' aria-current="page"' : ''}>${x.tabRegister}</a></nav>` : '';
   const heads = reg
-    ? `<div data-only="login"><h1>${x.loginTitle}</h1><p>${x.loginSub}</p></div><div data-only="register"><h1>${x.registerTitle}</h1><p>${x.registerSub}</p></div>`
+    ? `<div id="flow-head" aria-live="polite"><h1 id="flow-h1" data-login="${esc(x.loginTitle)}" data-register="${esc(x.registerTitle)}">${mode === 'register' ? x.registerTitle : x.loginTitle}</h1><p id="flow-sub" data-login="${esc(x.loginSub)}" data-register="${esc(x.registerSub)}">${mode === 'register' ? x.registerSub : x.loginSub}</p></div>`
     : `<h1>${x.loginTitle}</h1><p>${x.loginSub}</p>`;
   const alt = o.passkeyLogin || fed ? `<div class="divider" data-only="login"><span>${x.or}</span></div><div data-only="login">${pk}${fed}</div>` : '';
   return page(lang, mode === 'register' ? x.registerTitle : x.title, `${tabs}${heads}${o.fedLinkNotice ? `<div class="ok" role="status">${y.fedLink}</div>` : ''}${err(o.error ?? '')}

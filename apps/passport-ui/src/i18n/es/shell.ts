@@ -47,6 +47,7 @@ export const esShell: Record<string, string> = {
   "ws.personalHint": "Su propia atención como paciente. Aquí no se aplica ningún acceso de establecimiento.",
   "ws.personalOpen": "Abrir mi cuenta personal",
   "nav.ops": "Revisión de vínculos",
+  "signin.secure": "Inicio de sesión seguro con un código enviado a su teléfono",
   "signin.title": "Gestione su Kiorly Passport",
   "signin.lead": "Una sola cuenta para todos los servicios de Kiorly. Inicie sesión con su número de móvil, una llave de acceso o un código de una aplicación de autenticación.",
   "signin.cta": "Iniciar sesión",

@@ -47,6 +47,7 @@ export const frShell: Record<string, string> = {
   "ws.personalHint": "Vos propres soins en tant que patient. Aucun accès d’établissement ne s’applique ici.",
   "ws.personalOpen": "Ouvrir mon compte personnel",
   "nav.ops": "Examen des liaisons",
+  "signin.secure": "Connexion sécurisée avec un code envoyé sur votre téléphone",
   "signin.title": "Gérer votre Kiorly Passport",
   "signin.lead": "Un seul compte pour tous les services Kiorly. Connectez-vous avec votre numéro de mobile, une clé d’accès ou un code d’application d’authentification.",
   "signin.cta": "Se connecter",

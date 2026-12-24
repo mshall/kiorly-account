@@ -128,7 +128,7 @@ export function SignInPage({ notice, auth }: { notice?: 'expired' | 'failed' | '
         <span className="kx-orb o1" aria-hidden="true" /><span className="kx-orb o2" aria-hidden="true" /><span className="kx-orb o3" aria-hidden="true" />
         <span className="kx-stage-logo" dir="ltr"><KiorlyLogo product="core" size={42} theme="dark" title="Kiorly Passport" /></span>
         <div className="kx-stage-copy">
-          <h2>{t('signin.stage.title')}</h2>
+          <p className="kx-stage-title">{t('signin.stage.title')}</p>
           <ul>{(['p1', 'p2', 'p3'] as const).map((k) => <li key={k}><i aria-hidden="true">{check}</i><span>{t(`signin.stage.${k}` as TKey)}</span></li>)}</ul>
         </div>
         <p className="kx-stage-note">{t('signin.stage.note')}</p>
@@ -146,7 +146,7 @@ export function SignInPage({ notice, auth }: { notice?: 'expired' | 'failed' | '
               <h1>{t('signin.title')}</h1>
               <p className="lead">{t('signin.lead')}</p>
               <Button onClick={go}>{t('signin.cta')}</Button>
-              <p className="secure"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z" /></svg>{lang === 'ar' ? 'تسجيل دخول آمن برمز يُرسل إلى هاتفك' : 'Secure sign-in with a code sent to your phone'}</p>
+              <p className="secure"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z" /></svg>{t('signin.secure')}</p>
             </div>
           </div>
         </main>
