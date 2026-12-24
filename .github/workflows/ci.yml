@@ -169,7 +169,7 @@ jobs:
       - run: npm ci
       - name: Passport web UI (sign-in security)
         run: npm run test:e2e -w @kiorly/passport-ui
-      - uses: actions/upload-artifact@v5
+      - uses: actions/upload-artifact@v7
         if: failure()
         with: { name: playwright-results-passport, path: "apps/*/e2e/.results", retention-days: 7 }
 
@@ -200,7 +200,7 @@ jobs:
       - run: npm ci
       - name: Kiorly Home (hermetic)
         run: npm run test:e2e -w @kiorly/kiorly-home
-      - uses: actions/upload-artifact@v5
+      - uses: actions/upload-artifact@v7
         if: failure()
         with: { name: playwright-results-home, path: "apps/*/e2e/.results", retention-days: 7 }
 
