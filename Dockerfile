@@ -36,6 +36,8 @@ COPY config ./config
 COPY scripts ./scripts
 COPY apps/dev-idp ./apps/dev-idp
 COPY apps/passport-ui ./apps/passport-ui
+# account-holder guides, bundled into the Passport UI at start-up (apps/dev-idp/src/guides-source.ts)
+COPY Docs/guides/account ./Docs/guides/account
 COPY packages ./packages
 COPY docker/entrypoint.sh /usr/local/bin/entrypoint.sh
 ENV PATH="/app/node_modules/.bin:${PATH}"

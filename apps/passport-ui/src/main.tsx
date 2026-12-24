@@ -1,5 +1,6 @@
 import "./western-digits"; // Western digits 0-9 by default in Arabic (founder decision 28 Nov 2026)
 import { createRoot } from 'react-dom/client';
+import '@kiorly/ui-components/styles.css';
 import './styles.css';
 import { App } from './App';
 import { Auth, type AuthConfig } from './auth';

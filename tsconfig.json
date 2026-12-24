@@ -1,4 +1,5 @@
 {
   "extends": "./tsconfig.base.json",
+  "compilerOptions": { "allowImportingTsExtensions": true },
   "include": ["config/*.ts", "apps/*/src", "apps/*/test", "apps/*/e2e", "test", "packages/*/src", "packages/*/test", "vitest.config.ts"]
 }
