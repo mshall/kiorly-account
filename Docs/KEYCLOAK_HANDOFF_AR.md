@@ -31,7 +31,7 @@ npm run identity -- rollback --env test --market EG --release sha256:<digest>
 
 ## التثبيت المُثبَّت
 
-Keycloak **26.8.2** — المصدر https://www.keycloak.org/downloads بتاريخ ١٣ ديسمبر ٢٠٢٦. الملخص في `identity/keycloak/PIN.json`.
+Keycloak **26.8.4** — المصدر https://www.keycloak.org/downloads بتاريخ ٢٥ ديسمبر ٢٠٢٦. الملخص في `identity/keycloak/PIN.json`.
 
 ## الاعتمادات المتبقية على Cognito
 

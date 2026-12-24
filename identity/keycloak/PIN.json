@@ -1,16 +1,16 @@
 {
-  "checkedAt": "2026-12-13",
+  "checkedAt": "2026-12-25",
   "sources": [
     "https://www.keycloak.org/downloads",
     "https://www.keycloak.org/server/containers",
     "https://www.keycloak.org/server/configuration-production"
   ],
   "keycloak": {
-    "version": "26.8.2",
+    "version": "26.8.4",
     "image": "quay.io/keycloak/keycloak",
-    "tag": "26.8.2",
-    "digest": "sha256:2f69c797e8847caf7410718b62199bc5ee33e64c071b2a43cc8625f161cee05f",
-    "digestSource": "HEAD quay.io/v2/keycloak/keycloak/manifests/26.8.2 docker-content-digest 2026-12-13",
+    "tag": "26.8.4",
+    "digest": "sha256:d6fa62cdbf02f731d58ecc23d26dc90d3696a7bd839d6452189ad19b454bb165",
+    "digestSource": "docker buildx imagetools inspect quay.io/keycloak/keycloak:26.8.4 (index digest) 2026-12-25; the 26.8.2 tag is rebuilt upstream, the previously pinned digest no longer resolves",
     "license": "Apache-2.0"
   },
   "postgresql": {

@@ -72,7 +72,7 @@ export function isSpiProtocol(v: unknown): v is typeof KEYCLOAK_PHONE_OTP_SPI_PR
 export const KEYCLOAK_PHONE_OTP_SPI_PACKAGING = {
   /** Authoritative runtime path before Keycloak consumer activation. */
   authoritativePath: 'passport_mediated' as const,
-  keycloakVersionPin: '26.8.2',
+  keycloakVersionPin: '26.8.4',
   delivery: 'passport_mediated',
   messaging: 'synthetic_default_hub_flag_gated',
   privilegedMfaWeakeningForbidden: true,
