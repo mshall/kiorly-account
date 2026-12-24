@@ -37,7 +37,7 @@ Byte-for-byte `iss` must equal discovery `issuer`. Proxies must not rewrite `iss
 
 ## Pin
 
-Checked 13 Dec 2026: https://www.keycloak.org/downloads → **26.8.2**. Image digest in `identity/keycloak/PIN.json`. PostgreSQL 16. Start mode in shared env: `start`, never `start-dev`.
+Checked 13 Dec 2026: https://www.keycloak.org/downloads → **26.8.2**. Image digest in `identity/keycloak/PIN.json`. PostgreSQL 18 in the local dev compose (W226; RDS offers up to 18.7, TEST and production follow the upgrade runbook). Start mode in shared env: `start`, never `start-dev`.
 
 ## Commands
 

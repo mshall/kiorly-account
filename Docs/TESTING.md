@@ -116,7 +116,7 @@ Toolchain and dependency refresh of 20 Nov 2026. Runtime: **Node 26.13.1 (Lithiu
 | OpenTofu | 1.13.9 | 1.13.9 (latest); providers aws 6.73 / archive 2.8 / random 3.9 already latest within constraints |
 | Lambda runtime (IaC) | nodejs22.x | **nodejs24.x** (see below) |
 
-No ESLint/Prettier/Jest/Prisma/Vite app/Tailwind/Dockerfiles exist in this repo. CI Postgres stays `postgres:16` (workspace rule: PostgreSQL 16 for the products).
+No ESLint/Prettier/Jest/Prisma/Vite app/Tailwind/Dockerfiles exist in this repo. CI Postgres is `postgres:18` (W216; RDS offers up to 18.7).
 
 ### Pinned / deliberate
 

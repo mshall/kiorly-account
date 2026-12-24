@@ -14,8 +14,8 @@
     "license": "Apache-2.0"
   },
   "postgresql": {
-    "major": 16,
-    "image": "postgres:16-alpine"
+    "major": 18,
+    "image": "postgres:18-alpine"
   },
   "jdkForExtensions": "21",
   "upgradePolicy": "Pin a current stable 26.x; never latest. Re-pull digest before TEST deploy. Schema upgrades are restore-to-rollback unless upstream documents otherwise.",
