@@ -1,33 +1,21 @@
 import { guidesFromMarkdown, toGuideLocale, type Guide, type GuideLocale } from '@kiorly/ui-components/guides';
 import rawGuideTexts from 'virtual:kiorly-account-guides';
 
-/** In-app routes a guide may deep-link to: this app's own account area only (the guide viewer additionally rejects anything but a single-slash path). */
-const ACCOUNT_ROUTE = /^\/account(?:\/[a-z0-9-]+)*$/;
+/**
+ * The screen each guide starts on (the guides name it in the text but carry no `deepLink` front matter). Build-time data owned by this
+ * product: in-app account routes only; the viewer additionally rejects anything but a single-slash path.
+ */
+export const GUIDE_ROUTES: Readonly<Record<string, string>> = {
+  'acc-email': '/account/security', 'acc-passkey': '/account/security', 'acc-sessions': '/account/security', 'acc-totp': '/account/security',
+  'acc-org-accept': '/account/orgs', 'acc-org-create': '/account/orgs', 'acc-org-invite': '/account/orgs', 'acc-org-members': '/account/orgs',
+  'acc-workspace': '/account/workspaces',
+};
 
 /**
- * The account guides name the screen they start on in a code span (`/account/security`) but carry no `deepLink` front matter, so the
- * glue adds one from the first such path. Texts that already declare a `deepLink`, or name no account route, are returned unchanged.
+ * Guides built from raw markdown texts (exported for tests). The guides end a conditional step with a localized bare `_(If ...)_` note:
+ * `bareConditions` takes it off the step text (the condition is not shown, see the page). Non-article texts are dropped by the library.
  */
-export function withDeepLink(markdown: string): string {
-  if (/^deepLink:/m.test(markdown)) return markdown;
-  const m = /^guideId:.*$/m.exec(markdown);
-  const route = /`(\/account(?:\/[a-z0-9-]+)*)`/.exec(markdown)?.[1];
-  if (!m || !route || !ACCOUNT_ROUTE.test(route)) return markdown;
-  return `${markdown.slice(0, m.index + m[0].length)}\ndeepLink: ${route}${markdown.slice(m.index + m[0].length)}`;
-}
-
-/**
- * The account guides end a conditional step with a localized `_(If ...)_` note; the viewer reads the condition from `_(applies when: ...)_`.
- * Numbered step lines are rewritten to that marker (the localized condition text is kept as is); other lines and already-marked steps are untouched.
- */
-export function withStepConditions(markdown: string): string {
-  return markdown.replace(/^(\s*\d+\.\s.*?)\s*_\((?!applies when:)(.+)\)_[ \t]*$/gm, '$1 _(applies when: $2)_');
-}
-
-const prepare = (markdown: string): string => withStepConditions(withDeepLink(markdown));
-
-/** Guides built from raw markdown texts (exported for tests). Non-article files and unparseable texts are dropped by the library. */
-export function buildAccountGuides(texts: readonly string[]): Guide[] { return guidesFromMarkdown(texts.map(prepare)); }
+export function buildAccountGuides(texts: readonly string[]): Guide[] { return guidesFromMarkdown(texts, { routes: GUIDE_ROUTES, bareConditions: true }); }
 
 /** Every account-holder guide, bundled at build time from Docs/guides/account. All of them are shown to any signed-in account holder (no personas). */
 export const ACCOUNT_GUIDES: Guide[] = buildAccountGuides(rawGuideTexts);

@@ -9,7 +9,7 @@ export function HelpPage() {
   const { t, lang } = useI18n();
   const labels = useMemo<GuideViewerLabels>(() => ({
     search: t('help.search'), draft: t('help.unreviewed'), fallback: t('help.fallback'), needsFeature: t('help.needsFeature'), open: t('help.open'),
-    results: (n) => t('help.count', { n }), appliesWhen: t('help.appliesWhen'), empty: t('help.empty'),
+    results: (n) => t('help.count', { n }), empty: t('help.empty'),
   }), [t]);
   return (
     <>

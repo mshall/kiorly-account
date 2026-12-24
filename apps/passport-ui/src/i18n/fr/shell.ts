@@ -44,7 +44,6 @@ export const frShell: Record<string, string> = {
   "help.needsFeature": "Ce guide nécessite une fonctionnalité qui n'est pas activée pour vous.",
   "help.open": "Ouvrir cet écran",
   "help.count": "Guides : {n}",
-  "help.appliesWhen": "Condition",
   "help.empty": "Aucun guide ne correspond à votre recherche.",
   "nav.apps": "Applications connectées",
   "nav.workspaces": "Espaces de travail",
