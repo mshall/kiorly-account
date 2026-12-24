@@ -1,6 +1,7 @@
 /** Static HTML rendering of the Kiorly page (one single-page experience per language) and its 404. Pure functions: config in, strings out (the build script writes the files). */
 import { PREMIUM } from './content-premium';
 import { esc, sectionHead } from './html';
+import { ctaFor } from './cta-mode';
 import { PRODUCTS } from './pages/products';
 import { L as PAGE_L, productBody, productsBody, solutionBody, solutionLinks, demo } from './pages/render';
 import { COMMAND } from './pages/command';
@@ -123,7 +124,7 @@ function demoWorkspace(l: Lang): string {
 function hero(cfg: SiteConfig, l: Lang): string {
   return `<section class="hero" id="top" aria-labelledby="hero-h"><div class="hero-bg" aria-hidden="true"></div><div class="kxm-scene kxm-backdrop" data-scene="light" aria-hidden="true"></div><div class="wrap hero-grid">
 <div class="hero-copy"><p class="eyebrow pill">${esc(HERO.eyebrow[l])}</p><h1 id="hero-h">${esc(HERO.h1[l])}</h1><p class="lead">${esc(HERO.lead[l])}</p>
-<p class="row"><a class="btn big" href="#demo-request">${esc(HERO.cta[l])}${icon('arrow', 'ic rtl-flip')}</a><a class="btn ghost big" href="/${l}/try/">${esc(HERO.ctaSecondary[l])}</a><a class="text-link" href="#plans">${esc(DEMO.compare[l])}</a></p>
+<p class="row"><a class="btn big" href="${esc(ctaFor(cfg.ctaMode).target)}" data-cta-mode="${cfg.ctaMode}">${esc(ctaFor(cfg.ctaMode).label[l])}${icon('arrow', 'ic rtl-flip')}</a><a class="btn ghost big" href="/${l}/try/">${esc(HERO.ctaSecondary[l])}</a><a class="text-link" href="#plans">${esc(DEMO.compare[l])}</a></p>
 </div>
 ${demoWorkspace(l)}</div></section>`;
 }
@@ -263,7 +264,7 @@ function faq(cfg: SiteConfig, l: Lang): string {
 }
 
 function demoRequest(cfg: SiteConfig, l: Lang): string {
-  return `<section class="sec alt" id="demo-request" aria-label="${esc(PAGE_L.demo[l])}"><div class="wrap narrow"><div class="join-card" data-demo data-lang="${l}" data-env="${esc(cfg.env)}" data-endpoint="${esc(cfg.leadEndpoint ?? '')}" data-type="" data-module=""></div></div></section>`;
+  return `<section class="sec alt" id="demo-request" aria-label="${esc(PAGE_L.demo[l])}"><div class="wrap narrow"><div class="join-card" data-demo data-lang="${l}" data-env="${esc(cfg.env)}" data-endpoint="${esc(cfg.leadEndpoint ?? '')}" data-type="" data-module="" data-title="${esc(ctaFor(cfg.ctaMode).label[l])}"></div></div></section>`;
 }
 
 function join(cfg: SiteConfig, l: Lang): string {
@@ -334,7 +335,7 @@ function calculators(l: Lang): string {
 }
 const pricingHero = (l: Lang): string => `<section class="hero small pd-hero price-hero" id="top" aria-labelledby="hero-h"><div class="wrap"><h1 id="hero-h">${esc(CALC.pricingTitle[l])}</h1><p class="lead">${esc(CALC.pricingLead[l])}</p></div></section>`;
 const conversionBody = (cfg: SiteConfig, l: Lang, slug: string): string =>
-  slug === 'pricing' ? pricingHero(l) + plans(cfg, l, { compact: true }) + calculators(l) + join(cfg, l) : (slug === 'try' ? guidedBody(l, sandboxEndpoint(cfg)) : conversionHero(l, slug)) + (slug === 'demos' || slug === 'try' ? '' : slug === 'migration' ? migrationBody(l) : join(cfg, l));
+  slug === 'pricing' ? pricingHero(l) + plans(cfg, l, { compact: true }) + calculators(l) + join(cfg, l) : (slug === 'try' ? guidedBody(l, sandboxEndpoint(cfg), ctaFor(cfg.ctaMode).guidedNext[l]) : conversionHero(l, slug)) + (slug === 'demos' || slug === 'try' ? '' : slug === 'migration' ? migrationBody(l) : join(cfg, l));
 
 /** Page product id -> brand registry id (appearance only). */
 const PRODUCT_BRAND: Record<string, string> = { clinic: 'clinic', pharmacy: 'pharmacy', lab: 'laboratory', radiology: 'radiology', dental: 'dental', nurse: 'nurse' };

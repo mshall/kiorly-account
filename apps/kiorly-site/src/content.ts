@@ -7,6 +7,7 @@ import type { L10n } from './config';
 export { CALC } from './content-calc';
 
 import { locAll, t } from './i18n/t';
+import { CTA_COPY, DEFAULT_CTA_MODE } from './cta-mode';
 export const BRAND = t('كيورلي', 'Kiorly');
 
 export const NAV = {
@@ -20,9 +21,9 @@ export const HERO = {
   eyebrow: t('منصة مقدمي الرعاية الصحية', 'The platform for care providers'),
   h1: t('أدِر منشأتك الطبية من مكان واحد', 'Run your medical facility from one place'),
   lead: t('نظّم حجوزاتك، تابع المرضى والتحصيلات والفريق، واستقبل مرضى جدد من كيورلي عندما تختار تفعيل الربط', 'Organise your bookings, follow your patients, collections and team, and receive new patients from Kiorly when you choose to turn the connection on'),
-  // «جرّب النظام» only once a self-service trial is actually enabled; until then the primary action is a demo request
-  cta: t('اطلب تجربة', 'Request a trial'), ctaSecondary: t('جرّب العرض التفاعلي', 'Try the interactive demo'),
-  // CTA hierarchy (R13): primary = request a trial (team contacts you), secondary = the hands-on /try/ interactive demo (simulation, not integration), tertiary = compare plans (text link).
+  // The primary action is configured in src/cta-mode.ts (D-Y): this is the DEFAULT mode, so a surface not given the configured copy never shows trial wording.
+  cta: CTA_COPY[DEFAULT_CTA_MODE].label, ctaSecondary: t('جرّب العرض التفاعلي', 'Try the interactive demo'),
+  // CTA hierarchy (R13): primary = register interest or request a quote (team contacts you; mode in cta-mode.ts), secondary = the hands-on /try/ interactive demo (simulation, not integration), tertiary = compare plans (text link).
   points: t(['يعمل بالعربية والإنجليزية من اليمين إلى اليسار', 'يعمل وحده دون سوق كيورلي', 'أنت من يقرر الربط بسوق كيورلي'], ['Arabic and English, right to left and left to right', 'Works on its own, without the marketplace', 'You decide whether to connect to the Kiorly marketplace']),
   alt: t('رحلة مريض واحد عبر كيورلي كلينيك ولاب وراديولوجي وللأسنان وفارماسي', 'One patient journey across Kiorly Clinic, Lab, Radiology, Dental and Pharmacy'),
 };

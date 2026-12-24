@@ -11,6 +11,7 @@ import type { L10n } from './config';
 import { lab, pharmacy, radiology } from './guided-ops';
 
 import { t } from './i18n/t';
+import { CTA_COPY, DEFAULT_CTA_MODE } from './cta-mode';
 
 export type TaskId = 'clinic' | 'dental' | 'nursing' | 'pharmacy' | 'lab' | 'radiology';
 export type Tone = 'ok' | 'wait' | 'info';
@@ -242,7 +243,7 @@ export const GUIDED_UI = {
   workspace: t('ما تغيّر الآن', 'What changed'), empty: t('لا شيء بعد. ابدأ بالخطوة الأولى.', 'Nothing yet. Start with the first step.'),
   billed: t('المفوتر', 'Billed'), collected: t('المحصّل', 'Collected'), outstanding: t('المستحق', 'Outstanding'), refunded: t('المردود', 'Refunded'), egp: t('ج.م', 'EGP'),
   doneTitle: t('انتهيت من تجربة يوم عمل داخل كيورلي', 'You finished a one-day Kiorly work trial'),
-  next: t('اطلب تجربة كاملة', 'Request a full trial'),
+  next: CTA_COPY[DEFAULT_CTA_MODE].guidedNext,
   exploreOther: t('استكشف منتجًا آخر', 'Explore another product'),
   retry: t('أعد التجربة', 'Retry the trial'),
   receiptTitle: t('إيصال وهمي', 'Fictitious receipt'),
