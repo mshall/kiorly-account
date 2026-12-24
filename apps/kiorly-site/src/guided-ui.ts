@@ -56,13 +56,18 @@ const NEXT_TASK: Record<TaskId, TaskId> = {
   clinic: 'dental', dental: 'nursing', nursing: 'pharmacy', pharmacy: 'lab', lab: 'radiology', radiology: 'clinic',
 };
 
+/** The configured label of the conversion button (the page writes it on the sandbox root; absent = the default mode's wording). */
+function ctaNextLabel(): string {
+  return typeof document === 'undefined' ? '' : document.querySelector<HTMLElement>('[data-sandbox-root]')?.dataset.ctaNext ?? '';
+}
+
 function doneActions(s: State, l: Lang): string {
   // Conversion link carries only allowlisted module/type/product — never people or transactions.
   const demo = `/${l}/request-demo/?${conversionQuery(s.task)}`;
   const explore = `/${l}/try/#try-${NEXT_TASK[s.task]}`;
   return `<p class="gd-step" id="gd-done-${s.task}">${esc(U.doneTitle[l])}</p>`
     + `<div class="gd-opts gd-done-opts" role="group" aria-labelledby="gd-done-${s.task}">`
-    + `<a class="btn" href="${esc(demo)}" data-done-cta="full" data-conversion-allowlist="module,type,product">${esc(U.next[l])}</a>`
+    + `<a class="btn" href="${esc(demo)}" data-done-cta="full" data-conversion-allowlist="module,type,product">${esc(ctaNextLabel() || U.next[l])}</a>`
     + `<a class="btn ghost" href="${esc(explore)}" data-done-cta="explore">${esc(U.exploreOther[l])}</a>`
     + `<button type="button" class="btn ghost" data-reset data-done-cta="retry">${esc(U.retry[l])}</button>`
     + `</div>`;

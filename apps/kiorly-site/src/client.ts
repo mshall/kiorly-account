@@ -109,7 +109,7 @@ if (host) {
 }
 // the short demo inquiry on a product page
 const demoHost = document.querySelector<HTMLElement>('[data-demo]');
-if (demoHost) { mountDemoForm(demoHost, { lang: toLang(demoHost.dataset.lang), env: demoHost.dataset.env ?? '', endpoint: demoHost.dataset.endpoint ? `${demoHost.dataset.endpoint}` : null, providerType: demoHost.dataset.type ?? '', module: demoHost.dataset.module }); demoHost.dataset.ready = 'true'; }
+if (demoHost) { mountDemoForm(demoHost, { lang: toLang(demoHost.dataset.lang), env: demoHost.dataset.env ?? '', endpoint: demoHost.dataset.endpoint ? `${demoHost.dataset.endpoint}` : null, providerType: demoHost.dataset.type ?? '', module: demoHost.dataset.module, title: demoHost.dataset.title || undefined }); demoHost.dataset.ready = 'true'; }
 // the illustrative calculator: arithmetic on what the visitor types; nothing is read or sent
 const twin = document.querySelector<HTMLFormElement>('[data-twin]');
 if (twin) {

@@ -96,3 +96,15 @@ Payload (JSON, no credentials, no referrer): see `buildPayload` in `src/lead.ts`
 ## Trust pages (12 Dec 2026)
 
 `/ar|en/privacy|terms|support|complaints|refunds|data-access|status/` (`src/pages/legal.ts`) are honest holding pages: what is true today, who to ask, and a plain "not published yet" for any official text that counsel has not approved. They carry no legal wording, service time, certification or number, are `noindex` and are not in the sitemap. They are linked from the footer, and the join form's consent links to `/privacy/`. Build tests fail on a dead internal link and on editorial wording ("under review", "being finalised", markers) in any page.
+
+## Primary call to action (founder decision D-Y, 26 Dec 2026)
+
+The primary button and the title of the short form come from ONE config, `src/cta-mode.ts`, selected by the build setting `KIORLY_CTA_MODE`:
+
+| Mode | Wording | Use |
+|---|---|---|
+| `interest` (default) | Register your interest | Until commercial, renewal, cancellation, tax and legal terms are published |
+| `quote` | Request a quote | The same form, worded as a quote request |
+| `trial` | Request a trial | The previous wording; only once the trial terms are approved and published |
+
+Unset gives `interest`; an unknown value fails the build. All modes use the same form, endpoint and lead intent, so switching changes words and target only (`test/cta-mode.test.ts` proves it, and that the default build has no trial wording and no unapproved free-period, discount, cancellation or tax promise in any of the four languages). To revert to the old wording: set `KIORLY_CTA_MODE=trial` in the build environment and redeploy. The site holds no commercial term: periods, percentages and prices belong to the platform's commercial configuration (Kiorly Control Center, owned by its dedicated session) and are not typed here.

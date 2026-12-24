@@ -4,7 +4,7 @@ import { esc } from './html';
 import { GUIDED_UI as U, TASK_IDS, TASKS } from './guided';
 import { SANDBOX_UI as S } from './guided-sandbox';
 
-export function guidedBody(l: Lang, sandboxEndpoint: string | null = null): string {
+export function guidedBody(l: Lang, sandboxEndpoint: string | null = null, ctaNext: string | null = null): string {
   const sections = TASK_IDS.map((id) => {
     const k = TASKS[id];
     return `<section class="gd-task" id="try-${id}" data-guided="${id}" aria-labelledby="gd-h-${id}"><div class="wrap">
@@ -15,6 +15,6 @@ export function guidedBody(l: Lang, sandboxEndpoint: string | null = null): stri
 <details class="gd-notes"><summary>${esc(U.limits[l])}</summary><p>${esc(k.limits[l])}</p><p><strong>${esc(U.proof[l])}.</strong> ${esc(k.proof[l])}</p></details>
 </div></section>`;
   }).join('');
-  const sandbox = `<div class="wrap gd-sandbox-wrap" data-sandbox-root${sandboxEndpoint ? ` data-sandbox-endpoint="${esc(sandboxEndpoint)}"` : ''} aria-live="polite"><p class="gd-sandbox-fallback">${esc(S.resume[l])} ${esc(S.noExternal[l])} ${esc(S.noPay[l])}</p></div>`;
+  const sandbox = `<div class="wrap gd-sandbox-wrap" data-sandbox-root${ctaNext ? ` data-cta-next="${esc(ctaNext)}"` : ''}${sandboxEndpoint ? ` data-sandbox-endpoint="${esc(sandboxEndpoint)}"` : ''} aria-live="polite"><p class="gd-sandbox-fallback">${esc(S.resume[l])} ${esc(S.noExternal[l])} ${esc(S.noPay[l])}</p></div>`;
   return `<section class="hero small pd-hero" id="top" aria-labelledby="hero-h"><div class="wrap"><h1 id="hero-h">${esc(U.title[l])}</h1><p class="lead">${esc(U.lead[l])}</p><p class="gd-banner" role="note">${esc(U.preview[l])}</p><ul class="chips">${TASK_IDS.map((id) => `<li><a href="#try-${id}">${esc(TASKS[id].name[l])}</a></li>`).join('')}</ul></div>${sandbox}</section>${sections}`;
 }

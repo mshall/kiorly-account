@@ -1,6 +1,7 @@
 /** The body of a product page and of the products list. The head, header and footer come from ../render.ts. */
 import type { Lang, SiteConfig, L10n } from '../config';
 import { esc, sectionHead } from '../html';
+import { ctaFor } from '../cta-mode';
 import { icon } from '../art';
 import { MODULES, SECURITY } from '../content';
 import { PRODUCTS } from './products';
@@ -82,7 +83,7 @@ export function productBody(cfg: SiteConfig, l: Lang, p: ProductPage): string {
     sec('app', L.app[l], `<p class="center-text">${esc(L.appText[l])}</p>`),
     sec('start', L.plans[l], `<ol class="chain">${L.steps.map((s, n) => `<li><span class="n" aria-hidden="true">${n + 1}</span><p>${esc(s[l])}</p></li>`).join('')}</ol><p class="center-text muted">${esc(L.plansText[l])}</p><div class="center-text">${ctas(l, p)}</div>`, true),
     sec('faq', L.faq[l], `<div class="faq">${c.faq.map(([q, a]) => `<details><summary>${esc(q)}${icon('plus', 'ic plus')}</summary><p>${esc(a)}</p></details>`).join('')}</div>`),
-    `<section class="sec alt" id="demo-request" aria-label="${esc(L.demo[l])}"><div class="wrap"><div class="join-card" data-demo data-lang="${l}" data-env="${esc(cfg.env)}" data-endpoint="${esc(cfg.leadEndpoint ?? '')}" data-type="${p.join.type}" data-module="${p.join.module}"></div></div></section>`,
+    `<section class="sec alt" id="demo-request" aria-label="${esc(L.demo[l])}"><div class="wrap"><div class="join-card" data-demo data-lang="${l}" data-env="${esc(cfg.env)}" data-endpoint="${esc(cfg.leadEndpoint ?? '')}" data-type="${p.join.type}" data-module="${p.join.module}" data-title="${esc(ctaFor(cfg.ctaMode).label[l])}"></div></div></section>`,
   ].join('\n');
 }
 

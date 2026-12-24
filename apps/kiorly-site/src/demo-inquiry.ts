@@ -10,8 +10,9 @@ import { esc } from './html';
 import { holdActionHtml, isHeldLocale } from './i18n/review';
 
 import { t } from './i18n/t';
+import { CTA_COPY, DEFAULT_CTA_MODE } from './cta-mode';
 export const DEMO_TEXT = {
-  title: t('اطلب تجربة', 'Request a trial'), lead: t('اترك اسمك ورقمك ويتواصل معك فريقنا. لا تسجيل للمنشأة ولا مستندات في هذه الخطوة.', 'Leave your name and number and our team will contact you. No facility registration and no documents at this step.'),
+  title: CTA_COPY[DEFAULT_CTA_MODE].label, lead: t('اترك اسمك ورقمك ويتواصل معك فريقنا. لا تسجيل للمنشأة ولا مستندات في هذه الخطوة.', 'Leave your name and number and our team will contact you. No facility registration and no documents at this step.'),
   name: t('اسمك', 'Your name'), phone: t('رقم الهاتف', 'Phone number'), consent: t('أوافق على أن تتواصل معي كيورلي بخصوص هذا الطلب.', 'I agree that Kiorly contacts me about this request.'),
   send: t('أرسل الطلب', 'Send request'), sending: t('جار الإرسال...', 'Sending...'), done: t('تم استلام طلبك. رقمك المرجعي:', 'We received your request. Your reference:'), failed: t('تعذر الإرسال. حاول مرة أخرى.', 'We could not send it. Please try again.'),
   errName: t('أدخل اسمك', 'Enter your name'), errPhone: t('أدخل رقم هاتف صحيحا', 'Enter a valid phone number'), errConsent: t('يجب الموافقة للمتابعة', 'You must agree to continue'),
@@ -51,9 +52,9 @@ const RECENT = 'kiorly-callback-recent'; const RECENT_MS = 10 * 60_000;
 function recent(fp: string): string | null { try { const j = JSON.parse(sessionStorage.getItem(RECENT) ?? 'null') as { fp?: string; ref?: string; at?: number } | null; return j && j.fp === fp && typeof j.at === 'number' && Date.now() - j.at < RECENT_MS ? j.ref ?? '' : null; } catch { return null; } }
 function remember(fp: string, ref: string): void { try { sessionStorage.setItem(RECENT, JSON.stringify({ fp, ref, at: Date.now() })); } catch { /* private mode */ } }
 
-export function mountDemoForm(root: HTMLElement, o: { lang: Lang; env: string; endpoint: string | null; providerType: string; module?: string }): void {
+export function mountDemoForm(root: HTMLElement, o: { lang: Lang; env: string; endpoint: string | null; providerType: string; module?: string; title?: string }): void {
   const l = o.lang; const x = <K extends keyof typeof DEMO_TEXT>(k: K) => DEMO_TEXT[k][l] as string;
-  root.innerHTML = `<form novalidate data-demo-form><h2>${esc(x('title'))}</h2><p>${esc(x('lead'))}</p>
+  root.innerHTML = `<form novalidate data-demo-form><h2>${esc(o.title || x('title'))}</h2><p>${esc(x('lead'))}</p>
 ${o.providerType ? '' : `<div class="field"><label for="dm-type">${esc(x('product'))}</label><select id="dm-type" name="providerType"><option value="">${esc(x('choose'))}</option>${DEMO_TYPES.map((d) => `<option value="${d.key}">${esc(d.label[l])}</option>`).join('')}</select></div>`}
 <div class="field"><label for="dm-name">${esc(x('name'))}</label><input id="dm-name" name="contactName" autocomplete="name" maxlength="100"></div>
 <div class="field"><label for="dm-phone">${esc(x('phone'))}</label><input id="dm-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" dir="ltr" maxlength="30"></div>

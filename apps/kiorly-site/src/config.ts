@@ -11,6 +11,8 @@
  *                            made by a Kiorly super admin shows without a release.
  *   KIORLY_INDEXABLE         optional override: "true" | "false". Default: indexable only when KIORLY_SITE_ENV is prod.
  *   KIORLY_CONTACT_EMAIL     optional public contact address shown in the footer
+ *   KIORLY_CTA_MODE          optional: "interest" (default) | "quote" | "trial". What the primary call to action says (src/cta-mode.ts, founder decision D-Y). Set "trial"
+ *                            only once the trial terms are approved and published; it is the one switch back to the previous wording.
  *
  * `npm run env:emit -w @kiorly/kiorly-site -- --env test` prints the two registry-derived values for an environment.
  */
@@ -18,6 +20,7 @@
 export const ENVS = ['local', 'dev', 'test', 'staging', 'pilot', 'prod'] as const;
 export type SiteEnv = (typeof ENVS)[number];
 export { LANGS, type Lang, type L10n } from './i18n/locales';
+import { resolveCtaMode, type CtaMode } from './cta-mode';
 
 export interface SiteConfig {
   env: SiteEnv;
@@ -31,6 +34,8 @@ export interface SiteConfig {
   contactEmail: string | null;
   /** non-production builds carry a visible "preview, copy under review" strip */
   previewBanner: boolean;
+  /** What the primary call to action says and where it goes (src/cta-mode.ts). Default: interest. */
+  ctaMode: CtaMode;
   /** Marketing SEO settings read at build time (src/seo-settings.ts); absent = built-in values */
   seo?: import('./seo-settings').SiteSeo;
 }
@@ -65,5 +70,5 @@ export function resolveConfig(e: Record<string, string | undefined>): SiteConfig
   const idx = e.KIORLY_INDEXABLE;
   if (idx !== undefined && idx !== 'true' && idx !== 'false') throw new Error('KIORLY_INDEXABLE must be "true" or "false"');
   const indexable = idx ? idx === 'true' : env === 'prod';
-  return { env, origin, homeUrl, leadEndpoint: lead, plansEndpoint, indexable, contactEmail: e.KIORLY_CONTACT_EMAIL?.trim() || null, previewBanner: env !== 'prod' };
+  return { env, origin, homeUrl, leadEndpoint: lead, plansEndpoint, indexable, contactEmail: e.KIORLY_CONTACT_EMAIL?.trim() || null, previewBanner: env !== 'prod', ctaMode: resolveCtaMode(e.KIORLY_CTA_MODE) };
 }
