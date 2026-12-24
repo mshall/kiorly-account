@@ -12,7 +12,7 @@
   },
   "kiorlyOwnedKeys": {
     "overridesOfStockKeys": ["loginAccountTitle", "loginTitle", "doLogout", "logoutConfirmTitle", "logoutConfirmHeader", "doYes", "doNo", "invalidUserMessage", "invalidTotpMessage", "expiredCodeMessage", "pageExpiredTitle", "pageExpiredMsg1", "pageExpiredMsg2"],
-    "overridesNote": "These stock key names are the Keycloak 26 login-theme names as recalled by the author and were not checked against the 26.8.2 distribution. If a name does not exist, the override is inert (no harm) and the stock text shows.",
+    "overridesNote": "These stock key names are the Keycloak 26 login-theme names as recalled by the author and were not checked against the 26.8.4 distribution. If a name does not exist, the override is inert (no harm) and the stock text shows.",
     "kiorlyKeys": ["kiorlyBrand", "kiorlyLoginIntro", "kiorlyOtpTitle", "kiorlyOtpHelp", "kiorlyOtpWrong", "kiorlyOtpExpired", "kiorlyOtpLocked", "kiorlyOtpResendCooldown", "kiorlySessionInvalid", "kiorlyMfaTitle", "kiorlyMfaHelp", "kiorlySessionExpired", "kiorlyLogoutDone", "kiorlyInviteTitle", "kiorlyInviteBody", "kiorlyLegacyMoved", "kiorlyLegacyFallback", "kiorlyLanguage", "kiorlyLanguageChanged"],
     "kiorlyKeysNote": "The stock templates do not render custom keys. They are used by the Passport-mediated phone OTP bridge and by a future template or authenticator; today only the overrides above show on stock pages.",
     "heldNativeReview": ["kiorlyRecoveryTitle", "kiorlyRecoveryBody", "kiorlyTermsNotice", "kiorlyPrivacyNotice"],

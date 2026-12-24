@@ -20,4 +20,4 @@ See `identity/keycloak/i18n-exceptions.json`. Stock Keycloak strings (login form
 ## Known gaps
 - Server-rendered IdP pages (`apps/dev-idp/src/views.ts`) are still ar|en. Switching there cannot keep a typed draft because personal data must not travel in URLs.
 - SCIM locale parsing is unchanged.
-- Keycloak stock override key names were not checked against the 26.8.2 distribution.
+- Keycloak stock override key names were not checked against the 26.8.4 distribution.
