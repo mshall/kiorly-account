@@ -56,7 +56,7 @@ jobs:
           fi
           echo "ref=$REF" >> "$GITHUB_OUTPUT"
 
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           ref: ${{ steps.ref.outputs.ref }}
 
@@ -69,7 +69,7 @@ jobs:
           echo "Deploying $SHA (${SHA:0:8})"
 
       - name: Checkout URL registry (workspace)
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           repository: mshall/kiorly-workspace
           ref: main
@@ -78,7 +78,7 @@ jobs:
             _docs/registry
           sparse-checkout-cone-mode: true
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: 26
           cache: npm
@@ -96,10 +96,10 @@ jobs:
         uses: aws-actions/amazon-ecr-login@v2
 
       - name: Set up Docker Buildx
-        uses: docker/setup-buildx-action@v3
+        uses: docker/setup-buildx-action@v4
 
       - name: Build and push passport (arm64)
-        uses: docker/build-push-action@v6
+        uses: docker/build-push-action@v7
         with:
           context: .
           file: Dockerfile
