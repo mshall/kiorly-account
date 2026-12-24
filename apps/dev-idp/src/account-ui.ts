@@ -7,12 +7,14 @@ import { REPO_ROOT } from './config.js';
 import { esc } from './views.js';
 import { createHash } from 'node:crypto';
 import { send } from './http.js';
+import { accountGuidesDir, guidesPlugin, guidesStamp } from './guides-source.js';
 
 /** OIDC client id of the Passport self-service SPA (config/idp.json). */
 export const PASSPORT_CLIENT_ID = 'kiorly-passport-web';
 
 const UI_ROOT = path.join(REPO_ROOT, 'apps/passport-ui');
 const SRC = path.join(UI_ROOT, 'src');
+const GUIDES = accountGuidesDir(REPO_ROOT);
 
 function newestMtime(dir: string): number {
   let m = 0;
@@ -29,12 +31,12 @@ let cachedStamp = -1;
 
 /** Bundles the React SPA in memory with esbuild (no build step, no files written). Rebuilt when a source file changes. */
 export function passportBundle(): Promise<Bundle> {
-  const stamp = newestMtime(SRC);
+  const stamp = Math.max(newestMtime(SRC), guidesStamp(GUIDES));
   if (!cached || stamp !== cachedStamp) {
     cachedStamp = stamp;
     const p = build({
       entryPoints: [path.join(SRC, 'main.tsx')], bundle: true, write: false, outdir: 'out', format: 'iife', platform: 'browser', target: 'es2020',
-      jsx: 'automatic', sourcemap: false, minify: false, logLevel: 'silent', define: { 'process.env.NODE_ENV': '"development"' },
+      jsx: 'automatic', plugins: [guidesPlugin(GUIDES)], sourcemap: false, minify: false, logLevel: 'silent', define: { 'process.env.NODE_ENV': '"development"' },
     }).then((r) => ({
       js: r.outputFiles.find((f) => f.path.endsWith('.js'))?.text ?? '',
       css: r.outputFiles.find((f) => f.path.endsWith('.css'))?.text ?? '',

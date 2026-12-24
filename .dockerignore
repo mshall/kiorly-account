@@ -13,6 +13,10 @@ tsconfig.tsbuildinfo
 infra
 platform
 Docs
+# the Passport UI bundles the account-holder guides at start-up (Docs/guides/account only; the other guide folders belong to other products)
+!Docs/guides
+Docs/guides/*
+!Docs/guides/account
 DEMO_DATA.md
 README.md
 .env
