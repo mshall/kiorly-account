@@ -310,8 +310,8 @@ function TileGrid({ tile, onChoose, labelledBy }: { tile: CardKey; onChoose: (k:
           style={{ ['--accent' as string]: PRODUCTS[k].accent, ['--accent-text' as string]: `var(--kx-product-${k}-text)` }} onClick={() => onChoose(k)}>
           <span className="ico" aria-hidden="true"><Icon k={k} /></span>
           <span className="tmeta">
-            <span className="tname">{t.tile[k]}</span>
-            <span className="tdesc">{t.hl[k]}</span>
+            <span className="tname" title={t.tile[k]}>{t.tile[k]}</span>
+            <span className="tdesc" title={t.hl[k]}>{t.hl[k]}</span>
           </span>
           <span className="tick" aria-hidden="true">
             <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12l5 5L19 7" /></svg>

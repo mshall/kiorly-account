@@ -36,6 +36,7 @@ const en = {
   'draft.export': 'Draft wording about your data export. Final text needs legal review.',
 
   // sign-in
+  'signin.secure': 'Secure sign-in with a code sent to your phone',
   'signin.title': 'Manage your Kiorly Passport', 'signin.lead': 'One account for every Kiorly service. Sign in with your mobile number, a passkey or an authenticator code.',
   'signin.cta': 'Sign in', 'signin.working': 'Signing you in', 'signin.failed': 'Sign-in could not be completed. Please try again.', 'signin.expired': 'Your session ended. Please sign in again.',
   'signin.stage.title': 'One account. One secure sign-in.', 'signin.stage.p1': 'Sign in with your mobile number, no password to remember', 'signin.stage.p2': 'One account for every Kiorly service', 'signin.stage.p3': 'Passkey and two-step verification when you want more protection',
@@ -396,6 +397,7 @@ const ar: Record<Key, string> = {
   'draft.merge': 'صياغة مبدئية عن دمج الحسابات. سياسة المراجعة تحتاج موافقة العمليات والقانونية.',
   'draft.export': 'صياغة مبدئية عن تصدير بياناتك. النص النهائي يحتاج مراجعة قانونية.',
 
+  'signin.secure': 'تسجيل دخول آمن برمز يُرسل إلى هاتفك',
   'signin.title': 'إدارة كيورلي باسبورت الخاص بك', 'signin.lead': 'حساب واحد لكل خدمات كيورلي. سجّل الدخول برقم هاتفك أو بمفتاح مرور أو برمز من تطبيق المصادقة.',
   'signin.cta': 'تسجيل الدخول', 'signin.working': 'جارٍ تسجيل دخولك', 'signin.failed': 'تعذّر إكمال تسجيل الدخول. حاول مرة أخرى.', 'signin.expired': 'انتهت جلستك. سجّل الدخول مرة أخرى.',
   'signin.stage.title': 'حساب واحد. دخول آمن واحد.', 'signin.stage.p1': 'ادخل برقم هاتفك المحمول دون كلمة مرور', 'signin.stage.p2': 'حساب واحد لكل خدمات كيورلي', 'signin.stage.p3': 'مفتاح مرور وتحقق بخطوتين عندما تريد حماية أكبر',
