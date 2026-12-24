@@ -9,7 +9,7 @@
   },
   "dependencies": {
     "@kiorly/locale": "*",
-    "@kiorly/ui-components": "file:../../vendor/kiorly-ui-components-0.10.0.tgz",
+    "@kiorly/ui-components": "file:../../vendor/kiorly-ui-components-0.10.1.tgz",
     "@simplewebauthn/browser": "^14.2.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"

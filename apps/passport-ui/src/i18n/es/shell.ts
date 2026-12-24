@@ -44,7 +44,6 @@ export const esShell: Record<string, string> = {
   "help.needsFeature": "Esta guía necesita una función que no está activada para usted.",
   "help.open": "Abrir esta pantalla",
   "help.count": "Guías: {n}",
-  "help.appliesWhen": "Condición",
   "help.empty": "Ninguna guía coincide con su búsqueda.",
   "nav.apps": "Aplicaciones conectadas",
   "nav.workspaces": "Espacios de trabajo",
