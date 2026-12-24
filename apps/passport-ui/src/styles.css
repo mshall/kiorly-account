@@ -181,8 +181,8 @@ legend { font-weight: 600; padding-inline: .3rem; }
 @keyframes kx-drift { to { transform: translate3d(46px, 38px, 0) scale(1.12); } }
 .kx-stage > *:not(.kx-orb) { position: relative; z-index: 1; }
 .kx-stage-copy { max-width: 30rem; }
-.kx-stage-copy h2 { font-size: clamp(1.9rem, 3vw, 2.8rem); line-height: 1.12; letter-spacing: -.025em; margin: 0 0 1.75rem; font-weight: 700; text-wrap: balance; }
-html[lang="ar"] .kx-stage-copy h2 { line-height: 1.4; letter-spacing: 0; }
+.kx-stage-copy .kx-stage-title { display: block; font-size: clamp(1.9rem, 3vw, 2.8rem); line-height: 1.12; letter-spacing: -.025em; margin: 0 0 1.75rem; font-weight: 700; text-wrap: balance; }
+html[lang="ar"] .kx-stage-copy .kx-stage-title { line-height: 1.4; letter-spacing: 0; }
 .kx-stage-copy ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 1rem; }
 .kx-stage-copy li { display: flex; gap: .75rem; align-items: flex-start; color: #E4E7FB; font-size: 1.02rem; opacity: 0; animation: kx-rise var(--kx-dur-slower) var(--kx-ease-decelerate) forwards; }
 .kx-stage-copy li:nth-child(1) { animation-delay: .5s; } .kx-stage-copy li:nth-child(2) { animation-delay: .65s; } .kx-stage-copy li:nth-child(3) { animation-delay: .8s; }
