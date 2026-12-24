@@ -15,19 +15,19 @@
     "@kiorly/idp-provider": "*",
     "@kiorly/locale": "*",
     "@kiorly/otp-sender": "*",
-    "@simplewebauthn/browser": "^14.0.0",
-    "@simplewebauthn/server": "^14.1.0",
+    "@simplewebauthn/browser": "^14.2.0",
+    "@simplewebauthn/server": "^14.2.1",
     "esbuild": "^0.28.2",
-    "jose": "^6.2.18",
-    "oidc-provider": "^9.0.0",
+    "jose": "^6.3.1",
+    "oidc-provider": "^9.16.3",
     "otplib": "^13.6.0",
-    "pg": "^8.13.0",
+    "pg": "^8.23.1",
     "qrcode-generator": "^2.0.4",
     "ulid": "^3.0.2",
     "zod": "^4.6.7"
   },
   "devDependencies": {
-    "@types/oidc-provider": "^9.13.1",
-    "@types/pg": "^8.11.10"
+    "@types/oidc-provider": "^9.16.1",
+    "@types/pg": "^8.23.1"
   }
 }
