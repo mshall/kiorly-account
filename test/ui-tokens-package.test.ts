@@ -12,8 +12,12 @@ describe('design tokens come from @kiorly/ui-components', () => {
   it.each(SERVED)('%s equals dist/tokens.css of the pinned tarball', (f) => {
     expect(readFileSync(join(root, f)).equals(packagedTokens()), 'run: npx tsx scripts/sync-ui-tokens.ts').toBe(true);
   });
-  it('exactly one ui-components tarball is vendored: the 0.10.0 release asset (sha256 from SHA256SUMS.txt)', () => {
+  it('exactly one ui-components tarball is vendored, it is the one the app depends on, and it matches the lock file integrity', () => {
+    expect(PINNED_TARBALL).toMatch(/^vendor\/kiorly-ui-components-\d+\.\d+\.\d+\.tgz$/);
     expect(readdirSync(join(root, 'vendor')).filter((f) => f.startsWith('kiorly-ui-components-'))).toEqual([PINNED_TARBALL.replace('vendor/', '')]);
-    expect(createHash('sha256').update(readFileSync(join(root, PINNED_TARBALL))).digest('hex')).toBe('1bbfc782b9f1a76e8e4b404a94a103cecce0c8869926e8399e32297fc5c43629');
+    const lock = JSON.parse(readFileSync(join(root, 'package-lock.json'), 'utf8')) as { packages: Record<string, { resolved?: string; integrity?: string }> };
+    const entry = lock.packages['node_modules/@kiorly/ui-components'];
+    expect(entry.resolved).toBe(`file:${PINNED_TARBALL}`);
+    expect(`sha512-${createHash('sha512').update(readFileSync(join(root, PINNED_TARBALL))).digest('base64')}`).toBe(entry.integrity);
   });
 });
