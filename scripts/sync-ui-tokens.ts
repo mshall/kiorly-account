@@ -2,14 +2,17 @@
 // Both apps serve a plain CSS file (no bundler step for it), so each served file is a byte copy of the package file.
 //   npx tsx scripts/sync-ui-tokens.ts           copy the package file to every served location
 //   npx tsx scripts/sync-ui-tokens.ts --check   exit 1 when a served file differs (the same check runs in test/ui-tokens-package.test.ts)
-// To upgrade: replace vendor/kiorly-ui-components-<v>.tgz (verify its sha256 against the release SHA256SUMS.txt), update PINNED_TARBALL, run this script.
+// To upgrade: replace vendor/kiorly-ui-components-<v>.tgz (verify its sha256 against the release SHA256SUMS.txt), update the apps/passport-ui dependency and the lock file (npm install), run this script.
 import { execFileSync } from 'node:child_process';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = resolve(fileURLToPath(new URL('..', import.meta.url)));
-export const PINNED_TARBALL = 'vendor/kiorly-ui-components-0.10.0.tgz';
+// The pin has ONE source of truth: the file: dependency of apps/passport-ui (the lock file records its integrity). Never hard-code a version here.
+export const PINNED_TARBALL = String(
+  (JSON.parse(readFileSync(join(root, 'apps/passport-ui/package.json'), 'utf8')) as { dependencies: Record<string, string> }).dependencies['@kiorly/ui-components'],
+).replace(/^file:(\.\.\/)+/, '');
 export const PACKAGE_FILE = 'package/dist/tokens.css';
 export const SERVED = ['apps/dev-idp/assets/brand/tokens.css', 'apps/kiorly-home/public/brand/tokens.css'];
 
