@@ -15,10 +15,13 @@ describe('production guard', () => {
   });
   it('also refuses KIORLY_ENV, ENV_TAG and the live/prd aliases, case-insensitively', () => {
     const spy = vi.spyOn(console, 'error').mockImplementation(() => {});
-    for (const env of [{ KIORLY_ENV: 'prod' }, { ENV_TAG: 'Live' }, { KX_ENV: 'prd' }, { APP_ENV: ' PRODUCTION ' }]) {
-      expect(() => assertNotProduction(env as NodeJS.ProcessEnv)).toThrow();
+    try {
+      for (const env of [{ KIORLY_ENV: 'prod' }, { ENV_TAG: 'Live' }, { KX_ENV: 'prd' }, { APP_ENV: ' PRODUCTION ' }]) {
+        expect(() => assertNotProduction(env as NodeJS.ProcessEnv)).toThrow();
+      }
+    } finally {
+      spy.mockRestore();
     }
-    spy.mockRestore();
   });
   it('allows development and test', () => {
     expect(() => assertNotProduction({ NODE_ENV: 'development' } as NodeJS.ProcessEnv)).not.toThrow();
