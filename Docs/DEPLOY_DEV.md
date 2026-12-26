@@ -18,7 +18,7 @@ docker buildx build --platform linux/amd64,linux/arm64 -t <registry>/kiorly-pass
 
 ## Why NODE_ENV=development and what keeps it safe
 
-`assertNotProduction()` still refuses `NODE_ENV`, `KX_ENV` or `APP_ENV` = `production` or `prod` (the entrypoint checks it first, then the app again). That is not weakened. A public DEV deployment therefore runs with `NODE_ENV=development` and the **public mode** in `apps/dev-idp/src/public-mode.ts`, which is stricter than the local mode:
+`assertNotProduction()` still refuses `NODE_ENV`, `KX_ENV`, `APP_ENV`, `KIORLY_ENV` or `ENV_TAG` = `production`, `prod`, `prd` or `live` (case-insensitive) (the entrypoint checks it first, then the app again). That is not weakened. A public DEV deployment therefore runs with `NODE_ENV=development` and the **public mode** in `apps/dev-idp/src/public-mode.ts`, which is stricter than the local mode:
 
 | | Local (localhost issuer, default) | Public mode |
 |---|---|---|
