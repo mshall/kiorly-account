@@ -121,6 +121,14 @@ export async function migrate(pool: Pool, schema: string): Promise<void> {
     );
     CREATE INDEX IF NOT EXISTS link_requests_status ON link_requests (status);
 
+    -- Self-service phone-number change (flag account.phone_change, additive): one row per attempt; the identity key moves, the stable sub does not.
+    CREATE TABLE IF NOT EXISTS phone_change_requests (
+      id text PRIMARY KEY, sub text NOT NULL, old_phone text NOT NULL, new_phone text NOT NULL, status text NOT NULL DEFAULT 'pending',
+      needs_current_code boolean NOT NULL DEFAULT false, failed_attempts int NOT NULL DEFAULT 0, ip text,
+      created_at timestamptz NOT NULL DEFAULT now(), expires_at timestamptz NOT NULL, applied_at timestamptz
+    );
+    CREATE INDEX IF NOT EXISTS phone_change_sub ON phone_change_requests (sub, created_at);
+
     -- demo-data tagging: every seeded demo person, dependant or organisation is durably marked DEMO so a removal script can never touch REAL rows.
     -- Real sign-ups, SCIM provisioning and API-created organisations take the default REAL.
     ALTER TABLE accounts ADD COLUMN IF NOT EXISTS data_class text NOT NULL DEFAULT 'REAL';

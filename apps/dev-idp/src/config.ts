@@ -206,6 +206,8 @@ export interface RuntimeOptions {
   stepUpAltFactorsEnabled?: boolean;
   /** account.totp_first_factor: authenticator-app code instead of waiting for a code, for an account that opted in after a fresh strong factor. */
   totpFirstFactorEnabled?: boolean;
+  /** account.phone_change: self-service change of the sign-in phone number (default ON; KX_FLAG_ACCOUNT_PHONE_CHANGE=false switches it off). */
+  phoneChangeEnabled?: boolean;
   providerSsoEnabled: boolean;
   /** Language rollout (platform.i18n_fr, platform.i18n_es: KX_FLAG_PLATFORM_I18N_FR / _ES = true). Absent or OFF: Arabic and English only. */
   i18nSupport?: Support;
@@ -237,6 +239,12 @@ export function altFactorFlags(cfg: IdpConfig, env: NodeJS.ProcessEnv): Pick<Run
   return { passkeysEnabled: signin || stepUp, passkeySigninEnabled: signin, stepUpAltFactorsEnabled: stepUp, totpFirstFactorEnabled: totpFirst };
 }
 
+/** account.phone_change is default ON (flags default-on policy): only an explicit `false` (env KX_FLAG_ACCOUNT_PHONE_CHANGE, else config) switches it off. */
+export function phoneChangeFlag(cfg: IdpConfig, env: NodeJS.ProcessEnv): boolean {
+  const e = env.KX_FLAG_ACCOUNT_PHONE_CHANGE;
+  return e !== undefined ? e !== 'false' : cfg.flags['account.phone_change'] !== false;
+}
+
 export function runtimeFromEnv(cfg: IdpConfig, env: NodeJS.ProcessEnv = process.env): RuntimeOptions {
   const port = Number(env.PORT ?? 4400);
   const ssoEnv = env.KX_FLAG_ACCOUNT_PROVIDER_SSO;
@@ -251,6 +259,7 @@ export function runtimeFromEnv(cfg: IdpConfig, env: NodeJS.ProcessEnv = process.
     nodeEnv: env.NODE_ENV,
     trustProxy: env.KX_TRUST_PROXY === 'true',
     ...altFactorFlags(cfg, env),
+    phoneChangeEnabled: phoneChangeFlag(cfg, env),
     // the fake hospital IdP is a local-dev convenience: a hosted (public) deployment shows it only when KX_FLAG_ACCOUNT_PROVIDER_SSO=true is set explicitly
     providerSsoEnabled: ssoEnv !== undefined ? ssoEnv === 'true' : publicMode ? false : cfg.flags['account.provider_sso'] ?? false,
     i18nSupport: supportFromEnv(env),

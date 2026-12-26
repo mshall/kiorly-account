@@ -58,6 +58,7 @@ export function HomePage() {
         </Card>
         <Card title={t('home.phone')} lead={t('home.phoneHint')}>
           <p className="big"><Ltr>{account.phone ?? '-'}</Ltr> <Badge kind={account.phone_verified ? 'success' : 'warning'}>{account.phone_verified ? t('home.verified') : t('home.unverified')}</Badge></p>
+          {meta?.phone_change !== false && account.kind === 'person' ? <p><Link to="/account/phone" className="btn btn-secondary">{t('phone.change')}</Link></p> : null}
           <h3>{t('home.roles')}</h3>
           <p>{account.roles.map((r) => <Badge key={r} kind={r === 'patient' ? 'neutral' : 'info'}>{t(`role.${r}` as TKey) === `role.${r}` ? r : t(`role.${r}` as TKey)}</Badge>)}</p>
           <p className="hint">{t('home.rolesHint')}</p>

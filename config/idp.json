@@ -1143,7 +1143,8 @@
     "account.stepup_alt_factors": false,
     "account.totp_first_factor": false,
     "account.provider_sso": true,
-    "account.otp_via_hub": false
+    "account.otp_via_hub": false,
+    "account.phone_change": true
   },
   "multiProvider": {
     "$comment": "IDP-01/03/04 + FINAL-002..010 + FINAL-SEC-04: Cognito + Keycloak officially supported; default keeps Cognito continuation. Keycloak phone OTP authoritative path is Passport-mediated (KeycloakPhoneOtpEngine + Completion + TypeScript SPI client); Java stubs are NOT runtime auth; KEYCLOAK_PHONE_OTP_BRIDGE must stay unset in shared env; synthetic delivery default; account.otp_via_hub stays launch-locked. Secrets are references only. No forced Keycloak cutover. See Docs/MULTI_PROVIDER_IDENTITY.md and Docs/KEYCLOAK_ADOPTION.md.",

@@ -27,8 +27,12 @@ export interface MfaPolicyState {
 export interface EmailState { email: string | null; email_verified: boolean; pending: boolean }
 export interface ScimToken { token_id: string; label: string; created_at: string; last_used_at: string | null; revoked_at: string | null }
 export interface ScimTokenCreated { token_id: string; label: string; token: string; scim_base_url: string }
+export interface PhoneChangeStarted { change_id: string; status: 'pending'; expires_in: number; current_code_required: boolean }
+export interface PhoneChangeDone { status: 'applied'; sub: string; phone_masked: string; other_sessions_revoked: boolean }
 export interface Meta {
   passkeys_enabled: boolean;
+  /** account.phone_change (default on): the self-service change of the sign-in number is offered. */
+  phone_change?: boolean;
   /** Languages the server accepts for a profile (ar and en always; fr and es only when their flag is ON). */
   i18n?: { selectable: Lang[]; messaging: Lang[]; contract: string };
   guardian: { age_of_majority: Record<string, number>; default_market: string; evidence_types: string[]; relationships: string[]; act_scopes: string[]; max_dependants: number; act_as_ttl_seconds: number };
@@ -86,6 +90,9 @@ export interface Api {
   revokeDependant(dependantSub: string): Promise<void>;
   actAs(dependantSub: string, scope: string[]): Promise<ActAsResult>;
   links(): Promise<LinkView[]>;
+  startPhoneChange(phone: string): Promise<PhoneChangeStarted>;
+  verifyPhoneChange(id: string, body: { code: string; current_code?: string }): Promise<PhoneChangeDone>;
+  cancelPhoneChange(id: string): Promise<void>;
   requestLink(phone: string): Promise<{ link_id: string; status: string }>;
   verifyLink(id: string, code: string): Promise<LinkView>;
   cancelLink(id: string): Promise<void>;
@@ -184,6 +191,9 @@ export function createApi(baseUrl: string, auth: AuthLike, doFetch: typeof fetch
     revokeDependant: async (sub) => { await call('DELETE', `/api/dependants/${enc(sub)}`); },
     actAs: (sub, scope) => call('POST', '/api/guardian/act-as', { dependant_sub: sub, scope }),
     links: async () => (await call<{ links: LinkView[] }>('GET', '/api/links')).links,
+    startPhoneChange: (phone) => call('POST', '/api/phone-changes', { phone }),
+    verifyPhoneChange: (id, body) => call('POST', `/api/phone-changes/${enc(id)}/verify`, body),
+    cancelPhoneChange: async (id) => { await call('DELETE', `/api/phone-changes/${enc(id)}`); },
     requestLink: (phone) => call('POST', '/api/links', { phone }),
     verifyLink: (id, code) => call('POST', `/api/links/${enc(id)}/verify`, { code }),
     cancelLink: async (id) => { await call('DELETE', `/api/links/${enc(id)}`); },

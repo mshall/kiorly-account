@@ -19,7 +19,7 @@ import { PasskeyNotices } from './passkey-notices.js';
 import { createProvider } from './provider.js';
 import { LogoutDispatcher } from './logout.js';
 import { handleInteraction } from './interactions.js';
-import { handleApi, revokeAllSessions, type ApiDeps } from './api.js';
+import { handleApi, revokeAllSessions, revokeOtherSessions, type ApiDeps } from './api.js';
 import { DevInbox, Notifier, TeeChannel } from './notify.js';
 import { COMMS_OTP_FLAG, HubOtpChannel, hubOtpConfigFromEnv } from './comms-otp.js';
 import { KeycloakPhoneOtpBridge } from './keycloak-phone-otp-bridge.js';
@@ -30,6 +30,7 @@ import { MfaPolicy } from './mfa-policy.js';
 import { SigninLimits } from './signin-limits.js';
 import { Guardianship } from './guardian.js';
 import { AccountLinking } from './links.js';
+import { PhoneChange } from './phone-change.js';
 import { Orgs } from './orgs.js';
 import { Federation } from './federation.js';
 import { Scim } from './scim.js';
@@ -189,7 +190,7 @@ export async function createApp(o: CreateAppOptions): Promise<DevIdp> {
   const totpFirst = new TotpFirstFactor(pool, cfg, accounts, mfaPolicy, rt.cookieKeys?.[0] ?? rt.issuer, o.totpNow ?? now);
   const signinLimits = new SigninLimits(ctx);
   otp.limitsSource = () => signinLimits.effective();
-  const svc = { guardian: new Guardianship(ctx), linking: new AccountLinking(ctx, otp), orgs, totp, mfaPolicy, signinLimits, federation, scim, email: new EmailVerification(pool, inbox, audit, now) };
+  const svc = { guardian: new Guardianship(ctx), linking: new AccountLinking(ctx, otp), phoneChange: new PhoneChange(ctx, otp, inbox), orgs, totp, mfaPolicy, signinLimits, federation, scim, email: new EmailVerification(pool, inbox, audit, now) };
   const origin = new URL(rt.issuer);
   const passkeyNotices = new PasskeyNotices(accounts, audit, notifier, inbox);
   const passkeys = new Passkeys(pool, { id: origin.hostname, name: cfg.passwordless.passkeys.rpName, origin: origin.origin }, {
@@ -307,12 +308,13 @@ export async function createApp(o: CreateAppOptions): Promise<DevIdp> {
   });
   const apiDeps: ApiDeps = {
     provider, pool, accounts, dispatcher, passkeys, passkeyNotices, audit, key, issuer: rt.issuer,
-    audience: cfg.defaultAudience, passkeysEnabled: rt.passkeysEnabled, passkeySigninEnabled: rt.passkeySigninEnabled, stepUpAltFactorsEnabled: rt.stepUpAltFactorsEnabled, totpFirstFactorEnabled: rt.totpFirstFactorEnabled, totpFirst, i18nSupport: rt.i18nSupport, suppressedSessions,
+    audience: cfg.defaultAudience, passkeysEnabled: rt.passkeysEnabled, passkeySigninEnabled: rt.passkeySigninEnabled, stepUpAltFactorsEnabled: rt.stepUpAltFactorsEnabled, totpFirstFactorEnabled: rt.totpFirstFactorEnabled, phoneChangeEnabled: rt.phoneChangeEnabled !== false, totpFirst, i18nSupport: rt.i18nSupport, suppressedSessions,
     cfg, svc, ctx, trustProxy: rt.trustProxy, now, stats, idpPersistence, idpControlPlane,
     keycloakPhoneOtpBridge,
     activityApi,
   };
   hooks.revokeSessions = (sub) => revokeAllSessions(apiDeps, sub);
+  hooks.revokeOtherSessions = (sub, keep) => revokeOtherSessions(apiDeps, sub, keep);
   const iDeps = { provider, accounts, otp, passkeys, passkeyNotices, audit, passkeysEnabled: rt.passkeysEnabled, passkeySigninEnabled: rt.passkeySigninEnabled, totpFirstFactorEnabled: rt.totpFirstFactorEnabled, totpFirst, i18nSupport: rt.i18nSupport, trustProxy: rt.trustProxy, pool, cfg, totp, mfaPolicy, federation };
 
   const swBrowser = path.join(REPO_ROOT, 'node_modules/@simplewebauthn/browser/dist/bundle/index.umd.min.js');

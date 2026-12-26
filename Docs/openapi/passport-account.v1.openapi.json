@@ -42,6 +42,9 @@
     },
     {
       "name": "Sessions"
+    },
+    {
+      "name": "Phone number change"
     }
   ],
   "paths": {
@@ -2781,6 +2784,198 @@
             "$ref": "#/components/responses/Error"
           }
         }
+      }
+    },
+    "/api/phone-changes": {
+      "post": {
+        "operationId": "startPhoneChange",
+        "summary": "Start changing the sign-in phone number (flag account.phone_change, default on). Needs a fresh second factor (step-up) on the current identity, or a code to the current number when no second factor exists; a code goes to the NEW number. 403 step_up_required, 409 phone_unavailable (the number belongs to an account: use account linking; never says whose), 429 rate limits.",
+        "tags": [
+          "Phone number change"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "phone"
+                ],
+                "properties": {
+                  "phone": {
+                    "type": "string",
+                    "description": "New number, E.164"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/phone-changes/{changeId}/verify": {
+      "post": {
+        "operationId": "verifyPhoneChange",
+        "summary": "Verify the code sent to the new number (and current_code when the start answer says current_code_required) and move the account to the new number atomically: same sub, roles, memberships, passkeys and TOTP; every other session and refresh token is revoked; the old number is told.",
+        "tags": [
+          "Phone number change"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "parameters": [
+          {
+            "name": "changeId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "code": {
+                    "type": "string"
+                  },
+                  "current_code": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/phone-changes/{changeId}": {
+      "delete": {
+        "operationId": "cancelPhoneChange",
+        "summary": "Cancel a pending phone change",
+        "tags": [
+          "Phone number change"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "parameters": [
+          {
+            "name": "changeId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
       }
     }
   },

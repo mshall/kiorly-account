@@ -5,7 +5,7 @@ import type { Pool } from './db.js';
  * guardian.link.changed, membership.changed, account.merged. Dev analogue: rows in event_outbox, readable at GET /dev/events.
  * Payloads carry identifiers and relationship facts only, never clinical data (ADR-013).
  */
-export type IdentityEventType = 'guardian.link.changed' | 'membership.changed' | 'account.merged';
+export type IdentityEventType = 'guardian.link.changed' | 'membership.changed' | 'account.merged' | 'account.phone.changed';
 
 export class Events {
   constructor(private readonly pool: Pool) {}

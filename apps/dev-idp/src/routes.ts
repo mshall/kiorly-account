@@ -2,7 +2,7 @@ import { qrSvg } from './qr.js';
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import { I18N_CLIENT_HEADER, messageLocale, LANGS, SUPPORT_OFF, clientAcceptsWidened, parseCommunicationLanguage, parseProfileLanguage, profileLanguageView, selectableLangs, type Lang } from '@kiorly/locale';
 import { ORG_TYPES } from './mfa-policy.js';
-import { freshAuthentication } from './alt-factor-policy.js';
+import { freshAuthentication, phoneChangeGate } from './alt-factor-policy.js';
 import type { AuthenticationResponseJSON } from '@simplewebauthn/server';
 import type { Account } from './accounts.js';
 import { identityClaims } from './accounts.js';
@@ -52,6 +52,16 @@ async function account(d: ApiDeps, caller: Caller): Promise<Account> {
   return a;
 }
 
+
+/** Self-service phone change: what the CURRENT identity must show (fresh step-up, or a code to the current number when no second factor exists). Throws step_up_required. */
+async function phoneChangeAssurance(d: ApiDeps, caller: Caller, a: Account): Promise<'ok' | 'current_code_required'> {
+  const hasSecondFactor = (await d.svc.totp.isEnrolled(a.sub)) || (!!d.stepUpAltFactorsEnabled && (await d.passkeys.activeCount(a.sub)) > 0);
+  const mfaRequired = (await d.svc.mfaPolicy.requirement(a)).required;
+  const v = phoneChangeGate({ hasSecondFactor, mfaRequired, freshStepUp: isFreshStepUp(caller, d.cfg.stepUp, d.now()) });
+  if (v === 'step_up_required') throw new HttpError(403, 'step_up_required', { acr_values: d.cfg.stepUp.acr.mfa, max_age: d.cfg.stepUp.freshnessSeconds });
+  return v;
+}
+
 /** Ops reviewer: role hint ops_admin/super_admin held by the account AND a fresh MFA step-up (KA-10). */
 async function opsReviewer(d: ApiDeps, caller: Caller): Promise<Account> {
   const a = await account(d, caller);
@@ -75,7 +85,7 @@ async function platformOwnerReviewer(d: ApiDeps, caller: Caller): Promise<Accoun
 
 /** Auth events a person may see about their own account (never other subjects, never raw phone numbers). */
 const SECURITY_EVENT_TYPES = ['login.success', 'passkey.login', 'passkey.login.failed', 'passkey.registered', 'passkey.removed', 'totp.enrolled', 'totp.disabled', 'totp.verified', 'totp.failed',
-  'step_up.success', 'step_up.failed', 'session.revoked', 'federation.login', 'account.link.requested', 'account.link.verified', 'account.link.merged', 'account.link.reversed', 'guardian.act_as', 'app.access.revoked', 'account.profile.updated', 'email.verified', 'email.removed', 'email.verification.failed'];
+  'step_up.success', 'step_up.failed', 'session.revoked', 'federation.login', 'account.link.requested', 'account.link.verified', 'account.link.merged', 'account.link.reversed', 'account.phone_change.requested', 'account.phone_change.failed', 'account.phone_change.cancelled', 'account.phone.changed', 'guardian.act_as', 'app.access.revoked', 'account.profile.updated', 'email.verified', 'email.removed', 'email.verification.failed'];
 const EVENT_DATA_KEYS = ['client', 'amr', 'acr', 'method', 'reason', 'upstream', 'uv'];
 function pickEventData(data: Record<string, unknown> | null): Record<string, unknown> {
   return Object.fromEntries(Object.entries(data ?? {}).filter(([k]) => EVENT_DATA_KEYS.includes(k)));
@@ -149,6 +159,7 @@ export async function handleExtended(d: ApiDeps, caller: Caller, req: IncomingMe
     const g = d.cfg.guardianship; const su = d.cfg.stepUp;
     return ok(200, {
       passkeys_enabled: d.passkeysEnabled,
+      phone_change: !!d.phoneChangeEnabled,
       alt_factors: { passkey_signin: !!d.passkeySigninEnabled, stepup_passkey: !!d.stepUpAltFactorsEnabled, totp_first_factor: !!d.totpFirstFactorEnabled },
       i18n: { selectable: selectableLangs(d.i18nSupport ?? SUPPORT_OFF), messaging: [...LANGS].filter((l) => (d.i18nSupport ?? SUPPORT_OFF)[l]?.messaging === true), contract: '1.91.0' },
       guardian: { age_of_majority: g.ageOfMajority, default_market: g.defaultMarket, evidence_types: g.evidenceTypes, relationships: ['parent', 'legal_guardian', 'grandparent', 'other_relative'], act_scopes: g.actScopes, max_dependants: g.maxDependantsPerGuardian, act_as_ttl_seconds: g.scopedTokenSeconds },
@@ -191,6 +202,27 @@ export async function handleExtended(d: ApiDeps, caller: Caller, req: IncomingMe
     if (typeof b.dependant_sub !== 'string') throw new HttpError(400, 'dependant_sub_required');
     const t = await svc.guardian.actAs({ sub: caller.sub, sid: caller.sid, clientId: caller.clientId, acr: caller.acr, amr: caller.amr }, b.dependant_sub, b.scope);
     return ok(200, { ...t, token_type: 'Bearer' });
+  }
+
+  // ---------------- self-service change of the sign-in phone number (flag account.phone_change) ----------------
+  if (p === '/api/phone-changes' && m === 'POST') {
+    if (!d.phoneChangeEnabled) throw new HttpError(404, 'feature_disabled', { key: 'account.phone_change' });
+    const a = await account(d, caller);
+    const gate = await phoneChangeAssurance(d, caller, a);
+    const r = await svc.phoneChange.start(a, await json(req), clientIp(req, d.trustProxy), gate);
+    return ok(201, { change_id: r.id, status: r.status, expires_in: r.expires_in, current_code_required: r.current_code_required, next: 'POST /api/phone-changes/:id/verify with the code sent to the new number' });
+  }
+  if (s[0] === 'api' && s[1] === 'phone-changes' && s[2] && s[3] === 'verify' && m === 'POST') {
+    if (!d.phoneChangeEnabled) throw new HttpError(404, 'feature_disabled', { key: 'account.phone_change' });
+    const a = await account(d, caller);
+    const gate = await phoneChangeAssurance(d, caller, a); // checked again: the step-up must still be fresh when the number actually moves
+    const r = await svc.phoneChange.verify(a, s[2], await json(req), gate, caller.sessionUid);
+    return ok(200, { status: 'applied', sub: r.sub, phone_masked: r.phone_masked, other_sessions_revoked: true });
+  }
+  if (s[0] === 'api' && s[1] === 'phone-changes' && s[2] && s.length === 3 && m === 'DELETE') {
+    if (!d.phoneChangeEnabled) throw new HttpError(404, 'feature_disabled', { key: 'account.phone_change' });
+    await svc.phoneChange.cancel(await account(d, caller), s[2]);
+    return ok(200, { status: 'cancelled' });
   }
 
   // ---------------- KA-08 account linking (user side) ----------------
