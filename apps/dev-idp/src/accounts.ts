@@ -78,7 +78,7 @@ export class Accounts {
     await this.pool.query(`INSERT INTO accounts (sub, phone, phone_verified, name, locale, roles) VALUES ($1,$2,true,$3,$4,'["patient"]')`, [sub, phone, name || null, locale]);
     return (await this.findBySub(sub))!;
   }
-  /** Self-service profile edit (name, language). Phone changes go through account linking (KA-08), never a free edit. */
+  /** Self-service profile edit (name, language). The phone number changes only through the verified phone-change flow (phone-change.ts), never by a free edit. */
   async updateProfile(sub: string, p: { name?: string | null; locale?: Lang; communication_locale?: Lang | null }): Promise<Account | undefined> {
     if (p.name !== undefined) await this.pool.query(`UPDATE accounts SET name=$2 WHERE sub=$1 AND status='active'`, [sub, p.name]);
     if (p.locale !== undefined) await this.pool.query(`UPDATE accounts SET locale=$2 WHERE sub=$1 AND status='active'`, [sub, p.locale]);

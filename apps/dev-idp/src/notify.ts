@@ -80,7 +80,7 @@ export class TeeChannel implements OtpChannel {
   async send(msg: OtpMessage): Promise<void> { await this.a.send(msg); await this.b.send(msg); }
 }
 
-export type NotifyTemplate = 'guardian_link_created' | 'guardian_link_ended' | 'org_invitation' | 'account_link_verification' | 'account_merge_completed' | 'passkey_added' | 'passkey_removed' | 'passkey_suspended' | 'totp_first_factor_enabled' | 'totp_first_factor_disabled';
+export type NotifyTemplate = 'guardian_link_created' | 'guardian_link_ended' | 'org_invitation' | 'account_link_verification' | 'account_merge_completed' | 'passkey_added' | 'passkey_removed' | 'passkey_suspended' | 'totp_first_factor_enabled' | 'totp_first_factor_disabled' | 'account_phone_changed';
 
 const BODIES: Record<NotifyTemplate, Record<'ar' | 'en', (d: Record<string, string>) => string>> = {
   // TODO_NEEDS_HUMAN: legal/brand wording and Meta-approved utility templates. Functional placeholders only; no clinical content.
@@ -93,6 +93,7 @@ const BODIES: Record<NotifyTemplate, Record<'ar' | 'en', (d: Record<string, stri
   passkey_suspended: { en: () => 'Kiorly Passport: a passkey on your account was switched off because it looked copied. Sign in with a code and add a new one.', ar: () => 'كيورلي باسبورت: تم إيقاف مفتاح مرور في حسابك لأنه بدا منسوخًا. سجّل الدخول بالرمز وأضف مفتاحًا جديدًا.' },
   totp_first_factor_enabled: { en: () => 'Kiorly Passport: your authenticator app can now sign you in without waiting for a code. If this was not you, sign in, switch it off and contact support.', ar: () => 'كيورلي باسبورت: يمكن الآن لتطبيق المصادقة تسجيل دخولك دون انتظار رمز. إذا لم تكن أنت، سجّل الدخول وأوقفه وتواصل مع الدعم.' },
   totp_first_factor_disabled: { en: () => 'Kiorly Passport: signing in with your authenticator app was switched off. If this was not you, contact support.', ar: () => 'كيورلي باسبورت: تم إيقاف تسجيل الدخول بتطبيق المصادقة. إذا لم تكن أنت، تواصل مع الدعم.' },
+  account_phone_changed: { en: () => 'Kiorly Passport: the mobile number of your account was changed. Other devices were signed out. If this was not you, contact support right away.', ar: () => 'كيورلي باسبورت: تم تغيير رقم الجوال في حسابك وتم تسجيل خروج الأجهزة الأخرى. إذا لم تكن أنت، تواصل مع الدعم فورًا.' },
   account_merge_completed: { en: () => 'Kiorly Passport: your accounts were merged after review.', ar: () => 'كيورلي باسبورت: تم دمج حساباتك بعد المراجعة.' },
 };
 

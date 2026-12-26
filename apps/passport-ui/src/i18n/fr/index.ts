@@ -6,6 +6,7 @@ import { frOrgs } from './orgs';
 import { frPrivacy } from './privacy';
 import { frErrors } from './errors';
 import { frAdmin } from './admin';
+import { frPhone } from './phone';
 
 /** Runtime catalogue: MACHINE_DRAFT keys only. The held (NEEDS_NATIVE_REVIEW) keys live in ./held and are intentionally not merged. */
 export const fr: Record<string, string> = {
@@ -17,5 +18,6 @@ export const fr: Record<string, string> = {
   ...frPrivacy,
   ...frErrors,
   ...frAdmin,
+  ...frPhone,
 };
 export { frHeld } from './held';

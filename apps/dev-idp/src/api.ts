@@ -19,6 +19,7 @@ import { readBody, send } from './http.js';
 import type { IdpConfig } from './config.js';
 import type { Guardianship } from './guardian.js';
 import type { AccountLinking } from './links.js';
+import type { PhoneChange } from './phone-change.js';
 import type { Orgs } from './orgs.js';
 import type { Totp } from './totp.js';
 import type { TotpFirstFactor } from './totp-first-factor.js';
@@ -38,11 +39,11 @@ import type { KeycloakPhoneOtpBridge } from './keycloak-phone-otp-bridge.js';
 import { revokeCoexistenceSid, revokeCoexistenceSubject } from './session-revocation.js';
 import { handleActivityApi, isActivityPath, type ActivityApiDeps } from './activity/routes.js';
 
-export interface Services { guardian: Guardianship; linking: AccountLinking; orgs: Orgs; totp: Totp; mfaPolicy: MfaPolicy; signinLimits: SigninLimits; federation: Federation; scim: Scim; email: EmailVerification }
+export interface Services { guardian: Guardianship; linking: AccountLinking; phoneChange: PhoneChange; orgs: Orgs; totp: Totp; mfaPolicy: MfaPolicy; signinLimits: SigninLimits; federation: Federation; scim: Scim; email: EmailVerification }
 
 export interface ApiDeps {
   provider: Provider; pool: Pool; accounts: Accounts; dispatcher: LogoutDispatcher; passkeys: Passkeys; passkeyNotices: PasskeyNotices;
-  audit: Audit; key: SigningKey; issuer: string; audience: string; passkeysEnabled: boolean; passkeySigninEnabled?: boolean; stepUpAltFactorsEnabled?: boolean; totpFirstFactorEnabled?: boolean; totpFirst?: TotpFirstFactor; i18nSupport?: Support;
+  audit: Audit; key: SigningKey; issuer: string; audience: string; passkeysEnabled: boolean; passkeySigninEnabled?: boolean; stepUpAltFactorsEnabled?: boolean; totpFirstFactorEnabled?: boolean; phoneChangeEnabled?: boolean; totpFirst?: TotpFirstFactor; i18nSupport?: Support;
   suppressedSessions: Set<string>;
   cfg: IdpConfig; svc: Services; ctx: Ctx; trustProxy: boolean; now: () => number;
   stats: requestStats.ApiStats;
@@ -150,6 +151,21 @@ export async function revokeAllSessions(d: ApiDeps, sub: string): Promise<void> 
   // a grant can outlive its browser session (logout elsewhere, session expiry): its refresh tokens must not survive a revoke-all
   const left = await d.pool.query(`SELECT id FROM oidc_payloads WHERE model='Grant' AND payload->>'accountId'=$1`, [sub]);
   for (const g of left.rows) await revokeGrant(d.pool, g.id as string);
+}
+
+/**
+ * After the sign-in phone number changed: every session and every grant (refresh tokens) of the subject is revoked EXCEPT the session the person is using now.
+ * Grants not tied to a live session (refresh-token only) go too.
+ */
+export async function revokeOtherSessions(d: ApiDeps, sub: string, keepSessionUid: string | undefined): Promise<void> {
+  for (const s of await listSessions(d, sub)) if (s.session_id !== keepSessionUid) await revokeSession(d, s.session_id, sub);
+  const keep = new Set<string>();
+  if (keepSessionUid) {
+    const sess = await d.provider.Session.findByUid(keepSessionUid);
+    if (sess && sess.accountId === sub) for (const clientId of Object.keys(sess.authorizations ?? {})) { const g = sess.grantIdFor(clientId); if (g) keep.add(g); }
+  }
+  const left = await d.pool.query(`SELECT id FROM oidc_payloads WHERE model='Grant' AND payload->>'accountId'=$1`, [sub]);
+  for (const g of left.rows) if (!keep.has(g.id as string)) await revokeGrant(d.pool, g.id as string);
 }
 
 async function listSessions(d: ApiDeps, sub: string, current?: string) {

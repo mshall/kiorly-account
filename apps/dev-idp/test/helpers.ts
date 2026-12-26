@@ -23,7 +23,7 @@ export const totpCode = (h: Pick<Harness, 'clock'>, secret: string, extra = 0) =
 
 let portSeed = 4410 + (process.pid % 200);
 
-export async function startHarness(opts: { passkeys?: boolean; /** per-surface alternative-factor flags; signin and stepup follow `passkeys` (default on in tests), totpFirst is OFF unless asked */ flags?: { signin?: boolean; stepup?: boolean; totpFirst?: boolean }; providerSso?: boolean; env?: Record<string, string> } = {}): Promise<Harness> {
+export async function startHarness(opts: { passkeys?: boolean; /** per-surface alternative-factor flags; signin and stepup follow `passkeys` (default on in tests), totpFirst is OFF unless asked */ flags?: { signin?: boolean; stepup?: boolean; totpFirst?: boolean }; /** account.phone_change (default ON) */ phoneChange?: boolean; providerSso?: boolean; env?: Record<string, string> } = {}): Promise<Harness> {
   const port = portSeed++;
   const schema = `kx_test_${process.pid}_${port}`;
   const issuer = `http://localhost:${port}`;
@@ -54,6 +54,7 @@ export async function startHarness(opts: { passkeys?: boolean; /** per-surface a
     passkeySigninEnabled: opts.flags?.signin ?? opts.passkeys ?? true,
     stepUpAltFactorsEnabled: opts.flags?.stepup ?? opts.passkeys ?? true,
     totpFirstFactorEnabled: opts.flags?.totpFirst ?? false,
+    phoneChangeEnabled: opts.phoneChange ?? true,
     providerSsoEnabled: opts.providerSso ?? true,
     i18nSupport: supportFromEnv(opts.env ?? {}), // language rollout flags (KX_FLAG_PLATFORM_I18N_FR / _ES); absent means ar and en only
   };

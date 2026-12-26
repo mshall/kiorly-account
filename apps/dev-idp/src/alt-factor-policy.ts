@@ -79,3 +79,16 @@ export function authenticatorDataCounter(authenticatorDataB64u: string | undefin
   const b = Buffer.from(authenticatorDataB64u, 'base64url');
   return b.length >= 37 ? b.readUInt32BE(33) : undefined;
 }
+
+export type PhoneChangeVerdict = 'ok' | 'step_up_required' | 'current_code_required';
+
+/**
+ * Who may start (and finish) a change of the sign-in phone number. The identity key moves, so the CURRENT identity must prove itself again:
+ * an account with a second factor (TOTP or passkey) or a required-MFA role needs a FRESH step-up (acr mfa; the passkey path already demands user verification);
+ * an account with no second factor and no MFA requirement proves it still holds the current number with a code sent to it (`current_code_required`).
+ * A required-MFA account that has no factor yet is told step_up_required and must enrol first: nothing here is a way around MFA.
+ */
+export function phoneChangeGate(o: { hasSecondFactor: boolean; mfaRequired: boolean; freshStepUp: boolean }): PhoneChangeVerdict {
+  if (o.hasSecondFactor || o.mfaRequired) return o.freshStepUp ? 'ok' : 'step_up_required';
+  return 'current_code_required';
+}

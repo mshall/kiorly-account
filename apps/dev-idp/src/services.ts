@@ -14,6 +14,8 @@ export interface Ctx {
   /** Wired by the app after the API deps exist: revokes every session of a subject (back-channel logout included). */
   hooks: {
     revokeSessions: (sub: string) => Promise<void>;
+    /** Revokes every session and grant (refresh tokens) of a subject except the one session the caller is using. */
+    revokeOtherSessions?: (sub: string, keepSessionUid: string | undefined) => Promise<void>;
     /** R11-04: record interactive org/product context only (never fan out to all memberships). */
     captureActivityContext?: (input: {
       orgRef: string;

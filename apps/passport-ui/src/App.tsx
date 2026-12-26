@@ -13,6 +13,7 @@ import { HomePage } from './pages/Home';
 import { SecurityPage } from './pages/Security';
 import { FamilyPage } from './pages/Family';
 import { LinkedPage } from './pages/Linked';
+import { PhonePage } from './pages/Phone';
 import { OpsLinksPage } from './pages/OpsLinks';
 import { OpsMfaPage } from './pages/OpsMfa';
 import { OpsLimitsPage } from './pages/OpsLimits';
@@ -56,11 +57,12 @@ function Toolbar() {
   );
 }
 
-const NAV: Array<{ to: string; key: TKey; ops?: boolean }> = [
+const NAV: Array<{ to: string; key: TKey; ops?: boolean; hidden?: boolean }> = [
   { to: '/account', key: 'nav.home' }, { to: '/account/security', key: 'nav.security' }, { to: '/account/family', key: 'nav.family' },
   { to: '/account/linked', key: 'nav.linked' }, { to: '/account/orgs', key: 'nav.orgs' }, { to: '/account/workspaces', key: 'nav.workspaces' }, { to: '/account/privacy', key: 'nav.privacy' },
   { to: '/account/apps', key: 'nav.apps' }, { to: '/account/help', key: 'nav.help' }, { to: '/account/ops/links', key: 'nav.ops', ops: true }, { to: '/account/ops/mfa', key: 'nav.mfa', ops: true }, { to: '/account/ops/limits', key: 'nav.limits', ops: true }, { to: '/account/ops/kiorly-roles', key: 'nav.kiorlyRoles', ops: true },
   { to: '/account/ops/idp', key: 'nav.idp', ops: true },
+  { to: '/account/phone', key: 'phone.title', hidden: true }, // reached from the number card on Account; no tab, but the page keeps its own title
 ];
 
 function Shell({ children }: { children: ReactNode }) {
@@ -81,7 +83,7 @@ function Shell({ children }: { children: ReactNode }) {
         <Button variant="ghost" onClick={signOut}>{t('app.signOut')}</Button>
       </header>
       <nav className="tabs" aria-label={t('app.mainNav')}>
-        {NAV.filter((n) => !n.ops || isOps).map((n) => (
+        {NAV.filter((n) => !n.hidden && (!n.ops || isOps)).map((n) => (
           <Link key={n.to} to={n.to} aria-current={path === n.to ? 'page' : undefined} className={path === n.to ? 'tab active' : 'tab'}>{t(n.key)}</Link>
         ))}
       </nav>
@@ -99,6 +101,7 @@ function Routes() {
     case '/account/security': return <SecurityPage />;
     case '/account/family': return <FamilyPage />;
     case '/account/linked': return <LinkedPage />;
+    case '/account/phone': return <PhonePage />;
     case '/account/orgs': return <OrgsPage />;
     case '/account/privacy': return <PrivacyPage />;
     case '/account/apps': return <AppsPage />;
